@@ -8,7 +8,7 @@
       easeOut: t => 1 - Math.pow(1 - t, 3.5),
       backOut: t => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2)
     };
-    const ANIM_PROPS = ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'scale', 'opacity', 'camDist', 'fov'];
+    const ANIM_PROPS = ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'scale', 'opacity', 'blendStrength', 'camDist', 'fov', 'intensity', 'fogDensity', 'bloomStrength', 'flareIntensity'];
     const EASE_BEZIER_MAP = {
       linear: [0, 0, 1, 1],
       easeInOut: [0.42, 0, 0.58, 1],
@@ -112,10 +112,12 @@
       const snap = {
         time: t, px: layer.px, py: layer.py, pz: layer.pz,
         rx: layer.rx, ry: layer.ry, rz: layer.rz,
-        scale: layer.scale, opacity: layer.opacity ?? 1,
+        scale: layer.scale, opacity: layer.opacity ?? 1, blendStrength: layer.blendStrength ?? 1,
         ease: layer.ease || 'easeInOut'
       };
       if (layer.type === 'cameraNull') { snap.camDist = layer.camDist; snap.fov = layer.fov; }
+      if (layer.type === 'light3d') { snap.intensity = layer.intensity; }
+      if (layer.type === 'scene3d') { snap.fogDensity = layer.fogDensity; snap.bloomStrength = layer.bloomStrength; snap.flareIntensity = layer.flareIntensity; }
       if (layer.type === 'vector' && Array.isArray(layer.points)) { snap.points = JSON.parse(JSON.stringify(layer.points)); }
       const idx = findKfIndex(layer, t);
       if (idx >= 0) { const prev = layer.keyframes[idx]; snap.time = prev.time; if (prev.bezier) snap.bezier = prev.bezier.slice(); if (prev.interp) snap.interp = prev.interp; layer.keyframes[idx] = snap; }

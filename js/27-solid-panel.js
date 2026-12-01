@@ -66,48 +66,11 @@ function closeSolidPanel() {
 }
 
 function slMakeDial(dialEl, cfg) {
-  dialEl.innerHTML =
-    '<div class="mv-dial-label">' + cfg.label + '</div>' +
-    '<div class="mv-dial-badge"></div>' +
-    '<div class="mv-ticks"></div>' +
-    '<div class="mv-dial-line"></div>';
-  const badge = dialEl.querySelector('.mv-dial-badge');
-  const ticks = dialEl.querySelector('.mv-ticks');
-
-  function render() {
-    const v = Math.round(cfg.get());
-    badge.textContent = String(v);
-    const w = dialEl.clientWidth || 280;
-    const half = w / 2 / cfg.ppu + 2;
-    const lo = Math.max(cfg.min, Math.floor(v - half));
-    const hi = Math.min(cfg.max, Math.ceil(v + half));
-    let html = '';
-    for (let u = lo; u <= hi; u++) {
-      const x = w / 2 + (u - v) * cfg.ppu;
-      const major = u % 10 === 0;
-      const mid = !major && u % 5 === 0;
-      const cls = major ? 'major' : (mid ? 'mid' : 'minor');
-      const lbl = major ? '<span>' + u + '</span>' : '';
-      html += '<div class="mv-tick ' + cls + '" style="left:' + x.toFixed(1) + 'px">' + lbl + '</div>';
-    }
-    ticks.innerHTML = html;
-  }
-
-  let drag = null;
-  dialEl.addEventListener('pointerdown', e => {
-    pushHistory();
-    drag = { x: e.clientX, v: cfg.get() };
-    dialEl.setPointerCapture(e.pointerId);
-  });
-  dialEl.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const next = clamp(Math.round(drag.v - (e.clientX - drag.x) / cfg.ppu), cfg.min, cfg.max);
-    cfg.set(next);
-  });
-  const end = () => { if (drag) { drag = null; saveProjects(); } };
-  dialEl.addEventListener('pointerup', end);
-  dialEl.addEventListener('pointercancel', end);
-  return { render };
+  return createSmoothDial(dialEl, Object.assign({}, cfg, {
+    clsPrefix: 'mv', major: 10, mid: 5, int: true,
+    onDown: () => pushHistory(),
+    onEnd: () => saveProjects()
+  }));
 }
 
 function openSolidPanel() {

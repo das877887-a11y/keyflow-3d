@@ -56,7 +56,7 @@
 
     function toggleKeyframeAtPlayhead() {
       const sel = getSelectedLayer();
-      if (!sel || sel.type === 'adjustment' || sel.type === 'audio') return;
+      if (!sel || sel.type === 'audio') return;
       pushHistory();
       const idx = findKfIndex(sel, app.time);
       if (idx >= 0) { sel.keyframes.splice(idx, 1); showToast('Keyframe removed'); }

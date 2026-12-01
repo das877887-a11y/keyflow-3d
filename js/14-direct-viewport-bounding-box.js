@@ -163,8 +163,65 @@
 
     timelineArea.addEventListener('contextmenu', e => e.preventDefault());
 
+    const tlPointers = new Map();
+    let tlPinch = null, tlPinchDidRun = false, tlZoomRaf = 0;
+
     timelineArea.addEventListener('pointerdown', e => {
-      if (e.target.closest('.quick-trim-bar') || e.target.closest('.eye-col') || e.target.closest('.trim-cap') || e.target.closest('.ruler-marker')) return;
+      if (e.target.closest('.quick-trim-bar')) return;
+      tlPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (tlPointers.size === 2) {
+        const pts = Array.from(tlPointers.values());
+        tlPinch = {
+          dist: Math.max(24, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+          startPps: PX_PER_SEC
+        };
+        tlPinchDidRun = true;
+        window._tlPinching = true;
+        scrubbingTimeline = false;
+        timelineMoved = true;
+        cancelHold();
+        tlStopGlide();
+        clipDrag = null;
+        kfDrag = null;
+      }
+    }, true);
+
+    timelineArea.addEventListener('pointermove', e => {
+      if (!tlPointers.has(e.pointerId)) return;
+      tlPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (tlPinch && tlPointers.size >= 2) {
+        const pts = Array.from(tlPointers.values());
+        const dist = Math.max(24, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        const nextPps = clamp(Math.round(tlPinch.startPps * (dist / tlPinch.dist)), 24, 280);
+        if (nextPps !== PX_PER_SEC) {
+          PX_PER_SEC = nextPps;
+          if (!tlZoomRaf) {
+            tlZoomRaf = requestAnimationFrame(() => {
+              tlZoomRaf = 0;
+              if (typeof applyTimelineZoom === 'function') applyTimelineZoom();
+            });
+          }
+        }
+      }
+    }, true);
+
+    const clearTlPointer = e => {
+      if (!tlPointers.delete(e.pointerId)) return;
+      if (tlPinch && tlPointers.size < 2) {
+        tlPinch = null;
+        window._tlPinching = false;
+        timelineMoved = true;
+      }
+      if (tlPointers.size === 0 && tlPinchDidRun) {
+        tlPinchDidRun = false;
+        if (typeof renderTimeline === 'function') renderTimeline();
+      }
+    };
+    window.addEventListener('pointerup', clearTlPointer, true);
+    window.addEventListener('pointercancel', clearTlPointer, true);
+
+    timelineArea.addEventListener('pointerdown', e => {
+      if (window._tlPinching || tlPointers.size > 1 || e.target.closest('.quick-trim-bar') || e.target.closest('.eye-col') || e.target.closest('.trim-cap') || e.target.closest('.ruler-marker')) return;
       tlStopGlide(); tlVel = 0; cancelHold();
       scrubbingTimeline = true; timelineMoved = false;
       tlStartX = e.clientX; tlStartTime = app.time;
@@ -185,6 +242,7 @@
     });
 
     timelineArea.addEventListener('pointermove', e => {
+      if (window._tlPinching) return;
       if (kfDrag) {
         const layer = app.project && app.project.layers.find(l => l.id === kfDrag.layerId);
         if (!layer) return;

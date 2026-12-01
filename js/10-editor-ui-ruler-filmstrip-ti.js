@@ -95,15 +95,32 @@
       const dur = Math.max(5, app.project.duration || 5);
       rulerCanvas.style.width = (dur * PX_PER_SEC + 60) + 'px';
       rulerCanvas.innerHTML = '';
-      for (let t = 0; t <= dur * 4; t++) {
-        const isSec = t % 4 === 0;
+      const subs = PX_PER_SEC >= 140 ? 8 : (PX_PER_SEC >= 45 ? 4 : 2);
+      const lblStep = PX_PER_SEC < 34 ? 2 : 1;
+      for (let t = 0; t <= Math.ceil(dur * subs); t++) {
+        const isSec = t % subs === 0;
+        const sec = t / subs;
         const m = document.createElement('div');
         m.className = 'ruler-mark ' + (isSec ? 'sec' : 'sub');
-        m.style.left = ((t / 4) * PX_PER_SEC) + 'px';
-        if (isSec) m.innerHTML = `<span>${t / 4}</span>`;
+        m.style.left = (sec * PX_PER_SEC) + 'px';
+        if (isSec && sec % lblStep === 0) m.innerHTML = `<span>${sec}</span>`;
         rulerCanvas.appendChild(m);
       }
       if (typeof renderRulerMarkers === 'function') renderRulerMarkers();
+    }
+
+    function applyTimelineZoom() {
+      if (!app.project) return;
+      renderRuler();
+      tracksScroll.querySelectorAll('.track-clip').forEach(el => {
+        const l = app.project.layers.find(x => x.id === el.dataset.layerId);
+        if (!l) return;
+        const s = l.start || 0;
+        const len = Math.max(0.25, (l.end ?? (app.project.duration || 5)) - s);
+        el.dataset.startPx = Math.round(s * PX_PER_SEC);
+        el.style.width = Math.round(len * PX_PER_SEC) + 'px';
+      });
+      updateTimeReadoutAndClips();
     }
 
     function updateTimeReadoutAndClips() {
@@ -121,7 +138,7 @@
 
       const sel = getSelectedLayer();
       if (keyframeBtn) {
-        keyframeBtn.disabled = !sel || sel.type === 'adjustment' || sel.type === 'audio';
+        keyframeBtn.disabled = !sel || sel.type === 'audio';
         const onKf = sel && findKfIndex(sel, app.time) >= 0;
         keyframeBtn.classList.toggle('active', Boolean(onKf));
         keyframeBtn.classList.toggle('kf-remove', Boolean(onKf));
@@ -133,6 +150,9 @@
       if (typeof vcSyncKfBtn === 'function') vcSyncKfBtn();
       if (typeof cmSyncKfBtn === 'function') cmSyncKfBtn();
       if (typeof slSyncKfBtn === 'function') slSyncKfBtn();
+      if (typeof ltSyncKfBtn === 'function') ltSyncKfBtn();
+      if (typeof sc3dSyncKfBtn === 'function') sc3dSyncKfBtn();
+      if (typeof blSyncKfBtn === 'function') blSyncKfBtn();
       if (typeof refreshGraphEditor === 'function') refreshGraphEditor();
     }
 
@@ -265,21 +285,26 @@
         `;
 
         clip.querySelectorAll('.trim-cap').forEach(cap => {
+          cap.onclick = e => e.stopPropagation();
           cap.addEventListener('pointerdown', e => {
             e.stopPropagation();
+            if (window._tlPinching) return;
             pushHistory();
             const side = cap.dataset.trim;
             const startX = e.clientX;
             const isGroup = typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(layer.id) && lmGetSelectedLayers().length > 1;
             const group = (isGroup ? lmGetSelectedLayers() : [layer]).map(l => ({
               l,
+              el: tracksScroll.querySelector(`.track-clip[data-layer-id="${l.id}"]`) || (l === layer ? clip : null),
               origStart: l.start || 0,
               origEnd: l.end ?? (app.project.duration || 5),
               origOffset: l.mediaOffset || 0
             }));
             cap.setPointerCapture(e.pointerId);
 
+            // Update DOM inline during drag so pointer capture stays alive until release
             const onMove = ev => {
+              if (window._tlPinching) return;
               const dt = (ev.clientX - startX) / PX_PER_SEC;
               group.forEach(item => {
                 if (side === 'left') {
@@ -287,21 +312,30 @@
                   item.l.mediaOffset = Math.max(0, item.origOffset + (nextStart - item.origStart));
                   item.l.start = nextStart;
                 } else {
-                  const nextEnd = clamp(Number((item.origEnd + dt).toFixed(2)), item.origStart + 0.25, 60);
+                  const nextEnd = clamp(Number((item.origEnd + dt).toFixed(2)), item.origStart + 0.25, 120);
                   item.l.end = nextEnd;
-                  ensureProjectDuration(nextEnd);
+                }
+                if (item.el) {
+                  const s = item.l.start || 0;
+                  const len = Math.max(0.25, (item.l.end ?? 5) - s);
+                  item.el.dataset.startPx = Math.round(s * PX_PER_SEC);
+                  item.el.style.width = Math.round(len * PX_PER_SEC) + 'px';
                 }
               });
+              fitProjectDuration();
+              updateTimeReadoutAndClips();
               syncHierarchyAndTransforms();
-              renderTimeline();
             };
             const onUp = () => {
               cap.removeEventListener('pointermove', onMove);
               cap.removeEventListener('pointerup', onUp);
+              cap.removeEventListener('pointercancel', onUp);
+              renderTimeline();
               saveProjects();
             };
             cap.addEventListener('pointermove', onMove);
             cap.addEventListener('pointerup', onUp);
+            cap.addEventListener('pointercancel', onUp);
           });
         });
 

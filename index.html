@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KEYFLOW 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -177,7 +178,22 @@
           <button class="pbg-chip" data-pbg="#000000" style="background:#000000" title="Black"></button>
           <button class="pbg-chip" data-pbg="#141619" style="background:#141619" title="Dark grey"></button>
           <button class="pbg-chip" data-pbg="#ffffff" style="background:#ffffff" title="White"></button>
-          <label class="pbg-pick"><input type="color" id="projBgInput" value="#000000"></label>
+          <button type="button" class="pbg-wheel-btn" id="projBgWheelBtn" title="Color wheel"></button>
+          <input type="hidden" id="projBgInput" value="#000000">
+        </div>
+      </div>
+      <div class="pbg-wheel-box" id="projBgWheelBox">
+        <div class="pbg-wheel" id="projBgWheel">
+          <div class="pbg-wheel-dim" id="projBgWheelDim"></div>
+          <div class="pbg-wheel-thumb" id="projBgWheelThumb"></div>
+        </div>
+        <div class="pbg-wheel-side">
+          <div class="pbg-wheel-preview">
+            <span class="pbg-wheel-swatch" id="projBgSwatch"></span>
+            <input class="pbg-wheel-hex" id="projBgHex" type="text" maxlength="7" value="#000000">
+          </div>
+          <label class="pbg-val-lbl">Brightness <span id="projBgValTxt">0%</span></label>
+          <input class="pbg-val-range" id="projBgVal" type="range" min="0" max="100" value="0">
         </div>
       </div>
 
@@ -287,6 +303,7 @@
         </div>
       </div>
       <div class="view-chip" id="viewChip">Camera View</div>
+      <button class="sc3d-exit-pill" id="sc3dExitPill"></button>
       <div class="vc-vp-hint" id="vcVpHint">Finger: tap = corner · drag = curve · tap line = add point</div>
     </main>
 
@@ -349,8 +366,15 @@
     <div class="sl-panel" id="solidPanel"></div>
     <div class="vc-panel" id="vectorPanel"></div>
     <div class="cm-panel" id="cameraPanel"></div>
+    <div class="lt-panel" id="lightPanel"></div>
+    <div class="sc3d-panel" id="scene3dPanel"></div>
+    <div class="pr-panel" id="paramsPanel"></div>
+    <div class="fx-panel" id="effectsPanel"></div>
+    <div class="bl-panel" id="blendingPanel"></div>
     <div class="prop-more-menu" id="propMoreMenu"></div>
 
+    <div class="d3-menu" id="d3Menu"></div>
+    <input type="file" id="d3ImportInput" accept=".glb,.gltf,.obj" style="display:none" />
     <div class="shape-bar" id="shapeBar"></div>
     <div class="bottom-dock-wrap">
       <button class="dock-back-chevron" id="dockBackBtn" title="Back to Add Tools">
@@ -359,6 +383,8 @@
       <nav class="bottom-dock" id="bottomDock"></nav>
     </div>
   </section>
+
+  <section id="studio3dScreen"></section>
 
   <div class="modal-backdrop" id="projectSettingsModal">
     <div class="modal-card">
@@ -475,5 +501,8 @@
   <script src="js/28-vector-panel.js"></script>
   <script src="js/29-shape-bar.js"></script>
   <script src="js/30-camera-panel.js"></script>
+  <script src="js/31-3d-studio.js"></script>
+  <script src="js/32-3d-light-scene.js"></script>
+  <script src="js/33-adj-params-fx-blend.js"></script>
 </body>
 </html>

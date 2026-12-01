@@ -37,12 +37,7 @@
           fontName: 'Default', fontKind: 'System', fontWeight: 400, fontSize: 48, depth: 6
         }), 'edit');
       } else if (kind === '3d') {
-        openSheetModal('Add 3D Object', [
-          { label: '3D Cube', sub: 'Shaded + edges', fn: () => spawn3D('cube', '3D Cube', '#a855f7') },
-          { label: '3D Sphere', sub: 'Smooth orb', fn: () => spawn3D('sphere', '3D Sphere', '#38bdf8') },
-          { label: '3D Torus', sub: '3D Ring', fn: () => spawn3D('torus', '3D Torus', '#22c55e') },
-          { label: '3D Pyramid', sub: '4-sided cone', fn: () => spawn3D('pyramid', '3D Pyramid', '#f472b6') }
-        ]);
+        if (typeof toggle3DMenu === 'function') toggle3DMenu();
       } else if (kind === 'null') {
         const count = app.project.layers.filter(l => l.type === 'null').length + 1;
         const id = 'null-' + app.project.nextLayerId++;
@@ -60,12 +55,16 @@
           pz: 0, start: 0, end: dur
         }), 'edit');
       } else if (kind === 'adjustment') {
-        const ex = app.project.layers.find(l => l.type === 'adjustment');
-        if (ex) { app.selectedId = ex.id; app.activeTool = 'edit'; renderEditor(); return; }
+        const count = app.project.layers.filter(l => l.type === 'adjustment').length + 1;
+        const start = Number(app.time.toFixed(2));
+        const end = Number((start + 5).toFixed(2));
+        ensureProjectDuration(end);
         const id = 'adj-' + app.project.nextLayerId++;
         addLayerToProject(defaultLayerProps({
-          id, type: 'adjustment', name: 'Light & Tint', color: '#86efac', brightness: 1.0, start: 0, end: dur
-        }), 'edit');
+          id, type: 'adjustment', name: `Adjustment Layer ${count}`, color: '#ffffff',
+          brightness: 1.0, contrast: 1.0, saturation: 1.0, blendStrength: 1.0,
+          clippingMask: false, effectsList: [], customParams: [], start, end
+        }), null);
       } else if (kind === 'shape') {
         if (typeof toggleShapeBar === 'function') toggleShapeBar();
       } else if (kind === 'vector') {

@@ -11,6 +11,8 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     canvasClip.appendChild(renderer.domElement);
 
     const cameraNullRig = new THREE.Group();
@@ -56,6 +58,7 @@
 
     function disposeGroup(group) {
       group.traverse(c => {
+        if (c.userData && c.userData.sharedAsset) return;
         if (c.geometry) c.geometry.dispose();
         if (c.material) {
           (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m && m.dispose && m.dispose());
@@ -224,6 +227,15 @@
         const mat = makeFxShaderMaterial(null, layer.color || '#1A1A2E');
         group.add(new THREE.Mesh(geo, mat));
 
+      } else if (layer.type === 'light3d' && typeof buildLight3DVisual === 'function') {
+        buildLight3DVisual(group, layer);
+
+      } else if (layer.type === 'scene3d' && typeof buildScene3DVisual === 'function') {
+        buildScene3DVisual(group, layer);
+
+      } else if (layer.type === '3d' && (layer.modelKind === 'text3d' || layer.modelKind === 'imported') && typeof buildStudio3DLayerVisual === 'function') {
+        buildStudio3DLayerVisual(group, layer);
+
       } else if (layer.type === '3d') {
         let geo;
         if (layer.primitive === 'sphere') geo = new THREE.SphereGeometry(1.0, 28, 20);
@@ -232,6 +244,7 @@
         else geo = new THREE.BoxGeometry(1.45, 1.45, 1.45);
         const mat = new THREE.MeshStandardMaterial({ color: layer.color || '#a855f7', roughness: 0.25, metalness: 0.35, transparent: true });
         const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true; mesh.receiveShadow = true;
         if (layer.primitive !== 'sphere') {
           mesh.add(new THREE.LineSegments(
             new THREE.EdgesGeometry(geo),
@@ -299,19 +312,25 @@
     }
 
     function syncShaderUniforms(group, layer) {
-      const effOpacity = typeof getExprVal === 'function'
+      const rawOpacity = typeof getExprVal === 'function'
         ? clamp(getExprVal(layer, 'opacity', 1), 0, 1)
         : (layer.opacity ?? 1);
+      const bStr = (layer.blendMode && layer.blendMode !== 'normal') ? clamp(layer.blendStrength ?? 1, 0, 1) : 1;
+      const effOpacity = rawOpacity * bStr;
+      const adjMods = typeof getStackedAdjMods === 'function'
+        ? getStackedAdjMods(layer)
+        : { brightness: 1, contrast: 1, saturation: 1, rgbSplit: 0, vignette: 0, pixelate: 0 };
       group.traverse(child => {
         if (!child.material) return;
-        const m = child.material;
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        mats.forEach(m => {
         applyBlendMode(m, layer.blendMode || 'normal');
         if (m.uniforms) {
           m.uniforms.uTime.value = app.time * (layer.speed || 1);
           m.uniforms.uOpacity.value = effOpacity;
-          m.uniforms.uBrightness.value = layer.brightness ?? 1;
-          m.uniforms.uContrast.value = layer.contrast ?? 1;
-          m.uniforms.uSaturation.value = layer.saturation ?? 1;
+          m.uniforms.uBrightness.value = (layer.brightness ?? 1) * adjMods.brightness;
+          m.uniforms.uContrast.value = (layer.contrast ?? 1) * adjMods.contrast;
+          m.uniforms.uSaturation.value = (layer.saturation ?? 1) * adjMods.saturation;
           m.uniforms.uMaskType.value = layer.maskType || 0;
           m.uniforms.uMaskFeather.value = layer.maskFeather ?? 0.04;
           m.uniforms.uMaskInvert.value = layer.maskInvert ? 1 : 0;
@@ -322,13 +341,14 @@
           m.uniforms.uWaveAmp.value = layer.warpWaveAmp || 0;
           m.uniforms.uWaveFreq.value = layer.warpWaveFreq ?? 4;
           m.uniforms.uBulge.value = layer.warpBulge || 0;
-          m.uniforms.uRgbSplit.value = layer.fxRgbSplit || 0;
-          m.uniforms.uVignette.value = layer.fxVignette || 0;
-          m.uniforms.uPixelate.value = layer.fxPixelate || 0;
+          m.uniforms.uRgbSplit.value = (layer.fxRgbSplit || 0) + adjMods.rgbSplit;
+          m.uniforms.uVignette.value = Math.min(1, (layer.fxVignette || 0) + adjMods.vignette);
+          m.uniforms.uPixelate.value = Math.min(1, (layer.fxPixelate || 0) + adjMods.pixelate);
           if (layer.type === 'solid') m.uniforms.uColor.value.set(layer.color || '#18221d');
         } else if (m.opacity !== undefined) {
           m.opacity = effOpacity;
         }
+        });
       });
     }
 
@@ -406,7 +426,7 @@
         const targetParent = (layer.parentId && objectMap.get(layer.parentId)) || scene;
         if (obj.parent !== targetParent) targetParent.add(obj);
 
-        obj.visible = (layer.visible !== false) && inRange;
+        obj.visible = typeof isClippedLayerVisible === "function" ? isClippedLayerVisible(layer, inRange) : ((layer.visible !== false) && inRange);
 
         const shakeAmt = layer.fxShake || 0;
         const sx = shakeAmt ? Math.sin(app.time * 47.0 + 1.1) * shakeAmt * 0.25 : 0;
@@ -454,6 +474,9 @@
           const vis = obj.getObjectByName('nullVisual');
           if (vis) vis.visible = app.showGrid || app.selectedId === layer.id;
         }
+        if (layer.type === 'light3d' && typeof syncLight3DObject === 'function') {
+          syncLight3DObject(obj, layer, inRange);
+        }
       });
 
       const o = app.freeOrbit;
@@ -464,5 +487,7 @@
       );
       orbitCamera.lookAt(0, 0, 0);
 
+      if (typeof syncScene3DEnvironments === "function") syncScene3DEnvironments();
+      if (typeof syncAdjustmentCanvasFilter === "function") syncAdjustmentCanvasFilter();
       updateBoundingBoxOverlay();
     }

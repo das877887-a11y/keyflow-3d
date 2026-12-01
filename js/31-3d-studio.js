@@ -1,0 +1,1335 @@
+/* ===== 31. 3D DOCK MENU, EXTRUDED 3D TEXT, GLB/OBJ IMPORT & 3D STUDIO ===== */
+const d3Menu = document.getElementById('d3Menu');
+const d3ImportInput = document.getElementById('d3ImportInput');
+const studio3dScreen = document.getElementById('studio3dScreen');
+const d3TexCache = new Map();
+
+const S3D_FONTS = [
+  { id: 'Default', family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' },
+  { id: 'Sans Serif', family: 'Arial, Helvetica, sans-serif' },
+  { id: 'Serif', family: 'Georgia, "Times New Roman", serif' },
+  { id: 'Monospace', family: '"Courier New", Courier, monospace' },
+  { id: 'Cursive', family: 'cursive, "Brush Script MT", serif' }
+];
+
+const S3D_LIGHT_PRESETS = {
+  studio: {
+    main: { x: -0.48, y: 0.42, behind: false, intensity: 1.0, color: '#ffffff' },
+    fill: { x: 0.04, y: -0.45, behind: false, intensity: 0.45, color: '#dbeafe' },
+    back: { x: 0.52, y: 0.36, behind: true, intensity: 0.65, color: '#ffffff' },
+    overall: 0.15
+  },
+  dramatic: {
+    main: { x: -0.68, y: 0.55, behind: false, intensity: 1.55, color: '#fff1d6' },
+    fill: { x: 0.5, y: -0.35, behind: false, intensity: 0.18, color: '#60a5fa' },
+    back: { x: 0.62, y: 0.48, behind: true, intensity: 1.15, color: '#22c55e' },
+    overall: 0.06
+  },
+  soft: {
+    main: { x: -0.25, y: 0.35, behind: false, intensity: 0.78, color: '#ffffff' },
+    fill: { x: 0.32, y: -0.22, behind: false, intensity: 0.62, color: '#f8fafc' },
+    back: { x: 0.0, y: 0.5, behind: true, intensity: 0.4, color: '#e2e8f0' },
+    overall: 0.38
+  }
+};
+
+function defaultMatCfg(color = '#e5e7eb') {
+  return { look: 'matte', color, shine: 0.62, glow: 0, img: '', roughness: null, metalness: null };
+}
+
+function defaultStudioLights() {
+  return {
+    preset: 'studio',
+    ...JSON.parse(JSON.stringify(S3D_LIGHT_PRESETS.studio)),
+    shadows: false,
+    ao: false,
+    envImg: ''
+  };
+}
+
+function defaultText3DLayer() {
+  const dur = (app.project && app.project.duration) || 5;
+  const count = app.project ? app.project.layers.filter(l => l.type === '3d' && l.modelKind === 'text3d').length + 1 : 1;
+  return defaultLayerProps({
+    id: 'obj-' + (app.project ? app.project.nextLayerId++ : Date.now()),
+    type: '3d',
+    modelKind: 'text3d',
+    name: count > 1 ? `3D Text ${count}` : '3D Text',
+    is3D: true,
+    start: 0,
+    end: dur,
+    text3d: 'Text',
+    font3d: 'Default',
+    fontFamily3d: S3D_FONTS[0].family,
+    bold3d: true,
+    italic3d: false,
+    align3d: 'center',
+    size3d: 135,
+    depth3d: 33.75,
+    bevel3d: 0,
+    bevelStyle3d: 'flat',
+    matFront: defaultMatCfg('#e5e7eb'),
+    matSide: defaultMatCfg('#9ca3af'),
+    matBack: defaultMatCfg('#d1d5db'),
+    studioLights: defaultStudioLights()
+  });
+}
+
+/* ---------- 1. PIXEL-BOUNDARY CONTOUR -> TRUE EXTRUDED 3D TEXT ---------- */
+// shortcut: canvas contour extrusion uses pixel-boundary stitching, upgrade to opentype.js for arbitrary vector glyph curves
+function buildExtrudedTextGeo(cfg) {
+  const txt = (cfg.text3d || 'Text').replace(/\r/g, '');
+  const lines = txt.split('\n');
+  const fs = 84;
+  const lh = Math.round(fs * 1.18);
+  const fontStr = `${cfg.italic3d ? 'italic ' : ''}${cfg.bold3d ? '700 ' : '400 '}${fs}px ${cfg.fontFamily3d || S3D_FONTS[0].family}`;
+
+  const mc = document.createElement('canvas');
+  const mctx = mc.getContext('2d');
+  mctx.font = fontStr;
+  const widths = lines.map(l => Math.ceil(mctx.measureText(l || ' ').width));
+  const maxW = Math.max(40, ...widths);
+  const pad = 16;
+  const cw = Math.min(640, maxW + pad * 2);
+  const ch = Math.min(360, lines.length * lh + pad * 2);
+  const scaleFit = Math.min(1, (cw - pad * 2) / Math.max(1, maxW));
+
+  mc.width = cw;
+  mc.height = ch;
+  mctx.clearRect(0, 0, cw, ch);
+  mctx.fillStyle = '#ffffff';
+  mctx.font = `${cfg.italic3d ? 'italic ' : ''}${cfg.bold3d ? '700 ' : '400 '}${Math.max(20, Math.round(fs * scaleFit))}px ${cfg.fontFamily3d || S3D_FONTS[0].family}`;
+  mctx.textBaseline = 'middle';
+  const align = cfg.align3d || 'center';
+  mctx.textAlign = align;
+  const drawX = align === 'left' ? pad : (align === 'right' ? cw - pad : cw / 2);
+  const stepY = lh * scaleFit;
+  const startY = ch / 2 - ((lines.length - 1) * stepY) / 2;
+  lines.forEach((line, i) => mctx.fillText(line, drawX, startY + i * stepY));
+
+  const data = mctx.getImageData(0, 0, cw, ch).data;
+  const solid = (x, y) => x >= 0 && y >= 0 && x < cw && y < ch && data[(y * cw + x) * 4 + 3] > 110;
+
+  const out = new Map();
+  const addE = (x1, y1, x2, y2) => {
+    const k = (y1 << 11) | x1;
+    let a = out.get(k);
+    if (!a) { a = []; out.set(k, a); }
+    a.push([x2, y2]);
+  };
+  for (let y = 0; y < ch; y++) {
+    for (let x = 0; x < cw; x++) {
+      if (!solid(x, y)) continue;
+      if (!solid(x, y - 1)) addE(x, y, x + 1, y);
+      if (!solid(x + 1, y)) addE(x + 1, y, x + 1, y + 1);
+      if (!solid(x, y + 1)) addE(x + 1, y + 1, x, y + 1);
+      if (!solid(x - 1, y)) addE(x, y + 1, x, y);
+    }
+  }
+
+  const loops = [];
+  for (const [startKey, list] of out) {
+    while (list.length) {
+      const sx = startKey & 2047, sy = startKey >> 11;
+      const first = list.pop();
+      const poly = [[sx, sy]];
+      let px = sx, py = sy, cx = first[0], cy = first[1], guard = 0;
+      while ((cx !== sx || cy !== sy) && guard++ < 60000) {
+        poly.push([cx, cy]);
+        const nexts = out.get((cy << 11) | cx);
+        if (!nexts || !nexts.length) break;
+        let pickIdx = 0;
+        if (nexts.length > 1) {
+          const dx = cx - px, dy = cy - py;
+          for (let i = 0; i < nexts.length; i++) {
+            const ndx = nexts[i][0] - cx, ndy = nexts[i][1] - cy;
+            if (dx * ndy - dy * ndx < 0) { pickIdx = i; break; }
+          }
+        }
+        const nxt = nexts.splice(pickIdx, 1)[0];
+        px = cx; py = cy; cx = nxt[0]; cy = nxt[1];
+      }
+      if (poly.length < 4) continue;
+      const pruned = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[(i - 1 + poly.length) % poly.length];
+        const b = poly[i];
+        const c = poly[(i + 1) % poly.length];
+        if ((b[0] - a[0]) * (c[1] - b[1]) !== (b[1] - a[1]) * (c[0] - b[0])) pruned.push(b);
+      }
+      if (pruned.length < 3) continue;
+      let pts = pruned;
+      for (let pass = 0; pass < 2; pass++) {
+        pts = pts.map((p, i) => {
+          const a = pts[(i - 1 + pts.length) % pts.length];
+          const c = pts[(i + 1) % pts.length];
+          return [a[0] * 0.22 + p[0] * 0.56 + c[0] * 0.22, a[1] * 0.22 + p[1] * 0.56 + c[1] * 0.22];
+        });
+      }
+      let area = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        area += (a[0] * (-b[1]) - b[0] * (-a[1])) * 0.5;
+      }
+      if (Math.abs(area) < 4) continue;
+      loops.push({ pts, area });
+    }
+  }
+
+  if (!loops.length) return new THREE.BoxGeometry(0.01, 0.01, 0.01);
+
+  const pip = (pt, poly) => {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if (((yi > pt[1]) !== (yj > pt[1])) && (pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi + 1e-9) + xi)) inside = !inside;
+    }
+    return inside;
+  };
+
+  const outers = loops.filter(l => l.area > 0).map(l => ({ ...l, holes: [] }));
+  const holes = loops.filter(l => l.area < 0);
+  holes.forEach(h => {
+    let host = null;
+    outers.forEach(o => {
+      if (pip(h.pts[0], o.pts) && (!host || o.area < host.area)) host = o;
+    });
+    if (host) host.holes.push(h);
+  });
+
+  const unit = (cfg.size3d || 135) / 135 * 0.0165;
+  const toVec = p => new THREE.Vector2(p[0] * unit, -p[1] * unit);
+  const shapes = outers.map(o => {
+    const sh = new THREE.Shape(o.pts.map(toVec));
+    o.holes.forEach(h => sh.holes.push(new THREE.Path(h.pts.map(toVec))));
+    return sh;
+  });
+
+  const depth = Math.max(0.01, ((cfg.depth3d ?? 33.75) / 100) * 0.95);
+  const bev = Math.max(0, (cfg.bevel3d || 0) * 0.0045);
+  const raw = new THREE.ExtrudeGeometry(shapes, {
+    depth,
+    bevelEnabled: bev > 0.0005,
+    bevelThickness: bev,
+    bevelSize: bev * 0.85,
+    bevelSegments: cfg.bevelStyle3d === 'round' ? 4 : 1,
+    curveSegments: 4
+  });
+  raw.center();
+  raw.computeVertexNormals();
+  raw.computeBoundingBox();
+
+  const pos = raw.attributes.position;
+  const nrm = raw.attributes.normal;
+  const bb = raw.boundingBox;
+  const spanX = Math.max(0.001, bb.max.x - bb.min.x);
+  const spanY = Math.max(0.001, bb.max.y - bb.min.y);
+  const buckets = [[], [], []]; // 0: Front, 1: Side, 2: Back
+
+  for (let i = 0; i < pos.count; i += 3) {
+    const nz = (nrm.getZ(i) + nrm.getZ(i + 1) + nrm.getZ(i + 2)) / 3;
+    const b = nz > 0.65 ? 0 : (nz < -0.65 ? 2 : 1);
+    for (let k = 0; k < 3; k++) {
+      const idx = i + k;
+      const vx = pos.getX(idx), vy = pos.getY(idx), vz = pos.getZ(idx);
+      const u = b === 1 ? ((vz - bb.min.z) / Math.max(0.001, bb.max.z - bb.min.z)) : ((vx - bb.min.x) / spanX);
+      const v = (vy - bb.min.y) / spanY;
+      buckets[b].push(vx, vy, vz, nrm.getX(idx), nrm.getY(idx), nrm.getZ(idx), u, v);
+    }
+  }
+  raw.dispose();
+
+  const totalVerts = (buckets[0].length + buckets[1].length + buckets[2].length) / 8;
+  const pArr = new Float32Array(totalVerts * 3);
+  const nArr = new Float32Array(totalVerts * 3);
+  const uArr = new Float32Array(totalVerts * 2);
+  const geo = new THREE.BufferGeometry();
+  let off = 0;
+  buckets.forEach((arr, matIdx) => {
+    const cnt = arr.length / 8;
+    if (!cnt) return;
+    geo.addGroup(off, cnt, matIdx);
+    for (let j = 0; j < cnt; j++) {
+      const s = j * 8, vIdx = off + j;
+      pArr[vIdx * 3] = arr[s]; pArr[vIdx * 3 + 1] = arr[s + 1]; pArr[vIdx * 3 + 2] = arr[s + 2];
+      nArr[vIdx * 3] = arr[s + 3]; nArr[vIdx * 3 + 1] = arr[s + 4]; nArr[vIdx * 3 + 2] = arr[s + 5];
+      uArr[vIdx * 2] = arr[s + 6]; uArr[vIdx * 2 + 1] = arr[s + 7];
+    }
+    off += cnt;
+  });
+  geo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nArr, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uArr, 2));
+  return geo;
+}
+
+function getCachedImgTex(dataUrl) {
+  if (!dataUrl) return null;
+  if (d3TexCache.has(dataUrl)) return d3TexCache.get(dataUrl);
+  const tex = new THREE.Texture();
+  const img = new Image();
+  img.onload = () => { tex.image = img; configureNpotTexture(tex); };
+  img.src = dataUrl;
+  d3TexCache.set(dataUrl, tex);
+  return tex;
+}
+
+function makeStudioMaterial(cfg, wireframe = false, envMap = null) {
+  const c = cfg || defaultMatCfg();
+  const shine = clamp(c.shine ?? 0.62, 0, 1);
+  const glow = clamp(c.glow ?? 0, 0, 1);
+  const map = getCachedImgTex(c.img);
+  const color = new THREE.Color(c.color || '#e5e7eb');
+
+  if (c.look === 'flat') {
+    return new THREE.MeshBasicMaterial({ color, map, wireframe, transparent: true });
+  }
+  if (c.look === 'toon') {
+    return new THREE.MeshToonMaterial({
+      color, map, wireframe, transparent: true,
+      emissive: color, emissiveIntensity: glow * 1.1
+    });
+  }
+  const isMetal = c.look === 'metal';
+  const metalness = c.metalness !== null && c.metalness !== undefined ? c.metalness : (isMetal ? 0.88 : 0.08);
+  const roughness = c.roughness !== null && c.roughness !== undefined ? c.roughness : (isMetal ? (0.06 + (1 - shine) * 0.52) : (0.32 + (1 - shine) * 0.65));
+  return new THREE.MeshStandardMaterial({
+    color, map, wireframe, transparent: true,
+    metalness, roughness, envMap: envMap || null,
+    emissive: color, emissiveIntensity: glow * 1.4
+  });
+}
+
+function buildStudio3DLayerVisual(group, layer, wireframe = false, envMap = null) {
+  if (layer.modelKind === 'text3d') {
+    const geo = buildExtrudedTextGeo(layer);
+    const mats = [
+      makeStudioMaterial(layer.matFront, wireframe, envMap),
+      makeStudioMaterial(layer.matSide, wireframe, envMap),
+      makeStudioMaterial(layer.matBack, wireframe, envMap)
+    ];
+    const mesh = new THREE.Mesh(geo, mats);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return;
+  }
+  if (layer.modelKind === 'imported') {
+    const entry = runtimeMedia.get(layer.id);
+    if (!entry || !entry.model) {
+      const ph = new THREE.Mesh(
+        new THREE.BoxGeometry(1.2, 1.2, 1.2),
+        new THREE.MeshStandardMaterial({ color: '#6b7280', wireframe: true })
+      );
+      group.add(ph);
+      return;
+    }
+    const clone = entry.model.clone(true);
+    const override = Boolean(layer.overrideImportMat);
+    const customMat = override ? makeStudioMaterial(layer.matFront, wireframe, envMap) : null;
+    clone.traverse(ch => {
+      if (ch.isMesh) {
+        ch.userData.sharedAsset = true;
+        ch.castShadow = true;
+        ch.receiveShadow = true;
+        if (customMat) {
+          ch.material = customMat;
+        } else if (ch.material) {
+          ch.material = Array.isArray(ch.material) ? ch.material.map(m => m.clone()) : ch.material.clone();
+          (Array.isArray(ch.material) ? ch.material : [ch.material]).forEach(m => {
+            m.wireframe = wireframe;
+            if (envMap && 'envMap' in m) m.envMap = envMap;
+          });
+        }
+      }
+    });
+    if (layer.bonePoses) {
+      clone.traverse(ch => {
+        if (ch.isBone && layer.bonePoses[ch.name]) {
+          const p = layer.bonePoses[ch.name];
+          ch.rotation.set((p.rx || 0) * DEG, (p.ry || 0) * DEG, (p.rz || 0) * DEG);
+        }
+      });
+    }
+    group.add(clone);
+  }
+}
+
+/* ---------- 2. SIMPLE INLINE .OBJ PARSER + GLB/GLTF LOADER ---------- */
+function parseSimpleObj(text) {
+  const verts = [], pos = [];
+  text.split('\n').forEach(line => {
+    const p = line.trim().split(/\s+/);
+    if (p[0] === 'v' && p.length >= 4) verts.push([parseFloat(p[1]), parseFloat(p[2]), parseFloat(p[3])]);
+    else if (p[0] === 'f' && p.length >= 4) {
+      const idx = p.slice(1).map(tok => {
+        const n = parseInt(tok.split('/')[0], 10);
+        return n < 0 ? verts.length + n : n - 1;
+      });
+      for (let i = 1; i < idx.length - 1; i++) {
+        [idx[0], idx[i], idx[i + 1]].forEach(k => {
+          const v = verts[k];
+          if (v) pos.push(v[0], v[1], v[2]);
+        });
+      }
+    }
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.computeVertexNormals();
+  const root = new THREE.Group();
+  root.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#d1d5db', roughness: 0.45, metalness: 0.15 })));
+  return { scene: root, animations: [] };
+}
+
+function normalizeImportedModel(root) {
+  const box = new THREE.Box3().setFromObject(root);
+  const sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+  box.getSize(sz); box.getCenter(ctr);
+  const maxD = Math.max(sz.x, sz.y, sz.z, 0.001);
+  const sc = 2.4 / maxD;
+  root.scale.multiplyScalar(sc);
+  root.position.sub(ctr.multiplyScalar(sc));
+  const wrap = new THREE.Group();
+  wrap.add(root);
+  return wrap;
+}
+
+async function handleImport3DModelFile(file) {
+  if (!file || !app.project) return;
+  const name = file.name.replace(/\.[^.]+$/, '') || '3D Model';
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  showToast('Loading 3D model...');
+  try {
+    let loaded;
+    if (ext === 'obj') {
+      loaded = parseSimpleObj(await file.text());
+    } else {
+      if (typeof THREE.GLTFLoader !== 'function') throw new Error('GLTFLoader offline — check internet');
+      const buf = await file.arrayBuffer();
+      loaded = await new Promise((res, rej) => new THREE.GLTFLoader().parse(buf, '', res, rej));
+    }
+    const model = normalizeImportedModel(loaded.scene);
+    const bones = [];
+    let meshCount = 0;
+    model.traverse(c => {
+      if (c.isBone) bones.push(c.name || ('Bone ' + (bones.length + 1)));
+      if (c.isMesh) meshCount++;
+    });
+    const dur = app.project.duration || 5;
+    const id = 'obj-' + app.project.nextLayerId++;
+    runtimeMedia.set(id, { model, animations: loaded.animations || [], bones, meshCount, fileName: file.name });
+    const draft = defaultLayerProps({
+      id, type: '3d', modelKind: 'imported', name: name.slice(0, 18), is3D: true,
+      start: 0, end: dur,
+      matFront: defaultMatCfg('#e5e7eb'),
+      matSide: defaultMatCfg('#9ca3af'),
+      matBack: defaultMatCfg('#d1d5db'),
+      overrideImportMat: false,
+      bonePoses: {},
+      activeClip: (loaded.animations && loaded.animations.length) ? 0 : -1,
+      studioLights: defaultStudioLights()
+    });
+    openStudio3D(draft, true);
+  } catch (err) {
+    console.error(err);
+    showToast('Model load failed: ' + (err?.message || 'unsupported format'));
+  }
+}
+
+if (d3ImportInput) {
+  d3ImportInput.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleImport3DModelFile(f);
+    d3ImportInput.value = '';
+  });
+}
+
+/* ---------- 3. BOTTOM DOCK 3D POPOVER MENU ---------- */
+function close3DMenu() {
+  if (d3Menu) d3Menu.classList.remove('open');
+}
+
+function toggle3DMenu() {
+  if (!d3Menu || !app.project) return;
+  if (d3Menu.classList.contains('open')) { close3DMenu(); return; }
+  if (typeof closeShapeBar === 'function') closeShapeBar();
+
+  d3Menu.innerHTML = `
+    <button class="d3m-item" data-d3="import">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 21v-9m8-4.5L12 12 4 7.5"/></svg>
+      <span>Import model</span>
+    </button>
+    <button class="d3m-item" data-d3="text3d">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><path d="M8 8h8M12 8v9"/></svg>
+      <span>3D Text</span>
+    </button>
+    <button class="d3m-item" data-d3="light">
+      <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+      <span>Light</span>
+    </button>
+    <button class="d3m-item" data-d3="scene">
+      <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12 3 21 8 12 13 3 8"/><polyline points="3 12 12 17 21 12"/><polyline points="3 16 12 21 21 16"/></svg>
+      <span>3D Scene</span>
+    </button>
+  `;
+  d3Menu.querySelectorAll('[data-d3]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      const act = btn.dataset.d3;
+      close3DMenu();
+      if (act === 'import') {
+        d3ImportInput.click();
+      } else if (act === 'text3d') {
+        openStudio3D(defaultText3DLayer(), true);
+      } else if (act === 'light') {
+        const count = app.project.layers.filter(l => l.type === 'light3d').length + 1;
+        addLayerToProject(defaultLayerProps({
+          id: 'lgt-' + app.project.nextLayerId++,
+          type: 'light3d',
+          name: `Light ${count}`,
+          is3D: true,
+          lightKind: 'parallel',
+          color: '#ffffff',
+          intensity: 100,
+          castShadows: true,
+          shadowDarkness: 100,
+          shadowSoftness: 100,
+          px: 2.0, py: 2.4, pz: 3.2,
+          start: 0, end: app.project.duration || 5
+        }), 'edit');
+        showToast('Lights only affect 3D models, 3D text and 3D shapes.');
+      } else if (act === 'scene') {
+        const count = app.project.layers.filter(l => l.type === 'scene3d').length + 1;
+        addLayerToProject(defaultLayerProps({
+          id: 'scn-' + app.project.nextLayerId++,
+          type: 'scene3d',
+          name: `Scene ${count}`,
+          is3D: true,
+          envSharedShadows: true,
+          envFloor: false,
+          envFog: false,
+          fogDensity: 0.06,
+          envBloom: false,
+          bloomStrength: 0.45,
+          envFlare: false,
+          flareIntensity: 0.7,
+          motionTargetId: null,
+          motionPreset: 'none',
+          motionSpeed: 1,
+          start: 0, end: app.project.duration || 5
+        }), 'scene');
+        showToast('3D Scene created');
+      }
+    };
+  });
+  d3Menu.classList.add('open');
+}
+
+document.addEventListener('click', e => {
+  if (d3Menu && d3Menu.classList.contains('open') && !d3Menu.contains(e.target) && !e.target.closest('.bottom-dock')) {
+    close3DMenu();
+  }
+});
+
+/* ---------- 4. FULL-SCREEN 3D STUDIO OVERLAY ---------- */
+const s3d = {
+  open: false,
+  isNew: false,
+  targetLayer: null,
+  draft: null,
+  topMode: 'model', // 'model' | 'rig' | 'anim'
+  subTab: 'text',   // 'text' | 'material' | 'lights' | 'view'
+  matScope: 'whole', // 'whole' | 'front' | 'side' | 'back'
+  lightSel: 'main',  // 'main' | 'fill' | 'back'
+  matAdv: false,
+  lightAdv: false,
+  panelHidden: false,
+  ortho: false,
+  grid: true,
+  xray: false,
+  playing: false,
+  orbit: { rot: -29, tilt: -6, zoom: 1.0, lens: 1.0 },
+  undo: [],
+  redo: [],
+  renderer: null,
+  scene: null,
+  perspCam: null,
+  orthoCam: null,
+  modelGroup: null,
+  gridObj: null,
+  aoPlane: null,
+  lights: null,
+  envTex: null,
+  mixer: null,
+  raf: 0,
+  lastT: 0
+};
+
+function s3dPushUndo() {
+  if (!s3d.draft) return;
+  const snap = JSON.stringify(s3d.draft);
+  if (s3d.undo[s3d.undo.length - 1] === snap) return;
+  s3d.undo.push(snap);
+  if (s3d.undo.length > 25) s3d.undo.shift();
+  s3d.redo = [];
+  s3dSyncUndoBtns();
+}
+
+function s3dSyncUndoBtns() {
+  const u = studio3dScreen.querySelector('#s3dUndo');
+  const r = studio3dScreen.querySelector('#s3dRedo');
+  if (u) u.disabled = !s3d.undo.length;
+  if (r) r.disabled = !s3d.redo.length;
+}
+
+function s3dInitThree(host) {
+  if (s3d.renderer) {
+    host.appendChild(s3d.renderer.domElement);
+    return;
+  }
+  s3d.scene = new THREE.Scene();
+  s3d.scene.background = new THREE.Color('#090a0c');
+  s3d.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  s3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  s3d.renderer.shadowMap.enabled = true;
+  s3d.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  host.appendChild(s3d.renderer.domElement);
+
+  s3d.perspCam = new THREE.PerspectiveCamera(42, 1.6, 0.05, 120);
+  s3d.orthoCam = new THREE.OrthographicCamera(-3, 3, 2, -2, 0.05, 120);
+
+  s3d.gridObj = new THREE.GridHelper(16, 20, 0x2a313b, 0x191d23);
+  s3d.gridObj.position.y = -1.2;
+  s3d.scene.add(s3d.gridObj);
+
+  // shortcut: ambient occlusion uses soft shadow-receiving ground plane + hemi fill, upgrade to SSAOPass if post-processing is added
+  s3d.aoPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 16),
+    new THREE.ShadowMaterial({ opacity: 0.38 })
+  );
+  s3d.aoPlane.rotation.x = -Math.PI / 2;
+  s3d.aoPlane.position.y = -1.19;
+  s3d.aoPlane.receiveShadow = true;
+  s3d.scene.add(s3d.aoPlane);
+
+  const mainL = new THREE.DirectionalLight('#ffffff', 1.0);
+  mainL.castShadow = true;
+  mainL.shadow.mapSize.set(512, 512);
+  const fillL = new THREE.DirectionalLight('#dbeafe', 0.45);
+  const backL = new THREE.DirectionalLight('#ffffff', 0.65);
+  const ambL = new THREE.AmbientLight('#ffffff', 0.15);
+  const hemiL = new THREE.HemisphereLight('#ffffff', '#111827', 0);
+  s3d.scene.add(mainL, fillL, backL, ambL, hemiL);
+  s3d.lights = { main: mainL, fill: fillL, back: backL, amb: ambL, hemi: hemiL };
+
+  s3d.modelGroup = new THREE.Group();
+  s3d.modelGroup.rotation.order = 'YXZ';
+  s3d.scene.add(s3d.modelGroup);
+}
+
+function s3dSyncLights() {
+  if (!s3d.lights || !s3d.draft) return;
+  const L = s3d.draft.studioLights || defaultStudioLights();
+  ['main', 'fill', 'back'].forEach(k => {
+    const cfg = L[k];
+    const light = s3d.lights[k];
+    const zSign = cfg.behind ? -1 : 1;
+    const z = zSign * Math.sqrt(Math.max(0.1, 1 - cfg.x * cfg.x - cfg.y * cfg.y));
+    light.position.set(cfg.x * 7, cfg.y * 7, z * 7);
+    light.intensity = cfg.intensity ?? 1;
+    light.color.set(cfg.color || '#ffffff');
+  });
+  s3d.lights.main.castShadow = Boolean(L.shadows);
+  s3d.aoPlane.visible = Boolean(L.shadows || L.ao);
+  s3d.lights.amb.intensity = L.overall ?? 0.15;
+  s3d.lights.hemi.intensity = L.ao ? 0.35 : 0;
+  s3d.gridObj.visible = s3d.grid;
+}
+
+function s3dRebuildMesh() {
+  if (!s3d.modelGroup || !s3d.draft) return;
+  disposeGroup(s3d.modelGroup);
+  while (s3d.modelGroup.children.length) s3d.modelGroup.remove(s3d.modelGroup.children[0]);
+  buildStudio3DLayerVisual(s3d.modelGroup, s3d.draft, s3d.xray, s3d.envTex);
+  s3d.mixer = null;
+  if (s3d.draft.modelKind === 'imported') {
+    const entry = runtimeMedia.get(s3d.draft.id);
+    if (entry && entry.animations && entry.animations.length && s3d.draft.activeClip >= 0) {
+      s3d.mixer = new THREE.AnimationMixer(s3d.modelGroup.children[0]);
+      s3d.mixer.clipAction(entry.animations[s3d.draft.activeClip]).play();
+    }
+  }
+  s3dSyncTransformAndCam();
+}
+
+function s3dSyncTransformAndCam() {
+  if (!s3d.modelGroup || !s3d.draft) return;
+  const u = typeof mvPxScale === 'function' ? mvPxScale() : 140;
+  s3d.modelGroup.position.set(s3d.draft.px || 0, s3d.draft.py || 0, s3d.draft.pz || 0);
+
+  const yaw = s3d.orbit.rot * DEG;
+  const pitch = clamp(s3d.orbit.tilt, -89, 89) * DEG;
+  const dist = 5.4 / clamp(s3d.orbit.zoom, 0.25, 3.5);
+  const cx = Math.sin(yaw) * Math.cos(pitch) * dist;
+  const cy = Math.sin(pitch) * dist;
+  const cz = Math.cos(yaw) * Math.cos(pitch) * dist;
+
+  s3d.perspCam.fov = clamp(42 / clamp(s3d.orbit.lens, 0.4, 2.5), 14, 95);
+  s3d.perspCam.position.set(cx, cy, cz);
+  s3d.perspCam.lookAt(0, 0, 0);
+  s3d.perspCam.updateProjectionMatrix();
+
+  const aspect = s3d.perspCam.aspect || 1.6;
+  const h = 2.4 / clamp(s3d.orbit.zoom, 0.25, 3.5);
+  s3d.orthoCam.left = -h * aspect;
+  s3d.orthoCam.right = h * aspect;
+  s3d.orthoCam.top = h;
+  s3d.orthoCam.bottom = -h;
+  s3d.orthoCam.position.set(cx, cy, cz);
+  s3d.orthoCam.lookAt(0, 0, 0);
+  s3d.orthoCam.updateProjectionMatrix();
+  s3dDrawAxisGizmo();
+}
+
+function s3dDrawAxisGizmo() {
+  const c = studio3dScreen.querySelector('#s3dGizmo');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  const cam = s3d.ortho ? s3d.orthoCam : s3d.perspCam;
+  const invQ = cam.quaternion.clone().invert();
+  const axes = [
+    { v: new THREE.Vector3(1, 0, 0), col: '#ef4444', lbl: 'X' },
+    { v: new THREE.Vector3(0, 1, 0), col: '#22c55e', lbl: 'Y' },
+    { v: new THREE.Vector3(0, 0, 1), col: '#3b82f6', lbl: 'Z' }
+  ].map(a => { a.v.applyQuaternion(invQ); return a; }).sort((a, b) => a.v.z - b.v.z);
+
+  const cx = 32, cy = 32, r = 20;
+  axes.forEach(a => {
+    const ex = cx + a.v.x * r, ey = cy - a.v.y * r;
+    ctx.strokeStyle = a.col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = a.col;
+    ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#050506'; ctx.font = 'bold 9px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(a.lbl, ex, ey + 0.5);
+  });
+}
+
+function s3dResize() {
+  if (!s3d.open || !s3d.renderer) return;
+  const vp = studio3dScreen.querySelector('#s3dViewport');
+  if (!vp) return;
+  const w = Math.max(100, vp.clientWidth), h = Math.max(100, vp.clientHeight);
+  s3d.renderer.setSize(w, h, false);
+  s3d.perspCam.aspect = w / h;
+  s3dSyncTransformAndCam();
+}
+
+function s3dTick(now) {
+  if (!s3d.open) { s3d.raf = 0; return; }
+  s3d.raf = requestAnimationFrame(s3dTick);
+  const dt = Math.min(0.05, (now - (s3d.lastT || now)) / 1000);
+  s3d.lastT = now;
+  if (s3d.playing && app.project) {
+    const dur = app.project.duration || 5;
+    app.time = (app.time + dt) % dur;
+    if (s3d.mixer) s3d.mixer.update(dt);
+    const sc = studio3dScreen.querySelector('#s3dScrub');
+    const tc = studio3dScreen.querySelector('#s3dTimeTxt');
+    if (sc) sc.value = app.time;
+    if (tc) tc.textContent = formatTimecode(app.time, app.project.fps || 30);
+  }
+  s3d.renderer.render(s3d.scene, s3d.ortho ? s3d.orthoCam : s3d.perspCam);
+}
+
+function closeStudio3D() {
+  s3d.open = false;
+  s3d.playing = false;
+  if (s3d.raf) { cancelAnimationFrame(s3d.raf); s3d.raf = 0; }
+  studio3dScreen.classList.remove('open');
+}
+
+function openStudio3D(layer, isNew) {
+  s3d.isNew = Boolean(isNew);
+  s3d.targetLayer = layer;
+  s3d.draft = JSON.parse(JSON.stringify(layer));
+  if (!s3d.draft.matFront) s3d.draft.matFront = defaultMatCfg('#e5e7eb');
+  if (!s3d.draft.matSide) s3d.draft.matSide = defaultMatCfg('#9ca3af');
+  if (!s3d.draft.matBack) s3d.draft.matBack = defaultMatCfg('#d1d5db');
+  if (!s3d.draft.studioLights) s3d.draft.studioLights = defaultStudioLights();
+  s3d.topMode = 'model';
+  s3d.subTab = s3d.draft.modelKind === 'text3d' ? 'text' : 'material';
+  s3d.matScope = 'whole';
+  s3d.panelHidden = false;
+  s3d.undo = [];
+  s3d.redo = [];
+  s3d.open = true;
+
+  renderStudio3DShell();
+  studio3dScreen.classList.add('open');
+  s3dInitThree(studio3dScreen.querySelector('#s3dCanvasHost'));
+  s3dSyncLights();
+  s3dRebuildMesh();
+  requestAnimationFrame(() => { s3dResize(); s3d.lastT = performance.now(); s3dTick(s3d.lastT); });
+}
+
+function renderStudio3DShell() {
+  const dur = (app.project && app.project.duration) || 5;
+  const tc = formatTimecode(app.time, (app.project && app.project.fps) || 30);
+  const isText = s3d.draft.modelKind === 'text3d';
+
+  studio3dScreen.innerHTML = `
+    <header class="s3d-top">
+      <button class="s3d-cancel" id="s3dCancel">✕ Cancel</button>
+      <div class="s3d-modes">
+        <button class="s3d-mode ${s3d.topMode === 'model' ? 'active' : ''}" data-s3d-mode="model">Model</button>
+        <button class="s3d-mode ${s3d.topMode === 'rig' ? 'active' : ''}" data-s3d-mode="rig">Rig</button>
+        <button class="s3d-mode ${s3d.topMode === 'anim' ? 'active' : ''}" data-s3d-mode="anim">Animation</button>
+      </div>
+      <button class="s3d-done" id="s3dDone">✓ Done</button>
+    </header>
+
+    <div class="s3d-vp" id="s3dViewport">
+      <div class="s3d-canvas-host" id="s3dCanvasHost"></div>
+      <div class="s3d-badge">Editing at ${tc} · ${s3d.playing ? 'playing' : 'playhead paused'}</div>
+      <div class="s3d-vp-right">
+        <canvas id="s3dGizmo" width="64" height="64"></canvas>
+        <button class="s3d-pill" id="s3dProjBtn">${s3d.ortho ? 'Orthographic' : 'Perspective'} ▾</button>
+        <button class="s3d-pill" id="s3dResetCam">↻ Reset view</button>
+        <button class="s3d-pill ${s3d.grid ? 'on' : ''}" id="s3dGridBtn">Grid</button>
+        <button class="s3d-pill ${s3d.xray ? 'on' : ''}" id="s3dXrayBtn">X-ray</button>
+        <button class="s3d-pill" id="s3dHideBtn">${s3d.panelHidden ? '⌃ Show panel' : '⌄ Hide panel'}</button>
+      </div>
+      <div class="s3d-vp-left">
+        <button class="s3d-cir" id="s3dUndo" title="Undo">↶</button>
+        <button class="s3d-cir" id="s3dRedo" title="Redo">↷</button>
+      </div>
+    </div>
+
+    <div class="s3d-scrub">
+      <button class="s3d-play" id="s3dPlay">${s3d.playing ? '❚❚' : '▶'}</button>
+      <input type="range" id="s3dScrub" min="0" max="${dur}" step="0.02" value="${app.time}">
+      <span id="s3dTimeTxt">${tc}</span>
+    </div>
+
+    <div class="s3d-sheet ${s3d.panelHidden ? 'hidden' : ''}" id="s3dSheet">
+      <div class="s3d-body" id="s3dBody"></div>
+      ${s3d.topMode === 'model' ? `
+        <nav class="s3d-subtabs">
+          ${isText ? `<button class="s3d-sub ${s3d.subTab === 'text' ? 'active' : ''}" data-s3d-sub="text"><span>Tt</span><small>Text</small></button>` : ''}
+          <button class="s3d-sub ${s3d.subTab === 'material' ? 'active' : ''}" data-s3d-sub="material"><span>◐</span><small>Material</small></button>
+          <button class="s3d-sub ${s3d.subTab === 'lights' ? 'active' : ''}" data-s3d-sub="lights"><span>☀</span><small>Lights</small></button>
+          <button class="s3d-sub ${s3d.subTab === 'view' ? 'active' : ''}" data-s3d-sub="view"><span>◉</span><small>View</small></button>
+        </nav>
+      ` : ''}
+    </div>
+  `;
+
+  if (s3d.renderer) studio3dScreen.querySelector('#s3dCanvasHost').appendChild(s3d.renderer.domElement);
+
+  studio3dScreen.querySelector('#s3dCancel').onclick = () => {
+    window._pendingSceneParentId = null;
+    if (s3d.isNew && s3d.draft.modelKind === 'imported') runtimeMedia.delete(s3d.draft.id);
+    closeStudio3D();
+    app.activeTool = null;
+    renderEditor();
+  };
+
+  studio3dScreen.querySelector('#s3dDone').onclick = () => {
+    pushHistory();
+    if (s3d.draft.modelKind === 'text3d') {
+      s3d.draft.name = (s3d.draft.text3d.replace(/\n/g, ' ').trim() || '3D Text').slice(0, 18);
+    }
+    if (s3d.isNew) {
+      if (window._pendingSceneParentId) { s3d.draft.parentId = window._pendingSceneParentId; window._pendingSceneParentId = null; }
+      app.project.layers.push(s3d.draft);
+      buildLayerVisual(s3d.draft);
+      app.selectedId = s3d.draft.id;
+    } else {
+      Object.assign(s3d.targetLayer, s3d.draft);
+      buildLayerVisual(s3d.targetLayer);
+    }
+    app.activeTool = null;
+    closeStudio3D();
+    syncHierarchyAndTransforms();
+    saveProjects();
+    renderEditor();
+    showToast(s3d.isNew ? `Added ${s3d.draft.name}` : '3D model updated');
+  };
+
+  studio3dScreen.querySelectorAll('[data-s3d-mode]').forEach(b => b.onclick = () => {
+    s3d.topMode = b.dataset.s3dMode;
+    renderStudio3DShell();
+    requestAnimationFrame(s3dResize);
+  });
+
+  studio3dScreen.querySelectorAll('[data-s3d-sub]').forEach(b => b.onclick = () => {
+    s3d.subTab = b.dataset.s3dSub;
+    renderStudio3DShell();
+    requestAnimationFrame(s3dResize);
+  });
+
+  studio3dScreen.querySelector('#s3dProjBtn').onclick = () => {
+    s3d.ortho = !s3d.ortho;
+    s3dSyncTransformAndCam();
+    studio3dScreen.querySelector('#s3dProjBtn').textContent = (s3d.ortho ? 'Orthographic' : 'Perspective') + ' ▾';
+  };
+  studio3dScreen.querySelector('#s3dResetCam').onclick = () => {
+    s3d.orbit = { rot: -29, tilt: -6, zoom: 1.0, lens: 1.0 };
+    s3dSyncTransformAndCam();
+    if (s3d.topMode === 'model' && s3d.subTab === 'view') renderStudio3DBody();
+  };
+  studio3dScreen.querySelector('#s3dGridBtn').onclick = e => {
+    s3d.grid = !s3d.grid;
+    e.currentTarget.classList.toggle('on', s3d.grid);
+    s3dSyncLights();
+  };
+  studio3dScreen.querySelector('#s3dXrayBtn').onclick = e => {
+    s3d.xray = !s3d.xray;
+    e.currentTarget.classList.toggle('on', s3d.xray);
+    s3dRebuildMesh();
+  };
+  studio3dScreen.querySelector('#s3dHideBtn').onclick = () => {
+    s3d.panelHidden = !s3d.panelHidden;
+    studio3dScreen.querySelector('#s3dSheet').classList.toggle('hidden', s3d.panelHidden);
+    studio3dScreen.querySelector('#s3dHideBtn').textContent = s3d.panelHidden ? '⌃ Show panel' : '⌄ Hide panel';
+    requestAnimationFrame(s3dResize);
+  };
+
+  studio3dScreen.querySelector('#s3dUndo').onclick = () => {
+    if (!s3d.undo.length) return;
+    s3d.redo.push(JSON.stringify(s3d.draft));
+    s3d.draft = JSON.parse(s3d.undo.pop());
+    s3dSyncLights(); s3dRebuildMesh(); renderStudio3DBody(); s3dSyncUndoBtns();
+  };
+  studio3dScreen.querySelector('#s3dRedo').onclick = () => {
+    if (!s3d.redo.length) return;
+    s3d.undo.push(JSON.stringify(s3d.draft));
+    s3d.draft = JSON.parse(s3d.redo.pop());
+    s3dSyncLights(); s3dRebuildMesh(); renderStudio3DBody(); s3dSyncUndoBtns();
+  };
+
+  studio3dScreen.querySelector('#s3dPlay').onclick = e => {
+    s3d.playing = !s3d.playing;
+    e.currentTarget.textContent = s3d.playing ? '❚❚' : '▶';
+  };
+  studio3dScreen.querySelector('#s3dScrub').addEventListener('input', e => {
+    app.time = parseFloat(e.target.value);
+    if (s3d.mixer) s3d.mixer.setTime(app.time);
+    studio3dScreen.querySelector('#s3dTimeTxt').textContent = formatTimecode(app.time, (app.project && app.project.fps) || 30);
+  });
+
+  // Viewport touch orbit
+  const host = studio3dScreen.querySelector('#s3dCanvasHost');
+  let drag = null;
+  host.addEventListener('pointerdown', e => {
+    drag = { x: e.clientX, y: e.clientY, rot: s3d.orbit.rot, tilt: s3d.orbit.tilt };
+    host.setPointerCapture(e.pointerId);
+  });
+  host.addEventListener('pointermove', e => {
+    if (!drag) return;
+    s3d.orbit.rot = ((drag.rot - (e.clientX - drag.x) * 0.45 + 180) % 360 + 360) % 360 - 180;
+    s3d.orbit.tilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.4, -89, 89);
+    s3dSyncTransformAndCam();
+  });
+  const endD = () => { drag = null; };
+  host.addEventListener('pointerup', endD);
+  host.addEventListener('pointercancel', endD);
+
+  s3dSyncUndoBtns();
+  renderStudio3DBody();
+}
+
+function s3dSliderHtml(id, label, min, max, step, val, fmt) {
+  const pct = clamp(((val - min) / Math.max(0.0001, max - min)) * 100, 0, 100).toFixed(1);
+  return `
+    <div class="s3d-srow">
+      <div class="s3d-slbl">${label}</div>
+      <input type="range" class="s3d-range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" style="--p:${pct}%">
+      <div class="s3d-sval" id="${id}V">${fmt}</div>
+    </div>
+  `;
+}
+
+function s3dBindRange(root, id, onVal, fmtFn) {
+  const inp = root.querySelector('#' + id);
+  const valEl = root.querySelector('#' + id + 'V');
+  if (!inp) return;
+  inp.addEventListener('pointerdown', s3dPushUndo);
+  inp.addEventListener('input', () => {
+    const v = parseFloat(inp.value);
+    const pct = clamp(((v - parseFloat(inp.min)) / Math.max(0.0001, parseFloat(inp.max) - parseFloat(inp.min))) * 100, 0, 100);
+    inp.style.setProperty('--p', pct + '%');
+    if (valEl) valEl.textContent = fmtFn(v);
+    onVal(v);
+  });
+}
+
+function renderStudio3DBody() {
+  const body = studio3dScreen.querySelector('#s3dBody');
+  if (!body || !s3d.draft) return;
+
+  if (s3d.topMode === 'rig') {
+    const entry = runtimeMedia.get(s3d.draft.id);
+    const bones = (entry && entry.bones) || [];
+    if (!bones.length) {
+      body.innerHTML = `<div class="s3d-empty">This model has no bones to pose.</div>`;
+      return;
+    }
+    s3d.draft.bonePoses = s3d.draft.bonePoses || {};
+    body.innerHTML = bones.slice(0, 16).map((bn, i) => {
+      const p = s3d.draft.bonePoses[bn] || { rx: 0, ry: 0, rz: 0 };
+      return `
+        <div class="s3d-sec">${escapeHtml(bn)}</div>
+        ${s3dSliderHtml('bnX' + i, 'Rot X', -180, 180, 1, p.rx, Math.round(p.rx) + '°')}
+        ${s3dSliderHtml('bnY' + i, 'Rot Y', -180, 180, 1, p.ry, Math.round(p.ry) + '°')}
+      `;
+    }).join('');
+    bones.slice(0, 16).forEach((bn, i) => {
+      s3dBindRange(body, 'bnX' + i, v => { s3d.draft.bonePoses[bn] = { ...(s3d.draft.bonePoses[bn] || {}), rx: v }; s3dRebuildMesh(); }, v => Math.round(v) + '°');
+      s3dBindRange(body, 'bnY' + i, v => { s3d.draft.bonePoses[bn] = { ...(s3d.draft.bonePoses[bn] || {}), ry: v }; s3dRebuildMesh(); }, v => Math.round(v) + '°');
+    });
+    return;
+  }
+
+  if (s3d.topMode === 'anim') {
+    const entry = runtimeMedia.get(s3d.draft.id);
+    const clips = (entry && entry.animations) || [];
+    if (!clips.length) {
+      body.innerHTML = `<div class="s3d-empty">This model has no animation of its own.</div>`;
+      return;
+    }
+    body.innerHTML = `
+      <div class="s3d-sec">Embedded Animations</div>
+      <div class="s3d-chips">
+        ${clips.map((c, i) => `<button class="s3d-chip ${s3d.draft.activeClip === i ? 'active' : ''}" data-clip="${i}">${escapeHtml(c.name || ('Clip ' + (i + 1)))}</button>`).join('')}
+      </div>
+    `;
+    body.querySelectorAll('[data-clip]').forEach(b => b.onclick = () => {
+      s3d.draft.activeClip = Number(b.dataset.clip);
+      s3dRebuildMesh(); renderStudio3DBody();
+    });
+    return;
+  }
+
+  if (s3d.subTab === 'text') renderS3DTextTab(body);
+  else if (s3d.subTab === 'material') renderS3DMaterialTab(body);
+  else if (s3d.subTab === 'lights') renderS3DLightsTab(body);
+  else renderS3DViewTab(body);
+}
+
+function renderS3DTextTab(body) {
+  const d = s3d.draft;
+  body.innerHTML = `
+    <div class="s3d-sec">Text</div>
+    <input class="s3d-inp" id="s3dTxtInp" type="text" value="${escapeHtml(d.text3d || '')}" placeholder="Enter 3D text">
+
+    <div class="s3d-sec">Font</div>
+    <div class="s3d-chips">
+      <label class="s3d-chip">Import<input type="file" id="s3dFontImp" accept=".ttf,.otf,.woff,.woff2" style="display:none"></label>
+      ${S3D_FONTS.map(f => `<button class="s3d-chip ${d.font3d === f.id ? 'active' : ''}" data-f="${f.id}">${f.id}</button>`).join('')}
+      <button class="s3d-chip ${d.bold3d ? 'active' : ''}" id="s3dBold">Bold</button>
+      <button class="s3d-chip ${d.italic3d ? 'active' : ''}" id="s3dItalic">Italic</button>
+    </div>
+
+    <div class="s3d-sec">Align</div>
+    <div class="s3d-chips">
+      ${['left', 'center', 'right'].map(a => `<button class="s3d-chip ${(d.align3d || 'center') === a ? 'active' : ''}" data-al="${a}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}
+    </div>
+
+    ${s3dSliderHtml('s3dSize', 'Size', 32, 240, 1, d.size3d || 135, Math.round(d.size3d || 135) + ' px')}
+    ${s3dSliderHtml('s3dDepth', 'Depth', 1, 100, 0.25, d.depth3d ?? 33.75, Number(d.depth3d ?? 33.75).toFixed(2))}
+    ${s3dSliderHtml('s3dBevel', 'Bevel', 0, 20, 1, d.bevel3d || 0, String(Math.round(d.bevel3d || 0)))}
+
+    <div class="s3d-chips">
+      <button class="s3d-chip ${(d.bevelStyle3d || 'flat') === 'flat' ? 'active' : ''}" data-bv="flat">Flat</button>
+      <button class="s3d-chip ${d.bevelStyle3d === 'round' ? 'active' : ''}" data-bv="round">Round</button>
+    </div>
+  `;
+
+  let txtTimer = 0;
+  body.querySelector('#s3dTxtInp').addEventListener('input', e => {
+    d.text3d = e.target.value;
+    clearTimeout(txtTimer);
+    txtTimer = setTimeout(s3dRebuildMesh, 80);
+  });
+  body.querySelector('#s3dFontImp').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const fname = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const face = await new FontFace(fname, `url(${r.result})`).load();
+        document.fonts.add(face);
+        s3dPushUndo();
+        d.font3d = fname; d.fontFamily3d = `"${fname}", sans-serif`;
+        s3dRebuildMesh(); renderStudio3DBody(); showToast('Loaded ' + fname);
+      } catch { showToast('Could not load font'); }
+    };
+    r.readAsDataURL(file);
+  });
+  body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    const f = S3D_FONTS.find(x => x.id === b.dataset.f);
+    if (!f) return;
+    s3dPushUndo(); d.font3d = f.id; d.fontFamily3d = f.family;
+    s3dRebuildMesh(); renderStudio3DBody();
+  });
+  body.querySelector('#s3dBold').onclick = () => { s3dPushUndo(); d.bold3d = !d.bold3d; s3dRebuildMesh(); renderStudio3DBody(); };
+  body.querySelector('#s3dItalic').onclick = () => { s3dPushUndo(); d.italic3d = !d.italic3d; s3dRebuildMesh(); renderStudio3DBody(); };
+  body.querySelectorAll('[data-al]').forEach(b => b.onclick = () => { s3dPushUndo(); d.align3d = b.dataset.al; s3dRebuildMesh(); renderStudio3DBody(); });
+  body.querySelectorAll('[data-bv]').forEach(b => b.onclick = () => { s3dPushUndo(); d.bevelStyle3d = b.dataset.bv; s3dRebuildMesh(); renderStudio3DBody(); });
+
+  s3dBindRange(body, 's3dSize', v => { d.size3d = v; s3dRebuildMesh(); }, v => Math.round(v) + ' px');
+  s3dBindRange(body, 's3dDepth', v => { d.depth3d = v; s3dRebuildMesh(); }, v => v.toFixed(2));
+  s3dBindRange(body, 's3dBevel', v => { d.bevel3d = v; s3dRebuildMesh(); }, v => String(Math.round(v)));
+}
+
+function s3dTargetMats() {
+  const d = s3d.draft;
+  if (s3d.matScope === 'front') return [d.matFront];
+  if (s3d.matScope === 'side') return [d.matSide];
+  if (s3d.matScope === 'back') return [d.matBack];
+  return [d.matFront, d.matSide, d.matBack];
+}
+
+function renderS3DMaterialTab(body) {
+  const mats = s3dTargetMats();
+  const cur = mats[0];
+  const isText = s3d.draft.modelKind === 'text3d';
+
+  body.innerHTML = `
+    ${isText ? `
+      <div class="s3d-chips">
+        ${[['whole', 'Whole model'], ['front', 'Front'], ['side', 'Side'], ['back', 'Back']].map(([k, l]) =>
+          `<button class="s3d-chip ${s3d.matScope === k ? 'active' : ''}" data-ms="${k}">${l}</button>`
+        ).join('')}
+      </div>
+    ` : ''}
+
+    <div class="s3d-sec">Look</div>
+    <div class="s3d-looks">
+      ${[['metal', 'Metal'], ['matte', 'Matte'], ['toon', 'Toon'], ['flat', 'Flat']].map(([k, l]) => `
+        <button class="s3d-look ${cur.look === k ? 'active' : ''}" data-lk="${k}">
+          <span class="s3d-ball ${k}"></span><small>${l}</small>
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="s3d-rowbox">
+      <span>Color</span>
+      <label class="s3d-colpick" style="background:${cur.color || '#e5e7eb'}">
+        <input type="color" id="s3dMatCol" value="${cur.color || '#e5e7eb'}">
+      </label>
+    </div>
+
+    <div class="s3d-sec">Image</div>
+    <div class="s3d-chips">
+      <label class="s3d-chip">Choose image<input type="file" id="s3dMatImg" accept="image/*" style="display:none"></label>
+      ${cur.img ? `<button class="s3d-chip" id="s3dClearImg">Clear</button>` : ''}
+    </div>
+
+    ${s3dSliderHtml('s3dShine', 'Shine', 0, 100, 1, Math.round((cur.shine ?? 0.62) * 100), Math.round((cur.shine ?? 0.62) * 100) + '%')}
+    ${s3dSliderHtml('s3dGlow', 'Glow', 0, 100, 1, Math.round((cur.glow ?? 0) * 100), Math.round((cur.glow ?? 0) * 100) + '%')}
+
+    <button class="s3d-chip" id="s3dMatAdvBtn">${s3d.matAdv ? '▾' : '▸'} Advanced</button>
+    ${s3d.matAdv ? `
+      ${s3dSliderHtml('s3dRough', 'Roughness', 0, 100, 1, Math.round((cur.roughness ?? 0.4) * 100), Math.round((cur.roughness ?? 0.4) * 100) + '%')}
+      ${s3dSliderHtml('s3dMetal', 'Metalness', 0, 100, 1, Math.round((cur.metalness ?? 0.2) * 100), Math.round((cur.metalness ?? 0.2) * 100) + '%')}
+    ` : ''}
+  `;
+
+  const applyMat = fn => {
+    s3d.draft.overrideImportMat = true;
+    mats.forEach(fn);
+    s3dRebuildMesh();
+  };
+
+  body.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { s3d.matScope = b.dataset.ms; renderStudio3DBody(); });
+  body.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => {
+    s3dPushUndo();
+    applyMat(m => { m.look = b.dataset.lk; m.roughness = null; m.metalness = null; });
+    renderStudio3DBody();
+  });
+  body.querySelector('#s3dMatCol').addEventListener('input', e => {
+    applyMat(m => { m.color = e.target.value; });
+    e.target.parentElement.style.background = e.target.value;
+  });
+  body.querySelector('#s3dMatImg').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { s3dPushUndo(); applyMat(m => { m.img = r.result; }); renderStudio3DBody(); };
+    r.readAsDataURL(f);
+  });
+  const clr = body.querySelector('#s3dClearImg');
+  if (clr) clr.onclick = () => { s3dPushUndo(); applyMat(m => { m.img = ''; }); renderStudio3DBody(); };
+
+  s3dBindRange(body, 's3dShine', v => applyMat(m => { m.shine = v / 100; }), v => Math.round(v) + '%');
+  s3dBindRange(body, 's3dGlow', v => applyMat(m => { m.glow = v / 100; }), v => Math.round(v) + '%');
+  body.querySelector('#s3dMatAdvBtn').onclick = () => { s3d.matAdv = !s3d.matAdv; renderStudio3DBody(); };
+  if (s3d.matAdv) {
+    s3dBindRange(body, 's3dRough', v => applyMat(m => { m.roughness = v / 100; }), v => Math.round(v) + '%');
+    s3dBindRange(body, 's3dMetal', v => applyMat(m => { m.metalness = v / 100; }), v => Math.round(v) + '%');
+  }
+}
+
+function renderS3DLightsTab(body) {
+  const L = s3d.draft.studioLights;
+  const cur = L[s3d.lightSel];
+
+  body.innerHTML = `
+    <div class="s3d-chips">
+      ${[['studio', 'Studio'], ['dramatic', 'Dramatic'], ['soft', 'Soft']].map(([k, l]) =>
+        `<button class="s3d-chip ${L.preset === k ? 'active' : ''}" data-lp="${k}">${l}</button>`
+      ).join('')}
+    </div>
+
+    <div class="s3d-dome-wrap">
+      <div class="s3d-dome" id="s3dDome">
+        ${['main', 'fill', 'back'].map(k => `
+          <div class="s3d-dot ${s3d.lightSel === k ? 'active' : ''}" data-ldot="${k}"
+            style="left:${(50 + L[k].x * 42).toFixed(1)}%;top:${(50 - L[k].y * 42).toFixed(1)}%">
+            <span>${k[0].toUpperCase() + k.slice(1)}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div class="s3d-chips">
+        <button class="s3d-chip ${!cur.behind ? 'active' : ''}" id="s3dLFront">In front</button>
+        <button class="s3d-chip ${cur.behind ? 'active' : ''}" id="s3dLBehind">Behind</button>
+      </div>
+    </div>
+
+    <div class="s3d-chips">
+      ${[['main', 'Main light'], ['fill', 'Fill light'], ['back', 'Back light']].map(([k, l]) =>
+        `<button class="s3d-chip ${s3d.lightSel === k ? 'active' : ''}" data-lsel="${k}">${l}</button>`
+      ).join('')}
+    </div>
+
+    ${s3dSliderHtml('s3dLBright', 'Brightness', 0, 2.5, 0.05, cur.intensity, Number(cur.intensity).toFixed(2))}
+    <div class="s3d-rowbox">
+      <span>Color</span>
+      <label class="s3d-colpick" style="background:${cur.color}">
+        <input type="color" id="s3dLCol" value="${cur.color}">
+      </label>
+    </div>
+
+    <div class="s3d-sec">Overall light</div>
+    ${s3dSliderHtml('s3dOverall', 'Brightness', 0, 1.5, 0.05, L.overall ?? 0.15, Number(L.overall ?? 0.15).toFixed(2))}
+
+    <div class="s3d-swrow"><span>Shadows</span><button class="mini-switch ${L.shadows ? 'on' : ''}" id="s3dShadSw"></button></div>
+    <div class="s3d-swrow"><span>Ambient occlusion</span><button class="mini-switch ${L.ao ? 'on' : ''}" id="s3dAoSw"></button></div>
+
+    <div class="s3d-sec">Reflection Image</div>
+    <div class="s3d-chips">
+      <label class="s3d-chip">Choose image<input type="file" id="s3dEnvInp" accept="image/*" style="display:none"></label>
+      ${s3d.envTex ? `<button class="s3d-chip" id="s3dClearEnv">Clear</button>` : ''}
+    </div>
+  `;
+
+  body.querySelectorAll('[data-lp]').forEach(b => b.onclick = () => {
+    s3dPushUndo();
+    const p = S3D_LIGHT_PRESETS[b.dataset.lp];
+    Object.assign(L, JSON.parse(JSON.stringify(p)), { preset: b.dataset.lp });
+    s3dSyncLights(); renderStudio3DBody();
+  });
+  body.querySelectorAll('[data-lsel]').forEach(b => b.onclick = () => { s3d.lightSel = b.dataset.lsel; renderStudio3DBody(); });
+  body.querySelector('#s3dLFront').onclick = () => { cur.behind = false; s3dSyncLights(); renderStudio3DBody(); };
+  body.querySelector('#s3dLBehind').onclick = () => { cur.behind = true; s3dSyncLights(); renderStudio3DBody(); };
+
+  const dome = body.querySelector('#s3dDome');
+  let dragDot = null;
+  const moveDot = e => {
+    const r = dome.getBoundingClientRect();
+    let nx = ((e.clientX - r.left) / r.width - 0.5) / 0.42;
+    let ny = (0.5 - (e.clientY - r.top) / r.height) / 0.42;
+    const len = Math.hypot(nx, ny);
+    if (len > 0.96) { nx = (nx / len) * 0.96; ny = (ny / len) * 0.96; }
+    L[dragDot].x = Number(nx.toFixed(2));
+    L[dragDot].y = Number(ny.toFixed(2));
+    const el = dome.querySelector(`[data-ldot="${dragDot}"]`);
+    if (el) { el.style.left = (50 + nx * 42) + '%'; el.style.top = (50 - ny * 42) + '%'; }
+    s3dSyncLights();
+  };
+  dome.addEventListener('pointerdown', e => {
+    const hit = e.target.closest('[data-ldot]');
+    dragDot = hit ? hit.dataset.ldot : s3d.lightSel;
+    if (s3d.lightSel !== dragDot) s3d.lightSel = dragDot;
+    s3dPushUndo();
+    dome.setPointerCapture(e.pointerId);
+    moveDot(e);
+  });
+  dome.addEventListener('pointermove', e => { if (dragDot) moveDot(e); });
+  const endDot = () => { if (dragDot) { dragDot = null; renderStudio3DBody(); } };
+  dome.addEventListener('pointerup', endDot);
+  dome.addEventListener('pointercancel', endDot);
+
+  s3dBindRange(body, 's3dLBright', v => { cur.intensity = v; s3dSyncLights(); }, v => v.toFixed(2));
+  body.querySelector('#s3dLCol').addEventListener('input', e => { cur.color = e.target.value; e.target.parentElement.style.background = e.target.value; s3dSyncLights(); });
+  s3dBindRange(body, 's3dOverall', v => { L.overall = v; s3dSyncLights(); }, v => v.toFixed(2));
+  body.querySelector('#s3dShadSw').onclick = () => { L.shadows = !L.shadows; s3dSyncLights(); renderStudio3DBody(); };
+  body.querySelector('#s3dAoSw').onclick = () => { L.ao = !L.ao; s3dSyncLights(); renderStudio3DBody(); };
+  body.querySelector('#s3dEnvInp').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const tex = new THREE.Texture(img);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        tex.needsUpdate = true;
+        s3d.envTex = tex;
+        s3dRebuildMesh(); renderStudio3DBody();
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  });
+  const clrEnv = body.querySelector('#s3dClearEnv');
+  if (clrEnv) clrEnv.onclick = () => { s3d.envTex = null; s3dRebuildMesh(); renderStudio3DBody(); };
+}
+
+function renderS3DViewTab(body) {
+  const d = s3d.draft;
+  const u = typeof mvPxScale === 'function' ? mvPxScale() : 140;
+  const px = Math.round((d.px || 0) * u), py = Math.round((d.py || 0) * u), pz = Math.round((d.pz || 0) * u);
+  const entry = runtimeMedia.get(d.id);
+
+  body.innerHTML = `
+    ${s3dSliderHtml('s3dRot', 'Rotate', -180, 180, 1, Math.round(s3d.orbit.rot), Math.round(s3d.orbit.rot) + '°')}
+    ${s3dSliderHtml('s3dTilt', 'Tilt', -89, 89, 1, Math.round(s3d.orbit.tilt), Math.round(s3d.orbit.tilt) + '°')}
+    ${s3dSliderHtml('s3dZoom', 'Zoom', 0.3, 3.0, 0.05, s3d.orbit.zoom, '×' + s3d.orbit.zoom.toFixed(1))}
+    ${s3dSliderHtml('s3dLens', 'Lens', 0.5, 2.2, 0.05, s3d.orbit.lens, 'Normal ×' + s3d.orbit.lens.toFixed(1))}
+    ${s3dSliderHtml('s3dPosX', 'Position X', -250, 250, 1, px, String(px))}
+    ${s3dSliderHtml('s3dPosY', 'Position Y', -250, 250, 1, py, String(py))}
+    ${s3dSliderHtml('s3dPosZ', 'Position Z', -250, 250, 1, pz, String(pz))}
+
+    <button class="s3d-chip" id="s3dResetViewBtn" style="align-self:flex-start;color:var(--green)">Reset view</button>
+
+    <div class="s3d-about">
+      <div class="s3d-sec">About this model</div>
+      <div class="s3d-arow"><span>Source</span><strong>${d.modelKind === 'text3d' ? '3D Text' : escapeHtml(entry?.fileName || 'Imported 3D')}</strong></div>
+      <div class="s3d-arow"><span>${d.modelKind === 'text3d' ? 'Characters' : 'Meshes'}</span><strong>${d.modelKind === 'text3d' ? (d.text3d || '').length : (entry?.meshCount || 1)}</strong></div>
+    </div>
+  `;
+
+  s3dBindRange(body, 's3dRot', v => { s3d.orbit.rot = v; s3dSyncTransformAndCam(); }, v => Math.round(v) + '°');
+  s3dBindRange(body, 's3dTilt', v => { s3d.orbit.tilt = v; s3dSyncTransformAndCam(); }, v => Math.round(v) + '°');
+  s3dBindRange(body, 's3dZoom', v => { s3d.orbit.zoom = v; s3dSyncTransformAndCam(); }, v => '×' + v.toFixed(1));
+  s3dBindRange(body, 's3dLens', v => { s3d.orbit.lens = v; s3dSyncTransformAndCam(); }, v => 'Normal ×' + v.toFixed(1));
+  s3dBindRange(body, 's3dPosX', v => { d.px = v / u; s3dSyncTransformAndCam(); }, v => String(Math.round(v)));
+  s3dBindRange(body, 's3dPosY', v => { d.py = v / u; s3dSyncTransformAndCam(); }, v => String(Math.round(v)));
+  s3dBindRange(body, 's3dPosZ', v => { d.pz = v / u; s3dSyncTransformAndCam(); }, v => String(Math.round(v)));
+
+  body.querySelector('#s3dResetViewBtn').onclick = () => {
+    s3d.orbit = { rot: -29, tilt: -6, zoom: 1.0, lens: 1.0 };
+    d.px = 0; d.py = 0; d.pz = 0;
+    s3dSyncTransformAndCam(); renderStudio3DBody();
+  };
+}
+
+window.addEventListener('resize', s3dResize);

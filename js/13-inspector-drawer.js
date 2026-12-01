@@ -3,6 +3,11 @@
     ===================================================== */
     function renderInspectorDrawer() {
       const sel = getSelectedLayer();
+      if (typeof closeLightPanel === 'function') closeLightPanel();
+      if (typeof closeScene3DPanel === 'function') closeScene3DPanel();
+      if (typeof closeParamsPanel === 'function') closeParamsPanel();
+      if (typeof closeEffectsPanel === 'function') closeEffectsPanel();
+      if (typeof closeBlendingPanel === 'function') closeBlendingPanel();
       if (!sel || !app.activeTool) {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
@@ -58,6 +63,48 @@
         if (typeof closeSolidPanel === 'function') closeSolidPanel();
         if (typeof closeVectorPanel === 'function') closeVectorPanel();
         openCameraPanel();
+        return;
+      }
+      if (app.activeTool === 'edit' && sel.type === '3d' && (sel.modelKind === 'text3d' || sel.modelKind === 'imported') && typeof openStudio3D === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        if (typeof closeMovePanel === 'function') closeMovePanel();
+        openStudio3D(sel, false);
+        return;
+      }
+      if (app.activeTool === 'edit' && sel.type === 'light3d' && typeof openLightPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        if (typeof closeMovePanel === 'function') closeMovePanel();
+        openLightPanel();
+        return;
+      }
+      if ((app.activeTool === 'scene' || app.activeTool === 'edit') && sel.type === 'scene3d' && typeof openScene3DPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        if (typeof closeMovePanel === 'function') closeMovePanel();
+        openScene3DPanel();
+        return;
+      }
+      if (app.activeTool === 'parameters' && typeof openParamsPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        if (typeof closeMovePanel === 'function') closeMovePanel();
+        openParamsPanel();
+        return;
+      }
+      if (app.activeTool === 'effects' && typeof openEffectsPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        if (typeof closeMovePanel === 'function') closeMovePanel();
+        openEffectsPanel();
+        return;
+      }
+      if (app.activeTool === 'blending' && typeof openBlendingPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        if (typeof closeMovePanel === 'function') closeMovePanel();
+        openBlendingPanel();
         return;
       }
       if (typeof closeMovePanel === 'function') closeMovePanel();
@@ -154,6 +201,21 @@
             info.appendChild(unBtn);
           }
           inspectorDrawer.append(nameInp, info);
+        } else if (sel.type === 'light3d') {
+          const chips = document.createElement('div');
+          chips.className = 'chip-row';
+          [['Point Light', 'point'], ['Directional', 'directional']].forEach(([lbl, val]) => {
+            const b = document.createElement('button');
+            b.className = 'chip-opt' + ((sel.lightKind || 'point') === val ? ' active' : '');
+            b.textContent = lbl;
+            b.onclick = () => { sel.lightKind = val; buildLayerVisual(sel); syncHierarchyAndTransforms(); saveProjects(); renderInspectorDrawer(); };
+            chips.appendChild(b);
+          });
+          const col = document.createElement('div');
+          col.className = 'color-box';
+          col.innerHTML = `<span>Light Color</span><input type="color" value="${sel.color || '#ffffff'}">`;
+          col.querySelector('input').addEventListener('input', e => { sel.color = e.target.value; syncHierarchyAndTransforms(); saveProjects(); });
+          inspectorDrawer.append(chips, col, makeCustomSlider('Intensity', sel.intensity ?? 1.4, 0, 4, 0.1, v => { sel.intensity = v; syncHierarchyAndTransforms(); saveProjects(); }));
         } else {
           const col = document.createElement('div');
           col.className = 'color-box';
@@ -351,10 +413,10 @@
 
       if (app.autoKey && sel.keyframes && sel.keyframes.length > 0) {
         upsertKeyframe(sel, app.time);
-        renderTimeline();
+        if (!window._dialDragging) renderTimeline();
       }
       syncHierarchyAndTransforms();
-      saveProjects();
+      if (!window._dialDragging) saveProjects();
       if (typeof refreshMovePanel === 'function') refreshMovePanel();
 
       const unit = (prop.startsWith('r') || prop === 'fov') ? '°' : '';
@@ -368,6 +430,9 @@
 
     function syncDrawerSliders() {
       if (typeof refreshMovePanel === 'function') refreshMovePanel();
+      if (typeof refreshLightPanel === 'function') refreshLightPanel();
+      if (typeof refreshScene3DPanel === 'function') refreshScene3DPanel();
+      if (typeof refreshBlendingPanel === 'function') refreshBlendingPanel();
       const sel = getSelectedLayer();
       if (!sel || !app.activeTool) return;
       inspectorDrawer.querySelectorAll('input[data-prop]').forEach(inp => {

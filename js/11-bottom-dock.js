@@ -29,6 +29,7 @@
 
     function renderBottomDock() {
       if (typeof closeShapeBar === 'function') closeShapeBar();
+      if (typeof close3DMenu === 'function') close3DMenu();
       bottomDock.innerHTML = '';
       const sel = getSelectedLayer();
       dockBackBtn.classList.toggle('visible', Boolean(sel));
@@ -49,11 +50,29 @@
         { id: 'camera', label: 'Camera', svg: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>' },
         LAYER_TOOLS.find(t => t.id === 'parameters')
       ];
+      const LIGHT_TOOLS = [
+        LAYER_TOOLS.find(t => t.id === 'move'),
+        { id: 'edit', label: 'Light', svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>' },
+        LAYER_TOOLS.find(t => t.id === 'parameters')
+      ];
+      const ADJ_TOOLS = LAYER_TOOLS.filter(t => ['edit', 'move', 'parameters', 'effects', 'blending', 'speed', 'volume'].includes(t.id));
+      const SCENE_TOOLS = [
+        { id: 'scene', label: 'Scene', svg: '<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3.5"/>' },
+        { id: 'enter', label: 'Enter', svg: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="3" y1="12" x2="15" y2="12"/>' },
+        LAYER_TOOLS.find(t => t.id === 'move'),
+        ...LAYER_TOOLS.filter(t => ['mask', 'parameters', 'effects', 'blending'].includes(t.id))
+      ];
       const tools = sel.type === 'cameraNull'
         ? CAM_TOOLS
-        : (sel.type === 'null'
-          ? LAYER_TOOLS.filter(t => ['edit', 'move', 'parameters', 'effects', 'blending', 'speed'].includes(t.id))
-          : LAYER_TOOLS);
+        : (sel.type === 'light3d'
+          ? LIGHT_TOOLS
+          : (sel.type === 'scene3d'
+            ? SCENE_TOOLS
+            : (sel.type === 'adjustment'
+              ? ADJ_TOOLS
+              : (sel.type === 'null'
+                ? LAYER_TOOLS.filter(t => ['edit', 'move', 'parameters', 'effects', 'blending', 'speed'].includes(t.id))
+                : LAYER_TOOLS))));
       tools.forEach(t => {
         const isActive = app.activeTool === t.id || (t.id === 'make3d' && sel.is3D);
         const btn = document.createElement('button');
@@ -65,6 +84,7 @@
         `;
         btn.onclick = () => {
           if (t.id === 'make3d') toggleMake3D(sel);
+          else if (t.id === 'enter' && typeof enterScene3D === 'function') enterScene3D(sel);
           else { app.activeTool = app.activeTool === t.id ? null : t.id; renderEditor(); }
         };
         bottomDock.appendChild(btn);

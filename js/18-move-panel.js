@@ -45,59 +45,16 @@ function mvPxScale() {
 }
 
 function mvMakeDial(rowEl, dialEl, cfg) {
-  dialEl.innerHTML =
-    '<div class="mv-dial-label">' + cfg.label + '</div>' +
-    '<div class="mv-dial-badge"></div>' +
-    '<div class="mv-ticks"></div>' +
-    '<div class="mv-dial-line"></div>';
-  const badge = dialEl.querySelector('.mv-dial-badge');
-  const ticks = dialEl.querySelector('.mv-ticks');
-
-  function render() {
-    const v = cfg.get();
-    badge.textContent = cfg.fmt ? cfg.fmt(v) : String(Math.round(v));
-    const w = dialEl.clientWidth || 260;
-    const half = w / 2 / cfg.ppu + 2;
-    const step = cfg.step || 1;
-    const lo = Math.floor((v - half) / step) * step;
-    const hi = Math.ceil((v + half) / step) * step;
-    let html = '';
-    for (let u = lo; u <= hi; u += step) {
-      if (cfg.min !== undefined && u < cfg.min) continue;
-      if (cfg.max !== undefined && u > cfg.max) continue;
-      const x = w / 2 + (u - v) * cfg.ppu;
-      const major = u % cfg.major === 0;
-      const mid = !major && cfg.mid && u % cfg.mid === 0;
-      const cls = major ? 'major' : (mid ? 'mid' : 'minor');
-      const lbl = major ? '<span>' + (cfg.tick ? cfg.tick(u) : u) + '</span>' : '';
-      html += '<div class="mv-tick ' + cls + '" style="left:' + x.toFixed(1) + 'px">' + lbl + '</div>';
+  return createSmoothDial(dialEl, Object.assign({}, cfg, {
+    clsPrefix: 'mv',
+    useStepMode: true,
+    onDown: () => {
+      mvState.focused = cfg.key;
+      if (cfg.key === 'px' || cfg.key === 'py' || cfg.key === 'pz') mvState.posAxis = cfg.key;
+      movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === rowEl));
+      pushHistory();
     }
-    ticks.innerHTML = html;
-  }
-
-  let drag = null;
-  dialEl.addEventListener('pointerdown', e => {
-    mvState.focused = cfg.key;
-    if (cfg.key === 'px' || cfg.key === 'py' || cfg.key === 'pz') mvState.posAxis = cfg.key;
-    movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === rowEl));
-    pushHistory();
-    drag = { x: e.clientX, v: cfg.get() };
-    dialEl.setPointerCapture(e.pointerId);
-  });
-  dialEl.addEventListener('pointermove', e => {
-    if (!drag) return;
-    let v = drag.v - (e.clientX - drag.x) / cfg.ppu;
-    if (typeof pmState !== 'undefined' && pmState.moveMode === 'step') {
-      const snap = cfg.snap || 10;
-      v = Math.round(v / snap) * snap;
-    }
-    if (cfg.min !== undefined && cfg.max !== undefined) v = clamp(v, cfg.min, cfg.max);
-    cfg.set(v);
-  });
-  const end = () => { drag = null; };
-  dialEl.addEventListener('pointerup', end);
-  dialEl.addEventListener('pointercancel', end);
-  return { render };
+  }));
 }
 
 function mvAlignCanvas(dir) {
@@ -311,12 +268,12 @@ function openMovePanel() {
     addDialRow({
       key: 'ax', label: 'Anchor X', ppu: 4.8, major: 10, mid: 5, min: 0, max: 100,
       get: () => sel.ax ?? 50,
-      set: v => { sel.ax = clamp(Math.round(v), 0, 100); syncHierarchyAndTransforms(); saveProjects(); refreshMovePanel(); }
+      set: v => { sel.ax = clamp(Math.round(v), 0, 100); syncHierarchyAndTransforms(); if (!window._dialDragging) saveProjects(); refreshMovePanel(); }
     });
     addDialRow({
       key: 'ay', label: 'Anchor Y', ppu: 4.8, major: 10, mid: 5, min: 0, max: 100,
       get: () => sel.ay ?? 50,
-      set: v => { sel.ay = clamp(Math.round(v), 0, 100); syncHierarchyAndTransforms(); saveProjects(); refreshMovePanel(); }
+      set: v => { sel.ay = clamp(Math.round(v), 0, 100); syncHierarchyAndTransforms(); if (!window._dialDragging) saveProjects(); refreshMovePanel(); }
     });
 
     const aa = document.createElement('div');

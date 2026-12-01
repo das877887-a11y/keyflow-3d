@@ -2,7 +2,7 @@
        1. CONSTANTS, DEFAULTS & SAFE STORAGE
     ===================================================== */
     const STORAGE_KEY = 'keyflow_3d_workbench_v2';
-    const PX_PER_SEC = 74;
+    let PX_PER_SEC = 74;
     const RATIO_PRESETS = {
       '16:9': [16, 9], '9:16': [9, 16], '1:1': [1, 1], '4:5': [4, 5],
       '4:3': [4, 3], '3:4': [3, 4], '3:2': [3, 2], '21:9': [21, 9]

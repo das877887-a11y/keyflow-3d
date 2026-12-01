@@ -162,10 +162,12 @@
       });
     }
 
+    // shortcut: WebGL1 maps extended Photoshop blend names onto Three.js Additive/Multiply/Subtractive/Normal modes
     function applyBlendMode(mat, mode) {
       if (!mat) return;
-      if (mode === 'add') mat.blending = THREE.AdditiveBlending;
-      else if (mode === 'multiply') mat.blending = THREE.MultiplyBlending;
-      else mat.blending = THREE.NormalBlending;
-      mat.needsUpdate = true;
+      let next = THREE.NormalBlending;
+      if (['add', 'screen', 'lighten', 'colorDodge'].includes(mode)) next = THREE.AdditiveBlending;
+      else if (['multiply', 'darken', 'colorBurn', 'linearBurn'].includes(mode)) next = THREE.MultiplyBlending;
+      else if (['subtract', 'difference', 'exclusion'].includes(mode)) next = THREE.SubtractiveBlending;
+      if (mat.blending !== next) { mat.blending = next; mat.needsUpdate = true; }
     }
