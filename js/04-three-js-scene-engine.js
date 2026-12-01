@@ -1,0 +1,468 @@
+    /* =====================================================
+       4. THREE.JS SCENE ENGINE
+    ===================================================== */
+    const viewportStage = document.getElementById('viewportStage');
+    const canvasShell = document.getElementById('canvasShell');
+    const canvasClip = document.getElementById('canvasClip');
+    const bboxOverlay = document.getElementById('bboxOverlay');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#090b0e');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    canvasClip.appendChild(renderer.domElement);
+
+    const cameraNullRig = new THREE.Group();
+    cameraNullRig.rotation.order = 'YXZ';
+    scene.add(cameraNullRig);
+
+    const mainCamera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 160);
+    mainCamera.position.set(0, 0, 7.5);
+    cameraNullRig.add(mainCamera);
+
+    const orbitCamera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 200);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+    scene.add(ambientLight);
+    const keyLight = new THREE.DirectionalLight(0xd1fae5, 1.15);
+    keyLight.position.set(5, 8, 10);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x22c55e, 0.55);
+    rimLight.position.set(-6, -4, -6);
+    scene.add(rimLight);
+
+    const guides = new THREE.Group();
+    const grid = new THREE.GridHelper(18, 18, 0x22c55e, 0x1c2126);
+    grid.position.y = -2.2;
+    guides.add(grid);
+
+    const camGizmo = new THREE.Group();
+    camGizmo.add(new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+    ));
+    const frustum = new THREE.Mesh(
+      new THREE.ConeGeometry(0.42, 0.85, 4),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true })
+    );
+    frustum.rotation.x = Math.PI / 2;
+    frustum.position.z = -0.45;
+    camGizmo.add(frustum);
+    guides.add(camGizmo);
+    scene.add(guides);
+
+    const objectMap = new Map();
+
+    function disposeGroup(group) {
+      group.traverse(c => {
+        if (c.geometry) c.geometry.dispose();
+        if (c.material) {
+          (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m && m.dispose && m.dispose());
+        }
+      });
+    }
+
+    function clearSceneObjects() {
+      objectMap.forEach(g => {
+        if (g.parent) g.parent.remove(g);
+        disposeGroup(g);
+      });
+      objectMap.clear();
+      stopAllMediaPlayback();
+    }
+
+    function stopAllMediaPlayback() {
+      runtimeMedia.forEach(m => { if (m.el) try { m.el.pause(); } catch {} });
+    }
+
+    function createTextTexture(text, font, fillColor, glowColor, isBack) {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      const lines = (text || 'TEXT').split('\n');
+      let size = lines.length > 1 ? 145 : 185;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      while (size > 40) {
+        ctx.font = `900 ${size}px ${font}`;
+        const maxW = Math.max(...lines.map(l => ctx.measureText(l).width));
+        if (maxW < c.width - 110 && lines.length * size * 1.12 < c.height - 60) break;
+        size -= 8;
+      }
+
+      const lh = size * 1.08;
+      const startY = c.height / 2 - ((lines.length - 1) * lh) / 2;
+
+      lines.forEach((line, idx) => {
+        const y = startY + idx * lh;
+        if (!isBack) {
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = 26;
+          ctx.fillStyle = fillColor;
+          ctx.fillText(line, c.width / 2, y);
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 4;
+          ctx.strokeText(line, c.width / 2, y);
+        } else {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = fillColor;
+          ctx.fillText(line, c.width / 2, y);
+        }
+      });
+
+      return configureNpotTexture(new THREE.CanvasTexture(c));
+    }
+
+    function ensureMediaElement(layer) {
+      if ((layer.type !== 'video' && layer.type !== 'audio') || !layer.mediaSrc) return null;
+      let entry = runtimeMedia.get(layer.id);
+      if (entry && entry.src === layer.mediaSrc && entry.el) return entry;
+
+      const el = document.createElement(layer.type === 'video' ? 'video' : 'audio');
+      el.src = layer.mediaSrc;
+      el.playsInline = true;
+      el.crossOrigin = 'anonymous';
+      el.preload = 'auto';
+
+      entry = { el, src: layer.mediaSrc };
+      if (layer.type === 'video') {
+        entry.texture = configureNpotTexture(new THREE.VideoTexture(el));
+      }
+      runtimeMedia.set(layer.id, entry);
+      return entry;
+    }
+
+    function buildLayerVisual(layer) {
+      if (layer.type === 'cameraNull' || layer.type === 'adjustment' || layer.type === 'audio') {
+        if (layer.type === 'audio') ensureMediaElement(layer);
+        return;
+      }
+
+      let group = objectMap.get(layer.id);
+      if (group) {
+        disposeGroup(group);
+        while (group.children.length) group.remove(group.children[0]);
+        group.userData.anchorInit = false;
+      } else {
+        group = new THREE.Group();
+        group.rotation.order = 'YXZ';
+        scene.add(group);
+        objectMap.set(layer.id, group);
+      }
+
+      if (layer.type === 'text') {
+        const geo = new THREE.PlaneGeometry(5.0, 2.5, 20, 12);
+        const frontTex = typeof buildStyledTextTexture === 'function'
+          ? buildStyledTextTexture(layer, false)
+          : createTextTexture(layer.text, layer.font, layer.color, layer.glowColor, false);
+        const sideCol = new THREE.Color(layer.color || '#ffffff').multiplyScalar(0.4);
+        const backTex = typeof buildStyledTextTexture === 'function'
+          ? buildStyledTextTexture(layer, true)
+          : createTextTexture(layer.text, layer.font, '#' + sideCol.getHexString(), '#000', true);
+
+        const slices = layer.is3D ? Math.max(2, Math.round(layer.depth || 7)) : 1;
+        const step = 0.036;
+        const startZ = ((slices - 1) * step) / 2;
+
+        if (slices > 1) {
+          const backMat = makeFxShaderMaterial(backTex, '#ffffff');
+          for (let i = 1; i < slices; i++) {
+            const m = new THREE.Mesh(geo, backMat);
+            m.position.z = startZ - i * step;
+            group.add(m);
+          }
+        }
+        const frontMat = makeFxShaderMaterial(frontTex, '#ffffff');
+        const front = new THREE.Mesh(geo, frontMat);
+        front.position.z = startZ;
+        group.add(front);
+
+      } else if (layer.type === 'media') {
+        const aspect = layer.mediaAspect || 1;
+        const h = 3.8;
+        const w = h * aspect;
+        const geo = new THREE.PlaneGeometry(w, h, 24, 24);
+        const cached = runtimeMedia.get(layer.id);
+        const mat = makeFxShaderMaterial(cached?.texture || null, '#232730');
+
+        if (!cached?.texture && layer.mediaSrc) {
+          const img = new Image();
+          img.onload = () => {
+            const tex = createResizedPhotoTexture(img);
+            runtimeMedia.set(layer.id, { texture: tex });
+            mat.uniforms.uMap.value = tex;
+            mat.uniforms.uHasMap.value = 1;
+          };
+          img.src = layer.mediaSrc;
+        }
+        group.add(new THREE.Mesh(geo, mat));
+
+      } else if (layer.type === 'video') {
+        const aspect = layer.mediaAspect || (16 / 9);
+        const h = 3.8;
+        const w = h * aspect;
+        const geo = new THREE.PlaneGeometry(w, h, 24, 24);
+        const entry = ensureMediaElement(layer);
+        const mat = makeFxShaderMaterial(entry ? entry.texture : null, '#1e293b');
+        group.add(new THREE.Mesh(geo, mat));
+
+      } else if (layer.type === 'solid') {
+        const p = app.project || {};
+        const dims = typeof computeResolutionDims === 'function'
+          ? computeResolutionDims(p.ratioW || 16, p.ratioH || 9, p.resolution || '1080p')
+          : { w: 1920, h: 1080 };
+        const pxScale = typeof mvPxScale === 'function' ? mvPxScale() : (dims.h / (2 * 7.5 * Math.tan(25 * DEG)));
+        const sw = Math.max(10, layer.solidW || dims.w) / pxScale;
+        const sh = Math.max(10, layer.solidH || dims.h) / pxScale;
+        const geo = new THREE.PlaneGeometry(sw, sh, 20, 20);
+        const mat = makeFxShaderMaterial(null, layer.color || '#1A1A2E');
+        group.add(new THREE.Mesh(geo, mat));
+
+      } else if (layer.type === '3d') {
+        let geo;
+        if (layer.primitive === 'sphere') geo = new THREE.SphereGeometry(1.0, 28, 20);
+        else if (layer.primitive === 'torus') geo = new THREE.TorusGeometry(0.85, 0.3, 18, 42);
+        else if (layer.primitive === 'pyramid') geo = new THREE.ConeGeometry(1.1, 1.7, 4);
+        else geo = new THREE.BoxGeometry(1.45, 1.45, 1.45);
+        const mat = new THREE.MeshStandardMaterial({ color: layer.color || '#a855f7', roughness: 0.25, metalness: 0.35, transparent: true });
+        const mesh = new THREE.Mesh(geo, mat);
+        if (layer.primitive !== 'sphere') {
+          mesh.add(new THREE.LineSegments(
+            new THREE.EdgesGeometry(geo),
+            new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28 })
+          ));
+        }
+        group.add(mesh);
+
+      } else if (layer.type === 'shape') {
+        const geo = new THREE.PlaneGeometry(2.6, 2.6, 20, 20);
+        const tex = typeof buildShapeTexture === 'function' ? buildShapeTexture(layer) : null;
+        const mat = makeFxShaderMaterial(tex, layer.color || '#ffffff');
+        group.add(new THREE.Mesh(geo, mat));
+
+      } else if (layer.type === 'vector') {
+        const p = app.project || {};
+        const dims = typeof computeResolutionDims === 'function'
+          ? computeResolutionDims(p.ratioW || 16, p.ratioH || 9, p.resolution || '1080p')
+          : { w: 1920, h: 1080 };
+        const pxScale = typeof mvPxScale === 'function' ? mvPxScale() : (dims.h / (2 * 7.5 * Math.tan(25 * DEG)));
+        const vw = dims.w / pxScale;
+        const vh = dims.h / pxScale;
+        const geo = new THREE.PlaneGeometry(vw, vh, 20, 12);
+        const tex = typeof buildVectorTexture === 'function' ? buildVectorTexture(layer) : null;
+        const mat = makeFxShaderMaterial(tex, '#ffffff');
+        group.add(new THREE.Mesh(geo, mat));
+
+      } else if (layer.type === 'null') {
+        const wire = new THREE.Mesh(
+          new THREE.BoxGeometry(0.45, 0.45, 0.45),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15, wireframe: true })
+        );
+        wire.name = 'nullVisual';
+        group.add(wire);
+      }
+    }
+
+    function createResizedPhotoTexture(img, maxDim = 1440) {
+      const iw = img.naturalWidth || img.width || 512;
+      const ih = img.naturalHeight || img.height || 512;
+      const scale = Math.min(1, maxDim / Math.max(iw, ih));
+      const c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(iw * scale));
+      c.height = Math.max(2, Math.round(ih * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return configureNpotTexture(new THREE.CanvasTexture(c));
+    }
+
+    function makeCompressedPhotoDataUrl(img, maxDim = 720, isPng = false) {
+      const iw = img.naturalWidth || img.width || 256;
+      const ih = img.naturalHeight || img.height || 256;
+      const scale = Math.min(1, maxDim / Math.max(iw, ih));
+      const c = document.createElement('canvas');
+      c.width = Math.max(2, Math.round(iw * scale));
+      c.height = Math.max(2, Math.round(ih * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return isPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.8);
+    }
+
+    function rebuildEntireScene() {
+      clearSceneObjects();
+      if (!app.project) return;
+      app.project.layers.forEach(buildLayerVisual);
+      syncHierarchyAndTransforms();
+    }
+
+    function syncShaderUniforms(group, layer) {
+      const effOpacity = typeof getExprVal === 'function'
+        ? clamp(getExprVal(layer, 'opacity', 1), 0, 1)
+        : (layer.opacity ?? 1);
+      group.traverse(child => {
+        if (!child.material) return;
+        const m = child.material;
+        applyBlendMode(m, layer.blendMode || 'normal');
+        if (m.uniforms) {
+          m.uniforms.uTime.value = app.time * (layer.speed || 1);
+          m.uniforms.uOpacity.value = effOpacity;
+          m.uniforms.uBrightness.value = layer.brightness ?? 1;
+          m.uniforms.uContrast.value = layer.contrast ?? 1;
+          m.uniforms.uSaturation.value = layer.saturation ?? 1;
+          m.uniforms.uMaskType.value = layer.maskType || 0;
+          m.uniforms.uMaskFeather.value = layer.maskFeather ?? 0.04;
+          m.uniforms.uMaskInvert.value = layer.maskInvert ? 1 : 0;
+          m.uniforms.uBendX.value = layer.puppetBendX || 0;
+          m.uniforms.uBendY.value = layer.puppetBendY || 0;
+          m.uniforms.uTwist.value = layer.puppetTwist || 0;
+          m.uniforms.uSway.value = layer.puppetSway || 0;
+          m.uniforms.uWaveAmp.value = layer.warpWaveAmp || 0;
+          m.uniforms.uWaveFreq.value = layer.warpWaveFreq ?? 4;
+          m.uniforms.uBulge.value = layer.warpBulge || 0;
+          m.uniforms.uRgbSplit.value = layer.fxRgbSplit || 0;
+          m.uniforms.uVignette.value = layer.fxVignette || 0;
+          m.uniforms.uPixelate.value = layer.fxPixelate || 0;
+          if (layer.type === 'solid') m.uniforms.uColor.value.set(layer.color || '#18221d');
+        } else if (m.opacity !== undefined) {
+          m.opacity = effOpacity;
+        }
+      });
+    }
+
+    function syncMediaTime(layer, isActiveInTimeline) {
+      if (layer.type !== 'video' && layer.type !== 'audio') return;
+      const entry = runtimeMedia.get(layer.id);
+      if (!entry || !entry.el) return;
+      const el = entry.el;
+      el.volume = layer.muted ? 0 : clamp(layer.volume ?? 1, 0, 1);
+      el.playbackRate = clamp(layer.speed || 1, 0.25, 3);
+
+      const localT = Math.max(0, (app.time - (layer.start || 0)) * (layer.speed || 1) + (layer.mediaOffset || 0));
+      if (!isActiveInTimeline || layer.visible === false) {
+        if (!el.paused) el.pause();
+        return;
+      }
+
+      if (app.playing) {
+        if (Math.abs(el.currentTime - localT) > 0.35 && el.readyState >= 1) {
+          try { el.currentTime = localT % Math.max(0.1, el.duration || 999); } catch {}
+        }
+        if (el.paused) el.play().catch(() => {});
+      } else {
+        if (!el.paused) el.pause();
+        if (el.readyState >= 1 && Math.abs(el.currentTime - localT) > 0.05) {
+          try { el.currentTime = Math.min(localT, Math.max(0, (el.duration || 10) - 0.05)); } catch {}
+        }
+      }
+    }
+
+    function syncHierarchyAndTransforms() {
+      if (!app.project) return;
+      guides.visible = Boolean(app.showGrid && app.free3DMode);
+      scene.background.set(app.project.bg || '#000000');
+
+      const adj = app.project.layers.find(l => l.type === 'adjustment' && l.visible !== false);
+      if (adj) {
+        ambientLight.intensity = adj.brightness ?? 0.85;
+        keyLight.color.set(adj.color || '#d1fae5');
+      } else {
+        ambientLight.intensity = 0.85;
+        keyLight.color.set('#d1fae5');
+      }
+
+      const camLayer = app.project.layers.find(l => l.type === 'cameraNull' && l.visible !== false);
+      if (camLayer) {
+        const cev = typeof getExprVal === 'function' ? (k, d) => getExprVal(camLayer, k, d) : (k, d) => (camLayer[k] ?? d);
+        cameraNullRig.position.set(cev('px', 0), cev('py', 0), cev('pz', 0));
+        cameraNullRig.rotation.set(cev('rx', 0) * DEG, cev('ry', 0) * DEG, cev('rz', 0) * DEG);
+        const zoomPct = Math.max(10, cev('camZoom', 100));
+        mainCamera.position.set(0, 0, cev('camDist', 7.5) / (zoomPct / 100));
+        const effFov = cev('fov', 60);
+        if (Math.abs(mainCamera.fov - effFov) > 0.05) {
+          mainCamera.fov = effFov;
+          mainCamera.updateProjectionMatrix();
+        }
+        camGizmo.visible = app.showGrid && (app.free3DMode || app.selectedId === camLayer.id);
+        camGizmo.position.copy(cameraNullRig.position);
+        camGizmo.rotation.copy(cameraNullRig.rotation);
+      } else {
+        cameraNullRig.position.set(0, 0, 0);
+        cameraNullRig.rotation.set(0, 0, 0);
+        mainCamera.position.set(0, 0, 7.5);
+        if (mainCamera.fov !== 50) { mainCamera.fov = 50; mainCamera.updateProjectionMatrix(); }
+        camGizmo.visible = false;
+      }
+
+      app.project.layers.forEach(layer => {
+        const inRange = app.time >= (layer.start || 0) - 0.001 && app.time <= (layer.end ?? app.project.duration) + 0.001;
+        syncMediaTime(layer, inRange);
+
+        const obj = objectMap.get(layer.id);
+        if (!obj) return;
+
+        const targetParent = (layer.parentId && objectMap.get(layer.parentId)) || scene;
+        if (obj.parent !== targetParent) targetParent.add(obj);
+
+        obj.visible = (layer.visible !== false) && inRange;
+
+        const shakeAmt = layer.fxShake || 0;
+        const sx = shakeAmt ? Math.sin(app.time * 47.0 + 1.1) * shakeAmt * 0.25 : 0;
+        const sy = shakeAmt ? Math.cos(app.time * 53.0 + 2.3) * shakeAmt * 0.25 : 0;
+        const srz = shakeAmt ? Math.sin(app.time * 39.0) * shakeAmt * 4.5 : 0;
+
+        const ev = typeof getExprVal === 'function' ? (k, d) => getExprVal(layer, k, d) : (k, d) => (layer[k] ?? d);
+        const epx = ev('px', 0), epy = ev('py', 0), epz = ev('pz', 0);
+        const erx = ev('rx', 0), ery = ev('ry', 0), erz = ev('rz', 0);
+        obj.position.set(epx + sx, epy + sy, layer.is3D ? epz : epz * 0.001);
+        obj.rotation.set(
+          (layer.is3D ? erx : 0) * DEG,
+          (layer.is3D ? ery : 0) * DEG,
+          (erz + srz) * DEG
+        );
+        const sc = Math.max(0.05, ev('scale', 1));
+        obj.scale.set(sc * (layer.flipX ? -1 : 1), sc * (layer.flipY ? -1 : 1), sc);
+        if (typeof applyAnchorOffset === 'function') applyAnchorOffset(obj, layer);
+
+        if (layer.type === 'text' && typeof updateAnimatedTextLayer === 'function') updateAnimatedTextLayer(obj, layer);
+        if (layer.type === 'vector' && typeof updateAnimatedVectorLayer === 'function') updateAnimatedVectorLayer(obj, layer);
+        syncShaderUniforms(obj, layer);
+        if (camLayer && camLayer.dofEnabled && (camLayer.dofAperture || 0) > 0 && !app.free3DMode) {
+          const pxScale = typeof mvPxScale === 'function' ? mvPxScale() : 140;
+          let targetZ = 0;
+          if (camLayer.dofTargetLayerId) {
+            const tObj = objectMap.get(camLayer.dofTargetLayerId);
+            if (tObj) targetZ = tObj.position.z;
+          } else {
+            const camWorldZ = (camLayer.pz || 0) + (camLayer.camDist ?? 7.5);
+            targetZ = camWorldZ - ((camLayer.dofFocusDist ?? 1404) / pxScale);
+          }
+          const coc = Math.min(1, (Math.abs(obj.position.z - targetZ) / 3.5) * ((camLayer.dofAperture || 0) / 100));
+          if (coc > 0.01) {
+            obj.traverse(ch => {
+              if (ch.material && ch.material.uniforms) {
+                ch.material.uniforms.uOpacity.value *= (1 - coc * 0.45);
+                if (camLayer.dofBoost > 0) ch.material.uniforms.uBrightness.value *= (1 + (camLayer.dofBoost / 100) * 0.35);
+              }
+            });
+          }
+        }
+
+        if (layer.type === 'null') {
+          const vis = obj.getObjectByName('nullVisual');
+          if (vis) vis.visible = app.showGrid || app.selectedId === layer.id;
+        }
+      });
+
+      const o = app.freeOrbit;
+      orbitCamera.position.set(
+        Math.sin(o.yaw) * Math.cos(o.pitch) * o.dist,
+        Math.sin(o.pitch) * o.dist,
+        Math.cos(o.yaw) * Math.cos(o.pitch) * o.dist
+      );
+      orbitCamera.lookAt(0, 0, 0);
+
+      updateBoundingBoxOverlay();
+    }

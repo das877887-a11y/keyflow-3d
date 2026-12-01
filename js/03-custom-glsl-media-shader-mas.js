@@ -1,0 +1,171 @@
+    /* =====================================================
+       3. CUSTOM GLSL MEDIA SHADER (MASK + PUPPET + WARP + FX)
+    ===================================================== */
+    const LAYER_VERT = `
+      uniform float uTime;
+      uniform float uBendX;
+      uniform float uBendY;
+      uniform float uTwist;
+      uniform float uSway;
+      uniform float uWaveAmp;
+      uniform float uWaveFreq;
+      varying vec2 vUv;
+
+      void main() {
+        vUv = uv;
+        vec3 p = position;
+
+        float nx = uv.x * 2.0 - 1.0;
+        float ny = uv.y * 2.0 - 1.0;
+
+        p.z += (nx * nx) * uBendX * 0.65;
+        p.z += (ny * ny) * uBendY * 0.65;
+
+        float angle = ny * uTwist * 1.4;
+        float ca = cos(angle), sa = sin(angle);
+        float rx = p.x * ca - p.z * sa;
+        float rz = p.x * sa + p.z * ca;
+        p.x = rx; p.z = rz;
+
+        if (uSway > 0.001) {
+          p.x += sin(uTime * 3.2 + uv.y * 3.5) * uSway * 0.25 * uv.y;
+        }
+        if (uWaveAmp > 0.001) {
+          p.z += sin(uv.x * uWaveFreq * 3.14159 + uTime * 3.0) * uWaveAmp * 0.35;
+          p.y += cos(uv.x * uWaveFreq * 2.4 + uTime * 2.4) * uWaveAmp * 0.14;
+        }
+
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `;
+
+    const LAYER_FRAG = `
+      uniform sampler2D uMap;
+      uniform int uHasMap;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uBrightness;
+      uniform float uContrast;
+      uniform float uSaturation;
+      uniform int uMaskType;
+      uniform float uMaskFeather;
+      uniform int uMaskInvert;
+      uniform float uBulge;
+      uniform float uRgbSplit;
+      uniform float uVignette;
+      uniform float uPixelate;
+      varying vec2 vUv;
+
+      vec4 sampleTex(vec2 uv) {
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
+        if (uHasMap == 1) return texture2D(uMap, uv);
+        return vec4(uColor, 1.0);
+      }
+
+      void main() {
+        vec2 uv = vUv;
+
+        if (abs(uBulge) > 0.001) {
+          vec2 d = uv - 0.5;
+          float r = length(d);
+          float factor = pow(max(r * 2.0, 0.0001), uBulge);
+          uv = 0.5 + d * mix(1.0, factor, smoothstep(0.55, 0.0, r));
+        }
+
+        if (uPixelate > 0.001) {
+          float cells = mix(140.0, 14.0, uPixelate);
+          uv = floor(uv * cells) / cells;
+        }
+
+        vec4 col;
+        if (uRgbSplit > 0.001) {
+          vec2 off = vec2(uRgbSplit * 0.035, 0.0);
+          float r = sampleTex(uv + off).r;
+          vec4 g = sampleTex(uv);
+          float b = sampleTex(uv - off).b;
+          col = vec4(r, g.g, b, g.a);
+        } else {
+          col = sampleTex(uv);
+        }
+
+        col.rgb *= uBrightness;
+        col.rgb = (col.rgb - 0.5) * uContrast + 0.5;
+        float luma = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+        col.rgb = mix(vec3(luma), col.rgb, uSaturation);
+
+        if (uVignette > 0.001) {
+          float dist = length(vUv - 0.5) * 1.414;
+          col.rgb *= 1.0 - smoothstep(0.4, 1.05, dist) * uVignette;
+        }
+
+        float mask = 1.0;
+        float f = max(0.004, uMaskFeather);
+        if (uMaskType == 1) {
+          float d = length(vUv - 0.5);
+          mask = 1.0 - smoothstep(0.46 - f, 0.46 + f, d);
+        } else if (uMaskType == 2) {
+          vec2 q = abs(vUv - 0.5) - vec2(0.32);
+          float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.14;
+          mask = 1.0 - smoothstep(-f, f, d);
+        } else if (uMaskType == 3) {
+          vec2 p = abs(vUv - 0.5);
+          float d = p.x + p.y;
+          mask = 1.0 - smoothstep(0.47 - f, 0.47 + f, d);
+        }
+        if (uMaskInvert == 1 && uMaskType > 0) mask = 1.0 - mask;
+
+        float alpha = col.a * uOpacity * mask;
+        if (alpha < 0.01) discard;
+        gl_FragColor = vec4(clamp(col.rgb, 0.0, 1.5), alpha);
+      }
+    `;
+
+    function configureNpotTexture(tex) {
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function makeFxShaderMaterial(tex, colorHex) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uMap: { value: tex || null },
+          uHasMap: { value: tex ? 1 : 0 },
+          uColor: { value: new THREE.Color(colorHex || '#ffffff') },
+          uTime: { value: 0 },
+          uOpacity: { value: 1 },
+          uBrightness: { value: 1 },
+          uContrast: { value: 1 },
+          uSaturation: { value: 1 },
+          uMaskType: { value: 0 },
+          uMaskFeather: { value: 0.04 },
+          uMaskInvert: { value: 0 },
+          uBendX: { value: 0 },
+          uBendY: { value: 0 },
+          uTwist: { value: 0 },
+          uSway: { value: 0 },
+          uWaveAmp: { value: 0 },
+          uWaveFreq: { value: 4 },
+          uBulge: { value: 0 },
+          uRgbSplit: { value: 0 },
+          uVignette: { value: 0 },
+          uPixelate: { value: 0 }
+        },
+        vertexShader: LAYER_VERT,
+        fragmentShader: LAYER_FRAG,
+        transparent: true,
+        side: THREE.DoubleSide
+      });
+    }
+
+    function applyBlendMode(mat, mode) {
+      if (!mat) return;
+      if (mode === 'add') mat.blending = THREE.AdditiveBlending;
+      else if (mode === 'multiply') mat.blending = THREE.MultiplyBlending;
+      else mat.blending = THREE.NormalBlending;
+      mat.needsUpdate = true;
+    }

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KEYFLOW 3D</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- =====================================================
+       SCREEN 1: HOME SCREEN ("Your workbench")
+  ===================================================== -->
+  <section class="screen active" id="homeScreen">
+    <header class="wb-top">
+      <div class="wb-brand">KEYFLOW</div>
+      <div class="wb-top-right">
+        <button class="free-pill" id="freeBadgeBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          FREE
+        </button>
+        <button class="circle-icon-btn" id="homeSettingsBtn" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="wb-hero">Your workbench</div>
+    <div class="wb-list" id="projectList"></div>
+
+    <footer class="wb-footer">
+      <label class="kf-green-btn file-btn-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        IMPORT PROJECT FILE
+        <input type="file" id="importProjectInput" accept=".json,application/json" />
+      </label>
+      <button class="kf-green-btn" id="openNewProjBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        NEW PROJECT
+      </button>
+    </footer>
+  </section>
+
+  <!-- =====================================================
+       ADD MEDIA SCREEN (DIRECT NATIVE FILE INPUT OVERLAYS)
+  ===================================================== -->
+  <section id="addMediaScreen">
+    <div class="am-top">
+      <button class="am-close" id="closeAddMediaBtn">
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <div class="am-title">Add Media</div>
+    </div>
+
+    <div class="am-pills" id="amMediaTypePills">
+      <button class="am-pill active" data-kind="photos">Photos</button>
+      <button class="am-pill" data-kind="videos">Videos</button>
+      <button class="am-pill" data-kind="audio">Audio</button>
+    </div>
+
+    <div class="am-section-lbl">When adding several files</div>
+    <div class="am-mode-grid" id="amPlacementGrid">
+      <button class="am-mode-card active" data-place="sequence">
+        <svg width="42" height="28" viewBox="0 0 42 28">
+          <line x1="4" y1="2" x2="4" y2="26" stroke="#ffffff" stroke-width="2"/>
+          <rect x="7" y="4" width="11" height="5" rx="2" fill="currentColor" stroke="none"/>
+          <rect x="17" y="12" width="10" height="5" rx="2" fill="currentColor" stroke="none"/>
+          <rect x="26" y="20" width="12" height="5" rx="2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>One after another</span>
+      </button>
+      <button class="am-mode-card" data-place="stack">
+        <svg width="42" height="28" viewBox="0 0 42 28">
+          <line x1="4" y1="2" x2="4" y2="26" stroke="#ffffff" stroke-width="2"/>
+          <rect x="7" y="4" width="22" height="5" rx="2" fill="currentColor" stroke="none"/>
+          <rect x="7" y="12" width="16" height="5" rx="2" fill="currentColor" stroke="none"/>
+          <rect x="7" y="20" width="28" height="5" rx="2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>All at once</span>
+      </button>
+    </div>
+    <div class="am-mode-desc" id="amModeDesc">Each file starts where the previous one ends.</div>
+
+    <div class="am-spacer"></div>
+
+    <div class="am-info">
+      Photos and videos are picked with Android's own picker, so Keyflow never asks for access to your whole gallery. Folder not listed under Albums? Use Browse all folders below.
+    </div>
+
+    <label class="am-btn-primary file-btn-wrap" id="amChooseLabel">
+      Choose from device
+      <input type="file" id="amChooseInput" accept="image/*" multiple />
+    </label>
+
+    <label class="am-btn-secondary file-btn-wrap" id="amBrowseLabel">
+      Browse all folders
+      <input type="file" id="amBrowseInput" />
+    </label>
+
+    <div class="am-foot-note">Supports PNG, JPG, WebP, MP4, WebM, MP3 &amp; WAV · Run in Browser (Chrome) if Acode's in-app preview blocks folders</div>
+  </section>
+
+  <!-- =====================================================
+       MODAL: NEW PROJECT
+  ===================================================== -->
+  <div class="modal-backdrop" id="newProjectModal">
+    <div class="modal-card">
+      <h2 class="modal-title">New Project</h2>
+
+      <div>
+        <label class="field-label" for="projNameInput">Project Name</label>
+        <input class="kf-input" id="projNameInput" type="text" value="Project 1" />
+      </div>
+
+      <div class="seg-bar" id="newProjTabs">
+        <button class="seg-btn active" data-tab="canvas">Canvas</button>
+        <button class="seg-btn" data-tab="quality">Quality &amp; FPS</button>
+      </div>
+
+      <div id="tabCanvas">
+        <label class="field-label">Aspect Ratio</label>
+        <div class="box-panel">
+          <div class="ratio-grid" id="ratioGrid">
+            <button class="ratio-tile active" data-ratio="16:9"><div class="ratio-shape" style="width:28px;height:16px"></div><span class="ratio-txt">16:9</span></button>
+            <button class="ratio-tile" data-ratio="9:16"><div class="ratio-shape" style="width:14px;height:24px"></div><span class="ratio-txt">9:16</span></button>
+            <button class="ratio-tile" data-ratio="1:1"><div class="ratio-shape" style="width:20px;height:20px"></div><span class="ratio-txt">1:1</span></button>
+            <button class="ratio-tile" data-ratio="4:5"><div class="ratio-shape" style="width:17px;height:21px"></div><span class="ratio-txt">4:5</span></button>
+            <button class="ratio-tile" data-ratio="4:3"><div class="ratio-shape" style="width:24px;height:18px"></div><span class="ratio-txt">4:3</span></button>
+            <button class="ratio-tile" data-ratio="3:4"><div class="ratio-shape" style="width:16px;height:21px"></div><span class="ratio-txt">3:4</span></button>
+            <button class="ratio-tile" data-ratio="3:2"><div class="ratio-shape" style="width:26px;height:17px"></div><span class="ratio-txt">3:2</span></button>
+            <button class="ratio-tile" data-ratio="21:9"><div class="ratio-shape" style="width:29px;height:12px"></div><span class="ratio-txt">21:9</span></button>
+          </div>
+          <div class="custom-ratio-row">
+            <div class="custom-left" id="customRatioBtn">
+              <div class="ratio-shape" style="width:24px;height:15px"></div>
+              <span>Custom</span>
+            </div>
+            <div class="custom-inputs">
+              <input class="mini-num" id="customW" type="number" min="1" max="99" value="16" />
+              <span style="color:var(--muted);font-weight:700">:</span>
+              <input class="mini-num" id="customH" type="number" min="1" max="99" value="10" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabQuality" style="display:none">
+        <div style="margin-bottom:14px">
+          <label class="field-label">Resolution</label>
+          <div class="seg-bar three" id="resSeg">
+            <button class="seg-btn" data-res="720p">720p</button>
+            <button class="seg-btn active" data-res="1080p">1080p</button>
+            <button class="seg-btn" data-res="4K">4K</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Frame Rate (FPS)</label>
+          <div class="fps-ruler-box" id="fpsRuler">
+            <div class="fps-badge" id="fpsBadge">30 FPS</div>
+            <div class="fps-ticks" id="fpsTicks"></div>
+            <div class="fps-indicator" id="fpsIndicator"></div>
+          </div>
+          <div class="seg-bar three" id="fpsQuickSeg">
+            <button class="seg-btn" data-fps="24">24 FPS</button>
+            <button class="seg-btn active" data-fps="30">30 FPS</button>
+            <button class="seg-btn" data-fps="60">60 FPS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pbg-row">
+        <span class="field-label" style="margin:0">Background</span>
+        <div class="pbg-right">
+          <button class="pbg-chip" data-pbg="#000000" style="background:#000000" title="Black"></button>
+          <button class="pbg-chip" data-pbg="#141619" style="background:#141619" title="Dark grey"></button>
+          <button class="pbg-chip" data-pbg="#ffffff" style="background:#ffffff" title="White"></button>
+          <label class="pbg-pick"><input type="color" id="projBgInput" value="#000000"></label>
+        </div>
+      </div>
+
+      <div class="res-summary">
+        <strong id="summaryDims">1920 × 1080</strong>
+        <span id="summarySpec">1080p · 30 FPS</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelNewProjBtn">Cancel</button>
+        <button class="btn-create" id="createProjectBtn">Create Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       SCREEN 2: EDITOR SCREEN
+  ===================================================== -->
+  <section class="screen" id="editorScreen">
+    <header class="ed-header" id="edHeaderProject">
+      <div class="ed-head-left">
+        <button class="ed-back" id="backWorkbenchBtn" title="Back">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="ed-meta">
+          <div class="ed-name" id="edProjectName">Project 1</div>
+          <div class="ed-time"><strong id="edTimeNow">00:00:00</strong> / <span id="edTimeTotal">00:05:00</span></div>
+        </div>
+      </div>
+      <div class="ed-head-right">
+        <button class="ed-icon-btn" id="toggle3DViewBtn" title="Free 3D Orbit View">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 0 0-9-9M3 12a9 9 0 0 0 9 9" stroke-width="1.6"/>
+            <text x="12" y="15.2" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" stroke="none">3D</text>
+          </svg>
+        </button>
+        <button class="ed-icon-btn" id="edSettingsBtn" title="Project Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="export-pill" id="exportBtn">Export</button>
+      </div>
+    </header>
+
+    <header class="ed-header" id="edHeaderLayer" style="display:none">
+      <div class="ed-head-left">
+        <button class="ed-back" id="deselectLayerTopBtn" title="Deselect">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="ed-name" id="edSelectedLayerName">Layer</div>
+      </div>
+      <div class="ed-head-right">
+        <button class="ed-icon-btn" id="topMake3DBtn" title="Toggle 3D Layer">
+          <svg width="21" height="21" viewBox="0 0 24 24"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z"/><path d="M12 17v-5m4.5-2.5L12 12 7.5 9.5"/></svg>
+        </button>
+        <button class="mini-switch on" id="topAutoKeySwitch" title="Toggle Auto-Key"></button>
+        <button class="ed-icon-btn" id="topParentBtn" title="Parent to 3D Null">
+          <svg width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/><path d="M10 7.5h4a3 3 0 0 1 3 3V13"/></svg>
+        </button>
+        <button class="ed-icon-btn" id="topLayerMoreBtn" title="More Options">
+          <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layer-more-menu" id="layerMoreMenu"></div>
+    <div class="parent-menu" id="parentMenu"></div>
+    <div class="guides-menu" id="guidesMenu"></div>
+    <div class="quality-menu" id="qualityMenu"></div>
+    <div class="layers-menu" id="layersMenu"></div>
+    <div class="view-menu" id="viewMenu">
+      <button class="vm-item" data-view="camera">Active Camera</button>
+      <button class="vm-item" data-view="custom"><span>Custom View</span>
+        <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+      <button class="vm-item" data-view="top">Top</button>
+      <button class="vm-item" data-view="left">Left</button>
+    </div>
+    <div class="cv-panel" id="cvPanel">
+      <button class="cv-close" id="cvClose" title="Close">
+        <svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+      </button>
+      <div class="cv-body">
+        <div class="cv-head"><span>Custom View</span><button class="cv-reset" id="cvReset">Reset</button></div>
+        <div class="cv-dial" id="cvDialH"></div>
+        <div class="cv-dial" id="cvDialV"></div>
+        <div class="cv-dial" id="cvDialD"></div>
+      </div>
+    </div>
+    <main class="viewport-stage" id="viewportStage">
+      <div class="canvas-shell" id="canvasShell">
+        <div class="canvas-clip" id="canvasClip"></div>
+        <svg class="guides-overlay-svg" id="guidesOverlaySvg"></svg>
+        <svg class="motion-path-svg" id="motionPathSvg"></svg>
+        <svg class="vector-overlay-svg" id="vectorOverlaySvg"></svg>
+        <div class="bbox-overlay" id="bboxOverlay">
+          <div class="bbox-rot-stem"></div>
+          <div class="bbox-rot-knob" data-handle="rot"></div>
+          <div class="bbox-anchor"></div>
+          <div class="bbox-handle" data-handle="tl" style="left:0%;top:0%"></div>
+          <div class="bbox-handle" data-handle="tm" style="left:50%;top:0%"></div>
+          <div class="bbox-handle" data-handle="tr" style="left:100%;top:0%"></div>
+          <div class="bbox-handle" data-handle="ml" style="left:0%;top:50%"></div>
+          <div class="bbox-handle" data-handle="mr" style="left:100%;top:50%"></div>
+          <div class="bbox-handle" data-handle="bl" style="left:0%;top:100%"></div>
+          <div class="bbox-handle" data-handle="bm" style="left:50%;top:100%"></div>
+          <div class="bbox-handle" data-handle="br" style="left:100%;top:100%"></div>
+        </div>
+      </div>
+      <div class="view-chip" id="viewChip">Camera View</div>
+      <div class="vc-vp-hint" id="vcVpHint">Finger: tap = corner · drag = curve · tap line = add point</div>
+    </main>
+
+    <div class="mid-bar">
+      <div class="mid-handle"></div>
+      <button class="mid-btn" id="gridBtn" title="3D Grid">
+        <svg width="19" height="19" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>
+      </button>
+      <button class="full-badge" id="fullToggleBtn">Full</button>
+      <button class="mid-btn" id="markerBtn" title="Timeline Marker (Hold for Options)">
+        <svg width="19" height="19" viewBox="0 0 24 24"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z"/></svg>
+      </button>
+      <button class="mid-btn" id="prevKeyBtn" title="Previous Keyframe">
+        <svg width="19" height="19" viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M15 9h5M15 12h4M15 15h5"/></svg>
+      </button>
+      <button class="play-circle" id="playPauseBtn" title="Play / Pause">
+        <svg id="playIcon" width="13" height="13" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><polygon points="7,4 20,12 7,20"/></svg>
+      </button>
+      <button class="mid-btn" id="nextKeyBtn" title="Next Keyframe">
+        <svg width="19" height="19" viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M4 9h5M5 12h4M4 15h5"/></svg>
+      </button>
+      <button class="mid-btn" id="layersToggleBtn" title="Layers List">
+        <svg width="19" height="19" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+      </button>
+      <button class="mid-btn" id="undoBtn" title="Undo" disabled>
+        <svg width="19" height="19" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 1 1 0 12h-3"/></svg>
+      </button>
+      <button class="mid-btn" id="redoBtn" title="Redo" disabled>
+        <svg width="19" height="19" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 1 0 0 12h3"/></svg>
+      </button>
+    </div>
+
+    <section class="timeline-area" id="timelineArea">
+      <div class="ruler-strip"><div class="ruler-canvas" id="rulerCanvas"></div></div>
+      <div class="playhead-pill" id="playheadPill">00:00:00</div>
+      <div class="center-playhead"></div>
+      <div class="tracks-scroll" id="tracksScroll"></div>
+      <div class="timeline-empty" id="timelineEmpty">Tap Media, Text, 3D, or Null below to add layers.<br>Drag left or right to scrub timeline.</div>
+
+      <div class="quick-trim-bar" id="quickTrimBar">
+        <button class="qt-btn" id="qtTrimStart" title="Trim Start to Playhead">
+          <svg width="18" height="18" viewBox="0 0 24 24"><line x1="6" y1="5" x2="6" y2="19"/><polyline points="14 8 10 12 14 16"/><line x1="10" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="qt-btn" id="qtSplit" title="Split Clip at Playhead">
+          <svg width="18" height="18" viewBox="0 0 24 24"><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="4" x2="12" y2="20" stroke="#22c55e"/><line x1="16" y1="6" x2="16" y2="18"/></svg>
+        </button>
+        <button class="qt-btn" id="qtTrimEnd" title="Trim End to Playhead">
+          <svg width="18" height="18" viewBox="0 0 24 24"><line x1="18" y1="5" x2="18" y2="19"/><polyline points="10 8 14 12 10 16"/><line x1="5" y1="12" x2="14" y2="12"/></svg>
+        </button>
+        <button class="qt-btn" id="qtDelete" title="Delete Layer">
+          <svg width="18" height="18" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="inspector-drawer" id="inspectorDrawer"></section>
+    <div class="mv-panel" id="movePanel"></div>
+    <div class="ge-panel" id="graphPanel"></div>
+    <div class="tx-panel" id="textPanel"></div>
+    <div class="sl-panel" id="solidPanel"></div>
+    <div class="vc-panel" id="vectorPanel"></div>
+    <div class="cm-panel" id="cameraPanel"></div>
+    <div class="prop-more-menu" id="propMoreMenu"></div>
+
+    <div class="shape-bar" id="shapeBar"></div>
+    <div class="bottom-dock-wrap">
+      <button class="dock-back-chevron" id="dockBackBtn" title="Back to Add Tools">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <nav class="bottom-dock" id="bottomDock"></nav>
+    </div>
+  </section>
+
+  <div class="modal-backdrop" id="projectSettingsModal">
+    <div class="modal-card">
+      <div>
+        <h2 class="modal-title" style="color:var(--text)">Project Settings</h2>
+        <div class="ps-sub" id="psProjName"></div>
+      </div>
+      <div class="ps-info">
+        <div class="ps-info-row"><span>Size</span><strong id="psSize"></strong></div>
+        <div class="ps-info-row"><span>Aspect</span><strong id="psAspect"></strong></div>
+      </div>
+      <div>
+        <div class="ps-head">ASPECT RATIO</div>
+        <div class="ps-grid4">
+          <button class="ps-btn" data-ps-ratio="16:9">16:9</button>
+          <button class="ps-btn" data-ps-ratio="9:16">9:16</button>
+          <button class="ps-btn" data-ps-ratio="1:1">1:1</button>
+          <button class="ps-btn" data-ps-ratio="4:5">4:5</button>
+          <button class="ps-btn" data-ps-ratio="4:3">4:3</button>
+          <button class="ps-btn" data-ps-ratio="3:4">3:4</button>
+          <button class="ps-btn" data-ps-ratio="3:2">3:2</button>
+          <button class="ps-btn" data-ps-ratio="21:9">21:9</button>
+        </div>
+      </div>
+      <div>
+        <div class="ps-head">RESOLUTION</div>
+        <div class="ps-grid3">
+          <button class="ps-btn" data-ps-res="720p">720p</button>
+          <button class="ps-btn" data-ps-res="1080p">1080p</button>
+          <button class="ps-btn" data-ps-res="4K">4K</button>
+        </div>
+      </div>
+      <div>
+        <div class="ps-head">FRAME RATE</div>
+        <div class="fps-ruler-box" id="psFpsRuler">
+          <div class="fps-badge" id="psFpsBadge">30 FPS</div>
+          <div class="fps-ticks" id="psFpsTicks"></div>
+          <div class="fps-indicator" id="psFpsIndicator"></div>
+        </div>
+        <div class="ps-grid3">
+          <button class="ps-btn" data-ps-fps="24">24 fps</button>
+          <button class="ps-btn" data-ps-fps="30">30 fps</button>
+          <button class="ps-btn" data-ps-fps="60">60 fps</button>
+        </div>
+      </div>
+      <div>
+        <div class="ps-head">DURATION</div>
+        <div class="ps-grid3">
+          <button class="ps-btn" data-ps-dur="5">5 s</button>
+          <button class="ps-btn" data-ps-dur="10">10 s</button>
+          <button class="ps-btn" data-ps-dur="15">15 s</button>
+        </div>
+      </div>
+      <div class="ps-sep ps-row">
+        <span class="ps-label">Background</span>
+        <label class="ps-bg"><input type="color" id="psBgInput" value="#141619"></label>
+      </div>
+      <div class="ps-sep">
+        <div class="ps-row">
+          <div class="ps-head" style="margin:0">SHUTTER ANGLE</div>
+          <div class="ps-shutval" id="psShutValue">180°</div>
+        </div>
+        <div class="ps-note">Motion blur length</div>
+        <div class="fps-ruler-box" id="psShutRuler">
+          <div class="fps-badge" id="psShutBadge">180°</div>
+          <div class="fps-ticks" id="psShutTicks"></div>
+          <div class="fps-indicator" id="psShutIndicator"></div>
+        </div>
+        <div class="ps-grid4">
+          <button class="ps-btn" data-ps-shut="90">90°</button>
+          <button class="ps-btn" data-ps-shut="180">180°</button>
+          <button class="ps-btn" data-ps-shut="270">270°</button>
+          <button class="ps-btn" data-ps-shut="360">360°</button>
+        </div>
+      </div>
+      <button class="btn-create" id="psCloseBtn" style="width:100%;height:52px;font-size:16px">Close</button>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="sheetModal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="sheetModalTitle">Select</h2>
+      <div class="sheet-list" id="sheetModalBody"></div>
+      <button class="btn-cancel" id="closeSheetModalBtn">Close</button>
+    </div>
+  </div>
+
+    <script src="js/01-constants-defaults-safe-stor.js"></script>
+  <script src="js/02-app-state-runtime-media-cach.js"></script>
+  <script src="js/03-custom-glsl-media-shader-mas.js"></script>
+  <script src="js/04-three-js-scene-engine.js"></script>
+  <script src="js/05-green-dashed-bounding-box.js"></script>
+  <script src="js/06-keyframe-engine.js"></script>
+  <script src="js/07-home-screen-your-workbench.js"></script>
+  <script src="js/08-fixed-add-media-screen-robus.js"></script>
+  <script src="js/09-new-project-modal.js"></script>
+  <script src="js/10-editor-ui-ruler-filmstrip-ti.js"></script>
+  <script src="js/11-bottom-dock.js"></script>
+  <script src="js/12-create-layer-handlers.js"></script>
+  <script src="js/13-inspector-drawer.js"></script>
+  <script src="js/14-direct-viewport-bounding-box.js"></script>
+  <script src="js/15-transport-settings-export.js"></script>
+  <script src="js/16-sheet-modal-resize-loop.js"></script>
+  <script src="js/17-view-menu.js"></script>
+  <script src="js/18-move-panel.js"></script>
+  <script src="js/19-graph-editor.js"></script>
+  <script src="js/20-layer-more-menu.js"></script>
+  <script src="js/21-prop-more-menu.js"></script>
+  <script src="js/22-parent-menu.js"></script>
+  <script src="js/23-guides-menu.js"></script>
+  <script src="js/24-layers-menu.js"></script>
+  <script src="js/25-timeline-markers.js"></script>
+  <script src="js/26-text-panel.js"></script>
+  <script src="js/27-solid-panel.js"></script>
+  <script src="js/28-vector-panel.js"></script>
+  <script src="js/29-shape-bar.js"></script>
+  <script src="js/30-camera-panel.js"></script>
+</body>
+</html>
