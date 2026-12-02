@@ -45,7 +45,8 @@
       if (editorScreen.classList.contains('active') && app.project) {
         if (app.playing) {
           const dt = Math.min(0.05, (now - app.lastTick) / 1000);
-          const dur = app.project.duration || 5;
+          const dur = app.project.duration || 0;
+          if (dur <= 0) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); } else {
           app.time += dt;
           if (app.time >= dur) {
             if (app.loop) {
@@ -58,6 +59,7 @@
           evaluateAll();
           updateTimeReadoutAndClips();
           syncDrawerSliders();
+          }
         }
         renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
       }

@@ -118,11 +118,24 @@
           if (obj) { if (obj.parent) obj.parent.remove(obj); disposeGroup(obj); }
         } catch (err) { console.warn(err); }
         objectMap.delete(id);
-        try {
-          const rm = runtimeMedia.get(id);
-          if (rm && rm.el) rm.el.pause();
-        } catch (err) { console.warn(err); }
+        const rm = runtimeMedia.get(id);
         runtimeMedia.delete(id);
+        if (rm) {
+          try { if (rm.el) { rm.el.pause(); rm.el.src = ''; } } catch (err) { console.warn(err); }
+          try {
+            if (rm.texture && rm.texture.dispose) {
+              let shared = false;
+              runtimeMedia.forEach(other => { if (other && other.texture === rm.texture) shared = true; });
+              if (!shared) rm.texture.dispose();
+            }
+            if (rm.model && typeof disposeGroup === 'function') disposeGroup(rm.model);
+            if (rm.src && typeof rm.src === 'string' && rm.src.startsWith('blob:')) {
+              let sharedSrc = false;
+              runtimeMedia.forEach(other => { if (other && other.src === rm.src) sharedSrc = true; });
+              if (!sharedSrc) URL.revokeObjectURL(rm.src);
+            }
+          } catch (err) { console.warn(err); }
+        }
       });
       renderEditor();
       try { syncHierarchyAndTransforms(); } catch (err) { console.warn(err); }

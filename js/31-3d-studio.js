@@ -832,7 +832,15 @@ function renderStudio3DShell() {
 
   studio3dScreen.querySelector('#s3dCancel').onclick = () => {
     window._pendingSceneParentId = null;
-    if (s3d.isNew && s3d.draft.modelKind === 'imported') runtimeMedia.delete(s3d.draft.id);
+    if (s3d.isNew && s3d.draft.modelKind === 'imported') {
+      const entry = runtimeMedia.get(s3d.draft.id);
+      runtimeMedia.delete(s3d.draft.id);
+      if (entry && entry.model) {
+        if (entry.model.parent) entry.model.parent.remove(entry.model);
+        entry.model.traverse(c => { if (c.userData) delete c.userData.sharedAsset; });
+        if (typeof disposeGroup === 'function') disposeGroup(entry.model);
+      }
+    }
     closeStudio3D();
     app.activeTool = null;
     renderEditor();

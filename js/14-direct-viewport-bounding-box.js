@@ -10,11 +10,16 @@
       if (sel && sel.type === 'vector' && app.activeTool === 'edit' && !app.free3DMode && typeof vcHandleViewportDown === 'function') {
         if (vcHandleViewportDown(e)) return;
       }
+      if (sel && app.activeTool === 'mask' && !app.free3DMode && typeof mkHandleViewportDown === 'function') {
+        if (mkHandleViewportDown(e)) return;
+      }
 
+      if (typeof vpPointers !== 'undefined' && vpPointers.size >= 2) { activeDrag = null; return; }
       if (handle && sel) {
         e.stopPropagation();
         pushHistory();
         activeDrag = {
+          pointerId: e.pointerId,
           mode: handle === 'rot' ? 'rot2d' : 'scale',
           x: e.clientX, y: e.clientY,
           origScale: sel.scale ?? 1, origRz: sel.rz ?? 0
@@ -26,6 +31,7 @@
       if (!app.free3DMode && !sel) return;
       if (!app.free3DMode) pushHistory();
       activeDrag = {
+        pointerId: e.pointerId,
         mode: app.free3DMode ? 'orbit' : (sel.is3D ? 'rot3d' : 'move'),
         x: e.clientX, y: e.clientY
       };
@@ -33,7 +39,8 @@
     });
 
     canvasShell.addEventListener('pointermove', e => {
-      if (!activeDrag) return;
+      if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
+      if (typeof vpPointers !== 'undefined' && vpPointers.size >= 2) { activeDrag = null; return; }
       const dx = e.clientX - activeDrag.x;
       const dy = e.clientY - activeDrag.y;
 
@@ -64,13 +71,14 @@
       }
     });
 
-    canvasShell.addEventListener('pointerup', () => activeDrag = null);
-    canvasShell.addEventListener('pointercancel', () => activeDrag = null);
+    canvasShell.addEventListener('pointerup', e => { if (activeDrag && e.pointerId === activeDrag.pointerId) activeDrag = null; });
+    canvasShell.addEventListener('pointercancel', e => { if (activeDrag && e.pointerId === activeDrag.pointerId) activeDrag = null; });
 
     const timelineArea = document.getElementById('timelineArea');
-    let scrubbingTimeline = false, timelineMoved = false, tlStartX = 0, tlStartTime = 0;
+    let scrubbingTimeline = false, timelineMoved = false, tlStartX = 0, tlStartY = 0, tlStartTime = 0;
+    let tlStartScrollTop = 0, tlScrollMode = null;
 
-    let tlRaf = 0, tlGlideRaf = 0, tlVel = 0, tlLastX = 0, tlLastT = 0;
+    let tlRaf = 0, tlGlideRaf = 0, tlScrollGlideRaf = 0, tlVel = 0, tlVelY = 0, tlLastX = 0, tlLastY = 0, tlLastT = 0;
     const CLIP_HOLD_MS = 280;
     const KF_HOLD_MS = 320;
     let holdTimer = 0, holdLayerId = null, tlPointerId = 0, clipDrag = null;
@@ -82,14 +90,28 @@
       if (tlRaf) return;
       tlRaf = requestAnimationFrame(() => { tlRaf = 0; tlApply(); });
     }
-    function tlStopGlide() { if (tlGlideRaf) cancelAnimationFrame(tlGlideRaf); tlGlideRaf = 0; }
+    function tlStopGlide() {
+      if (tlGlideRaf) cancelAnimationFrame(tlGlideRaf); tlGlideRaf = 0;
+      if (tlScrollGlideRaf) cancelAnimationFrame(tlScrollGlideRaf); tlScrollGlideRaf = 0;
+    }
+    function tlScrollGlide(prev) {
+      const now = performance.now();
+      const dt = Math.min(34, now - prev);
+      tlVelY *= Math.pow(0.945, dt / 16.7);
+      const before = tracksScroll.scrollTop;
+      tracksScroll.scrollTop = before - tlVelY * dt;
+      if (Math.abs(tracksScroll.scrollTop - before) < 0.1 || Math.abs(tlVelY) < 0.02) { tlScrollGlideRaf = 0; return; }
+      tlScrollGlideRaf = requestAnimationFrame(() => tlScrollGlide(now));
+    }
     function tlGlide(prev) {
       if (!app.project || app.playing) { tlGlideRaf = 0; return; }
       const now = performance.now();
       const dt = Math.min(34, now - prev);
       tlVel *= Math.pow(0.945, dt / 16.7);
+      const dur = app.project.duration || 0;
+      if (dur <= 0) { app.time = 0; tlGlideRaf = 0; tlApply(); return; }
       const raw = app.time - (tlVel * dt) / PX_PER_SEC;
-      const t = clamp(raw, 0, app.project.duration || 5);
+      const t = clamp(raw, 0, dur);
       app.time = Number(t.toFixed(3));
       tlApply();
       if (t !== raw || Math.abs(tlVel) < 0.015) { tlGlideRaf = 0; return; }
@@ -221,11 +243,13 @@
     window.addEventListener('pointercancel', clearTlPointer, true);
 
     timelineArea.addEventListener('pointerdown', e => {
+      if (!app.project || !(app.project.duration > 0)) return;
       if (window._tlPinching || tlPointers.size > 1 || e.target.closest('.quick-trim-bar') || e.target.closest('.eye-col') || e.target.closest('.trim-cap') || e.target.closest('.ruler-marker')) return;
-      tlStopGlide(); tlVel = 0; cancelHold();
+      tlStopGlide(); tlVel = 0; tlVelY = 0; tlScrollMode = null; cancelHold();
       scrubbingTimeline = true; timelineMoved = false;
-      tlStartX = e.clientX; tlStartTime = app.time;
-      tlLastX = e.clientX; tlLastT = performance.now();
+      tlStartX = e.clientX; tlStartY = e.clientY; tlStartTime = app.time;
+      tlStartScrollTop = tracksScroll.scrollTop;
+      tlLastX = e.clientX; tlLastY = e.clientY; tlLastT = performance.now();
       tlPointerId = e.pointerId;
       const kfEl = e.target.closest('.kf-diamond');
       if (kfEl && kfEl.dataset.layerId) {
@@ -289,22 +313,39 @@
       if (!scrubbingTimeline || !app.project || e.pointerId !== tlPointerId) return;
       const now = performance.now();
       if (!timelineMoved) {
-        const dist = Math.abs(e.clientX - tlStartX);
-        if (dist <= 10) return;
-        if (holdLayerId && typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(holdLayerId)) {
-          startClipDrag(tlStartX);
-          return;
+        const dx = Math.abs(e.clientX - tlStartX);
+        const dy = Math.abs(e.clientY - tlStartY);
+        if (Math.max(dx, dy) <= 10) return;
+        if (dy > dx) {
+          cancelHold();
+          tlScrollMode = 'y';
+          timelineMoved = true;
+          try { timelineArea.setPointerCapture(e.pointerId); } catch (err) {}
+        } else {
+          if (holdLayerId && typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(holdLayerId)) {
+            startClipDrag(tlStartX);
+            return;
+          }
+          cancelHold();
+          tlScrollMode = 'x';
+          timelineMoved = true;
+          try { timelineArea.setPointerCapture(e.pointerId); } catch (err) {}
         }
-        cancelHold();
-        timelineMoved = true;
-        try { timelineArea.setPointerCapture(e.pointerId); } catch (err) {}
       }
       const dtms = Math.max(4, now - tlLastT);
+      if (tlScrollMode === 'y') {
+        const instVelY = (e.clientY - tlLastY) / dtms;
+        tlVelY = tlVelY === 0 ? instVelY : (tlVelY * 0.45 + instVelY * 0.55);
+        tlLastY = e.clientY; tlLastT = now;
+        tracksScroll.scrollTop = tlStartScrollTop - (e.clientY - tlStartY);
+        return;
+      }
       const instVel = (e.clientX - tlLastX) / dtms;
       tlVel = tlVel === 0 ? instVel : (tlVel * 0.45 + instVel * 0.55);
       tlLastX = e.clientX; tlLastT = now;
 
-      const dur = app.project.duration || 5;
+      const dur = app.project.duration || 0;
+      if (dur <= 0) { app.time = 0; return; }
       const raw = tlStartTime - (e.clientX - tlStartX) / PX_PER_SEC;
       const t = clamp(raw, 0, dur);
       if (t !== raw) { tlStartX = e.clientX; tlStartTime = t; }
@@ -331,17 +372,25 @@
       cancelHold();
       if (kfDrag) { endKfDrag(); return; }
       if (clipDrag) { endClipDrag(); return; }
-      const tapEmpty = !timelineMoved && (e.target === timelineArea || e.target === tracksScroll);
+      const tapEmpty = !timelineMoved && (e.target === timelineArea || e.target === tracksScroll || e.target.classList.contains('track-lane'));
       const wasScrubbing = scrubbingTimeline;
+      const mode = tlScrollMode;
       scrubbingTimeline = false;
-      if (tapEmpty && app.selectedId) deselectLayer();
-      if (wasScrubbing && timelineMoved && !app.playing && Math.abs(tlVel) > 0.08 && performance.now() - tlLastT < 120) {
-        const t0 = performance.now();
-        tlGlideRaf = requestAnimationFrame(() => tlGlide(t0));
+      tlScrollMode = null;
+      const isMulti = typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect;
+      if (tapEmpty && app.selectedId && !isMulti) deselectLayer();
+      if (wasScrubbing && timelineMoved && performance.now() - tlLastT < 120) {
+        if (mode === 'y' && Math.abs(tlVelY) > 0.08) {
+          const t0 = performance.now();
+          tlScrollGlideRaf = requestAnimationFrame(() => tlScrollGlide(t0));
+        } else if (mode === 'x' && !app.playing && Math.abs(tlVel) > 0.08) {
+          const t0 = performance.now();
+          tlGlideRaf = requestAnimationFrame(() => tlGlide(t0));
+        }
       }
     });
     timelineArea.addEventListener('pointercancel', () => {
-      cancelHold(); scrubbingTimeline = false;
+      cancelHold(); scrubbingTimeline = false; tlScrollMode = null;
       if (kfDrag) endKfDrag();
       if (clipDrag) endClipDrag();
     });

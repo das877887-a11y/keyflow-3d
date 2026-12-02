@@ -37,49 +37,10 @@ function closeCameraPanel() {
 }
 
 function cmMakeDial(dialEl, cfg) {
-  dialEl.innerHTML =
-    '<div class="mv-dial-label">' + cfg.label + '</div>' +
-    '<div class="mv-dial-badge"></div>' +
-    '<div class="mv-ticks"></div>' +
-    '<div class="mv-dial-line"></div>';
-  const badge = dialEl.querySelector('.mv-dial-badge');
-  const ticks = dialEl.querySelector('.mv-ticks');
-
-  function render() {
-    const v = cfg.get();
-    badge.textContent = cfg.fmt ? cfg.fmt(v) : String(Math.round(v));
-    const w = dialEl.clientWidth || 280;
-    const half = w / 2 / cfg.ppu + 2;
-    const step = cfg.step || 1;
-    const lo = Math.max(cfg.min, Math.floor((v - half) / step) * step);
-    const hi = Math.min(cfg.max, Math.ceil((v + half) / step) * step);
-    let html = '';
-    for (let u = lo; u <= hi; u += step) {
-      const x = w / 2 + (u - v) * cfg.ppu;
-      const major = u % cfg.major === 0;
-      const mid = !major && cfg.mid && u % cfg.mid === 0;
-      const cls = major ? 'major' : (mid ? 'mid' : 'minor');
-      const lbl = major ? '<span>' + (cfg.tick ? cfg.tick(u) : u) + '</span>' : '';
-      html += '<div class="mv-tick ' + cls + '" style="left:' + x.toFixed(1) + 'px">' + lbl + '</div>';
-    }
-    ticks.innerHTML = html;
-  }
-
-  let drag = null;
-  dialEl.addEventListener('pointerdown', e => {
-    pushHistory();
-    drag = { x: e.clientX, v: cfg.get() };
-    dialEl.setPointerCapture(e.pointerId);
-  });
-  dialEl.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const next = clamp(drag.v - (e.clientX - drag.x) / cfg.ppu, cfg.min, cfg.max);
-    cfg.set(next);
-  });
-  const end = () => { if (drag) { drag = null; saveProjects(); } };
-  dialEl.addEventListener('pointerup', end);
-  dialEl.addEventListener('pointercancel', end);
-  return { render };
+  return createSmoothDial(dialEl, Object.assign({}, cfg, {
+    clsPrefix: 'mv',
+    onDown: () => pushHistory()
+  }));
 }
 
 function refreshCameraPanel() {

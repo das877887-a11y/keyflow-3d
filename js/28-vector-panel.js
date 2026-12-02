@@ -355,9 +355,11 @@ function vcHandleViewportDown(e) {
       const onUp = () => {
         canvasShell.removeEventListener('pointermove', onMove);
         canvasShell.removeEventListener('pointerup', onUp);
+        canvasShell.removeEventListener('pointercancel', onUp);
       };
       canvasShell.addEventListener('pointermove', onMove);
       canvasShell.addEventListener('pointerup', onUp);
+      canvasShell.addEventListener('pointercancel', onUp);
       return true;
     }
   }
@@ -403,9 +405,11 @@ function vcHandleViewportDown(e) {
     const onUp = () => {
       canvasShell.removeEventListener('pointermove', onMove);
       canvasShell.removeEventListener('pointerup', onUp);
+      canvasShell.removeEventListener('pointercancel', onUp);
     };
     canvasShell.addEventListener('pointermove', onMove);
     canvasShell.addEventListener('pointerup', onUp);
+    canvasShell.addEventListener('pointercancel', onUp);
     return true;
   }
 
@@ -467,10 +471,12 @@ function vcHandleViewportDown(e) {
     const onUp = () => {
       canvasShell.removeEventListener('pointermove', onMove);
       canvasShell.removeEventListener('pointerup', onUp);
+      canvasShell.removeEventListener('pointercancel', onUp);
       refreshVectorPanel();
     };
     canvasShell.addEventListener('pointermove', onMove);
     canvasShell.addEventListener('pointerup', onUp);
+    canvasShell.addEventListener('pointercancel', onUp);
     return true;
   }
 

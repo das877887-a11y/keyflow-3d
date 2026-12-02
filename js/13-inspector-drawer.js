@@ -3,11 +3,9 @@
     ===================================================== */
     function renderInspectorDrawer() {
       const sel = getSelectedLayer();
-      if (typeof closeLightPanel === 'function') closeLightPanel();
-      if (typeof closeScene3DPanel === 'function') closeScene3DPanel();
-      if (typeof closeParamsPanel === 'function') closeParamsPanel();
-      if (typeof closeEffectsPanel === 'function') closeEffectsPanel();
-      if (typeof closeBlendingPanel === 'function') closeBlendingPanel();
+      ['closeMovePanel', 'closeTextPanel', 'closeSolidPanel', 'closeVectorPanel', 'closeCameraPanel', 'closeLightPanel', 'closeScene3DPanel', 'closeParamsPanel', 'closeEffectsPanel', 'closeBlendingPanel', 'closeMaskPanel'].forEach(fn => {
+        if (typeof window[fn] === 'function') window[fn]();
+      });
       if (!sel || !app.activeTool) {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
@@ -16,6 +14,12 @@
         if (typeof closeSolidPanel === 'function') closeSolidPanel();
       if (typeof closeVectorPanel === 'function') closeVectorPanel();
       if (typeof closeCameraPanel === 'function') closeCameraPanel();
+        return;
+      }
+      if (app.activeTool === 'mask' && typeof openMaskPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        openMaskPanel();
         return;
       }
       if (app.activeTool === 'move' && typeof openMovePanel === 'function') {

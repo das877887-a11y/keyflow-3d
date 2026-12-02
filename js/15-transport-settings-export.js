@@ -22,8 +22,8 @@
         updateLoopUI();
         if (navigator.vibrate) navigator.vibrate(18);
         showToast(app.loop ? 'Loop ON - hold Play again to turn off' : 'Loop OFF');
-        if (app.loop && app.project && !app.playing) {
-          if (app.time >= (app.project.duration || 5) - 0.03) app.time = 0;
+        if (app.loop && app.project && !app.playing && app.project.duration > 0) {
+          if (app.time >= app.project.duration - 0.03) app.time = 0;
           app.playing = true; app.lastTick = performance.now(); updatePlayBtnUI();
         }
       }, 500);
@@ -33,8 +33,9 @@
 
     playPauseBtn.onclick = () => {
       if (playHoldFired) { playHoldFired = false; return; }
+      if (!app.playing && (!app.project || !(app.project.duration > 0))) { showToast('Add a layer first'); return; }
       app.playing = !app.playing;
-      if (app.playing && app.project && app.time >= (app.project.duration || 5) - 0.03) app.time = 0;
+      if (app.playing && app.project && app.time >= app.project.duration - 0.03) app.time = 0;
       if (!app.playing) stopAllMediaPlayback();
       app.lastTick = performance.now();
       updatePlayBtnUI();
@@ -81,7 +82,7 @@
       if (!app.project) return;
       app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI();
       const sel = getSelectedLayer();
-      const dur = app.project.duration || 5;
+      const dur = app.project.duration || 0;
       const selKfs = sel ? (sel.keyframes || []).map(k => k.time) : [];
       const markers = (app.project.markers || []).map(m => m.time);
       const pool = selKfs.length ? selKfs : markers;
@@ -156,7 +157,7 @@
       psFpsBadge.textContent = fps + ' FPS';
       psFpsBadge.style.left = clamp(((fps - 5) / 55) * 100, 8, 92) + '%';
       psFpsIndicator.style.left = 'calc(12px + (100% - 24px) * ' + ((fps - 5) / 55) + ')';
-      const dur = p.duration || 5;
+      const dur = p.duration || 0;
       psModal.querySelectorAll('[data-ps-dur]').forEach(b => b.classList.toggle('active', Number(b.dataset.psDur) === dur));
       const sh = p.shutterAngle ?? 180;
       document.getElementById('psShutValue').textContent = sh + '°';
@@ -170,7 +171,7 @@
     function psApply() {
       const p = app.project;
       if (!p) return;
-      edTimeTotal.textContent = formatTimecode(p.duration || 5, p.fps || 30);
+      edTimeTotal.textContent = formatTimecode(p.duration || 0, p.fps || 30);
       updateTimeReadoutAndClips();
       updateViewChip();
       resizeViewport();
@@ -230,6 +231,7 @@
         showToast('Video export unsupported in this WebView — open in Chrome');
         return;
       }
+      if (!app.project || !(app.project.duration > 0)) { showToast('Add a layer before exporting'); return; }
       const prevGrid = app.showGrid, prevFree = app.free3DMode, prevSel = app.selectedId;
       if (typeof applyPreviewQuality === 'function') applyPreviewQuality(true);
       app.showGrid = false; app.free3DMode = false; app.selectedId = null;
@@ -243,6 +245,7 @@
       try { rec = new MediaRecorder(stream, { mimeType: 'video/webm' }); } catch { rec = new MediaRecorder(stream); }
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
         app.playing = false; stopAllMediaPlayback();
         app.showGrid = prevGrid; app.free3DMode = prevFree; app.selectedId = prevSel;
         if (typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
@@ -256,6 +259,42 @@
         showToast('Video exported!');
       };
       rec.start();
-      showToast(`Recording ${app.project.duration || 5}s...`);
-      setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, (app.project.duration || 5) * 1000);
+      showToast(`Recording ${app.project.duration}s...`);
+      setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, app.project.duration * 1000);
     }
+
+    function isAppFullscreen() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncFullscreenUI() {
+      const on = isAppFullscreen();
+      const svg = on
+        ? '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+        : '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+      document.querySelectorAll('[data-fs-btn]').forEach(btn => {
+        btn.classList.toggle('active', on);
+        btn.innerHTML = svg;
+      });
+      requestAnimationFrame(() => {
+        if (typeof resizeViewport === 'function') resizeViewport();
+        if (typeof s3dResize === 'function') s3dResize();
+      });
+    }
+
+    function toggleAppFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (!req) { showToast('Fullscreen not supported here'); return; }
+      try {
+        const p = isAppFullscreen() ? (exit && exit.call(document)) : req.call(el);
+        if (p && typeof p.catch === 'function') p.catch(() => showToast('Tap again for fullscreen'));
+      } catch {
+        showToast('Fullscreen unavailable');
+      }
+    }
+
+    document.querySelectorAll('[data-fs-btn]').forEach(btn => { btn.onclick = toggleAppFullscreen; });
+    document.addEventListener('fullscreenchange', syncFullscreenUI);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenUI);

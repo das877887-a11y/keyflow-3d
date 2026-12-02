@@ -231,11 +231,12 @@ function updateAnimatedTextLayer(group, layer) {
   if (group.userData.lastAnimFrame === qTime) return;
   group.userData.lastAnimFrame = qTime;
   const newTex = buildStyledTextTexture(layer, false);
+  const disposed = new Set();
   group.traverse(child => {
     if (child.material && child.material.uniforms && child.material.uniforms.uMap) {
       const old = child.material.uniforms.uMap.value;
       child.material.uniforms.uMap.value = newTex;
-      if (old && old.dispose) old.dispose();
+      if (old && old !== newTex && old.dispose && !disposed.has(old.uuid)) { disposed.add(old.uuid); old.dispose(); }
     }
   });
 }

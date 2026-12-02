@@ -301,8 +301,8 @@ const clearVpPointer = e => {
   vpPointers.delete(e.pointerId);
   if (vpPointers.size < 2) pinchBase = null;
 };
-viewportStage.addEventListener('pointerup', clearVpPointer, true);
-viewportStage.addEventListener('pointercancel', clearVpPointer, true);
+window.addEventListener('pointerup', clearVpPointer, true);
+window.addEventListener('pointercancel', clearVpPointer, true);
 
 /* Preview Quality */
 function applyPreviewQuality(forceFull = false) {

@@ -163,18 +163,15 @@ function lmDuplicateLayers() {
   const newIds = [];
   targets.forEach(src => {
     const copy = lmCloneLayerObject(src, 0, ' (copy)');
-    copy.px = Number(((copy.px || 0) + 0.25).toFixed(3));
     const idx = app.project.layers.indexOf(src);
     app.project.layers.splice(idx + 1, 0, copy);
     buildLayerVisual(copy);
     newIds.push(copy.id);
   });
 
-  if (newIds.length > 1) {
-    lmMenuState.multiSelect = true;
-    lmMenuState.selectedIds = new Set(newIds);
-  }
-  app.selectedId = newIds[newIds.length - 1] || null;
+  lmClearSelection();
+  app.selectedId = null;
+  app.activeTool = null;
   saveProjects();
   evaluateAll();
   renderEditor();

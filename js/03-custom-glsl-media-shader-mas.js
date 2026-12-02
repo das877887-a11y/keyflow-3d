@@ -50,6 +50,8 @@
       uniform int uMaskType;
       uniform float uMaskFeather;
       uniform int uMaskInvert;
+    uniform sampler2D uMaskTex;
+    uniform float uHasMaskTex;
       uniform float uBulge;
       uniform float uRgbSplit;
       uniform float uVignette;
@@ -113,6 +115,7 @@
           mask = 1.0 - smoothstep(0.47 - f, 0.47 + f, d);
         }
         if (uMaskInvert == 1 && uMaskType > 0) mask = 1.0 - mask;
+      if (uHasMaskTex > 0.5) mask *= texture2D(uMaskTex, vUv).r;
 
         float alpha = col.a * uOpacity * mask;
         if (alpha < 0.01) discard;
@@ -144,6 +147,8 @@
           uMaskType: { value: 0 },
           uMaskFeather: { value: 0.04 },
           uMaskInvert: { value: 0 },
+        uMaskTex: { value: null },
+        uHasMaskTex: { value: 0 },
           uBendX: { value: 0 },
           uBendY: { value: 0 },
           uTwist: { value: 0 },

@@ -28,9 +28,10 @@
       app.undoStack = []; app.redoStack = [];
 
       edProjectName.textContent = p.name;
-      edTimeTotal.textContent = formatTimecode(p.duration || 5, p.fps || 30);
+      edTimeTotal.textContent = formatTimecode(p.duration || 0, p.fps || 30);
       document.getElementById('toggle3DViewBtn').classList.remove('active');
 
+      clearRuntimeMedia();
       rebuildEntireScene();
       evaluateAll();
       homeScreen.classList.remove('active');
@@ -42,6 +43,8 @@
     function backToWorkbench() {
       app.playing = false;
       stopAllMediaPlayback();
+      clearSceneObjects();
+      clearRuntimeMedia();
       saveProjects();
       editorScreen.classList.remove('active');
       homeScreen.classList.add('active');
@@ -53,6 +56,24 @@
       if (!app.project || !app.selectedId) return null;
       return app.project.layers.find(l => l.id === app.selectedId) || null;
     }
+
+    function renameSelectedLayer() {
+      const sel = getSelectedLayer();
+      if (!sel) return;
+      if (typeof lmGetSelectedLayers === 'function' && lmGetSelectedLayers().length > 1) return;
+      const next = window.prompt('Rename layer:', sel.name || '');
+      if (next === null) return;
+      const clean = next.trim();
+      if (!clean || clean === sel.name) return;
+      pushHistory();
+      sel.name = clean;
+      edSelectedLayerName.textContent = clean;
+      updateViewChip();
+      renderTimeline();
+      saveProjects();
+      showToast('Renamed to ' + clean);
+    }
+    edSelectedLayerName.onclick = renameSelectedLayer;
 
     function renderEditor() {
       const sel = getSelectedLayer();
@@ -92,12 +113,22 @@
 
     function renderRuler() {
       if (!app.project) return;
-      const dur = Math.max(5, app.project.duration || 5);
-      rulerCanvas.style.width = (dur * PX_PER_SEC + 60) + 'px';
+      const dur = app.project.duration || 0;
       rulerCanvas.innerHTML = '';
+      if (dur <= 0) {
+        rulerCanvas.dataset.rulerDur = '0';
+        rulerCanvas.style.width = '0px';
+        return;
+      }
+      rulerCanvas.dataset.rulerDur = String(dur);
+      rulerCanvas.style.width = (dur * PX_PER_SEC + 60) + 'px';
+      const bar = document.createElement('div');
+      bar.className = 'ruler-dur-bar';
+      bar.style.width = Math.round(dur * PX_PER_SEC) + 'px';
+      rulerCanvas.appendChild(bar);
       const subs = PX_PER_SEC >= 140 ? 8 : (PX_PER_SEC >= 45 ? 4 : 2);
       const lblStep = PX_PER_SEC < 34 ? 2 : 1;
-      for (let t = 0; t <= Math.ceil(dur * subs); t++) {
+      for (let t = 0; t <= Math.floor(dur * subs); t++) {
         const isSec = t % subs === 0;
         const sec = t / subs;
         const m = document.createElement('div');
@@ -144,6 +175,7 @@
         keyframeBtn.classList.toggle('kf-remove', Boolean(onKf));
         keyframeBtn.classList.toggle('kf-add', Boolean(sel && !keyframeBtn.disabled && !onKf));
       }
+      if (typeof syncQuickTrimBar === 'function') syncQuickTrimBar();
       if (typeof syncMarkerBtnUI === 'function') syncMarkerBtnUI();
       if (typeof mvSyncKfBtn === 'function') mvSyncKfBtn();
       if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
@@ -168,21 +200,29 @@
 
     function fitProjectDuration() {
       const P = app.project;
-      if (!P || !P.layers.length) return;
+      if (!P) return;
+      if (!P.layers.length) {
+        P.duration = 0;
+        app.time = 0;
+        edTimeTotal.textContent = formatTimecode(0, P.fps || 30);
+        renderRuler();
+        return;
+      }
       const util = ['adjustment', 'cameraNull', 'null'];
       let list = P.layers.filter(l => !util.includes(l.type));
       if (!list.length) list = P.layers;
-      const old = P.duration || 5;
-      const end = Math.max(0.5, ...list.map(l => (l.end ?? old)));
+      const old = P.duration || 0;
+      const end = Math.max(0.25, ...list.map(l => (l.end ?? old)));
       P.duration = Number(end.toFixed(2));
       if (app.time > P.duration) app.time = P.duration;
       edTimeTotal.textContent = formatTimecode(P.duration, P.fps || 30);
-      if (Math.ceil(Math.max(5, P.duration)) !== Math.ceil(Math.max(5, old))) renderRuler();
+      if (P.duration !== old) renderRuler();
     }
 
     function renderTimeline() {
       if (!app.project) return;
       fitProjectDuration();
+      const prevScrollTop = tracksScroll.scrollTop;
       tracksScroll.innerHTML = '';
 
       if (!app.project.layers.length) {
@@ -343,6 +383,7 @@
           e.stopPropagation();
           if (timelineMoved) return;
           if (typeof lmHandleClipTap === 'function' && lmHandleClipTap(layer.id)) return;
+          if (app.selectedId === layer.id) { deselectLayer(); return; }
           app.selectedId = layer.id;
           renderEditor();
           syncHierarchyAndTransforms();
@@ -352,51 +393,125 @@
         tracksScroll.appendChild(lane);
       });
 
+      tracksScroll.scrollTop = prevScrollTop;
       updateTimeReadoutAndClips();
     }
 
-    document.getElementById('qtTrimStart').onclick = () => {
-      const targets = typeof lmGetSelectedLayers === 'function' ? lmGetSelectedLayers() : (getSelectedLayer() ? [getSelectedLayer()] : []);
-      if (!targets.length) return;
-      const valid = targets.filter(l => app.time > (l.start || 0) && app.time < (l.end ?? 5) - 0.2);
-      if (!valid.length) { showToast('Move playhead inside clip'); return; }
+    const qtStartBtn = document.getElementById('qtTrimStart');
+    const qtSplitBtn = document.getElementById('qtSplit');
+    const qtEndBtn = document.getElementById('qtTrimEnd');
+    const QT_ICONS = {
+      inStart: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="6" y1="5" x2="6" y2="19"/><polyline points="14 8 10 12 14 16"/><line x1="10" y1="12" x2="19" y2="12"/></svg>',
+      inSplit: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="4" x2="12" y2="20" stroke="#22c55e"/><line x1="16" y1="6" x2="16" y2="18"/></svg>',
+      inEnd: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="18" y1="5" x2="18" y2="19"/><polyline points="10 8 14 12 10 16"/><line x1="5" y1="12" x2="14" y2="12"/></svg>',
+      outMove: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="5" y1="5" x2="5" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/><polyline points="10 9 7 12 10 15"/><polyline points="14 9 17 12 14 15"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
+      outExtL: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="5" y1="5" x2="5" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/><polyline points="12 8 8 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+      outExtR: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="5" y1="5" x2="5" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>'
+    };
+
+    function qtTargets() {
+      return typeof lmGetSelectedLayers === 'function' ? lmGetSelectedLayers() : (getSelectedLayer() ? [getSelectedLayer()] : []);
+    }
+
+    function qtSide(l) {
+      const s = l.start || 0, e = l.end ?? (app.project.duration || 5);
+      if (app.time < s - 0.02) return 'left';
+      if (app.time > e + 0.02) return 'right';
+      return 'in';
+    }
+
+    function syncQuickTrimBar() {
+      const targets = qtTargets();
+      if (!targets.length || !app.project) return;
+      const mode = qtSide(targets[0]);
+      if (quickTrimBar.dataset.qtMode === mode) return;
+      quickTrimBar.dataset.qtMode = mode;
+      const isLeft = mode === 'left', isRight = mode === 'right', isOut = isLeft || isRight;
+      qtStartBtn.classList.toggle('qt-out', isLeft);
+      qtStartBtn.classList.toggle('qt-dim', isRight);
+      qtSplitBtn.classList.toggle('qt-out', isOut);
+      qtSplitBtn.classList.remove('qt-dim');
+      qtEndBtn.classList.toggle('qt-out', isRight);
+      qtEndBtn.classList.toggle('qt-dim', isLeft);
+      qtStartBtn.innerHTML = isLeft ? QT_ICONS.outExtL : QT_ICONS.inStart;
+      qtSplitBtn.innerHTML = isOut ? QT_ICONS.outMove : QT_ICONS.inSplit;
+      qtEndBtn.innerHTML = isRight ? QT_ICONS.outExtR : QT_ICONS.inEnd;
+      qtStartBtn.title = isLeft ? 'Stretch Start to Playhead' : 'Trim Start to Playhead';
+      qtSplitBtn.title = isOut ? 'Move Clip to Playhead' : 'Split Clip at Playhead';
+      qtEndBtn.title = isRight ? 'Stretch End to Playhead' : 'Trim End to Playhead';
+    }
+
+    qtStartBtn.onclick = () => {
+      const targets = qtTargets();
+      if (!targets.length || !app.project) return;
+      if (qtSide(targets[0]) === 'right') return;
+      const t = Number(app.time.toFixed(3));
+      const dur = app.project.duration || 5;
+      const valid = targets.filter(l => t < (l.end ?? dur) - 0.2 && Math.abs(t - (l.start || 0)) > 0.01);
+      if (!valid.length) { showToast('Move playhead inside or left of clip'); return; }
       pushHistory();
+      let stretched = false;
       valid.forEach(l => {
         const prevStart = l.start || 0;
-        l.start = Number(app.time.toFixed(2));
+        if (t < prevStart) stretched = true;
+        l.start = Math.max(0, t);
         l.mediaOffset = Math.max(0, (l.mediaOffset || 0) + (l.start - prevStart));
       });
-      saveProjects(); syncHierarchyAndTransforms(); renderTimeline();
-      showToast(valid.length > 1 ? `Trimmed ${valid.length} clips` : 'Trimmed start');
+      saveProjects(); evaluateAll(); renderTimeline();
+      showToast(stretched ? 'Stretched start' : 'Trimmed start');
     };
 
-    document.getElementById('qtTrimEnd').onclick = () => {
-      const targets = typeof lmGetSelectedLayers === 'function' ? lmGetSelectedLayers() : (getSelectedLayer() ? [getSelectedLayer()] : []);
-      if (!targets.length) return;
-      const valid = targets.filter(l => app.time > (l.start || 0) + 0.2 && app.time < (l.end ?? 5));
-      if (!valid.length) { showToast('Move playhead inside clip'); return; }
-      pushHistory();
-      valid.forEach(l => { l.end = Number(app.time.toFixed(2)); });
-      saveProjects(); syncHierarchyAndTransforms(); renderTimeline();
-      showToast(valid.length > 1 ? `Trimmed ${valid.length} clips` : 'Trimmed end');
-    };
-
-    document.getElementById('qtSplit').onclick = () => {
-      const targets = typeof lmGetSelectedLayers === 'function' ? lmGetSelectedLayers() : (getSelectedLayer() ? [getSelectedLayer()] : []);
+    qtEndBtn.onclick = () => {
+      const targets = qtTargets();
       if (!targets.length || !app.project) return;
-      const splitT = Number(app.time.toFixed(2));
-      const splittable = targets.filter(l => splitT > (l.start || 0) + 0.15 && splitT < (l.end ?? (app.project.duration || 5)) - 0.15);
+      if (qtSide(targets[0]) === 'left') return;
+      const t = Number(app.time.toFixed(3));
+      const dur = app.project.duration || 5;
+      const valid = targets.filter(l => t > (l.start || 0) + 0.2 && Math.abs(t - (l.end ?? dur)) > 0.01);
+      if (!valid.length) { showToast('Move playhead inside or right of clip'); return; }
+      pushHistory();
+      let stretched = false;
+      valid.forEach(l => {
+        if (t > (l.end ?? dur)) stretched = true;
+        l.end = t;
+      });
+      saveProjects(); evaluateAll(); renderTimeline();
+      showToast(stretched ? 'Stretched end' : 'Trimmed end');
+    };
+
+    qtSplitBtn.onclick = () => {
+      const targets = qtTargets();
+      if (!targets.length || !app.project) return;
+      const t = Number(app.time.toFixed(3));
+      const dur = app.project.duration || 5;
+      const side = qtSide(targets[0]);
+      if (side !== 'in') {
+        pushHistory();
+        targets.forEach(l => {
+          const s = l.start || 0, e = l.end ?? dur;
+          const len = Math.max(0.25, e - s);
+          const ns = side === 'left' ? Math.max(0, t) : Math.max(0, Number((t - len).toFixed(3)));
+          const delta = ns - s;
+          l.start = ns;
+          l.end = Number((ns + len).toFixed(3));
+          (l.keyframes || []).forEach(k => { k.time = Math.max(0, Number((k.time + delta).toFixed(3))); });
+        });
+        saveProjects(); evaluateAll(); renderTimeline();
+        showToast(targets.length > 1 ? `Moved ${targets.length} clips` : 'Moved clip to playhead');
+        return;
+      }
+      const splittable = targets.filter(l => t > (l.start || 0) + 0.15 && t < (l.end ?? dur) - 0.15);
       if (!splittable.length) { showToast('Place playhead inside clip to split'); return; }
       pushHistory();
       const newRightIds = [];
       splittable.forEach(sel => {
-        const s = sel.start || 0, e = sel.end ?? (app.project.duration || 5);
+        const s = sel.start || 0, e = sel.end ?? dur;
         const rightCopy = JSON.parse(JSON.stringify(sel));
         rightCopy.id = sel.type.slice(0, 3) + '-' + app.project.nextLayerId++;
-        rightCopy.start = splitT;
+        rightCopy.start = t;
         rightCopy.end = e;
-        rightCopy.mediaOffset = (sel.mediaOffset || 0) + (splitT - s) * (sel.speed || 1);
-        sel.end = splitT;
+        rightCopy.mediaOffset = (sel.mediaOffset || 0) + (t - s) * (sel.speed || 1);
+        sel.end = t;
 
         const origTex = runtimeMedia.get(sel.id)?.texture;
         if (origTex && sel.type === 'media') runtimeMedia.set(rightCopy.id, { texture: origTex });

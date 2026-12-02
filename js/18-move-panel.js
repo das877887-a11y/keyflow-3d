@@ -205,6 +205,8 @@ function openMovePanel() {
       posAxes.forEach(([k, l]) => {
         addDialRow({
           key: k, label: 'Pos ' + l, ppu: 4.5, major: 10, mid: 5, snap: 10,
+          min: () => -Math.round((k === 'pz' ? 10 : 8) * mvPxScale()),
+          max: () => Math.round((k === 'pz' ? 10 : 8) * mvPxScale()),
           get: () => (sel[k] || 0) * mvPxScale(),
           set: v => {
             const lim = k === 'pz' ? 10 : 8;
@@ -216,6 +218,9 @@ function openMovePanel() {
     } else {
       const posRow = addDialRow({
         key: 'pos', label: 'Position', ppu: 4.5, major: 10, mid: 5, snap: 10,
+        padTitle: () => 'Position ' + mvState.posAxis.slice(1).toUpperCase(),
+        min: () => -Math.round((mvState.posAxis === 'pz' ? 10 : 8) * mvPxScale()),
+        max: () => Math.round((mvState.posAxis === 'pz' ? 10 : 8) * mvPxScale()),
         get: () => (sel[mvState.posAxis] || 0) * mvPxScale(),
         set: v => {
           const lim = mvState.posAxis === 'pz' ? 10 : 8;
@@ -244,6 +249,7 @@ function openMovePanel() {
       : '';
     const rotRow = addDialRow({
       key: 'rot', label: 'Rotation', ppu: 4.6, major: 10, mid: 5, snap: 5, min: -360, max: 360,
+      padTitle: () => 'Rotation ' + mvState.rotAxis.slice(1).toUpperCase(),
       get: () => sel[mvState.rotAxis] || 0,
       set: v => setProp(mvState.rotAxis, clamp(v, -360, 360), false),
       fmt: v => String(Math.round(v)),
@@ -266,12 +272,12 @@ function openMovePanel() {
     }
   } else {
     addDialRow({
-      key: 'ax', label: 'Anchor X', ppu: 4.8, major: 10, mid: 5, min: 0, max: 100,
+      key: 'ax', label: 'Anchor X', ppu: 4.8, major: 10, mid: 5, min: 0, max: 100, int: true,
       get: () => sel.ax ?? 50,
       set: v => { sel.ax = clamp(Math.round(v), 0, 100); syncHierarchyAndTransforms(); if (!window._dialDragging) saveProjects(); refreshMovePanel(); }
     });
     addDialRow({
-      key: 'ay', label: 'Anchor Y', ppu: 4.8, major: 10, mid: 5, min: 0, max: 100,
+      key: 'ay', label: 'Anchor Y', ppu: 4.8, major: 10, mid: 5, min: 0, max: 100, int: true,
       get: () => sel.ay ?? 50,
       set: v => { sel.ay = clamp(Math.round(v), 0, 100); syncHierarchyAndTransforms(); if (!window._dialDragging) saveProjects(); refreshMovePanel(); }
     });

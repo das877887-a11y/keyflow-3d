@@ -134,6 +134,8 @@ function createSmoothDial(el, cfg) {
   const cvs = el.querySelector('.' + p + '-ticks');
   const ctx = cvs.getContext('2d');
   let lastV = NaN, lastW = 0;
+  const cfgMin = () => typeof cfg.min === 'function' ? cfg.min() : cfg.min;
+  const cfgMax = () => typeof cfg.max === 'function' ? cfg.max() : cfg.max;
 
   function draw(v) {
     const w = el.clientWidth || 260;
@@ -158,9 +160,10 @@ function createSmoothDial(el, cfg) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
 
+    const loLim = cfgMin(), hiLim = cfgMax();
     for (let u = lo; u <= hi; u += step) {
-      if (cfg.min !== undefined && u < cfg.min) continue;
-      if (cfg.max !== undefined && u > cfg.max) continue;
+      if (loLim !== undefined && u < loLim) continue;
+      if (hiLim !== undefined && u > hiLim) continue;
       const x = w / 2 + (u - v) * cfg.ppu;
       const isMaj = u % majorStep === 0;
       const isMid = !isMaj && midStep && (u % midStep === 0);
@@ -174,21 +177,60 @@ function createSmoothDial(el, cfg) {
     }
   }
 
-  let drag = null, rafId = 0, glideId = 0, pendingV = null, pxVel = 0, curV = 0, lastOut = NaN;
+  let drag = null, rafId = 0, glideId = 0, pendingV = null, pxVel = 0, curV = 0, lastOut = NaN, lastMag = null;
 
   function normVal(v) {
     if (cfg.wrap) return ((v % 360) + 360) % 360;
-    if (cfg.min !== undefined && cfg.max !== undefined) return clamp(v, cfg.min, cfg.max);
+    const lo = cfgMin(), hi = cfgMax();
+    if (lo !== undefined && hi !== undefined) return clamp(v, lo, hi);
     return v;
   }
 
-  function applyNow(v) {
+  function getMagnets() {
+    if (cfg.magnets === false) return [];
+    if (Array.isArray(cfg.magnets)) return cfg.magnets;
+    if (cfg.wrap) return [0, 90, 180, 270];
+    const lo = cfgMin(), hi = cfgMax();
+    if (lo === -360 && hi === 360) return [-360, -270, -180, -90, 0, 90, 180, 270, 360];
+    const m = [];
+    if ((lo === undefined || lo < 0) && (hi === undefined || hi > 0)) m.push(0);
+    if (lo !== undefined && hi !== undefined) {
+      if (lo < 100 && hi > 100) m.push(100);
+      if (lo === 0 && hi === 100) m.push(50);
+    }
+    return m;
+  }
+
+  function findMagnet(v) {
+    const mags = getMagnets();
+    if (!mags.length) return null;
+    const rad = (cfg.snapPx || 6) / cfg.ppu;
+    let best = null, bestD = rad;
+    for (let i = 0; i < mags.length; i++) {
+      const m = mags[i];
+      let d = Math.abs(v - m);
+      if (cfg.wrap && d > 180) d = 360 - d;
+      if (d <= bestD) { bestD = d; best = m; }
+    }
+    return best;
+  }
+
+  function applyNow(v, useMag = true) {
     curV = normVal(v);
+    const isStep = cfg.useStepMode && typeof pmState !== 'undefined' && pmState.moveMode === 'step';
+    let hitMag = null;
+    if (useMag && !isStep && Math.abs(pxVel) < 0.45) {
+      hitMag = findMagnet(curV);
+      if (hitMag !== null) curV = hitMag;
+    }
+    if (hitMag !== null && hitMag !== lastMag && navigator.vibrate) navigator.vibrate(6);
+    lastMag = hitMag;
     let out = curV;
-    if (cfg.useStepMode && typeof pmState !== 'undefined' && pmState.moveMode === 'step') {
+    if (isStep) {
       const snap = cfg.snap || 10;
       out = Math.round(out / snap) * snap;
-      if (cfg.min !== undefined && cfg.max !== undefined) out = clamp(out, cfg.min, cfg.max);
+      const lo = cfgMin(), hi = cfgMax();
+      if (lo !== undefined && hi !== undefined) out = clamp(out, lo, hi);
     } else if (cfg.int) {
       out = Math.round(out);
     }
@@ -197,6 +239,7 @@ function createSmoothDial(el, cfg) {
       lastOut = out;
       cfg.set(out);
     }
+    return hitMag !== null;
   }
 
   function stopGlide(commit) {
@@ -220,8 +263,8 @@ function createSmoothDial(el, cfg) {
     pxVel *= Math.pow(0.945, dt / 16.7);
     const raw = curV - (pxVel * dt) / cfg.ppu;
     const next = normVal(raw);
-    applyNow(next);
-    if ((!cfg.wrap && next !== raw) || Math.abs(pxVel) < 0.015) {
+    const snapped = applyNow(next, Math.abs(pxVel) < 0.22);
+    if (snapped || (!cfg.wrap && next !== raw) || Math.abs(pxVel) < 0.015) {
       glideId = 0;
       stopGlide(true);
       return;
@@ -230,19 +273,27 @@ function createSmoothDial(el, cfg) {
   }
 
   el.addEventListener('pointerdown', e => {
+    const wasGliding = Boolean(glideId);
     stopGlide(false);
     if (cfg.onDown) cfg.onDown(e);
     window._dialDragging = true;
     curV = cfg.get();
     lastOut = cfg.int ? Math.round(curV) : curV;
+    lastMag = findMagnet(curV);
     pxVel = 0;
     pendingV = null;
-    drag = { x: e.clientX, v: curV, lastX: e.clientX, lastT: performance.now() };
+    drag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, v: curV, lastX: e.clientX, lastT: performance.now(), moved: false, wasGliding };
     el.setPointerCapture(e.pointerId);
   });
 
   el.addEventListener('pointermove', e => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 6) return;
+      drag.moved = true;
+      drag.lastX = e.clientX;
+      drag.lastT = performance.now();
+    }
     const now = performance.now();
     const dtms = Math.max(4, now - drag.lastT);
     const instVel = (e.clientX - drag.lastX) / dtms;
@@ -256,18 +307,40 @@ function createSmoothDial(el, cfg) {
         if (pendingV !== null) {
           const v = pendingV;
           pendingV = null;
-          applyNow(v);
+          applyNow(v, true);
         }
       });
     }
   });
 
-  const onRelease = () => {
-    if (!drag) return;
-    const lastT = drag.lastT;
+  const onRelease = e => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const { lastT, moved, wasGliding } = drag;
     drag = null;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    if (pendingV !== null) { applyNow(pendingV); pendingV = null; }
+    if (!moved) {
+      pendingV = null;
+      if (wasGliding || e.type !== 'pointerup') { stopGlide(true); return; }
+      window._dialDragging = false;
+      if (typeof openDialNumPad === 'function') {
+        openDialNumPad({
+          title: cfg.padTitle ? cfg.padTitle() : cfg.label,
+          value: cfg.get(),
+          min: cfgMin(),
+          max: cfgMax(),
+          wrap: Boolean(cfg.wrap),
+          isInt: Boolean(cfg.int),
+          onCommit: n => {
+            window._dialDragging = true;
+            lastOut = NaN;
+            applyNow(n, false);
+            stopGlide(true);
+          }
+        });
+      }
+      return;
+    }
+    if (pendingV !== null) { applyNow(pendingV, true); pendingV = null; }
     const isStep = cfg.useStepMode && typeof pmState !== 'undefined' && pmState.moveMode === 'step';
     if (!isStep && Math.abs(pxVel) > 0.08 && (performance.now() - lastT) < 120) {
       const t0 = performance.now();

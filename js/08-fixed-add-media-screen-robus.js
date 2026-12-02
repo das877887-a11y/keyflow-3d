@@ -205,8 +205,8 @@
     amBrowseInput.addEventListener('change', e => handlePickedMediaFiles(e.target.files, amBrowseInput));
 
     function ensureProjectDuration(endSec) {
-      if (endSec > (app.project.duration || 5)) {
-        app.project.duration = Math.ceil(endSec);
+      if (endSec > (app.project.duration || 0)) {
+        app.project.duration = Number(endSec.toFixed(2));
         edTimeTotal.textContent = formatTimecode(app.project.duration, app.project.fps || 30);
       }
     }

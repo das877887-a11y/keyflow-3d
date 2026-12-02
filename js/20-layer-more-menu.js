@@ -83,6 +83,10 @@ function renderLayerMoreMenu() {
       </div>
     </div>
     <div class="lm-actions">
+      <button class="lm-item" data-lm-act="rename">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        <span>Rename Layer</span>
+      </button>
       <button class="lm-item" data-lm-act="fill">
         <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3"/><rect x="8" y="8" width="8" height="8" rx="1" stroke-dasharray="2 2"/></svg>
         <span>Fill Canvas</span>
@@ -123,7 +127,8 @@ function renderLayerMoreMenu() {
       e.stopPropagation();
       const act = btn.dataset.lmAct;
       closeLayerMoreMenu();
-      if (act === 'fill') lmFitOrFill('fill');
+      if (act === 'rename') { if (typeof renameSelectedLayer === 'function') renameSelectedLayer(); }
+      else if (act === 'fill') lmFitOrFill('fill');
       else if (act === 'fit') lmFitOrFill('fit');
       else if (act === 'flipX') {
         pushHistory();

@@ -108,7 +108,7 @@
         id: 'proj-' + Date.now(),
         name: projNameInput.value.trim() || `Project ${app.projects.length + 1}`,
         ratioLabel: app.draft.ratioLabel, ratioW: app.draft.ratioW, ratioH: app.draft.ratioH,
-        resolution: app.draft.resolution, fps: app.draft.fps, duration: 5, bg: document.getElementById('projBgInput').value || '#000000',
+        resolution: app.draft.resolution, fps: app.draft.fps, duration: 0, bg: document.getElementById('projBgInput').value || '#000000',
         nextLayerId: 1, layers: []
       };
       app.projects.unshift(p); saveProjects();
@@ -148,7 +148,7 @@
       const rad = (pbgHsv.h - 90) * Math.PI / 180;
       projBgWheelThumb.style.left = (50 + Math.cos(rad) * pbgHsv.s * 50) + '%';
       projBgWheelThumb.style.top = (50 + Math.sin(rad) * pbgHsv.s * 50) + '%';
-      projBgWheelDim.style.opacity = (1 - pbgHsv.v).toFixed(2);
+      projBgWheelDim.style.opacity = '0';
       projBgVal.value = Math.round(pbgHsv.v * 100);
       projBgValTxt.textContent = Math.round(pbgHsv.v * 100) + '%';
       projBgVal.style.background = `linear-gradient(to right, #000000, ${hsvToHex(pbgHsv.h, pbgHsv.s, 1)})`;

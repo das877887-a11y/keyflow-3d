@@ -15,7 +15,6 @@
 
     const LAYER_TOOLS = [
       { id: 'edit', label: 'Edit', svg: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>' },
-      { id: 'make3d', label: 'Make 3D', svg: '<path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 22V12M20.5 7L12 12 3.5 7"/>' },
       { id: 'move', label: 'Move', svg: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/>' },
       { id: 'mask', label: 'Mask', svg: '<rect x="3" y="5" width="18" height="14" rx="2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="4" fill="#050506" stroke="none"/>' },
       { id: 'puppet', label: 'Puppet', svg: '<circle cx="12" cy="6" r="2.2"/><path d="M12 8.5v5l-4 4.5M12 13.5l4 4.5M7 11.5h10"/>' },
@@ -74,7 +73,7 @@
                 ? LAYER_TOOLS.filter(t => ['edit', 'move', 'parameters', 'effects', 'blending', 'speed'].includes(t.id))
                 : LAYER_TOOLS))));
       tools.forEach(t => {
-        const isActive = app.activeTool === t.id || (t.id === 'make3d' && sel.is3D);
+        const isActive = app.activeTool === t.id;
         const btn = document.createElement('button');
         btn.className = 'dock-item' + (isActive ? ' active' : '');
         btn.innerHTML = `
@@ -83,8 +82,7 @@
           <span>${t.label}</span>
         `;
         btn.onclick = () => {
-          if (t.id === 'make3d') toggleMake3D(sel);
-          else if (t.id === 'enter' && typeof enterScene3D === 'function') enterScene3D(sel);
+          if (t.id === 'enter' && typeof enterScene3D === 'function') enterScene3D(sel);
           else { app.activeTool = app.activeTool === t.id ? null : t.id; renderEditor(); }
         };
         bottomDock.appendChild(btn);
@@ -131,12 +129,13 @@
           const copy = JSON.parse(JSON.stringify(sel));
           copy.id = sel.type.slice(0, 3) + '-' + app.project.nextLayerId++;
           copy.name = sel.name + ' (copy)';
-          copy.px = (copy.px || 0) + 0.35;
           const origTex = runtimeMedia.get(sel.id)?.texture;
           if (origTex && sel.type === 'media') runtimeMedia.set(copy.id, { texture: origTex });
           app.project.layers.push(copy);
           buildLayerVisual(copy);
-          app.selectedId = copy.id;
+          if (typeof lmClearSelection === 'function') lmClearSelection();
+          app.selectedId = null;
+          app.activeTool = null;
           saveProjects(); evaluateAll(); renderEditor();
         }},
         { label: 'Reset Transform', sub: 'Center position, rotation & scale', fn: () => {

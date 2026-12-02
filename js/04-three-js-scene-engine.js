@@ -61,7 +61,14 @@
         if (c.userData && c.userData.sharedAsset) return;
         if (c.geometry) c.geometry.dispose();
         if (c.material) {
-          (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => m && m.dispose && m.dispose());
+          const ownedIds = new Set();
+          runtimeMedia.forEach(entry => { if (entry && entry.texture) ownedIds.add(entry.texture.uuid); });
+          (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => {
+            if (!m) return;
+            const tex = m.uniforms && m.uniforms.uMap && m.uniforms.uMap.value;
+            if (tex && tex.dispose && !ownedIds.has(tex.uuid)) tex.dispose();
+            if (m.dispose) m.dispose();
+          });
         }
       });
     }
@@ -77,6 +84,24 @@
 
     function stopAllMediaPlayback() {
       runtimeMedia.forEach(m => { if (m.el) try { m.el.pause(); } catch {} });
+    }
+
+    function clearRuntimeMedia() {
+      const disposedTex = new Set();
+      runtimeMedia.forEach(m => {
+        if (!m) return;
+        if (m.el) { try { m.el.pause(); m.el.src = ''; } catch {} }
+        if (m.texture && m.texture.dispose && !disposedTex.has(m.texture.uuid)) {
+          disposedTex.add(m.texture.uuid);
+          m.texture.dispose();
+        }
+        if (m.model && typeof disposeGroup === 'function') disposeGroup(m.model);
+        if (m.src && typeof m.src === 'string' && m.src.startsWith('blob:')) {
+          try { URL.revokeObjectURL(m.src); } catch {}
+        }
+      });
+      runtimeMedia.clear();
+      if (typeof disposeAllMaskTextures === 'function') disposeAllMaskTextures();
     }
 
     function createTextTexture(text, font, fillColor, glowColor, isBack) {
@@ -197,6 +222,7 @@
         if (!cached?.texture && layer.mediaSrc) {
           const img = new Image();
           img.onload = () => {
+            if (objectMap.get(layer.id) !== group) return;
             const tex = createResizedPhotoTexture(img);
             runtimeMedia.set(layer.id, { texture: tex });
             mat.uniforms.uMap.value = tex;
@@ -334,6 +360,7 @@
           m.uniforms.uMaskType.value = layer.maskType || 0;
           m.uniforms.uMaskFeather.value = layer.maskFeather ?? 0.04;
           m.uniforms.uMaskInvert.value = layer.maskInvert ? 1 : 0;
+          if (typeof syncLayerMaskUniforms === 'function') syncLayerMaskUniforms(layer, m);
           m.uniforms.uBendX.value = layer.puppetBendX || 0;
           m.uniforms.uBendY.value = layer.puppetBendY || 0;
           m.uniforms.uTwist.value = layer.puppetTwist || 0;
