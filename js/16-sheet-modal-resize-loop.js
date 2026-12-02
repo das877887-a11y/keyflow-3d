@@ -5,19 +5,35 @@
     const sheetModalTitle = document.getElementById('sheetModalTitle');
     const sheetModalBody = document.getElementById('sheetModalBody');
 
-    function openSheetModal(title, items) {
-      sheetModalTitle.textContent = title;
-      sheetModalBody.innerHTML = '';
-      items.forEach(item => {
-        const b = document.createElement('button');
-        b.className = 'sheet-option' + (item.danger ? ' danger' : '');
-        b.innerHTML = `<span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.sub || '')}</small>`;
-        b.onclick = () => { sheetModal.classList.remove('open'); item.fn(); };
-        sheetModalBody.appendChild(b);
-      });
-      sheetModal.classList.add('open');
-    }
-    document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classList.remove('open');
+    const SHEET_ICONS = {
+  copy: '<svg width="18" height="18" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  export: '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 3v12m0-12l-4 4m4-4l4 4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>',
+  trash: '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1.5 1.5 0 0 1 1.5-1.5h5A1.5 1.5 0 0 1 16 4v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>',
+  dot: '<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'
+};
+
+function openSheetModal(title, items) {
+  sheetModalTitle.textContent = title;
+  sheetModalBody.innerHTML = '';
+  items.forEach(item => {
+    const b = document.createElement('button');
+    const tone = item.danger ? ' danger' : (item.tone ? ' tone-' + item.tone : '');
+    b.className = 'sheet-option' + tone;
+    const ico = SHEET_ICONS[item.icon] || (item.danger ? SHEET_ICONS.trash : SHEET_ICONS.dot);
+    b.innerHTML = `
+      <span class="so-ico">${ico}</span>
+      <span class="so-text">
+        <span class="so-lbl">${escapeHtml(item.label)}</span>
+        ${item.sub ? `<small class="so-sub">${escapeHtml(item.sub)}</small>` : ''}
+      </span>
+      <svg class="so-chev" width="16" height="16" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    `;
+    b.onclick = () => { sheetModal.classList.remove('open'); item.fn(); };
+    sheetModalBody.appendChild(b);
+  });
+  sheetModal.classList.add('open');
+}
+document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classList.remove('open');
     sheetModal.onclick = e => { if (e.target === sheetModal) sheetModal.classList.remove('open'); };
 
     function resizeViewport() {

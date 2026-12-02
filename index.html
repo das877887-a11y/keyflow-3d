@@ -6,6 +6,9 @@
   <title>KEYFLOW 3D</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/export.css" />
   <link rel="stylesheet" href="css/theme-pastel.css" />
@@ -34,21 +37,36 @@
       </div>
     </header>
 
+    <div class="wb-sheet">
     <div class="wb-hero">Your workbench</div>
     <div class="wb-sub" id="wbCount"></div>
+    <div class="wb-filter-lbl">ASPECT RATIO</div>
+    <div class="wb-filters" id="wbFilters">
+      <button class="wb-chip active" data-filter="all">All</button>
+      <button class="wb-chip" data-filter="16:9">16:9</button>
+      <button class="wb-chip" data-filter="9:16">9:16</button>
+      <button class="wb-chip" data-filter="1:1">1:1</button>
+      <button class="wb-chip" data-filter="4:5">4:5</button>
+      <button class="wb-chip" data-filter="4:3">4:3</button>
+      <button class="wb-chip" data-filter="3:4">3:4</button>
+      <button class="wb-chip" data-filter="3:2">3:2</button>
+      <button class="wb-chip" data-filter="21:9">21:9</button>
+      <button class="wb-chip" data-filter="other">Other</button>
+    </div>
     <div class="wb-list" id="projectList"></div>
 
     <footer class="wb-footer">
       <label class="kf-green-btn file-btn-wrap">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        IMPORT PROJECT FILE
+        Import
         <input type="file" id="importProjectInput" accept=".json,application/json" />
       </label>
       <button class="kf-green-btn" id="openNewProjBtn">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-        NEW PROJECT
+        New Project
       </button>
     </footer>
+    </div>
   </section>
 
   <!-- =====================================================

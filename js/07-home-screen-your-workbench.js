@@ -9,64 +9,225 @@
       return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function renderHome() {
-      projectList.innerHTML = '';
-      const wbc = document.getElementById('wbCount');
-      if (wbc) wbc.textContent = app.projects.length + (app.projects.length === 1 ? ' project' : ' projects') + ' \u00b7 saved on this device';
-      if (!app.projects.length) {
-        projectList.innerHTML = `<div class="wb-empty">Your workbench is empty.<br>Tap <strong>+ NEW PROJECT</strong> below to begin.</div>`;
-        return;
+    let homeRatioFilter = 'all';
+const KNOWN_RATIOS = ['16:9', '9:16', '1:1', '4:5', '4:3', '3:4', '3:2', '21:9'];
+const WB_PALETTE = [
+  { bg: '#FFC68E', fg: '#4D2A1B' },
+  { bg: '#FCE17A', fg: '#4D2A1B' },
+  { bg: '#FA8064', fg: '#FFFFFF' },
+  { bg: '#E6B09D', fg: '#4D2A1B' }
+];
+
+function cardColorFor(id) {
+  let h = 0;
+  const str = String(id || '');
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return WB_PALETTE[Math.abs(h) % WB_PALETTE.length];
+}
+
+function cardShapeFor(p) {
+  const aspect = (p.ratioW || 16) / (p.ratioH || 9);
+  if (aspect > 1.15) return { cls: 'card-wide', est: 134 };
+  if (aspect >= 0.85) return { cls: 'card-sq', est: 184 };
+  if (aspect >= 0.65) return { cls: 'card-port', est: 224 };
+  return { cls: 'card-tall', est: 268 };
+}
+
+const wbFiltersEl = document.getElementById('wbFilters');
+if (wbFiltersEl && !wbFiltersEl.dataset.bound) {
+  wbFiltersEl.dataset.bound = '1';
+  wbFiltersEl.addEventListener('click', e => {
+    const btn = e.target.closest('.wb-chip');
+    if (!btn) return;
+    homeRatioFilter = btn.dataset.filter || 'all';
+    wbFiltersEl.querySelectorAll('.wb-chip').forEach(b => b.classList.toggle('active', b === btn));
+    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    renderHome();
+  });
+}
+
+function deleteProjectAnimated(p) {
+  const target = projectList.querySelector(`.proj-card[data-pid="${CSS.escape(String(p.id))}"]`);
+  const commitWithFlip = () => {
+    const scrollTop = projectList.scrollTop;
+    const before = new Map();
+    projectList.querySelectorAll('.proj-card[data-pid]').forEach(el => {
+      if (el.dataset.pid !== String(p.id)) before.set(el.dataset.pid, el.getBoundingClientRect());
+    });
+
+    app.projects = app.projects.filter(x => x.id !== p.id);
+    saveProjects();
+    renderHome(true);
+    projectList.scrollTop = scrollTop;
+
+    const moved = [];
+    projectList.querySelectorAll('.proj-card[data-pid]').forEach(el => {
+      const prev = before.get(el.dataset.pid);
+      if (!prev) return;
+      const next = el.getBoundingClientRect();
+      const dx = prev.left - next.left;
+      const dy = prev.top - next.top;
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        el.classList.add('pc-flip-init');
+        el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        moved.push(el);
       }
+    });
 
-      app.projects.forEach((p, idx) => {
-        const row = document.createElement('div');
-        row.className = 'proj-row';
-        row.style.setProperty('--i', Math.min(idx, 12));
-
-        const aspect = (p.ratioW || 16) / (p.ratioH || 9);
-        let tw = 42, th = 42;
-        if (aspect > 1) { tw = 46; th = Math.max(20, Math.round(46 / aspect)); }
-        else if (aspect < 1) { th = 42; tw = Math.max(20, Math.round(42 * aspect)); }
-
-        const imgLayer = p.layers.find(l => l.thumbSrc);
-        const previewTxt = imgLayer ? '' : (p.layers.find(l => l.type === 'text')?.text?.split('\n')[0]?.slice(0, 6) || '');
-        const thumbBg = imgLayer ? `url(${imgLayer.thumbSrc})` : (p.bg || '#17191d');
-
-        row.innerHTML = `
-          <button class="proj-dots" title="Options">
-            <svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>
-          </button>
-          <div class="proj-idx">${String(idx + 1).padStart(2, '0')}</div>
-          <div class="proj-info">
-            <div class="proj-title">${escapeHtml(p.name)}</div>
-            <div class="proj-meta">${p.resolution || '1080p'} &nbsp;·&nbsp; ${p.fps || 30} FPS &nbsp;·&nbsp; ${escapeHtml(p.ratioLabel || '16:9')}</div>
-          </div>
-          <div class="proj-thumb-slot">
-            <div class="proj-thumb" style="width:${tw}px;height:${th}px;background:${thumbBg};background-size:cover;background-position:center">${escapeHtml(previewTxt)}</div>
-          </div>
-        `;
-        row.onclick = e => { if (!e.target.closest('.proj-dots')) openProject(p.id); };
-        row.querySelector('.proj-dots').onclick = e => {
-          e.stopPropagation();
-          openSheetModal(p.name, [
-            { label: 'Duplicate Project', sub: 'Make a copy', fn: () => {
-              const copy = JSON.parse(JSON.stringify(p));
-              copy.id = 'proj-' + Date.now();
-              copy.name = p.name + ' (2)';
-              app.projects.unshift(copy); saveProjects(); renderHome();
-            }},
-            { label: 'Export Project File (.json)', sub: 'Backup or share', fn: () => downloadProjectJson(p) },
-            { label: 'Delete Project', sub: 'Permanent', danger: true, fn: () => {
-              app.projects = app.projects.filter(x => x.id !== p.id);
-              saveProjects(); renderHome();
-            }}
-          ]);
-        };
-        projectList.appendChild(row);
+    if (moved.length) {
+      projectList.offsetHeight;
+      requestAnimationFrame(() => {
+        moved.forEach(el => {
+          el.classList.remove('pc-flip-init');
+          el.classList.add('pc-flip-run');
+          el.style.transform = 'translate3d(0, 0, 0)';
+        });
+        setTimeout(() => {
+          moved.forEach(el => {
+            el.classList.remove('pc-flip-run');
+            el.style.removeProperty('transform');
+          });
+          projectList.classList.remove('wb-no-enter');
+        }, 380);
       });
+    } else {
+      projectList.classList.remove('wb-no-enter');
+    }
+  };
+
+  if (!target) { commitWithFlip(); return; }
+  target.classList.add('pc-deleting');
+  if (navigator.vibrate) navigator.vibrate(14);
+  setTimeout(commitWithFlip, 240);
+}
+
+function openProjectOptions(p) {
+  openSheetModal(p.name, [
+    { label: 'Duplicate Project', sub: 'Create an editable copy', icon: 'copy', tone: 'apricot', fn: () => {
+      const copy = JSON.parse(JSON.stringify(p));
+      copy.id = 'proj-' + Date.now();
+      copy.name = p.name + ' (2)';
+      app.projects.unshift(copy); saveProjects(); renderHome();
+    }},
+    { label: 'Export Project File', sub: 'Save .json backup or share', icon: 'export', tone: 'gold', fn: () => downloadProjectJson(p) },
+    { label: 'Delete Project', sub: 'Remove permanently from device', icon: 'trash', danger: true, fn: () => deleteProjectAnimated(p) }
+  ]);
+}
+
+function renderHome(skipEnter) {
+  projectList.classList.toggle('wb-no-enter', !!skipEnter);
+  projectList.innerHTML = '';
+  const wbc = document.getElementById('wbCount');
+  if (wbc) wbc.textContent = app.projects.length + (app.projects.length === 1 ? ' project' : ' projects') + ' \u00b7 saved on this device';
+
+  if (!app.projects.length) {
+    projectList.innerHTML = `<div class="wb-empty">Your workbench is empty.<br>Tap <strong>+ New Project</strong> below to begin.</div>`;
+    return;
+  }
+
+  const list = app.projects.filter(p => {
+    const r = p.ratioLabel || '16:9';
+    if (homeRatioFilter === 'all') return true;
+    if (homeRatioFilter === 'other') return !KNOWN_RATIOS.includes(r);
+    return r === homeRatioFilter;
+  });
+
+  if (!list.length) {
+    projectList.innerHTML = `<div class="wb-empty">No <strong>${escapeHtml(homeRatioFilter)}</strong> projects yet.</div>`;
+    return;
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'wb-masonry';
+  const colL = document.createElement('div'); colL.className = 'wb-col';
+  const colR = document.createElement('div'); colR.className = 'wb-col';
+  grid.append(colL, colR);
+
+  let hL = 0, hR = 0;
+
+  list.forEach((p, idx) => {
+    const card = document.createElement('div');
+    const shape = cardShapeFor(p);
+    const coverSrc = p.coverThumb || (p.layers.find(l => l.thumbSrc) || {}).thumbSrc;
+    const pal = cardColorFor(p.id);
+
+    card.className = `proj-row proj-card ${shape.cls}` + (coverSrc ? ' has-cover' : '');
+    card.dataset.pid = String(p.id);
+    card.style.setProperty('--i', Math.min(idx, 12));
+    if (coverSrc) {
+      card.style.backgroundImage = `linear-gradient(180deg,rgba(28,33,48,.14) 0%,rgba(28,33,48,.58) 100%), url(${coverSrc})`;
+      card.style.color = '#FFFFFF';
+    } else {
+      card.style.background = pal.bg;
+      card.style.color = pal.fg;
     }
 
-    function downloadProjectJson(proj) {
+    const ratioTxt = escapeHtml(p.ratioLabel || '16:9');
+    card.innerHTML = `
+      <div class="pc-center">
+        <div class="pc-ratio">${ratioTxt}</div>
+        <div class="pc-sub">${escapeHtml(p.name)}</div>
+      </div>
+    `;
+
+    // Tactile press ripple + 450ms hold menu + spring tap open
+    let holdTimer = null, longPressed = false, opening = false, sx = 0, sy = 0;
+    const cancelHold = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      card.classList.remove('holding');
+    };
+    card.addEventListener('pointerdown', e => {
+      if (e.button && e.button !== 0) return;
+      sx = e.clientX; sy = e.clientY; longPressed = false;
+      const r = card.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+
+      const rip = document.createElement('span');
+      rip.className = 'pc-ripple';
+      const sz = Math.max(r.width, r.height) * 1.9;
+      rip.style.cssText = `width:${sz}px;height:${sz}px;left:${px}px;top:${py}px`;
+      card.appendChild(rip);
+      rip.addEventListener('animationend', () => rip.remove(), { once: true });
+
+      card.classList.remove('popping');
+      card.classList.add('holding');
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        longPressed = true;
+        cancelHold();
+        card.classList.add('popping');
+        setTimeout(() => card.classList.remove('popping'), 240);
+        if (navigator.vibrate) navigator.vibrate(22);
+        openProjectOptions(p);
+      }, 450);
+    });
+    card.addEventListener('pointermove', e => {
+      if (holdTimer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancelHold();
+    });
+    card.addEventListener('pointerup', cancelHold);
+    card.addEventListener('pointercancel', cancelHold);
+    card.addEventListener('pointerleave', cancelHold);
+    card.addEventListener('contextmenu', e => e.preventDefault());
+    card.addEventListener('click', () => {
+      if (longPressed || opening) { longPressed = false; return; }
+      opening = true;
+      if (navigator.vibrate) navigator.vibrate(8);
+      card.classList.add('popping');
+      setTimeout(() => {
+        card.classList.remove('popping');
+        opening = false;
+        openProject(p.id);
+      }, 130);
+    });
+
+    if (hL <= hR) { colL.appendChild(card); hL += shape.est + 14; }
+    else { colR.appendChild(card); hR += shape.est + 14; }
+  });
+
+  projectList.appendChild(grid);
+}
+
+function downloadProjectJson(proj) {
       const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);

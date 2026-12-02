@@ -43,6 +43,26 @@
     function backToWorkbench() {
       app.playing = false;
       stopAllMediaPlayback();
+      try {
+        if (app.project) {
+          if (app.project.layers && app.project.layers.length && typeof renderer !== 'undefined' && renderer.domElement) {
+            if (typeof evaluateAll === 'function') evaluateAll();
+            renderer.render(scene, mainCamera);
+            const src = renderer.domElement;
+            const sc = Math.min(1, 320 / Math.max(src.width || 1, src.height || 1));
+            const c = document.createElement('canvas');
+            c.width = Math.max(2, Math.round((src.width || 320) * sc));
+            c.height = Math.max(2, Math.round((src.height || 320) * sc));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = app.project.bg || '#141619';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(src, 0, 0, c.width, c.height);
+            app.project.coverThumb = c.toDataURL('image/jpeg', 0.7);
+          } else {
+            delete app.project.coverThumb;
+          }
+        }
+      } catch (e) {}
       clearSceneObjects();
       clearRuntimeMedia();
       saveProjects();

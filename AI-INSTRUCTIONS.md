@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Warm pastel UI theme (css/theme-pastel.css)
-Next: Polish any remaining dark inner controls on Text/3D/Export panels; phone-test preset browser & export
-Notes: Replaced green glow theme with warm cream/blush/navy/coral pastel theme; deep navy viewport stage
+Working on: Auto 3D cover thumbnails on Home cards + ratio bar fade
+Next: Theme/polish Editor inner panels to match Sunset Apricot; phone-test preset browser & export
+Notes: Snapshot 320px JPEG coverThumb on backToWorkbench(), display covers on masonry cards with scrim, added sticky right-edge fade on ASPECT RATIO bar
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: Replaced green glow theme with warm cream/blush/navy/coral pastel theme; 
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: auto 3D cover thumbnails on Home cards + ratio bar right-edge fade
 - [ ] Verify on phone: warm pastel minimalist theme across Home, Editor, Panels, Export
 - [ ] Verify on phone: modal lag fixed + editor theme matches home
 - [ ] Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end)
