@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Verifying Open items on phone
-Next: Test preset browser, 3D text walls, shadow lag, export screen
-Notes: Hold-to-stretch light distance verified OK. Handle labels fixed.
+Working on: Modal perf fix + editor theme (css end)
+Next: Test preset browser, 3D text walls, shadow lag, export screen; theme remaining editor panels (text/3D/mask)
+Notes: Static 6px backdrop blur, no card blur anim, home anims paused under modals; editor glass/green theme.
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: Hold-to-stretch light distance verified OK. Handle labels fixed.
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: modal lag fixed + editor theme matches home
 - [ ] Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end)
 - [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
 - [ ] Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does)

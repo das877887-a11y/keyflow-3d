@@ -11,6 +11,8 @@
 
     function renderHome() {
       projectList.innerHTML = '';
+      const wbc = document.getElementById('wbCount');
+      if (wbc) wbc.textContent = app.projects.length + (app.projects.length === 1 ? ' project' : ' projects') + ' \u00b7 saved on this device';
       if (!app.projects.length) {
         projectList.innerHTML = `<div class="wb-empty">Your workbench is empty.<br>Tap <strong>+ NEW PROJECT</strong> below to begin.</div>`;
         return;
@@ -19,6 +21,7 @@
       app.projects.forEach((p, idx) => {
         const row = document.createElement('div');
         row.className = 'proj-row';
+        row.style.setProperty('--i', Math.min(idx, 12));
 
         const aspect = (p.ratioW || 16) / (p.ratioH || 9);
         let tw = 42, th = 42;

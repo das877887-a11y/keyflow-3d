@@ -149,6 +149,8 @@
       projBgWheelThumb.style.left = (50 + Math.cos(rad) * pbgHsv.s * 50) + '%';
       projBgWheelThumb.style.top = (50 + Math.sin(rad) * pbgHsv.s * 50) + '%';
       projBgWheelDim.style.opacity = '0';
+      projBgWheelThumb.style.background = projBgInput.value;
+      projBgWheelBox.style.setProperty('--pc', projBgInput.value);
       projBgVal.value = Math.round(pbgHsv.v * 100);
       projBgValTxt.textContent = Math.round(pbgHsv.v * 100) + '%';
       projBgVal.style.background = `linear-gradient(to right, #000000, ${hsvToHex(pbgHsv.h, pbgHsv.s, 1)})`;
