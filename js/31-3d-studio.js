@@ -150,26 +150,35 @@ function buildExtrudedTextGeo(cfg) {
         px = cx; py = cy; cx = nxt[0]; cy = nxt[1];
       }
       if (poly.length < 4) continue;
-      const pruned = [];
-      for (let i = 0; i < poly.length; i++) {
-        const a = poly[(i - 1 + poly.length) % poly.length];
-        const b = poly[i];
-        const c = poly[(i + 1) % poly.length];
-        if ((b[0] - a[0]) * (c[1] - b[1]) !== (b[1] - a[1]) * (c[0] - b[0])) pruned.push(b);
-      }
-      if (pruned.length < 3) continue;
-      let pts = pruned;
-      for (let pass = 0; pass < 2; pass++) {
+      let pts = poly;
+      for (let pass = 0; pass < 3; pass++) {
+        const n = pts.length;
         pts = pts.map((p, i) => {
-          const a = pts[(i - 1 + pts.length) % pts.length];
-          const c = pts[(i + 1) % pts.length];
-          return [a[0] * 0.22 + p[0] * 0.56 + c[0] * 0.22, a[1] * 0.22 + p[1] * 0.56 + c[1] * 0.22];
+          let sx2 = 0, sy2 = 0;
+          for (let k = -2; k <= 2; k++) { const q = pts[(i + k + n * 4) % n]; sx2 += q[0]; sy2 += q[1]; }
+          return [sx2 / 5, sy2 / 5];
         });
       }
+      const rdp = (arr, eps) => {
+        if (arr.length < 3) return arr;
+        const A = arr[0], B = arr[arr.length - 1];
+        const dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1e-9;
+        let md = 0, mi = 0;
+        for (let i = 1; i < arr.length - 1; i++) {
+          const dd = Math.abs((arr[i][0] - A[0]) * dy - (arr[i][1] - A[1]) * dx) / L;
+          if (dd > md) { md = dd; mi = i; }
+        }
+        if (md <= eps) return [A, B];
+        return rdp(arr.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(arr.slice(mi), eps));
+      };
+      const half = Math.floor(pts.length / 2);
+      const simp = rdp(pts.slice(0, half + 1), 0.3).slice(0, -1).concat(rdp(pts.slice(half).concat([pts[0]]), 0.3).slice(0, -1));
+      if (simp.length < 3) continue;
+      pts = simp;
       let area = 0;
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i], b = pts[(i + 1) % pts.length];
-        area += (a[0] * (-b[1]) - b[0] * (-a[1])) * 0.5;
+        area += (a[0] * b[1] - b[0] * a[1]) * 0.5;
       }
       if (Math.abs(area) < 4) continue;
       loops.push({ pts, area });
