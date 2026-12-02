@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Light handle label fix, UI polish
-Next: Test preset browser, 3D text walls, light stretch, shadow lag on phone
-Notes: Handle labels now show only on active/stretch light (css end of style.css).
+Working on: working on
+Next: next
+Notes: notes
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -71,6 +71,7 @@ Notes: Handle labels now show only on active/stretch light (css end of style.css
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-03: words from the open bug -> what fixed it + file
 - [x] 2026-12-03: Light handle labels overlap the model or each other when lights are close -> labels only on selected/stretching light + pill bg (css/style.css)
 - [x] 2026-12-02: black screen flash when dragging the bottom panel -> s3dResize renders right after setSize and skips setSize when size is unchanged (js/31-3d-studio.js)
 - [x] 2026-12-02: no lights visible in the viewport -> draggable suns added (js/36-light-handles.js)
