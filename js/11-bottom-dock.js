@@ -61,6 +61,11 @@
         LAYER_TOOLS.find(t => t.id === 'move'),
         ...LAYER_TOOLS.filter(t => ['mask', 'parameters', 'effects', 'blending'].includes(t.id))
       ];
+      const TEXT_TOOLS = [
+        LAYER_TOOLS[0],
+        { id: 'animate', label: 'Animate', svg: '<path d="M5 19c4 0 5-14 14-14"/><circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="2" fill="currentColor" stroke="none"/>' },
+        ...LAYER_TOOLS.slice(1)
+      ];
       const tools = sel.type === 'cameraNull'
         ? CAM_TOOLS
         : (sel.type === 'light3d'
@@ -71,7 +76,7 @@
               ? ADJ_TOOLS
               : (sel.type === 'null'
                 ? LAYER_TOOLS.filter(t => ['edit', 'move', 'parameters', 'effects', 'blending', 'speed'].includes(t.id))
-                : LAYER_TOOLS))));
+                : (sel.type === 'text' ? TEXT_TOOLS : LAYER_TOOLS)))));
       tools.forEach(t => {
         const isActive = app.activeTool === t.id;
         const btn = document.createElement('button');

@@ -51,8 +51,32 @@
     }
 
     function evalSegmentEase(kf, raw) {
-      if (kf && kf.interp === 'hold') return raw >= 1 ? 1 : 0;
-      if (kf && kf.interp === 'linear') return raw;
+      const m = kf && kf.interp;
+      if (m === 'hold') return raw >= 1 ? 1 : 0;
+      if (m === 'linear') return raw;
+      if (m === 'elastic') {
+        if (raw <= 0) return 0;
+        if (raw >= 1) return 1;
+        const osc = Math.max(1, (kf.curveParam ?? 3));
+        return 1 - Math.pow(2, -8 * raw) * Math.cos(raw * osc * Math.PI * 2);
+      }
+      if (m === 'bounce') {
+        if (raw <= 0) return 0;
+        if (raw >= 1) return 1;
+        const b = Math.max(1, Math.round(kf.curveParam ?? 3));
+        const d = Math.pow(1 - raw, 1.5);
+        return 1 - Math.abs(Math.cos(raw * b * Math.PI)) * d;
+      }
+      if (m === 'wave') {
+        if (raw <= 0) return 0;
+        if (raw >= 1) return 1;
+        const w = Math.max(0.5, (kf.curveParam ?? 3));
+        return raw + Math.sin(raw * w * Math.PI * 2) * 0.22 * (1 - raw);
+      }
+      if (m === 'steps') {
+        const st = Math.max(2, Math.round(kf.curveParam ?? 6));
+        return raw >= 1 ? 1 : Math.floor(raw * st) / st;
+      }
       if (kf && Array.isArray(kf.bezier) && kf.bezier.length === 4) {
         return solveCubicBezier(raw, kf.bezier[0], kf.bezier[1], kf.bezier[2], kf.bezier[3]);
       }

@@ -75,6 +75,17 @@
     }
     edSelectedLayerName.onclick = renameSelectedLayer;
 
+    function syncPanelLayout() {
+      const ids = ['movePanel','graphPanel','textPanel','solidPanel','vectorPanel','cameraPanel','lightPanel','scene3dPanel','paramsPanel','effectsPanel','blendingPanel','maskPanel'];
+      const open = ids.some(id => { const el = document.getElementById(id); return el && el.classList.contains('open'); });
+      editorScreen.classList.toggle('panel-open', open);
+      if (open) {
+        const selClip = tracksScroll && tracksScroll.querySelector('.track-clip.selected');
+        if (selClip && selClip.parentElement) selClip.parentElement.scrollIntoView({ block: 'nearest' });
+      }
+      requestAnimationFrame(resizeViewport);
+    }
+
     function renderEditor() {
       const sel = getSelectedLayer();
       const multiList = (typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect) ? lmGetSelectedLayers() : [];
@@ -98,6 +109,7 @@
       renderRuler();
       renderTimeline();
       renderInspectorDrawer();
+      syncPanelLayout();
       renderBottomDock();
       updateViewChip();
       updateBoundingBoxOverlay();
@@ -315,12 +327,31 @@
           const pct = ((k.time - start) / lenSec) * 100;
           return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond" data-kf-idx="${i}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
+        const allFlowEntries = (layer.animators || []).flatMap((a, aIdx) => {
+          if (!a || a.type !== 'flow') return [];
+          const out = [];
+          if (Array.isArray(a.strengthKfs) && a.strengthKfs.length) {
+            a.strengthKfs.forEach((k, kIdx) => out.push({ k, aIdx, kIdx, prop: 'strength' }));
+          }
+          if (a.propKfs && typeof a.propKfs === 'object') {
+            Object.entries(a.propKfs).forEach(([prop, arr]) => {
+              if (prop !== 'strength' && Array.isArray(arr) && arr.length) {
+                arr.forEach((k, kIdx) => out.push({ k, aIdx, kIdx, prop }));
+              }
+            });
+          }
+          return out;
+        });
+        const flowKfsHtml = showKfs ? allFlowEntries.map(({ k, aIdx, kIdx, prop }) => {
+          const pct = ((k.time - start) / lenSec) * 100;
+          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${prop}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
+        }).join('') : '';
 
         clip.innerHTML = `
           ${thumbHtml}${waveHtml}
           <div class="trim-cap left" data-trim="left">◂</div>
           <div class="clip-label">${escapeHtml(layer.name)}</div>
-          <div class="clip-kfs">${kfsHtml}</div>
+          <div class="clip-kfs">${kfsHtml}${flowKfsHtml}</div>
           <div class="trim-cap right" data-trim="right">≡</div>
         `;
 
@@ -391,6 +422,26 @@
 
         lane.append(eyeBtn, clip);
         tracksScroll.appendChild(lane);
+
+        if (typeof lmMenuState !== 'undefined' && lmMenuState.showAllKeyframes && layer.type === 'text' && Array.isArray(layer.animators)) {
+          layer.animators.forEach((a, aIdx) => {
+            if (!a || a.type !== 'flow') return;
+            const props = [];
+            if (Array.isArray(a.strengthKfs) && a.strengthKfs.length) props.push(['strength', a.strengthKfs]);
+            if (a.propKfs) Object.entries(a.propKfs).forEach(([pk, arr]) => { if (pk !== 'strength' && Array.isArray(arr) && arr.length) props.push([pk, arr]); });
+            props.forEach(([pk, arr]) => {
+              const sub = document.createElement('div');
+              sub.className = 'track-sublane';
+              const lbl = (typeof FLOW_PROP_LABELS !== 'undefined' && FLOW_PROP_LABELS[pk]) ? FLOW_PROP_LABELS[pk] : pk;
+              const subKfs = arr.map((k, kIdx) => {
+                const pct = ((k.time - start) / lenSec) * 100;
+                return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${pk}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
+              }).join('');
+              sub.innerHTML = `<div class="sub-lbl">${escapeHtml(lbl)} ${aIdx + 1}</div><div class="track-clip sub-clip" data-start-px="${startPx}" data-layer-id="${layer.id}" style="left:50%;width:${clipW}px"><div class="clip-kfs">${subKfs}</div></div>`;
+              tracksScroll.appendChild(sub);
+            });
+          });
+        }
       });
 
       tracksScroll.scrollTop = prevScrollTop;
@@ -495,6 +546,7 @@
           l.start = ns;
           l.end = Number((ns + len).toFixed(3));
           (l.keyframes || []).forEach(k => { k.time = Math.max(0, Number((k.time + delta).toFixed(3))); });
+          (l.animators || []).forEach(a => { if (a && Array.isArray(a.strengthKfs)) a.strengthKfs.forEach(k => { k.time = Math.max(0, Number((k.time + delta).toFixed(3))); }); });
         });
         saveProjects(); evaluateAll(); renderTimeline();
         showToast(targets.length > 1 ? `Moved ${targets.length} clips` : 'Moved clip to playhead');

@@ -70,7 +70,7 @@
       if (!app.project) return;
       app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI();
       const sel = getSelectedLayer();
-      const selKfs = sel ? (sel.keyframes || []).map(k => k.time) : [];
+      const selKfs = sel ? [...(sel.keyframes || []).map(k => k.time), ...(sel.animators || []).flatMap(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : [])] : [];
       const markers = (app.project.markers || []).map(m => m.time);
       const pool = selKfs.length ? selKfs : markers;
       const times = pool.filter(t => t < app.time - 0.05);
@@ -83,7 +83,7 @@
       app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI();
       const sel = getSelectedLayer();
       const dur = app.project.duration || 0;
-      const selKfs = sel ? (sel.keyframes || []).map(k => k.time) : [];
+      const selKfs = sel ? [...(sel.keyframes || []).map(k => k.time), ...(sel.animators || []).flatMap(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : [])] : [];
       const markers = (app.project.markers || []).map(m => m.time);
       const pool = selKfs.length ? selKfs : markers;
       const times = pool.filter(t => t > app.time + 0.05);

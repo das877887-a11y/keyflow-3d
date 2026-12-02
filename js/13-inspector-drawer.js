@@ -32,7 +32,8 @@
         openMovePanel();
         return;
       }
-      if (app.activeTool === 'edit' && sel.type === 'text' && typeof openTextPanel === 'function') {
+      if ((app.activeTool === 'edit' || app.activeTool === 'animate') && sel.type === 'text' && typeof openTextPanel === 'function') {
+        if (app.activeTool === 'animate' && typeof txState !== 'undefined') txState.tab = 'animator';
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
         if (typeof closeMovePanel === 'function') closeMovePanel();
@@ -422,6 +423,7 @@
       syncHierarchyAndTransforms();
       if (!window._dialDragging) saveProjects();
       if (typeof refreshMovePanel === 'function') refreshMovePanel();
+      if (typeof refreshFlowDials === 'function') refreshFlowDials();
 
       const unit = (prop.startsWith('r') || prop === 'fov') ? '°' : '';
       const valEl = inspectorDrawer.querySelector(`[data-val="${prop}"]`);

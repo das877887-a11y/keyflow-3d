@@ -36,6 +36,8 @@ const TX_SWATCHES = ['#ffffff', '#111316', '#facc15', '#ef4444', '#22c55e', '#25
 const txState = {
   tab: 'text',
   pickingFont: false,
+  pickingAnimator: false,
+  editingAnimIdx: null,
   fontFilter: 'All',
   fontQuery: '',
   importedFonts: (() => { try { return JSON.parse(localStorage.getItem(TX_CUSTOM_FONTS_KEY) || '[]'); } catch { return []; } })(),
@@ -151,6 +153,11 @@ function buildStyledTextTexture(layer, isBack) {
   const localT = Math.max(0, (app.time || 0) - (layer.start || 0));
   let globalCharIdx = 0;
 
+  if (typeof txDrawFlowText === 'function' && anims.some(a => a.type === 'flow' && a.enabled !== false)) {
+    txDrawFlowText(ctx, c, layer, isBack, { lines, lh, startY, spacingPx, align, fillStyle, anims, localT, rawText });
+    return configureNpotTexture(new THREE.CanvasTexture(c));
+  }
+
   lines.forEach((line, lIdx) => {
     const yBase = startY + lIdx * lh;
     const lineW = txMeasureSpaced(ctx, line, spacingPx);
@@ -179,6 +186,22 @@ function buildStyledTextTexture(layer, isBack) {
           charExtraTrack += (1 - ease) * 28;
         } else if (a.type === 'wave') {
           charOffY += Math.sin(localT * 5 + globalCharIdx * 0.55) * 16;
+        } else if (a.type === 'flow') {
+          const fDelay = globalCharIdx * (a.delay ?? 0.045);
+          const fp = clamp((localT - fDelay) / 0.38, 0, 1);
+          const fe = 1 - Math.pow(1 - fp, 3);
+          const str = (a.strength ?? 100) / 100;
+          charAlpha *= 1 - (1 - fe) * str;
+          charOffY += (1 - fe) * (a.fromY ?? 36) * str;
+        } else if (a.type === 'range') {
+          const totalC = Math.max(1, rawText.replace(/\n/g, '').length);
+          const posPct = (globalCharIdx / totalC) * 100;
+          const rStart = a.start ?? 0, rEnd = a.end ?? 100;
+          const prog = clamp((localT / 1.2) * 100, 0, 100);
+          const inRange = posPct >= rStart && posPct <= Math.min(rEnd, prog);
+          const amt = inRange ? 1 : 0;
+          charAlpha *= amt;
+          charOffY += (1 - amt) * (a.offY ?? -24);
         }
       });
 
@@ -244,6 +267,7 @@ function updateAnimatedTextLayer(group, layer) {
 function txSyncKfBtn() {
   const btn = textPanel.querySelector('#txKfBtn');
   if (!btn) return;
+  if (typeof txSyncFlowKfBtn === 'function' && txSyncFlowKfBtn(btn)) return;
   const sel = getSelectedLayer();
   const onKf = sel && findKfIndex(sel, app.time) >= 0;
   btn.classList.toggle('kf-remove', Boolean(onKf));
@@ -253,6 +277,8 @@ function txSyncKfBtn() {
 function closeTextPanel() {
   if (textPanel) textPanel.classList.remove('open');
   txState.pickingFont = false;
+  txState.pickingAnimator = false;
+  txState.editingAnimIdx = null;
   if (typeof closePropMoreMenu === 'function') closePropMoreMenu();
 }
 
@@ -273,6 +299,10 @@ function openTextPanel() {
 
   if (txState.pickingFont) {
     renderFontPickerView(sel);
+    return;
+  }
+  if (txState.pickingAnimator) {
+    renderAnimatorPickerView(sel);
     return;
   }
 
@@ -306,13 +336,14 @@ function openTextPanel() {
   `;
 
   textPanel.querySelector('#txCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  textPanel.querySelector('#txKfBtn').onclick = () => { if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); txSyncKfBtn(); };
+  textPanel.querySelector('#txKfBtn').onclick = () => { if (typeof txHandleFlowKfBtn === 'function' && txHandleFlowKfBtn()) { txSyncKfBtn(); return; } if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); txSyncKfBtn(); };
   textPanel.querySelector('#txEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
   const txMoreBtn = textPanel.querySelector('#txMoreBtn');
   txMoreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, txMoreBtn); };
 
   textPanel.querySelectorAll('[data-tx-tab]').forEach(b => b.onclick = () => {
     txState.tab = b.dataset.txTab;
+    txState.editingAnimIdx = null;
     openTextPanel();
   });
 
@@ -776,6 +807,11 @@ function renderLayoutTab(body, sel) {
 
 function renderAnimatorTab(body, sel) {
   const anims = sel.animators || [];
+  if (txState.editingAnimIdx !== null && anims[txState.editingAnimIdx] && anims[txState.editingAnimIdx].type === 'flow' && typeof renderFlowAnimatorEditor === 'function') {
+    renderFlowAnimatorEditor(body, sel, txState.editingAnimIdx);
+    return;
+  }
+  txState.editingAnimIdx = null;
   const ANIM_PRESETS = [
     { type: 'typewriter', name: 'Typewriter', desc: 'Reveal character by character' },
     { type: 'fadeUp', name: 'Fade Up', desc: 'Slide & fade each letter in' },
@@ -789,8 +825,29 @@ function renderAnimatorTab(body, sel) {
     html += `<div class="tx-anim-empty">No animators yet.</div>`;
   } else {
     anims.forEach((a, i) => {
-      html += `
-        <div class="tx-anim-card">
+      const isFlow = a.type === 'flow';
+      const en = a.enabled !== false;
+      html += isFlow ? `
+        <div class="tx-fl-head tx-fl-card-list" data-tx-openanim="${i}">
+          <div class="tx-fl-hl">
+            <span class="tx-fl-grip"><svg width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg></span>
+            <span class="tx-fl-tag">Flow</span>
+            <span class="tx-fl-name">${escapeHtml(a.name)}</span>
+          </div>
+          <div class="tx-fl-hr">
+            <button class="tx-fl-ibtn ${en ? 'on' : 'off'}" data-tx-eyeanim="${i}">
+              ${en
+                ? '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>'
+                : '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>'}
+            </button>
+            <span class="tx-fl-ibtn"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+            <button class="tx-fl-ibtn del" data-tx-delanim="${i}">
+              <svg width="17" height="17" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            </button>
+          </div>
+        </div>
+      ` : `
+        <div class="tx-anim-card" data-tx-openanim="${i}">
           <div><strong>${escapeHtml(a.name)}</strong><small>${escapeHtml(a.desc || '')}</small></div>
           <button class="drawer-mini-btn" data-tx-delanim="${i}" style="color:var(--danger)">Remove</button>
         </div>
@@ -800,7 +857,27 @@ function renderAnimatorTab(body, sel) {
   html += `<button class="tx-anim-add" id="txAddAnimBtn">+ Add Animator</button>`;
   body.innerHTML = html;
 
-  body.querySelectorAll('[data-tx-delanim]').forEach(b => b.onclick = () => {
+  body.querySelectorAll('[data-tx-eyeanim]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const a = sel.animators[Number(b.dataset.txEyeanim)];
+    if (!a) return;
+    pushHistory();
+    a.enabled = a.enabled === false;
+    txRebuild(sel);
+    openTextPanel();
+  });
+
+  body.querySelectorAll('[data-tx-openanim]').forEach(card => card.onclick = e => {
+    if (e.target.closest('[data-tx-delanim]') || e.target.closest('[data-tx-eyeanim]')) return;
+    const idx = Number(card.dataset.txOpenanim);
+    if (anims[idx] && anims[idx].type === 'flow') {
+      txState.editingAnimIdx = idx;
+      openTextPanel();
+    }
+  });
+
+  body.querySelectorAll('[data-tx-delanim]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
     pushHistory();
     sel.animators.splice(Number(b.dataset.txDelanim), 1);
     txRebuild(sel);
@@ -808,13 +885,81 @@ function renderAnimatorTab(body, sel) {
   });
 
   body.querySelector('#txAddAnimBtn').onclick = () => {
-    openSheetModal('Add Text Animator', ANIM_PRESETS.map(ap => ({
+    txState.pickingAnimator = true;
+    openTextPanel();
+  };
+}
+
+function renderAnimatorPickerView(sel) {
+  const ANIM_PRESETS = [
+    { type: 'typewriter', name: 'Typewriter', desc: 'Reveal character by character' },
+    { type: 'fadeUp', name: 'Fade Up', desc: 'Slide & fade each letter in' },
+    { type: 'pop', name: 'Pop Scale', desc: 'Elastic scale-in per character' },
+    { type: 'tracking', name: 'Tracking Expand', desc: 'Contract wide letter spacing' },
+    { type: 'wave', name: 'Continuous Wave', desc: 'Floating wave across characters' }
+  ];
+
+  textPanel.innerHTML = `
+    <button class="tx-fp-rail" id="txApBackBtn" title="Back">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="tx-ap-main">
+      <div class="tx-ap-head">Add Animator</div>
+      <div class="tx-ap-grid">
+        <button class="tx-ap-card" id="txApFlow">
+          <div class="tx-ap-prev flow"><span>A</span><span>b</span><span>c</span></div>
+          <strong>Flow</strong>
+          <small>Entrance in one go: Strength, Delay, FROM values</small>
+        </button>
+        <button class="tx-ap-card" id="txApRange">
+          <div class="tx-ap-prev range"><span>A</span><span>b</span><span>c</span></div>
+          <strong>Range</strong>
+          <small>Properties driven by Range and Wiggly selectors</small>
+        </button>
+      </div>
+      <button class="tx-ap-presets" id="txApPresetsBtn">
+        <span>Presets</span>
+        <svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  `;
+
+  textPanel.querySelector('#txApBackBtn').onclick = () => {
+    txState.pickingAnimator = false;
+    openTextPanel();
+  };
+
+  textPanel.querySelector('#txApFlow').onclick = () => {
+    pushHistory();
+    sel.animators = sel.animators || [];
+    const fl = typeof createFlowAnimator === 'function' ? createFlowAnimator(sel) : { type: 'flow', name: 'Animation ' + (sel.animators.length + 1), strength: 100, delay: 50 };
+    sel.animators.push(fl);
+    txState.pickingAnimator = false;
+    txState.editingAnimIdx = sel.animators.length - 1;
+    txRebuild(sel);
+    openTextPanel();
+    showToast('Added ' + fl.name);
+  };
+
+  textPanel.querySelector('#txApRange').onclick = () => {
+    pushHistory();
+    sel.animators = sel.animators || [];
+    sel.animators.push({ type: 'range', name: 'Range', desc: 'Properties driven by Range and Wiggly selectors', start: 0, end: 100, offY: -24 });
+    txState.pickingAnimator = false;
+    txRebuild(sel);
+    openTextPanel();
+    showToast('Added Range animator');
+  };
+
+  textPanel.querySelector('#txApPresetsBtn').onclick = () => {
+    openSheetModal('Animator Presets', ANIM_PRESETS.map(ap => ({
       label: ap.name,
       sub: ap.desc,
       fn: () => {
         pushHistory();
         sel.animators = sel.animators || [];
         sel.animators.push({ ...ap });
+        txState.pickingAnimator = false;
         txRebuild(sel);
         openTextPanel();
         showToast(`Added ${ap.name}`);

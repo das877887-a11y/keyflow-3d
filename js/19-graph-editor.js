@@ -22,7 +22,10 @@ const geState = {
   ctx: null,
   dragHandle: 0,
   padZoom: 1,
-  built: false
+  built: false,
+  returnPanel: 'move',
+  flowAnimIdx: null,
+  flowProp: 'strength'
 };
 
 function geSaveCustom() {
@@ -30,6 +33,7 @@ function geSaveCustom() {
 }
 
 function gePropMeta() {
+  if (geState.flowAnimIdx !== null) return { key: geState.flowProp || 'strength', label: (typeof FLOW_PROP_LABELS !== 'undefined' && FLOW_PROP_LABELS[geState.flowProp]) ? ('Flow ' + FLOW_PROP_LABELS[geState.flowProp]) : 'Flow Strength', mul: 1 };
   const f = (typeof mvState !== 'undefined' && mvState.focused) || 'pos';
   if (f === 'scale') return { key: 'scale', label: 'Scale', mul: 100 };
   if (f === 'rot') return { key: (typeof mvState !== 'undefined' && mvState.rotAxis) || 'rz', label: 'Rotation', mul: 1 };
@@ -41,15 +45,32 @@ function gePropMeta() {
 
 function geActiveSegment() {
   const sel = getSelectedLayer();
-  if (!sel || !sel.keyframes || sel.keyframes.length < 2) return null;
-  sel.keyframes.sort((a, b) => a.time - b.time);
-  const kfs = sel.keyframes;
+  if (!sel) return null;
+  let kfs = sel.keyframes;
+  let isFlow = false;
+  if (geState.flowAnimIdx !== null) {
+    const anim = sel.animators && sel.animators[geState.flowAnimIdx];
+    if (!anim || anim.type !== 'flow') return null;
+    kfs = typeof txGetFlowPropKfs === 'function' ? txGetFlowPropKfs(anim, geState.flowProp || 'strength', false) : anim.strengthKfs;
+    if (!Array.isArray(kfs) || kfs.length < 2) return null;
+    isFlow = true;
+  } else if (!kfs || kfs.length < 2) {
+    return null;
+  }
+  kfs.sort((a, b) => a.time - b.time);
   let idx = 0;
   for (let i = 0; i < kfs.length - 1; i++) {
     if (app.time >= kfs[i].time - 0.001 && app.time <= kfs[i + 1].time + 0.001) { idx = i; break; }
     if (app.time > kfs[i + 1].time) idx = i;
   }
-  return { sel, a: kfs[idx], b: kfs[idx + 1], idx };
+  return { sel, a: kfs[idx], b: kfs[idx + 1], idx, isFlow };
+}
+
+function geCommitChange(seg, save = false) {
+  if (seg && seg.isFlow && typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(seg.sel);
+  evaluateAll();
+  if (save) saveProjects();
+  refreshGraphEditor();
 }
 
 function gePresetSvg(b) {
@@ -99,6 +120,7 @@ function geBuildUI() {
         <canvas class="ge-canvas" id="geCanvas"></canvas>
         <div class="ge-empty" id="geEmpty" style="display:none">Add at least 2 keyframes on this layer to edit its graph.</div>
       </div>
+      <div class="ge-param-bar" id="geParamBar" style="display:none"></div>
     </div>
     <div class="ge-presets" id="gePresets"></div>
   `;
@@ -108,7 +130,12 @@ function geBuildUI() {
 
   graphPanel.querySelector('#geCloseBtn').onclick = () => {
     closeGraphEditor();
-    if (app.activeTool === 'move') openMovePanel();
+    if (geState.returnPanel === 'text' && (app.activeTool === 'edit' || app.activeTool === 'animate') && typeof openTextPanel === 'function') {
+      openTextPanel();
+    } else if (app.activeTool === 'move' && typeof openMovePanel === 'function') {
+      openMovePanel();
+    }
+    if (typeof syncPanelLayout === 'function') syncPanelLayout();
   };
 
   graphPanel.querySelector('#geFlipBtn').onclick = () => {
@@ -118,7 +145,7 @@ function geBuildUI() {
     const [x1, y1, x2, y2] = getKfBezier(seg.a);
     seg.a.interp = 'bezier';
     seg.a.bezier = [Number((1 - x2).toFixed(2)), Number((1 - y2).toFixed(2)), Number((1 - x1).toFixed(2)), Number((1 - y1).toFixed(2))];
-    evaluateAll(); saveProjects(); refreshGraphEditor();
+    geCommitChange(seg, true);
     showToast('Curve flipped');
   };
 
@@ -141,7 +168,7 @@ function geBuildUI() {
           pushHistory();
           seg.a.bezier = geState.clipboard.bezier.slice();
           seg.a.interp = geState.clipboard.interp;
-          evaluateAll(); saveProjects(); refreshGraphEditor();
+          geCommitChange(seg, true);
           showToast('Curve pasted');
         }
       });
@@ -156,7 +183,7 @@ function geBuildUI() {
     seg.a.interp = 'bezier';
     seg.a.bezier = [0, 0, 1, 1];
     seg.a.ease = 'linear';
-    evaluateAll(); saveProjects(); refreshGraphEditor();
+    geCommitChange(seg, true);
     showToast('Reset to linear');
   };
 
@@ -174,18 +201,24 @@ function geBuildUI() {
     const seg = geActiveSegment();
     if (!seg) return;
     const cur = seg.a.interp || 'bezier';
-    openSheetModal('Interpolation Mode', [
-      ['bezier', 'Bezier', 'Custom smooth curve'],
-      ['linear', 'Linear', 'Constant speed'],
-      ['hold', 'Hold / Step', 'Jump instantly at next keyframe']
-    ].map(([m, label, sub]) => ({
+    const modes = [
+      ['bezier', 'Bezier', 'Custom cubic-bezier curve', null],
+      ['elastic', 'Elastic', 'Springy overshoot oscillations', 3],
+      ['bounce', 'Bounce', 'Bouncing settle at end', 3],
+      ['wave', 'Wave', 'Sine wave motion along path', 3],
+      ['steps', 'Steps', 'Stepped frame-by-frame jumps', 6],
+      ['linear', 'Linear', 'Constant speed', null],
+      ['hold', 'Hold', 'Jump instantly at next keyframe', null]
+    ];
+    openSheetModal('Curve Mode', modes.map(([m, label, sub, defP]) => ({
       label, sub: cur === m ? 'Active' : sub,
       fn: () => {
         pushHistory();
         seg.a.interp = m;
         if (m === 'linear') seg.a.bezier = [0, 0, 1, 1];
         else if (m === 'bezier' && !seg.a.bezier) seg.a.bezier = getKfBezier(seg.a);
-        evaluateAll(); saveProjects(); refreshGraphEditor();
+        else if (defP !== null) seg.a.curveParam = defP;
+        geCommitChange(seg, true);
       }
     })));
   };
@@ -259,8 +292,7 @@ function geBindCanvasPointer() {
     if (geState.dragHandle === 1) { b[0] = Number(nx.toFixed(2)); b[1] = Number(ny.toFixed(2)); }
     else { b[2] = Number(nx.toFixed(2)); b[3] = Number(ny.toFixed(2)); }
     seg.a.bezier = b;
-    evaluateAll();
-    refreshGraphEditor();
+    geCommitChange(seg, false);
   });
   const end = () => { if (geState.dragHandle) { geState.dragHandle = 0; saveProjects(); } };
   c.addEventListener('pointerup', end);
@@ -290,7 +322,7 @@ function geRenderPresets(seg) {
     const p = all[Number(btn.dataset.gePre)];
     seg.a.interp = 'bezier';
     seg.a.bezier = p.b.slice();
-    evaluateAll(); saveProjects(); refreshGraphEditor();
+    geCommitChange(seg, true);
   });
 }
 
@@ -366,7 +398,7 @@ function geDrawCanvas(seg) {
     ctx.beginPath(); ctx.arc(phX, phY, 3.6, 0, Math.PI * 2); ctx.fill();
 
     // Tangent lines + handles
-    if (seg.a.interp !== 'hold') {
+    if (!seg.a.interp || seg.a.interp === 'bezier' || seg.a.interp === 'linear') {
       ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(rect.l, botY); ctx.lineTo(p1.x, p1.y); ctx.stroke();
       ctx.strokeStyle = '#f59e0b';
@@ -432,12 +464,39 @@ function refreshGraphEditor() {
 
   const modeBtn = graphPanel.querySelector('#geModeBtn');
   const readout = graphPanel.querySelector('#geReadout');
+  const pBar = graphPanel.querySelector('#geParamBar');
+  const modeNames = { bezier: 'Bezier', elastic: 'Elastic', bounce: 'Bounce', wave: 'Wave', steps: 'Steps', linear: 'Linear', hold: 'Hold' };
+  const paramMeta = {
+    elastic: { lbl: 'Oscillations', min: 1, max: 8, step: 0.5, def: 3 },
+    bounce:  { lbl: 'Bounces', min: 1, max: 8, step: 1, def: 3 },
+    wave:    { lbl: 'Waves', min: 1, max: 10, step: 0.5, def: 3 },
+    steps:   { lbl: 'Steps', min: 2, max: 20, step: 1, def: 6 }
+  };
   if (seg) {
     const m = seg.a.interp || 'bezier';
-    modeBtn.textContent = (m === 'hold' ? 'Hold' : m === 'linear' ? 'Linear' : 'Bezier') + ' ▾';
+    modeBtn.textContent = (modeNames[m] || 'Bezier') + ' ▾';
     const b = getKfBezier(seg.a);
-    readout.textContent = geState.tab === 'ease' ? `cubic-bezier(${b.map(v => v.toFixed(2)).join(', ')})` : '';
+    const pm = paramMeta[m];
+    if (pm) {
+      const pv = seg.a.curveParam ?? pm.def;
+      readout.textContent = `${m}(${Number(pv).toFixed(pm.step < 1 ? 2 : 0)})`;
+      pBar.style.display = 'flex';
+      pBar.innerHTML = `<span class="ge-plbl">${pm.lbl}</span><input type="range" class="ge-prange" min="${pm.min}" max="${pm.max}" step="${pm.step}" value="${pv}"><span class="ge-pval">${Number(pv).toFixed(pm.step < 1 ? 2 : 0)}</span>`;
+      const inp = pBar.querySelector('input');
+      const valEl = pBar.querySelector('.ge-pval');
+      inp.onpointerdown = () => pushHistory();
+      inp.oninput = () => {
+        seg.a.curveParam = parseFloat(inp.value);
+        valEl.textContent = Number(seg.a.curveParam).toFixed(pm.step < 1 ? 2 : 0);
+        geCommitChange(seg, false);
+      };
+      inp.onchange = () => saveProjects();
+    } else {
+      pBar.style.display = 'none';
+      readout.textContent = geState.tab === 'ease' ? `cubic-bezier(${b.map(v => v.toFixed(2)).join(', ')})` : '';
+    }
   } else {
+    pBar.style.display = 'none';
     readout.textContent = '';
   }
   geRenderPresets(seg);
@@ -446,13 +505,34 @@ function refreshGraphEditor() {
 
 function openGraphEditor() {
   geBuildUI();
-  movePanel.classList.remove('open');
+  const tp = document.getElementById('textPanel');
+  const fromText = Boolean(tp && tp.classList.contains('open'));
+  geState.returnPanel = fromText ? 'text' : 'move';
+  geState.flowAnimIdx = null;
+  if (fromText) {
+    const sel = getSelectedLayer();
+    if (typeof txState !== 'undefined' && txState.tab === 'animator') {
+      if (txState.editingAnimIdx !== null && sel && sel.animators && sel.animators[txState.editingAnimIdx] && sel.animators[txState.editingAnimIdx].type === 'flow') {
+        geState.flowAnimIdx = txState.editingAnimIdx;
+        geState.flowProp = (typeof flowPanelState !== 'undefined' && flowPanelState.focusedKey) || 'strength';
+      } else if (sel && Array.isArray(sel.animators)) {
+        const fi = sel.animators.findIndex(a => a && a.type === 'flow' && Array.isArray(a.strengthKfs) && a.strengthKfs.length >= 2);
+        if (fi >= 0) geState.flowAnimIdx = fi;
+      }
+    }
+  }
+  ['movePanel','textPanel','solidPanel','vectorPanel','cameraPanel','lightPanel','scene3dPanel','paramsPanel','effectsPanel','blendingPanel','maskPanel'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  });
   graphPanel.classList.add('open');
+  if (typeof syncPanelLayout === 'function') syncPanelLayout();
   requestAnimationFrame(refreshGraphEditor);
 }
 
 function closeGraphEditor() {
   graphPanel.classList.remove('open');
+  if (typeof syncPanelLayout === 'function') syncPanelLayout();
 }
 
 function updateMotionPathOverlay() {

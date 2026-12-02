@@ -80,7 +80,7 @@
 
     let tlRaf = 0, tlGlideRaf = 0, tlScrollGlideRaf = 0, tlVel = 0, tlVelY = 0, tlLastX = 0, tlLastY = 0, tlLastT = 0;
     const CLIP_HOLD_MS = 280;
-    const KF_HOLD_MS = 320;
+    const KF_HOLD_MS = 220;
     let holdTimer = 0, holdLayerId = null, tlPointerId = 0, clipDrag = null;
     let kfHoldTimer = 0, kfHoldInfo = null, kfDrag = null;
     const clipElFor = id => Array.from(tracksScroll.querySelectorAll('.track-clip')).find(el => el.dataset.layerId === id);
@@ -128,23 +128,34 @@
       const info = kfHoldInfo; kfHoldInfo = null;
       if (!info || !scrubbingTimeline || !app.project) return;
       const layer = app.project.layers.find(l => l.id === info.layerId);
-      if (!layer || !layer.keyframes || !layer.keyframes[info.idx]) return;
+      if (!layer) return;
+      const isFlow = info.flowAnimIdx !== null && info.flowAnimIdx !== undefined;
+      const list = isFlow
+        ? (typeof txGetFlowPropKfs === 'function' ? txGetFlowPropKfs(layer.animators && layer.animators[info.flowAnimIdx], info.flowProp || 'strength', false) : (layer.animators && layer.animators[info.flowAnimIdx] && layer.animators[info.flowAnimIdx].strengthKfs))
+        : layer.keyframes;
+      if (!list || !list[info.idx]) return;
       scrubbingTimeline = false;
       timelineMoved = true;
       tlStopGlide();
       pushHistory();
-      const kf = layer.keyframes[info.idx];
-      kfDrag = { layerId: info.layerId, kf, origTime: kf.time, startX: tlLastX };
+      const kf = list[info.idx];
+      kfDrag = { layerId: info.layerId, kf, list, isFlow, animIdx: info.flowAnimIdx, origTime: kf.time, startX: tlLastX };
       try { timelineArea.setPointerCapture(tlPointerId); } catch (err) {}
       if (navigator.vibrate) navigator.vibrate(18);
       if (app.selectedId !== info.layerId) { app.selectedId = info.layerId; renderEditor(); syncHierarchyAndTransforms(); }
-      const d = tracksScroll.querySelector(`.kf-diamond[data-layer-id="${info.layerId}"][data-kf-idx="${info.idx}"]`);
+      const selAttr = isFlow ? `[data-flow-anim-idx="${info.flowAnimIdx}"]` : ':not([data-flow-anim-idx])';
+      const d = tracksScroll.querySelector(`.kf-diamond[data-layer-id="${info.layerId}"][data-kf-idx="${info.idx}"]${selAttr}`);
       if (d) d.classList.add('dragging');
       showToast('Drag left or right to move keyframe');
     }
 
     function endKfDrag() {
+      const done = kfDrag;
       kfDrag = null;
+      if (done && done.isFlow && app.project && typeof txRefreshAnimTexture === 'function') {
+        const l = app.project.layers.find(x => x.id === done.layerId);
+        if (l) txRefreshAnimTexture(l);
+      }
       renderTimeline();
       evaluateAll();
       if (typeof refreshGraphEditor === 'function') refreshGraphEditor();
@@ -165,7 +176,8 @@
         id: l.id,
         start: l.start || 0,
         end: l.end ?? (app.project.duration || 5),
-        kfs: (l.keyframes || []).map(k => k.time)
+        kfs: (l.keyframes || []).map(k => k.time),
+        flowKfs: (l.animators || []).map(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : null)
       }));
       clipDrag = { id, x: originX ?? tlLastX, items };
       try { timelineArea.setPointerCapture(tlPointerId); } catch (err) {}
@@ -253,7 +265,8 @@
       tlPointerId = e.pointerId;
       const kfEl = e.target.closest('.kf-diamond');
       if (kfEl && kfEl.dataset.layerId) {
-        kfHoldInfo = { layerId: kfEl.dataset.layerId, idx: Number(kfEl.dataset.kfIdx) };
+        const fai = kfEl.dataset.flowAnimIdx !== undefined ? Number(kfEl.dataset.flowAnimIdx) : null;
+        kfHoldInfo = { layerId: kfEl.dataset.layerId, idx: Number(kfEl.dataset.kfIdx), flowAnimIdx: fai, flowProp: kfEl.dataset.flowProp || 'strength' };
         kfHoldTimer = setTimeout(startKfDrag, KF_HOLD_MS);
       } else {
         const clipEl = e.target.closest('.track-clip');
@@ -273,19 +286,26 @@
         const s = layer.start || 0, en = layer.end ?? (app.project.duration || 5);
         const nt = clamp(Number((kfDrag.origTime + (e.clientX - kfDrag.startX) / PX_PER_SEC).toFixed(2)), s, en);
         kfDrag.kf.time = nt;
-        layer.keyframes.sort((a, b) => a.time - b.time);
+        kfDrag.list.sort((a, b) => a.time - b.time);
         const clipEl = clipElFor(layer.id);
         if (clipEl) {
           const lenSec = Math.max(0.25, en - s);
           const kfsEl = clipEl.querySelector('.clip-kfs');
           if (kfsEl) {
-            kfsEl.innerHTML = layer.keyframes.map((k, i) => {
+            const normHtml = (layer.keyframes || []).map((k, i) => {
               const pct = ((k.time - s) / lenSec) * 100;
               const dragCls = k === kfDrag.kf ? ' dragging' : '';
               return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond${dragCls}" data-kf-idx="${i}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
             }).join('');
+            const flowHtml = (layer.animators || []).flatMap((a, aIdx) => (a && a.type === 'flow' && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map((k, kIdx) => ({ k, aIdx, kIdx })) : []).map(({ k, aIdx, kIdx }) => {
+              const pct = ((k.time - s) / lenSec) * 100;
+              const dragCls = k === kfDrag.kf ? ' dragging' : '';
+              return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow${dragCls}" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
+            }).join('');
+            kfsEl.innerHTML = normHtml + flowHtml;
           }
         }
+        if (kfDrag.isFlow && typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(layer);
         tlSchedule();
         return;
       }
@@ -302,6 +322,13 @@
           l.end = Number((ns + len).toFixed(2));
           (l.keyframes || []).forEach((k, i) => {
             if (it.kfs[i] !== undefined) k.time = Number((it.kfs[i] + delta).toFixed(3));
+          });
+          (l.animators || []).forEach((a, ai) => {
+            if (a && Array.isArray(a.strengthKfs) && it.flowKfs && it.flowKfs[ai]) {
+              a.strengthKfs.forEach((k, ki) => {
+                if (it.flowKfs[ai][ki] !== undefined) k.time = Number((it.flowKfs[ai][ki] + delta).toFixed(3));
+              });
+            }
           });
           const el = clipElFor(it.id);
           if (el) el.dataset.startPx = Math.round(ns * PX_PER_SEC);

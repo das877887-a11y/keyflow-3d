@@ -175,6 +175,17 @@ function createSmoothDial(el, cfg) {
         ctx.fillText(cfg.tick ? cfg.tick(u) : String(u), x, h - 13);
       }
     }
+    if (!cfg.wrap) {
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      if (loLim !== undefined) {
+        const lx = w / 2 + (loLim - v) * cfg.ppu;
+        if (lx >= 0 && lx <= w) ctx.fillRect(lx - 1, 0, 2, h);
+      }
+      if (hiLim !== undefined) {
+        const hx = w / 2 + (hiLim - v) * cfg.ppu;
+        if (hx >= 0 && hx <= w) ctx.fillRect(hx - 1, 0, 2, h);
+      }
+    }
   }
 
   let drag = null, rafId = 0, glideId = 0, pendingV = null, pxVel = 0, curV = 0, lastOut = NaN, lastMag = null;
@@ -275,22 +286,32 @@ function createSmoothDial(el, cfg) {
   el.addEventListener('pointerdown', e => {
     const wasGliding = Boolean(glideId);
     stopGlide(false);
-    if (cfg.onDown) cfg.onDown(e);
-    window._dialDragging = true;
+    if (!cfg.allowVerticalScroll && cfg.onDown) cfg.onDown(e);
+    window._dialDragging = !cfg.allowVerticalScroll;
     curV = cfg.get();
     lastOut = cfg.int ? Math.round(curV) : curV;
     lastMag = findMagnet(curV);
     pxVel = 0;
     pendingV = null;
-    drag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, v: curV, lastX: e.clientX, lastT: performance.now(), moved: false, wasGliding };
-    el.setPointerCapture(e.pointerId);
+    const br = badge.getBoundingClientRect();
+    const hitBadge = e.clientX >= br.left - 8 && e.clientX <= br.right + 8 && e.clientY >= br.top - 6 && e.clientY <= br.bottom + 8;
+    drag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, v: curV, lastX: e.clientX, lastT: performance.now(), moved: false, wasGliding, hitBadge };
+    if (!cfg.allowVerticalScroll) el.setPointerCapture(e.pointerId);
   });
 
   el.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
     if (!drag.moved) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 6) return;
+      const adx = Math.abs(e.clientX - drag.x), ady = Math.abs(e.clientY - drag.y);
+      if (Math.hypot(adx, ady) <= 6) return;
+      if (cfg.allowVerticalScroll && ady > adx) { drag = null; window._dialDragging = false; return; }
       drag.moved = true;
+      window._dialDragging = true;
+      if (cfg.allowVerticalScroll) {
+        if (cfg.onDown) cfg.onDown(e);
+        try { el.setPointerCapture(e.pointerId); } catch {}
+      }
+      if (cfg.onStart) cfg.onStart();
       drag.lastX = e.clientX;
       drag.lastT = performance.now();
     }
@@ -315,14 +336,15 @@ function createSmoothDial(el, cfg) {
 
   const onRelease = e => {
     if (!drag || e.pointerId !== drag.pointerId) return;
-    const { lastT, moved, wasGliding } = drag;
+    const { lastT, moved, wasGliding, hitBadge } = drag;
     drag = null;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     if (!moved) {
       pendingV = null;
       if (wasGliding || e.type !== 'pointerup') { stopGlide(true); return; }
       window._dialDragging = false;
-      if (typeof openDialNumPad === 'function') {
+      if (cfg.onDown) cfg.onDown(e);
+      if (hitBadge && typeof openDialNumPad === 'function') {
         openDialNumPad({
           title: cfg.padTitle ? cfg.padTitle() : cfg.label,
           value: cfg.get(),
@@ -331,6 +353,7 @@ function createSmoothDial(el, cfg) {
           wrap: Boolean(cfg.wrap),
           isInt: Boolean(cfg.int),
           onCommit: n => {
+            if (cfg.onStart) cfg.onStart();
             window._dialDragging = true;
             lastOut = NaN;
             applyNow(n, false);
