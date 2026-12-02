@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-02
-Working on: Cleaned Flow dials: removed per-dial ◇ icons; tap name to focus, tap number pill for keypad
-Next: Text Range animator + presets
-Notes: Restricted openDialNumPad to green badge tap in createSmoothDial
+Working on: Completed Flow & full Range Animator
+Next: Text Animator Presets
+Notes: Synced all Flow, Graph Editor, and Range Animator updates
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

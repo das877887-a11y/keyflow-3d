@@ -66,14 +66,30 @@
     }
     if (keyframeBtn) keyframeBtn.onclick = toggleKeyframeAtPlayhead;
 
+    function getAllSelectedKfTimes(sel) {
+      if (!sel) return [];
+      const times = (sel.keyframes || []).map(k => k.time);
+      (sel.animators || []).forEach(a => {
+        if (!a) return;
+        if (Array.isArray(a.strengthKfs)) a.strengthKfs.forEach(k => times.push(k.time));
+        if (a.propKfs && typeof a.propKfs === 'object') {
+          Object.values(a.propKfs).forEach(arr => {
+            if (Array.isArray(arr)) arr.forEach(k => times.push(k.time));
+          });
+        }
+      });
+      if (Array.isArray(sel.maskKfs)) sel.maskKfs.forEach(k => times.push(k.time));
+      return times;
+    }
+
     document.getElementById('prevKeyBtn').onclick = () => {
       if (!app.project) return;
       app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI();
       const sel = getSelectedLayer();
-      const selKfs = sel ? [...(sel.keyframes || []).map(k => k.time), ...(sel.animators || []).flatMap(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : [])] : [];
+      const selKfs = getAllSelectedKfTimes(sel);
       const markers = (app.project.markers || []).map(m => m.time);
       const pool = selKfs.length ? selKfs : markers;
-      const times = pool.filter(t => t < app.time - 0.05);
+      const times = pool.filter(t => t < app.time - 0.025);
       app.time = times.length ? Math.max(...times) : 0;
       evaluateAll(); updateTimeReadoutAndClips(); syncDrawerSliders();
     };
@@ -83,10 +99,10 @@
       app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI();
       const sel = getSelectedLayer();
       const dur = app.project.duration || 0;
-      const selKfs = sel ? [...(sel.keyframes || []).map(k => k.time), ...(sel.animators || []).flatMap(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : [])] : [];
+      const selKfs = getAllSelectedKfTimes(sel);
       const markers = (app.project.markers || []).map(m => m.time);
       const pool = selKfs.length ? selKfs : markers;
-      const times = pool.filter(t => t > app.time + 0.05);
+      const times = pool.filter(t => t > app.time + 0.025);
       app.time = times.length ? Math.min(...times) : dur;
       evaluateAll(); updateTimeReadoutAndClips(); syncDrawerSliders();
     };

@@ -271,8 +271,9 @@ function createSmoothDial(el, cfg) {
     if (!el.isConnected) { glideId = 0; stopGlide(true); return; }
     const now = performance.now();
     const dt = Math.min(34, Math.max(4, now - prevT));
-    pxVel *= Math.pow(0.945, dt / 16.7);
-    const raw = curV - (pxVel * dt) / cfg.ppu;
+    pxVel *= Math.pow(cfg.wideAccel ? 0.96 : 0.945, dt / 16.7);
+    const boost = cfg.wideAccel ? (1 + Math.min(28, Math.pow(Math.abs(pxVel), 1.9) * 9)) : 1;
+    const raw = curV - (pxVel * boost * dt) / cfg.ppu;
     const next = normVal(raw);
     const snapped = applyNow(next, Math.abs(pxVel) < 0.22);
     if (snapped || (!cfg.wrap && next !== raw) || Math.abs(pxVel) < 0.015) {

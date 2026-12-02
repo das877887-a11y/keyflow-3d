@@ -424,6 +424,7 @@
       if (!window._dialDragging) saveProjects();
       if (typeof refreshMovePanel === 'function') refreshMovePanel();
       if (typeof refreshFlowDials === 'function') refreshFlowDials();
+      if (typeof refreshRangeDials === 'function') refreshRangeDials();
 
       const unit = (prop.startsWith('r') || prop === 'fov') ? '°' : '';
       const valEl = inspectorDrawer.querySelector(`[data-val="${prop}"]`);
@@ -436,6 +437,7 @@
 
     function syncDrawerSliders() {
       if (typeof refreshMovePanel === 'function') refreshMovePanel();
+      if (typeof refreshFlowDials === 'function') refreshFlowDials();
       if (typeof refreshLightPanel === 'function') refreshLightPanel();
       if (typeof refreshScene3DPanel === 'function') refreshScene3DPanel();
       if (typeof refreshBlendingPanel === 'function') refreshBlendingPanel();

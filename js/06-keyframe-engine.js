@@ -57,24 +57,32 @@
       if (m === 'elastic') {
         if (raw <= 0) return 0;
         if (raw >= 1) return 1;
-        const osc = Math.max(1, (kf.curveParam ?? 3));
-        return 1 - Math.pow(2, -8 * raw) * Math.cos(raw * osc * Math.PI * 2);
+        const amp = Math.max(0, Math.min(0.95, kf.curveAmp ?? 0.40));
+        if (amp < 0.005) return 1 - Math.pow(1 - raw, 3);
+        const osc = Math.max(0.5, Math.min(5, kf.curveParam ?? 2.5));
+        const w = osc * Math.PI * 2;
+        const d = -Math.log(amp) * w / Math.PI;
+        const endRes = Math.exp(-d) * Math.cos(w);
+        const res = Math.exp(-d * raw) * Math.cos(w * raw) - raw * endRes;
+        return 1 - res;
       }
       if (m === 'bounce') {
         if (raw <= 0) return 0;
         if (raw >= 1) return 1;
-        const b = Math.max(1, Math.round(kf.curveParam ?? 3));
-        const d = Math.pow(1 - raw, 1.5);
-        return 1 - Math.abs(Math.cos(raw * b * Math.PI)) * d;
+        const amp = Math.max(0.1, Math.min(0.95, kf.curveAmp ?? 0.55));
+        const cnt = Math.max(1, Math.min(8, Math.round(kf.curveParam ?? 3)));
+        const d = -Math.log(amp) * 1.4;
+        return 1 - Math.abs(Math.cos(raw * (cnt + 0.5) * Math.PI)) * Math.exp(-d * raw) * (1 - raw);
       }
       if (m === 'wave') {
         if (raw <= 0) return 0;
         if (raw >= 1) return 1;
-        const w = Math.max(0.5, (kf.curveParam ?? 3));
-        return raw + Math.sin(raw * w * Math.PI * 2) * 0.22 * (1 - raw);
+        const amp = Math.max(0.02, Math.min(0.7, kf.curveAmp ?? 0.25));
+        const waves = Math.max(0.5, Math.min(8, kf.curveParam ?? 3.0));
+        return raw + Math.sin(raw * waves * Math.PI * 2) * amp * Math.sin(raw * Math.PI);
       }
       if (m === 'steps') {
-        const st = Math.max(2, Math.round(kf.curveParam ?? 6));
+        const st = Math.max(2, Math.min(24, Math.round(kf.curveParam ?? 6)));
         return raw >= 1 ? 1 : Math.floor(raw * st) / st;
       }
       if (kf && Array.isArray(kf.bezier) && kf.bezier.length === 4) {

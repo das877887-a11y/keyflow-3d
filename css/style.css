@@ -2180,3 +2180,73 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 .track-sublane{height:26px;position:relative;margin-bottom:3px}
 .sub-lbl{position:sticky;left:0;top:0;width:96px;height:26px;padding-left:14px;display:flex;align-items:center;font-size:10.5px;font-weight:700;color:#9ba1ac;background:linear-gradient(to right,#050506 78%,transparent);z-index:10;pointer-events:none;white-space:nowrap}
 .track-clip.sub-clip{top:2px;bottom:2px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+
+/* ===== Graph Editor Floating Mode Menu ===== */
+.ge-mode-menu{position:absolute;left:56px;bottom:140px;width:154px;background:#16181c;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.85);padding:5px 0;display:none;flex-direction:column;z-index:75}
+.ge-mode-menu.open{display:flex}
+.ge-mm-item{width:100%;padding:10px 13px;display:flex;align-items:center;gap:11px;font-size:13.5px;font-weight:600;color:#e5e7eb;text-align:left}
+.ge-mm-item:active{background:rgba(255,255,255,.07)}
+.ge-mm-item.active{color:var(--green)}
+.ge-mm-item svg{flex-shrink:0;color:currentColor}
+
+/* ===== Flow Keyframed Parameter Indicator (only shown when parameter has KFs) ===== */
+.tx-fl-kfi{position:absolute;left:11px;top:27px;width:14px;height:14px;display:none;align-items:center;justify-content:center;color:#cfd4dc;z-index:4;pointer-events:none}
+.tx-fl-kfi.show{display:flex}
+.tx-fl-kfi svg{stroke:currentColor;fill:none;stroke-width:1.9}
+.tx-fl-kfi.on{color:var(--green)}
+.tx-fl-kfi.on svg{fill:var(--green)}
+
+/* ===== Text Range Animator & +Add Picker ===== */
+.tx-rg-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 14px;text-align:center}
+.tx-rg-empty p{margin:0;font-size:12.5px;color:#8c93a0}
+.tx-rg-add-btn{width:100%;max-width:250px;height:42px;border-radius:12px;background:var(--green);color:#04140a;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;align-self:center;flex-shrink:0}
+.tx-rg-add-btn:active{filter:brightness(.92)}
+.tx-ra-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 10px 14px;gap:8px;overflow-y:auto;overscroll-behavior:contain}
+.tx-ra-sec{font-size:11.5px;font-weight:700;color:#8c93a0;padding:0 2px}
+.tx-ra-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tx-ra-tile{min-height:42px;padding:0 11px;border-radius:11px;background:#17191d;border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:9px;color:#e5e7eb;font-size:12.5px;font-weight:700;text-align:left}
+.tx-ra-tile svg{flex-shrink:0;color:#cfd4dc}
+.tx-ra-tile span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-ra-tile:active{background:#23262c;border-color:rgba(34,197,94,.45)}
+.tx-ra-tile.added{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.1)}
+.tx-ra-tile.added svg{color:var(--green)}
+.tx-ra-3d{justify-content:space-between;padding-right:8px}
+.tx-ra-3dl{display:flex;align-items:center;gap:9px;min-width:0}
+.tx-rg-gh{display:flex;align-items:center;justify-content:space-between;padding:5px 4px 1px;font-size:12px;font-weight:700;color:#3b82f6;flex-shrink:0}
+.tx-rg-rm{width:24px;height:24px;border-radius:6px;color:#8c93a0;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
+.tx-rg-rm:active{color:var(--danger);background:rgba(255,255,255,.06)}
+
+/* ===== Range Selector Advanced, Dropdown Popover & More Options ===== */
+.tx-rg-adv-tog{display:inline-flex;align-items:center;gap:6px;padding:6px 4px;font-size:12.5px;font-weight:700;color:#cfd4dc;align-self:flex-start;flex-shrink:0}
+.tx-rg-adv-tog:active{color:var(--green)}
+.tx-rg-drow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px;min-height:38px;flex-shrink:0}
+.tx-rg-dlbl{font-size:12.5px;font-weight:700;color:#d6dae0}
+.tx-rg-dbtn{height:32px;padding:0 11px;border-radius:9px;background:#1c1e23;border:1px solid rgba(255,255,255,.1);color:#f4f6f8;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+.tx-rg-dbtn:active{background:#282b32}
+.tx-rg-pop{position:fixed;min-width:154px;max-width:240px;background:#15171b;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.85);padding:5px 0;display:none;flex-direction:column;z-index:92}
+.tx-rg-pop.open{display:flex}
+.tx-rg-pop-it{width:100%;padding:11px 15px;text-align:left;font-size:13.5px;font-weight:600;color:#e5e7eb}
+.tx-rg-pop-it:active{background:rgba(255,255,255,.07)}
+.tx-rg-pop-it.active{color:var(--green)}
+.tx-rg-expr-wrap{display:flex;flex-direction:column;gap:5px;padding:4px 2px;flex-shrink:0}
+.tx-rg-expr-lbl{font-size:11.5px;font-weight:700;color:#b4bac4;padding:0 2px}
+.tx-rg-expr-hint{font-size:10.5px;color:#7c828d;font-family:ui-monospace,monospace;padding:0 2px}
+
+/* ===== Range Viewport Overlay & Long Dial Label Clip ===== */
+.range-overlay-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
+.tx-fl-body .mv-dial-label{max-width:calc(50% - 34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Inline Tap-to-Rename Animator Name ===== */
+.tx-fl-name.editable{cursor:text;padding:2px 4px;border-radius:6px;border-bottom:1px dashed rgba(255,255,255,.22)}
+.tx-fl-name.editable:active{background:rgba(255,255,255,.08)}
+.tx-fl-name-inp{width:130px;max-width:44vw;height:24px;padding:0 7px;border-radius:6px;background:#0d0f12;border:1.5px solid var(--green);color:#f4f6f8;font-size:13px;font-weight:700;font-family:inherit;outline:none;user-select:text}
+
+/* ===== Range Fill/Stroke Color Row & Inline HSV Picker ===== */
+.tx-rg-crow{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 6px;flex-shrink:0}
+.tx-rg-rgbbtn{display:inline-flex;align-items:center;gap:6px;padding:4px 2px;font-size:12.5px;font-weight:700;color:#cfd4dc}
+.tx-rg-rgbbtn:active{color:var(--green)}
+.tx-rg-dot{width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(255,255,255,.32);flex-shrink:0}
+.tx-rg-dot:active{transform:scale(.92)}
+.tx-rg-cphead{display:flex;align-items:center;gap:8px;padding:8px 10px 6px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px;font-weight:700;color:#f4f6f8;flex-shrink:0}
+.tx-rg-cpback{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#e5e7eb}
+.tx-rg-cpback:active{background:rgba(255,255,255,.08)}

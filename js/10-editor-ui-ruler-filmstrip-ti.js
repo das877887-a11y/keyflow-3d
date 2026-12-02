@@ -328,7 +328,7 @@
           return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond" data-kf-idx="${i}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
         const allFlowEntries = (layer.animators || []).flatMap((a, aIdx) => {
-          if (!a || a.type !== 'flow') return [];
+          if (!a || (a.type !== 'flow' && a.type !== 'range')) return [];
           const out = [];
           if (Array.isArray(a.strengthKfs) && a.strengthKfs.length) {
             a.strengthKfs.forEach((k, kIdx) => out.push({ k, aIdx, kIdx, prop: 'strength' }));
@@ -425,7 +425,7 @@
 
         if (typeof lmMenuState !== 'undefined' && lmMenuState.showAllKeyframes && layer.type === 'text' && Array.isArray(layer.animators)) {
           layer.animators.forEach((a, aIdx) => {
-            if (!a || a.type !== 'flow') return;
+            if (!a || (a.type !== 'flow' && a.type !== 'range')) return;
             const props = [];
             if (Array.isArray(a.strengthKfs) && a.strengthKfs.length) props.push(['strength', a.strengthKfs]);
             if (a.propKfs) Object.entries(a.propKfs).forEach(([pk, arr]) => { if (pk !== 'strength' && Array.isArray(arr) && arr.length) props.push([pk, arr]); });

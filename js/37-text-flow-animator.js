@@ -167,34 +167,24 @@ function txEvalFlowStrengthAt(a, t) {
 function txEvalFlowUnit(a, unitIdx, unitCount, localT, clipDur) {
   const delaySec = Math.max(0, (a.delay ?? 50) / 1000);
   const orderIdx = a.reverse ? Math.max(0, unitCount - 1 - unitIdx) : unitIdx;
-  const strNorm = clamp((a.strength ?? 100) / 100, 0, 1);
-  let fromAmt = 0;
+  const kfs = a.strengthKfs;
+  let strVal = a.strength ?? 100;
 
-  if (flowPanelState.previewId && flowPanelState.previewId === a.id) {
-    fromAmt = strNorm;
-  } else if (a.strengthKfs && a.strengthKfs.length >= 2) {
-    const sampleT = (app.time || 0) - orderIdx * delaySec;
-    fromAmt = clamp(txEvalFlowStrengthAt(a, sampleT) / 100, -0.6, 1.6);
-  } else {
-    const stepDur = 0.45;
-    const totalWin = stepDur + Math.max(0, unitCount - 1) * delaySec;
-    let t = localT;
+  if (Array.isArray(kfs) && kfs.length >= 2) {
+    kfs.sort((x, y) => x.time - y.time);
+    let evalT = app.time || 0;
     if (a.loop) {
-      const cyc = Math.max(0.9, totalWin + 0.5);
-      t = localT % cyc;
+      const t0 = kfs[0].time;
+      const t1 = kfs[kfs.length - 1].time;
+      const cyc = Math.max(0.25, (t1 - t0) + Math.max(0, unitCount - 1) * delaySec + 0.35);
+      if (evalT > t0) evalT = t0 + ((evalT - t0) % cyc);
     }
-    if (!a.reverse) {
-      const p = clamp((t - orderIdx * delaySec) / stepDur, 0, 1);
-      const ease = 1 - Math.pow(1 - p, 3);
-      fromAmt = (1 - ease) * strNorm;
-    } else {
-      const exitBase = a.loop ? 0.35 : Math.max(0, clipDur - totalWin);
-      const p = clamp((t - (exitBase + orderIdx * delaySec)) / stepDur, 0, 1);
-      const ease = p * p * p;
-      fromAmt = ease * strNorm;
-    }
+    const sampleT = evalT - orderIdx * delaySec;
+    strVal = txEvalFlowStrengthAt(a, sampleT);
   }
 
+  const fromAmt = 1 - strVal / 100;
+  const strNorm = clamp(strVal / 100, 0, 1);
   return { fromAmt, strNorm };
 }
 
@@ -250,19 +240,27 @@ function txDrawFlowText(ctx, c, layer, isBack, info) {
     lineChars.forEach(item => {
       const wb = wordBounds.get(item.wordIdx);
       item.wordCenterX = wb ? (wb.minX + wb.maxX) * 0.5 : item.charCenter;
+      item.wordW = wb ? Math.max(1, wb.maxX - wb.minX) : item.cw;
+      item.lineW = Math.max(1, lineW);
+      item.lh = lh;
       charItems.push(item);
     });
   });
 
   const totalChars = Math.max(1, nonSpaceCount);
+  const totalAllChars = Math.max(1, charItems.length);
   const totalWordCount = Math.max(1, totalWords);
   const totalLines = Math.max(1, lines.length);
+  const blockW = Math.max(1, ...lineMeta.map(m => m.lineW));
+  const blockH = Math.max(1, lines.length * lh);
 
   charItems.forEach((item, globalCharIdx) => {
+    item.allCharIdx = globalCharIdx;
     if (item.isSpace) return;
     const normX = (item.charCenter - c.width * 0.5) / (c.width * 0.42);
     let alpha = 1, offX = 0, offY = 0, scaleX = 1, scaleY = 1, rotDeg = 0, rotX3D = 0, rotY3D = 0, extraTrack = 0;
     let pivX = item.charCenter, pivY = item.yBase;
+    let skewDeg = 0, skewAxis = 0, blurX = 0, blurY = 0, charShift = 0, charRange = 'preserveCase', hueShift = 0, fillOverride = null, strokeOverride = null, strokeWidthOverride = 0, fillAlpha = 1, strokeAlpha = 1;
 
     anims.forEach((rawA, aIdx) => {
       if (rawA.enabled === false) return;
@@ -291,8 +289,8 @@ function txDrawFlowText(ctx, c, layer, isBack, info) {
 
         const targetSX = txEvalFlowPropAt(a, a.separateScale ? 'scaleX' : 'scale', nowT, 100) / 100;
         const targetSY = txEvalFlowPropAt(a, a.separateScale ? 'scaleY' : 'scale', nowT, 100) / 100;
-        scaleX *= 1 + (targetSX - 1) * fromAmt;
-        scaleY *= 1 + (targetSY - 1) * fromAmt;
+        scaleX *= Math.max(0.01, 1 + (targetSX - 1) * fromAmt);
+        scaleY *= Math.max(0.01, 1 + (targetSY - 1) * fromAmt);
 
         rotDeg += txEvalFlowPropAt(a, 'rotation', nowT, 0) * fromAmt;
         extraTrack += txEvalFlowPropAt(a, 'tracking', nowT, 0) * fromAmt;
@@ -300,19 +298,23 @@ function txDrawFlowText(ctx, c, layer, isBack, info) {
         rotY3D += txEvalFlowPropAt(a, 'rotY3D', nowT, 0) * fromAmt;
 
         const wMult = strNorm;
-        if (wMult > 0.001 && (a.wiggleX || a.wiggleY || a.wiggleScale || a.wiggleRot)) {
+        const wx = txEvalFlowPropAt(a, 'wiggleX', nowT, 0);
+        const wy = txEvalFlowPropAt(a, 'wiggleY', nowT, 0);
+        const wsc = txEvalFlowPropAt(a, 'wiggleScale', nowT, 0);
+        const wrt = txEvalFlowPropAt(a, 'wiggleRot', nowT, 0);
+        if (wMult > 0.001 && (wx || wy || wsc || wrt)) {
           const baseSeed = (a.wiggleSeed || 0) * 19.37 + uIdx * 131.7 + aIdx * 7.13;
-          const spd = a.wiggleSpeed ?? 2;
-          const hld = a.wiggleHold ?? 0;
-          const wt = app.time || 0;
-          if (a.wiggleX) offX += txFlowWiggleNoise(baseSeed + 17, wt, spd, hld) * a.wiggleX * wMult;
-          if (a.wiggleY) offY += txFlowWiggleNoise(baseSeed + 37, wt, spd, hld) * a.wiggleY * wMult;
-          if (a.wiggleScale) {
-            const ws = 1 + txFlowWiggleNoise(baseSeed + 59, wt, spd, hld) * (a.wiggleScale / 100) * wMult;
+          const spd = txEvalFlowPropAt(a, 'wiggleSpeed', nowT, 2);
+          const hld = txEvalFlowPropAt(a, 'wiggleHold', nowT, 0);
+          const wt = nowT;
+          if (wx) offX += txFlowWiggleNoise(baseSeed + 17, wt, spd, hld) * wx * wMult;
+          if (wy) offY += txFlowWiggleNoise(baseSeed + 37, wt, spd, hld) * wy * wMult;
+          if (wsc) {
+            const ws = 1 + txFlowWiggleNoise(baseSeed + 59, wt, spd, hld) * (wsc / 100) * wMult;
             scaleX *= Math.max(0.05, ws);
             scaleY *= Math.max(0.05, ws);
           }
-          if (a.wiggleRot) rotDeg += txFlowWiggleNoise(baseSeed + 83, wt, spd, hld) * a.wiggleRot * wMult;
+          if (wrt) rotDeg += txFlowWiggleNoise(baseSeed + 83, wt, spd, hld) * wrt * wMult;
         }
       } else {
         const delay = globalCharIdx * 0.045;
@@ -323,6 +325,11 @@ function txDrawFlowText(ctx, c, layer, isBack, info) {
         else if (rawA.type === 'pop') { alpha *= ease; const s = 0.2 + 0.8 * ease; scaleX *= s; scaleY *= s; }
         else if (rawA.type === 'tracking') extraTrack += (1 - ease) * 28;
         else if (rawA.type === 'wave') offY += Math.sin(localT * 5 + globalCharIdx * 0.55) * 16;
+        else if (rawA.type === 'range' && typeof txApplyRangeAnim === 'function') {
+          const st = { alpha, offX, offY, scaleX, scaleY, rotDeg, rotX3D, rotY3D, extraTrack, pivX, pivY, skewDeg, skewAxis, blurX, blurY, charShift, charRange, hueShift, fillOverride, strokeOverride, strokeWidthOverride, fillAlpha, strokeAlpha };
+          txApplyRangeAnim(rawA, aIdx, item, { chars: totalChars, allChars: totalAllChars, words: totalWordCount, lines: totalLines, blockW, blockH, canvasW: c.width, canvasH: c.height, baseColor: layer.color || '#ffffff', baseStroke: layer.strokeColor || '#000000' }, st);
+          ({ alpha, offX, offY, scaleX, scaleY, rotDeg, rotX3D, rotY3D, extraTrack, pivX, pivY, skewDeg, skewAxis, blurX, blurY, charShift, charRange, hueShift, fillOverride, strokeOverride, strokeWidthOverride, fillAlpha, strokeAlpha } = st);
+        }
       }
     });
 
@@ -352,22 +359,66 @@ function txDrawFlowText(ctx, c, layer, isBack, info) {
       const rx = rotX3D * DEG, ry = rotY3D * DEG;
       ctx.transform(Math.cos(ry), Math.sin(ry) * 0.16, Math.sin(rx) * 0.22, Math.cos(rx), 0, 0);
     }
+    if (skewDeg !== 0) {
+      const sa = skewAxis * DEG;
+      if (skewAxis !== 0) ctx.rotate(sa);
+      ctx.transform(1, 0, Math.tan(clamp(skewDeg, -85, 85) * DEG), 1, 0, 0);
+      if (skewAxis !== 0) ctx.rotate(-sa);
+    }
     if (scaleX !== 1 || scaleY !== 1) ctx.scale(scaleX, scaleY);
+    const bx = Math.min(200, blurX) * 0.5;
+    const by = Math.min(200, blurY) * 0.5;
+    const minB = Math.min(bx, by);
+    const diffX = bx - minB, diffY = by - minB;
+    if (minB > 0.2 || hueShift !== 0) {
+      const fs = [];
+      if (minB > 0.2) fs.push(`blur(${minB.toFixed(1)}px)`);
+      if (hueShift !== 0) fs.push(`hue-rotate(${Math.round(hueShift)}deg)`);
+      ctx.filter = fs.join(' ');
+    }
 
+    const drawCh = charShift !== 0 ? (typeof txShiftRangeChar === 'function' ? txShiftRangeChar(item.ch, charShift, charRange) : String.fromCharCode(clamp(item.ch.charCodeAt(0) + charShift, 33, 126))) : item.ch;
     const drawX = item.xCursor - pivX;
     const drawY = item.yBase - pivY;
     if (!isBack && layer.glowColor && layer.glowColor !== '#000000') {
       ctx.shadowColor = layer.glowColor;
       ctx.shadowBlur = 22;
     }
-    if (!isBack && layer.strokeColor && (layer.strokeWidth || 0) > 0) {
-      ctx.strokeStyle = layer.strokeColor;
-      ctx.lineWidth = layer.strokeWidth;
-      ctx.lineJoin = 'round';
-      ctx.strokeText(item.ch, drawX, drawY);
+    const effStroke = (!isBack && strokeOverride) || (!isBack && layer.strokeColor);
+    const effStrokeW = strokeWidthOverride || layer.strokeWidth || 0;
+    const drawGlyph = (ox, oy, aMult) => {
+      if (effStroke && effStrokeW > 0 && strokeAlpha > 0.01) {
+        ctx.globalAlpha = effAlpha * clamp(strokeAlpha, 0, 1) * aMult;
+        ctx.strokeStyle = effStroke;
+        ctx.lineWidth = effStrokeW;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(drawCh, drawX + ox, drawY + oy);
+      }
+      if (fillAlpha > 0.01) {
+        ctx.globalAlpha = effAlpha * clamp(fillAlpha, 0, 1) * aMult;
+        ctx.fillStyle = (!isBack && fillOverride) ? fillOverride : fillStyle;
+        ctx.fillText(drawCh, drawX + ox, drawY + oy);
+      }
+    };
+
+    if (diffX <= 0.3 && diffY <= 0.3) {
+      drawGlyph(0, 0, 1);
+    } else {
+      const span = Math.max(diffX, diffY);
+      const isH = diffX >= diffY;
+      const half = clamp(Math.round(span / 2.2), 3, 14);
+      let wSum = 0;
+      const taps = [];
+      for (let k = -half; k <= half; k++) {
+        const u = k / half;
+        const wk = Math.exp(-2.2 * u * u);
+        wSum += wk;
+        taps.push([u * span, wk]);
+      }
+      taps.forEach(([off, wk]) => {
+        drawGlyph(isH ? off : 0, isH ? 0 : off, Math.min(1, (wk / wSum) * 1.45));
+      });
     }
-    ctx.fillStyle = fillStyle;
-    ctx.fillText(item.ch, drawX, drawY);
     ctx.restore();
   });
 }
@@ -414,6 +465,17 @@ function txHandleFlowKfBtn() {
   return true;
 }
 
+function syncFlowKfIndicators(a) {
+  if (!a) return;
+  textPanel.querySelectorAll('.tx-fl-kfi[data-fl-kfi]').forEach(el => {
+    const kfs = txGetFlowPropKfs(a, el.dataset.flKfi, false) || [];
+    const hasKf = kfs.length > 0;
+    const onKf = hasKf && kfs.some(k => Math.abs(k.time - app.time) <= 0.06);
+    el.classList.toggle('show', hasKf);
+    el.classList.toggle('on', onKf);
+  });
+}
+
 function refreshFlowDials() {
   if (!flowPanelState.dials.length) return;
   const sel = getSelectedLayer();
@@ -423,10 +485,14 @@ function refreshFlowDials() {
   if (!window._dialDragging) {
     Object.keys(FLOW_PROP_LABELS).forEach(k => {
       const kfs = txGetFlowPropKfs(a, k, false);
-      if (kfs && kfs.length >= 2) a[k] = Math.round(txEvalFlowPropAt(a, k, app.time, a[k] ?? 0));
+      if (kfs && kfs.length >= 2) {
+        a[k] = Number(txEvalFlowPropAt(a, k, app.time, a[k] ?? 0).toFixed(2));
+        if (k === 'scale' && !a.separateScale) { a.scaleX = a.scale; a.scaleY = a.scale; }
+      }
     });
   }
   flowPanelState.dials.forEach(d => d.render());
+  syncFlowKfIndicators(a);
 }
 
 function renderFlowAnimatorEditor(body, sel, animIdx) {
@@ -445,7 +511,7 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
         <svg width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
       </span>
       <span class="tx-fl-tag">Flow</span>
-      <span class="tx-fl-name">${escapeHtml(a.name)}</span>
+      <span class="tx-fl-name editable" id="txFlName" title="Tap to rename">${escapeHtml(a.name)}</span>
       ${a.loop ? '<span class="tx-fl-pill">LOOP</span>' : ''}
     </div>
     <div class="tx-fl-hr">
@@ -467,6 +533,10 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
   `;
   main.insertBefore(head, body);
 
+  head.querySelector('#txFlName').onclick = e => {
+    e.stopPropagation();
+    if (typeof txStartInlineAnimRename === 'function') txStartInlineAnimRename(e.currentTarget, a);
+  };
   head.querySelector('#txFlBack').onclick = () => {
     txState.editingAnimIdx = null;
     flowPanelState.scrollTop = 0;
@@ -499,7 +569,7 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
       { label: 'Rename Animator', sub: a.name, fn: () => {
         const next = window.prompt('Animator name:', a.name);
         if (!next || !next.trim()) return;
-        pushHistory(); a.name = next.trim(); saveProjects();
+        pushHistory(); a.name = next.trim(); a.customName = true; saveProjects();
         flowPanelState.scrollTop = body.scrollTop; openTextPanel();
       }},
       { label: 'Duplicate Animator', sub: 'Clone all Flow settings', fn: () => {
@@ -563,7 +633,6 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
       onStart: () => {
         focusRow();
         pushHistory();
-        if (opts.preview) flowPanelState.previewId = a.id;
       },
       set: v => {
         a[key] = Math.round(v);
@@ -572,7 +641,13 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
         if (app.autoKey && pkfs && pkfs.length > 0) {
           const ki = pkfs.findIndex(k => Math.abs(k.time - app.time) <= 0.06);
           if (ki >= 0) pkfs[ki].value = a[key];
-          else { pkfs.push({ time: Number(app.time.toFixed(2)), value: a[key] }); pkfs.sort((x, y) => x.time - y.time); }
+          else {
+            pkfs.push({ time: Number(app.time.toFixed(2)), value: a[key] });
+            pkfs.sort((x, y) => x.time - y.time);
+            renderTimeline();
+            syncFlowKfIndicators(a);
+            if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
+          }
         }
         txRefreshAnimTexture(sel);
       },
@@ -580,9 +655,15 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
         flowPanelState.previewId = null;
         txRefreshAnimTexture(sel);
         renderTimeline();
+        syncFlowKfIndicators(a);
         saveProjects();
       }
     });
+    const kfi = document.createElement('span');
+    kfi.className = 'tx-fl-kfi';
+    kfi.dataset.flKfi = key;
+    kfi.innerHTML = '<svg width="10" height="10" viewBox="0 0 16 16"><polygon points="8 1.5 14.5 8 8 14.5 1.5 8"/></svg>';
+    dial.appendChild(kfi);
     flowPanelState.dials.push(d);
   };
 
@@ -594,8 +675,8 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
   // 2. Transform
   addSec('Transform');
   addDial('Opacity (%)', 'opacity', 0, 100, { ppu: 4.8, preview: true });
-  addDial('Pos X (px)', 'posX', -500, 500, { ppu: 4.5, preview: true });
-  addDial('Pos Y (px)', 'posY', -500, 500, { ppu: 4.5, preview: true });
+  addDial('Pos X (px)', 'posX', -1000, 1000, { ppu: 4.2 });
+  addDial('Pos Y (px)', 'posY', -1000, 1000, { ppu: 4.2 });
   if (a.separateScale) {
     addDial('Scale X (%)', 'scaleX', 0, 300, { ppu: 4.8, preview: true });
     addDial('Scale Y (%)', 'scaleY', 0, 300, { ppu: 4.8, preview: true });
@@ -699,7 +780,7 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
   body.appendChild(revRow);
 
   requestAnimationFrame(() => {
-    flowPanelState.dials.forEach(d => d.render());
+    refreshFlowDials();
     if (flowPanelState.scrollTop) body.scrollTop = flowPanelState.scrollTop;
   });
 }

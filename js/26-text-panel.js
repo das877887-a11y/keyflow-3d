@@ -37,6 +37,7 @@ const txState = {
   tab: 'text',
   pickingFont: false,
   pickingAnimator: false,
+  pickingRangeAdd: false,
   editingAnimIdx: null,
   fontFilter: 'All',
   fontQuery: '',
@@ -153,7 +154,7 @@ function buildStyledTextTexture(layer, isBack) {
   const localT = Math.max(0, (app.time || 0) - (layer.start || 0));
   let globalCharIdx = 0;
 
-  if (typeof txDrawFlowText === 'function' && anims.some(a => a.type === 'flow' && a.enabled !== false)) {
+  if (typeof txDrawFlowText === 'function' && anims.some(a => (a.type === 'flow' || a.type === 'range') && a.enabled !== false)) {
     txDrawFlowText(ctx, c, layer, isBack, { lines, lh, startY, spacingPx, align, fillStyle, anims, localT, rawText });
     return configureNpotTexture(new THREE.CanvasTexture(c));
   }
@@ -250,7 +251,7 @@ function buildStyledTextTexture(layer, isBack) {
 
 function updateAnimatedTextLayer(group, layer) {
   if (!layer.animators || !layer.animators.length) return;
-  const qTime = Math.round((app.time || 0) * 30);
+  const qTime = Math.round((app.time || 0) * 60);
   if (group.userData.lastAnimFrame === qTime) return;
   group.userData.lastAnimFrame = qTime;
   const newTex = buildStyledTextTexture(layer, false);
@@ -268,6 +269,7 @@ function txSyncKfBtn() {
   const btn = textPanel.querySelector('#txKfBtn');
   if (!btn) return;
   if (typeof txSyncFlowKfBtn === 'function' && txSyncFlowKfBtn(btn)) return;
+  if (typeof txSyncRangeKfBtn === 'function' && txSyncRangeKfBtn(btn)) return;
   const sel = getSelectedLayer();
   const onKf = sel && findKfIndex(sel, app.time) >= 0;
   btn.classList.toggle('kf-remove', Boolean(onKf));
@@ -278,6 +280,7 @@ function closeTextPanel() {
   if (textPanel) textPanel.classList.remove('open');
   txState.pickingFont = false;
   txState.pickingAnimator = false;
+  txState.pickingRangeAdd = false;
   txState.editingAnimIdx = null;
   if (typeof closePropMoreMenu === 'function') closePropMoreMenu();
 }
@@ -286,6 +289,15 @@ function txRebuild(sel) {
   buildLayerVisual(sel);
   syncHierarchyAndTransforms();
   saveProjects();
+}
+
+function txSyncSliderFill(inp) {
+  if (!inp) return;
+  const min = Number.isFinite(parseFloat(inp.min)) ? parseFloat(inp.min) : 0;
+  const max = Number.isFinite(parseFloat(inp.max)) ? parseFloat(inp.max) : 100;
+  const val = Number.isFinite(parseFloat(inp.value)) ? parseFloat(inp.value) : min;
+  const pct = max > min ? clamp(((val - min) / (max - min)) * 100, 0, 100) : 0;
+  inp.style.setProperty('--p', pct.toFixed(2) + '%');
 }
 
 function refreshTextPanel() {
@@ -303,6 +315,10 @@ function openTextPanel() {
   }
   if (txState.pickingAnimator) {
     renderAnimatorPickerView(sel);
+    return;
+  }
+  if (txState.pickingRangeAdd && typeof renderRangeAddPickerView === 'function') {
+    renderRangeAddPickerView(sel);
     return;
   }
 
@@ -336,7 +352,7 @@ function openTextPanel() {
   `;
 
   textPanel.querySelector('#txCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  textPanel.querySelector('#txKfBtn').onclick = () => { if (typeof txHandleFlowKfBtn === 'function' && txHandleFlowKfBtn()) { txSyncKfBtn(); return; } if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); txSyncKfBtn(); };
+  textPanel.querySelector('#txKfBtn').onclick = () => { if (typeof txHandleFlowKfBtn === 'function' && txHandleFlowKfBtn()) { txSyncKfBtn(); return; } if (typeof txHandleRangeKfBtn === 'function' && txHandleRangeKfBtn()) { txSyncKfBtn(); return; } if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); txSyncKfBtn(); };
   textPanel.querySelector('#txEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
   const txMoreBtn = textPanel.querySelector('#txMoreBtn');
   txMoreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, txMoreBtn); };
@@ -441,10 +457,12 @@ function renderTextTab(body, sel) {
 
   const sizeInp = body.querySelector('#txSizeSlider');
   const sizeVal = body.querySelector('#txSizeVal');
+  txSyncSliderFill(sizeInp);
   sizeInp.addEventListener('pointerdown', () => pushHistory());
   sizeInp.addEventListener('input', () => {
     sel.fontSize = parseInt(sizeInp.value, 10);
     sizeVal.textContent = sel.fontSize;
+    txSyncSliderFill(sizeInp);
     txRebuild(sel);
   });
 }
@@ -771,19 +789,23 @@ function renderLayoutTab(body, sel) {
 
   const spInp = body.querySelector('#txSpaceSlider');
   const spVal = body.querySelector('#txSpaceVal');
+  txSyncSliderFill(spInp);
   spInp.addEventListener('pointerdown', () => pushHistory());
   spInp.addEventListener('input', () => {
     sel.letterSpacing = parseInt(spInp.value, 10);
     spVal.textContent = sel.letterSpacing;
+    txSyncSliderFill(spInp);
     txRebuild(sel);
   });
 
   const lnInp = body.querySelector('#txLineSlider');
   const lnVal = body.querySelector('#txLineVal');
+  txSyncSliderFill(lnInp);
   lnInp.addEventListener('pointerdown', () => pushHistory());
   lnInp.addEventListener('input', () => {
     sel.lineHeight = parseFloat(lnInp.value);
     lnVal.textContent = sel.lineHeight.toFixed(1);
+    txSyncSliderFill(lnInp);
     txRebuild(sel);
   });
 
@@ -807,9 +829,15 @@ function renderLayoutTab(body, sel) {
 
 function renderAnimatorTab(body, sel) {
   const anims = sel.animators || [];
-  if (txState.editingAnimIdx !== null && anims[txState.editingAnimIdx] && anims[txState.editingAnimIdx].type === 'flow' && typeof renderFlowAnimatorEditor === 'function') {
-    renderFlowAnimatorEditor(body, sel, txState.editingAnimIdx);
-    return;
+  if (txState.editingAnimIdx !== null && anims[txState.editingAnimIdx]) {
+    if (anims[txState.editingAnimIdx].type === 'flow' && typeof renderFlowAnimatorEditor === 'function') {
+      renderFlowAnimatorEditor(body, sel, txState.editingAnimIdx);
+      return;
+    }
+    if (anims[txState.editingAnimIdx].type === 'range' && typeof renderRangeAnimatorEditor === 'function') {
+      renderRangeAnimatorEditor(body, sel, txState.editingAnimIdx);
+      return;
+    }
   }
   txState.editingAnimIdx = null;
   const ANIM_PRESETS = [
@@ -825,14 +853,15 @@ function renderAnimatorTab(body, sel) {
     html += `<div class="tx-anim-empty">No animators yet.</div>`;
   } else {
     anims.forEach((a, i) => {
-      const isFlow = a.type === 'flow';
+      const isCard = a.type === 'flow' || a.type === 'range';
       const en = a.enabled !== false;
-      html += isFlow ? `
+      const tagLbl = a.type === 'range' ? 'Range' : 'Flow';
+      html += isCard ? `
         <div class="tx-fl-head tx-fl-card-list" data-tx-openanim="${i}">
           <div class="tx-fl-hl">
             <span class="tx-fl-grip"><svg width="14" height="14" viewBox="0 0 24 24"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg></span>
-            <span class="tx-fl-tag">Flow</span>
-            <span class="tx-fl-name">${escapeHtml(a.name)}</span>
+            <span class="tx-fl-tag">${tagLbl}</span>
+            <span class="tx-fl-name editable" data-tx-renanim="${i}" title="Tap to rename">${escapeHtml(a.name)}</span>
           </div>
           <div class="tx-fl-hr">
             <button class="tx-fl-ibtn ${en ? 'on' : 'off'}" data-tx-eyeanim="${i}">
@@ -867,10 +896,16 @@ function renderAnimatorTab(body, sel) {
     openTextPanel();
   });
 
+  body.querySelectorAll('[data-tx-renanim]').forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    const a = anims[Number(el.dataset.txRenanim)];
+    if (a && typeof txStartInlineAnimRename === 'function') txStartInlineAnimRename(el, a);
+  });
+
   body.querySelectorAll('[data-tx-openanim]').forEach(card => card.onclick = e => {
-    if (e.target.closest('[data-tx-delanim]') || e.target.closest('[data-tx-eyeanim]')) return;
+    if (e.target.closest('[data-tx-delanim]') || e.target.closest('[data-tx-eyeanim]') || e.target.closest('[data-tx-renanim]')) return;
     const idx = Number(card.dataset.txOpenanim);
-    if (anims[idx] && anims[idx].type === 'flow') {
+    if (anims[idx] && (anims[idx].type === 'flow' || anims[idx].type === 'range')) {
       txState.editingAnimIdx = idx;
       openTextPanel();
     }
@@ -944,11 +979,13 @@ function renderAnimatorPickerView(sel) {
   textPanel.querySelector('#txApRange').onclick = () => {
     pushHistory();
     sel.animators = sel.animators || [];
-    sel.animators.push({ type: 'range', name: 'Range', desc: 'Properties driven by Range and Wiggly selectors', start: 0, end: 100, offY: -24 });
+    const rg = typeof createRangeAnimator === 'function' ? createRangeAnimator(sel) : { type: 'range', name: 'Animator ' + (sel.animators.length + 1), props: {}, selectors: [] };
+    sel.animators.push(rg);
     txState.pickingAnimator = false;
+    txState.editingAnimIdx = sel.animators.length - 1;
     txRebuild(sel);
     openTextPanel();
-    showToast('Added Range animator');
+    showToast('Added ' + rg.name);
   };
 
   textPanel.querySelector('#txApPresetsBtn').onclick = () => {

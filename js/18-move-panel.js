@@ -229,9 +229,27 @@ function openMovePanel() {
         fmt: v => String(Math.round(v))
       }, posAxes.map(([k, l]) => `<button class="mv-axis-btn" data-mv-paxis="${k}"><strong>0</strong><span>${l}</span></button>`).join(''));
       posRow.querySelectorAll('[data-mv-paxis]').forEach(b => b.onclick = () => {
-        mvState.posAxis = b.dataset.mvPaxis;
+        const k = b.dataset.mvPaxis;
+        const alreadyActive = mvState.posAxis === k;
+        mvState.posAxis = k;
         mvState.focused = 'pos';
+        movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === posRow));
         refreshMovePanel();
+        if (alreadyActive && typeof openDialNumPad === 'function') {
+          const lim = k === 'pz' ? 10 : 8;
+          const u = mvPxScale();
+          openDialNumPad({
+            title: 'Position ' + k.slice(1).toUpperCase(),
+            value: Math.round((sel[k] || 0) * u),
+            min: -Math.round(lim * u),
+            max: Math.round(lim * u),
+            isInt: true,
+            onCommit: n => {
+              pushHistory();
+              setProp(k, clamp(n / mvPxScale(), -lim, lim), false);
+            }
+          });
+        }
       });
     }
 
@@ -256,9 +274,25 @@ function openMovePanel() {
       tick: u => (((u % 360) + 360) % 360) + '°'
     }, rotAxesHtml);
     rotRow.querySelectorAll('[data-mv-raxis]').forEach(b => b.onclick = () => {
-      mvState.rotAxis = b.dataset.mvRaxis;
+      const k = b.dataset.mvRaxis;
+      const alreadyActive = mvState.rotAxis === k;
+      mvState.rotAxis = k;
       mvState.focused = 'rot';
+      movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === rotRow));
       refreshMovePanel();
+      if (alreadyActive && typeof openDialNumPad === 'function') {
+        openDialNumPad({
+          title: 'Rotation ' + k.slice(1).toUpperCase(),
+          value: Math.round(sel[k] || 0),
+          min: -360,
+          max: 360,
+          isInt: true,
+          onCommit: n => {
+            pushHistory();
+            setProp(k, clamp(n, -360, 360), false);
+          }
+        });
+      }
     });
 
     if (sel.type === 'cameraNull') {
