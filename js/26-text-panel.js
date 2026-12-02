@@ -975,6 +975,7 @@ function renderAnimatorPickerView(sel) {
   };
 
   textPanel.querySelector('#txApPresetsBtn').onclick = () => {
+    if (typeof openTxPresetBrowser === 'function') { openTxPresetBrowser(sel); return; }
     openSheetModal('Animator Presets', FLOW_PRESETS.map(ap => ({
       label: ap.name,
       sub: ap.desc,

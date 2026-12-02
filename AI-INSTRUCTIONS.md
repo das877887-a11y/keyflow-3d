@@ -23,10 +23,10 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
-Updated: 2026-12-02
-Working on: Text Animator Presets done (Flow-based)
-Next: Test presets on phone, then more presets or open bugs
-Notes: Presets now create editable Flow animators (FLOW_PRESETS in js/37); ANIM_PRESETS removed from js/26
+Updated: 2026-12-03
+Working on: Preset browser with In/Out/Loop (js/39)
+Next: Test the 18 presets on phone, then tweak timings or add more
+Notes: Presets: Flow for most, Range for Blur In/Decoder/Random Fade/Color Sweep/Blur Out. js/26 Presets button calls openTxPresetBrowser(sel). Old FLOW_PRESETS modal kept as fallback.
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -62,6 +62,7 @@ Notes: Presets now create editable Flow animators (FLOW_PRESETS in js/37); ANIM_
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end)
 - [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
 - [ ] Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance)
 - [ ] Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does)
