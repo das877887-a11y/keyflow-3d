@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Light handle label fix, UI polish
-Next: Test preset browser, 3D text walls, light stretch, shadow lag on phone
-Notes: AI-INSTRUCTIONS: save block now pushes; added video-to-feature rule.
+Working on: Verifying Open items on phone
+Next: Test preset browser, 3D text walls, shadow lag, export screen
+Notes: Hold-to-stretch light distance verified OK. Handle labels fixed.
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -71,13 +71,13 @@ Notes: AI-INSTRUCTIONS: save block now pushes; added video-to-feature rule.
 <!-- OPEN -->
 - [ ] Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end)
 - [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
-- [ ] Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance)
 - [ ] Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does)
 - [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons
 - [ ] Export screen needs real-phone testing
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-03: Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance) -> verified on phone, works fine (js/36-light-handles.js)
 - [x] 2026-12-03: words from the open bug -> what fixed it + file
 - [x] 2026-12-03: Light handle labels overlap the model or each other when lights are close -> labels only on selected/stretching light + pill bg (css/style.css)
 - [x] 2026-12-02: black screen flash when dragging the bottom panel -> s3dResize renders right after setSize and skips setSize when size is unchanged (js/31-3d-studio.js)
