@@ -15,7 +15,7 @@ I work from an Android phone using Termux only. My AI token limit runs out fast,
 ## Project facts
 - Folder: ~/myapp. Run: python serve.py (port 8000).
 - Plain HTML/CSS/JS plus Three.js r128 from CDN. No build step.
-- Scripts in js/ load in numeric order (01 to 36) from index.html.
+- Scripts in js/ load in numeric order (01 to 38) from index.html.
 - Git is set up. I commit after each working change.
 
 ## Goal
@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-02
-Working on: Completed Flow & full Range Animator
-Next: Text Animator Presets
-Notes: Synced all Flow, Graph Editor, and Range Animator updates
+Working on: Text Animator Presets
+Next: Build preset picker for animators
+Notes: Synced md: 37/38 added to code map; ANIM_PRESETS duplicated in js/26
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -36,7 +36,7 @@ Notes: Synced all Flow, Graph Editor, and Range Animator updates
 4. Remind me to commit when it works: git add -A && git commit -m "msg"
 
 ## Code map (js/ load order)
-01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport).
+01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport), 37 text Flow animator (engine + panel: createFlowAnimator, txEvalFlowUnit, txDrawFlowText, renderFlowAnimatorEditor), 38 text Range animator (shell, add picker, engine: createRangeAnimator, txRangeEvalWeight, txApplyRangeAnim, renderRangeAnimatorEditor, color picker). Text panel (26) opens 37/38 editors from txState.editingAnimIdx; ANIM_PRESETS list lives in 26 (defined twice, dedupe later).
 
 ## Export screen (built, needs real-phone testing)
 - Files: js/35-export-screen.js and css/export.css (linked in head). It sets #exportBtn.onclick last, so it overrides js/15.
