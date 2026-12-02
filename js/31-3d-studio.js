@@ -77,21 +77,25 @@ function defaultText3DLayer() {
 
 /* ---------- 1. PIXEL-BOUNDARY CONTOUR -> TRUE EXTRUDED 3D TEXT ---------- */
 // shortcut: canvas contour extrusion uses pixel-boundary stitching, upgrade to opentype.js for arbitrary vector glyph curves
+const S3D_LOOPS = new Map();
 function buildExtrudedTextGeo(cfg) {
   const txt = (cfg.text3d || 'Text').replace(/\r/g, '');
   const lines = txt.split('\n');
-  const fs = 84;
+  const fs = 168;
   const lh = Math.round(fs * 1.18);
   const fontStr = `${cfg.italic3d ? 'italic ' : ''}${cfg.bold3d ? '700 ' : '400 '}${fs}px ${cfg.fontFamily3d || S3D_FONTS[0].family}`;
 
+  const lkey = txt + '|' + fontStr + '|' + (cfg.align3d || 'center');
+  let loops = S3D_LOOPS.get(lkey);
+  if (!loops) {
   const mc = document.createElement('canvas');
   const mctx = mc.getContext('2d');
   mctx.font = fontStr;
   const widths = lines.map(l => Math.ceil(mctx.measureText(l || ' ').width));
   const maxW = Math.max(40, ...widths);
-  const pad = 16;
-  const cw = Math.min(640, maxW + pad * 2);
-  const ch = Math.min(360, lines.length * lh + pad * 2);
+  const pad = 32;
+  const cw = Math.min(1280, maxW + pad * 2);
+  const ch = Math.min(720, lines.length * lh + pad * 2);
   const scaleFit = Math.min(1, (cw - pad * 2) / Math.max(1, maxW));
 
   mc.width = cw;
@@ -127,7 +131,7 @@ function buildExtrudedTextGeo(cfg) {
     }
   }
 
-  const loops = [];
+  loops = [];
   for (const [startKey, list] of out) {
     while (list.length) {
       const sx = startKey & 2047, sy = startKey >> 11;
@@ -155,8 +159,8 @@ function buildExtrudedTextGeo(cfg) {
         const n = pts.length;
         pts = pts.map((p, i) => {
           let sx2 = 0, sy2 = 0;
-          for (let k = -2; k <= 2; k++) { const q = pts[(i + k + n * 4) % n]; sx2 += q[0]; sy2 += q[1]; }
-          return [sx2 / 5, sy2 / 5];
+          for (let k = -3; k <= 3; k++) { const q = pts[(i + k + n * 4) % n]; sx2 += q[0]; sy2 += q[1]; }
+          return [sx2 / 7, sy2 / 7];
         });
       }
       const rdp = (arr, eps) => {
@@ -172,7 +176,7 @@ function buildExtrudedTextGeo(cfg) {
         return rdp(arr.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(arr.slice(mi), eps));
       };
       const half = Math.floor(pts.length / 2);
-      const simp = rdp(pts.slice(0, half + 1), 0.3).slice(0, -1).concat(rdp(pts.slice(half).concat([pts[0]]), 0.3).slice(0, -1));
+      const simp = rdp(pts.slice(0, half + 1), 0.5).slice(0, -1).concat(rdp(pts.slice(half).concat([pts[0]]), 0.5).slice(0, -1));
       if (simp.length < 3) continue;
       pts = simp;
       let area = 0;
@@ -180,11 +184,14 @@ function buildExtrudedTextGeo(cfg) {
         const a = pts[i], b = pts[(i + 1) % pts.length];
         area += (a[0] * b[1] - b[0] * a[1]) * 0.5;
       }
-      if (Math.abs(area) < 4) continue;
+      if (Math.abs(area) < 16) continue;
       loops.push({ pts, area });
     }
   }
 
+  if (S3D_LOOPS.size > 12) S3D_LOOPS.clear();
+  S3D_LOOPS.set(lkey, loops);
+  }
   if (!loops.length) return new THREE.BoxGeometry(0.01, 0.01, 0.01);
 
   const pip = (pt, poly) => {
@@ -206,7 +213,7 @@ function buildExtrudedTextGeo(cfg) {
     if (host) host.holes.push(h);
   });
 
-  const unit = (cfg.size3d || 135) / 135 * 0.0165;
+  const unit = (cfg.size3d || 135) / 135 * 0.00825;
   const toVec = p => new THREE.Vector2(p[0] * unit, -p[1] * unit);
   const shapes = outers.map(o => {
     const sh = new THREE.Shape(o.pts.map(toVec));
@@ -291,11 +298,11 @@ function makeStudioMaterial(cfg, wireframe = false, envMap = null) {
   const color = new THREE.Color(c.color || '#e5e7eb');
 
   if (c.look === 'flat') {
-    return new THREE.MeshBasicMaterial({ color, map, wireframe, transparent: true });
+    return new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: wireframe ? 0.3 : 1, depthWrite: !wireframe, toneMapped: false });
   }
   if (c.look === 'toon') {
     return new THREE.MeshToonMaterial({
-      color, map, wireframe, transparent: true,
+      color, map, transparent: true, opacity: wireframe ? 0.3 : 1, depthWrite: !wireframe,
       emissive: color, emissiveIntensity: glow * 1.1
     });
   }
@@ -303,7 +310,7 @@ function makeStudioMaterial(cfg, wireframe = false, envMap = null) {
   const metalness = c.metalness !== null && c.metalness !== undefined ? c.metalness : (isMetal ? 0.88 : 0.08);
   const roughness = c.roughness !== null && c.roughness !== undefined ? c.roughness : (isMetal ? (0.06 + (1 - shine) * 0.52) : (0.32 + (1 - shine) * 0.65));
   return new THREE.MeshStandardMaterial({
-    color, map, wireframe, transparent: true,
+    color, map, transparent: true, opacity: wireframe ? 0.3 : 1, depthWrite: !wireframe,
     metalness, roughness, envMap: envMap || null,
     emissive: color, emissiveIntensity: glow * 1.4
   });
@@ -601,6 +608,8 @@ function s3dInitThree(host) {
   s3d.scene.background = new THREE.Color('#090a0c');
   s3d.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   s3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  s3d.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  s3d.renderer.toneMappingExposure = 0.9;
   s3d.renderer.shadowMap.enabled = true;
   s3d.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.appendChild(s3d.renderer.domElement);
@@ -769,6 +778,7 @@ function openStudio3D(layer, isNew) {
   if (!s3d.draft.matSide) s3d.draft.matSide = defaultMatCfg('#9ca3af');
   if (!s3d.draft.matBack) s3d.draft.matBack = defaultMatCfg('#d1d5db');
   if (!s3d.draft.studioLights) s3d.draft.studioLights = defaultStudioLights();
+  s3d.matInit = JSON.stringify({ f: s3d.draft.matFront, s: s3d.draft.matSide, b: s3d.draft.matBack, o: s3d.draft.overrideImportMat });
   s3d.topMode = 'model';
   s3d.subTab = s3d.draft.modelKind === 'text3d' ? 'text' : 'material';
   s3d.matScope = 'whole';
@@ -824,7 +834,8 @@ function renderStudio3DShell() {
       <span id="s3dTimeTxt">${tc}</span>
     </div>
 
-    <div class="s3d-sheet ${s3d.panelHidden ? 'hidden' : ''}" id="s3dSheet">
+    <div class="s3d-sheet ${s3d.panelHidden ? 'hidden' : ''}" id="s3dSheet" style="${s3d.sheetH ? 'height:' + s3d.sheetH + 'px' : ''}">
+      <div class="s3d-grip" id="s3dGrip"></div>
       <div class="s3d-body" id="s3dBody"></div>
       ${s3d.topMode === 'model' ? `
         <nav class="s3d-subtabs">
@@ -889,10 +900,29 @@ function renderStudio3DShell() {
     requestAnimationFrame(s3dResize);
   });
 
-  studio3dScreen.querySelector('#s3dProjBtn').onclick = () => {
-    s3d.ortho = !s3d.ortho;
-    s3dSyncTransformAndCam();
-    studio3dScreen.querySelector('#s3dProjBtn').textContent = (s3d.ortho ? 'Orthographic' : 'Perspective') + ' ▾';
+  studio3dScreen.querySelector('#s3dProjBtn').onclick = e => {
+    e.stopPropagation();
+    const vp = studio3dScreen.querySelector('#s3dViewport');
+    const old = vp.querySelector('#s3dProjMenu');
+    if (old) { old.remove(); return; }
+    const items = [['Perspective', 'p'], ['Orthographic', 'o'], ['Front', 0, 0], ['Back', 180, 0], ['Left', -90, 0], ['Right', 90, 0], ['Top', null, 89], ['Bottom', null, -89]];
+    const menu = document.createElement('div');
+    menu.className = 's3d-menu'; menu.id = 's3dProjMenu';
+    menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${(it[1] === 'p' && !s3d.ortho) || (it[1] === 'o' && s3d.ortho) ? 'on' : ''}">${it[0]}</button>`).join('');
+    vp.appendChild(menu);
+    const close = ev => { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('pointerdown', close, true); } };
+    setTimeout(() => document.addEventListener('pointerdown', close, true), 0);
+    menu.onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const it = items[+b.dataset.i];
+      if (it[1] === 'p') s3d.ortho = false;
+      else if (it[1] === 'o') s3d.ortho = true;
+      else { if (it[1] !== null) s3d.orbit.rot = it[1]; s3d.orbit.tilt = it[2]; }
+      s3dSyncTransformAndCam();
+      studio3dScreen.querySelector('#s3dProjBtn').textContent = (s3d.ortho ? 'Orthographic' : 'Perspective') + ' \u25be';
+      menu.remove(); document.removeEventListener('pointerdown', close, true);
+      if (s3d.topMode === 'model' && s3d.subTab === 'view') renderStudio3DBody();
+    };
   };
   studio3dScreen.querySelector('#s3dResetCam').onclick = () => {
     s3d.orbit = { rot: -29, tilt: -6, zoom: 1.0, lens: 1.0 };
@@ -939,25 +969,74 @@ function renderStudio3DShell() {
     studio3dScreen.querySelector('#s3dTimeTxt').textContent = formatTimecode(app.time, (app.project && app.project.fps) || 30);
   });
 
-  // Viewport touch orbit
+  const grip = studio3dScreen.querySelector('#s3dGrip');
+  let gd = null, rz = 0;
+  grip.addEventListener('pointerdown', e => {
+    gd = { y: e.clientY, h: studio3dScreen.querySelector('#s3dSheet').offsetHeight };
+    grip.setPointerCapture(e.pointerId);
+  });
+  grip.addEventListener('pointermove', e => {
+    if (!gd) return;
+    const room = studio3dScreen.clientHeight - studio3dScreen.querySelector('.s3d-top').offsetHeight - 38 - 90;
+    s3d.sheetH = clamp(gd.h - (e.clientY - gd.y), 120, Math.max(120, room));
+    studio3dScreen.querySelector('#s3dSheet').style.height = s3d.sheetH + 'px';
+    cancelAnimationFrame(rz); rz = requestAnimationFrame(s3dResize);
+  });
+  grip.addEventListener('pointerup', () => { gd = null; });
+  grip.addEventListener('pointercancel', () => { gd = null; });
+
+  // Viewport touch: 1 finger orbit, 2 fingers pinch zoom, wheel zoom
   const host = studio3dScreen.querySelector('#s3dCanvasHost');
-  let drag = null;
+  const ptrs = new Map();
+  let drag = null, pinch = null;
+  const startDrag = pt => { drag = { x: pt.x, y: pt.y, rot: s3d.orbit.rot, tilt: s3d.orbit.tilt }; };
   host.addEventListener('pointerdown', e => {
-    drag = { x: e.clientX, y: e.clientY, rot: s3d.orbit.rot, tilt: s3d.orbit.tilt };
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     host.setPointerCapture(e.pointerId);
+    if (ptrs.size === 2) {
+      const [p1, p2] = [...ptrs.values()];
+      pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, z: s3d.orbit.zoom };
+      drag = null;
+    } else if (ptrs.size === 1) startDrag(ptrs.get(e.pointerId));
   });
   host.addEventListener('pointermove', e => {
-    if (!drag) return;
-    s3d.orbit.rot = ((drag.rot - (e.clientX - drag.x) * 0.45 + 180) % 360 + 360) % 360 - 180;
-    s3d.orbit.tilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.4, -89, 89);
-    s3dSyncTransformAndCam();
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && ptrs.size >= 2) {
+      const [p1, p2] = [...ptrs.values()];
+      s3dSetZoom(pinch.z * (Math.hypot(p1.x - p2.x, p1.y - p2.y) / pinch.d));
+    } else if (drag) {
+      s3d.orbit.rot = ((drag.rot - (e.clientX - drag.x) * 0.45 + 180) % 360 + 360) % 360 - 180;
+      s3d.orbit.tilt = clamp(drag.tilt + (e.clientY - drag.y) * 0.4, -89, 89);
+      s3dSyncTransformAndCam();
+    }
   });
-  const endD = () => { drag = null; };
+  const endD = e => {
+    ptrs.delete(e.pointerId);
+    pinch = null;
+    if (ptrs.size === 1) startDrag([...ptrs.values()][0]); else drag = null;
+  };
   host.addEventListener('pointerup', endD);
   host.addEventListener('pointercancel', endD);
+  host.addEventListener('wheel', e => {
+    e.preventDefault();
+    s3dSetZoom(s3d.orbit.zoom * (e.deltaY < 0 ? 1.1 : 0.9));
+  }, { passive: false });
 
   s3dSyncUndoBtns();
   renderStudio3DBody();
+}
+
+function s3dSetZoom(z) {
+  s3d.orbit.zoom = clamp(z, 0.3, 3);
+  s3dSyncTransformAndCam();
+  const el = studio3dScreen.querySelector('#s3dZoom');
+  if (el) {
+    el.value = s3d.orbit.zoom;
+    el.style.setProperty('--p', ((s3d.orbit.zoom - 0.3) / 2.7 * 100) + '%');
+    const v = studio3dScreen.querySelector('#s3dZoomV');
+    if (v) v.textContent = '\u00d7' + s3d.orbit.zoom.toFixed(1);
+  }
 }
 
 function s3dSliderHtml(id, label, min, max, step, val, fmt) {
@@ -982,6 +1061,25 @@ function s3dBindRange(root, id, onVal, fmtFn) {
     inp.style.setProperty('--p', pct + '%');
     if (valEl) valEl.textContent = fmtFn(v);
     onVal(v);
+  });
+  if (valEl) valEl.addEventListener('click', () => {
+    if (valEl.querySelector('input')) return;
+    const box = document.createElement('input');
+    box.type = 'number'; box.inputMode = 'decimal'; box.step = inp.step; box.value = parseFloat(inp.value);
+    box.style.cssText = 'width:100%;background:#0d0e11;border:1px solid #22c55e;border-radius:6px;color:#fff;font:inherit;text-align:right;padding:2px 4px';
+    valEl.textContent = ''; valEl.appendChild(box); box.focus(); box.select();
+    let done = false;
+    const commit = ok => {
+      if (done) return; done = true;
+      const n = parseFloat(box.value);
+      if (ok && isFinite(n)) {
+        s3dPushUndo();
+        inp.value = Math.min(parseFloat(inp.max), Math.max(parseFloat(inp.min), n));
+        inp.dispatchEvent(new Event('input'));
+      } else valEl.textContent = fmtFn(parseFloat(inp.value));
+    };
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') commit(true); else if (e.key === 'Escape') commit(false); });
+    box.addEventListener('blur', () => commit(true));
   });
 }
 
@@ -1158,6 +1256,19 @@ function renderS3DMaterialTab(body) {
       ${s3dSliderHtml('s3dMetal', 'Metalness', 0, 100, 1, Math.round((cur.metalness ?? 0.2) * 100), Math.round((cur.metalness ?? 0.2) * 100) + '%')}
     ` : ''}
   `;
+
+  const uaWrap = document.createElement('div');
+  uaWrap.style.cssText = 'text-align:right;margin-top:8px';
+  uaWrap.innerHTML = '<button class="s3d-chip" id="s3dUndoAll">\u21BA Undo all changes</button>';
+  body.appendChild(uaWrap);
+  uaWrap.querySelector('#s3dUndoAll').onclick = () => {
+    if (!s3d.matInit) return;
+    s3dPushUndo();
+    const m = JSON.parse(s3d.matInit);
+    s3d.draft.matFront = m.f; s3d.draft.matSide = m.s; s3d.draft.matBack = m.b; s3d.draft.overrideImportMat = m.o;
+    s3dRebuildMesh(); renderStudio3DBody();
+    showToast('Material changes undone');
+  };
 
   const applyMat = fn => {
     s3d.draft.overrideImportMat = true;
