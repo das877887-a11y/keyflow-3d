@@ -784,3 +784,25 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
     if (flowPanelState.scrollTop) body.scrollTop = flowPanelState.scrollTop;
   });
 }
+
+/* ===== FLOW PRESETS (real, editable Flow animators) ===== */
+const FLOW_PRESETS = [
+  { id: 'typewriter', name: 'Typewriter', desc: 'Reveal character by character', delay: 60, dur: 0.02, props: { opacity: 0 } },
+  { id: 'fadeUp', name: 'Fade Up', desc: 'Slide & fade each letter in', delay: 45, dur: 0.4, props: { opacity: 0, posY: 34 } },
+  { id: 'pop', name: 'Pop Scale', desc: 'Scale-in per character', delay: 45, dur: 0.45, props: { opacity: 0, scale: 20, scaleX: 20, scaleY: 20 } },
+  { id: 'tracking', name: 'Tracking Expand', desc: 'Contract wide letter spacing', delay: 45, dur: 0.5, props: { tracking: 28 } },
+  { id: 'wave', name: 'Continuous Wave', desc: 'Floating motion across characters', delay: 50, dur: 0, props: { wiggleY: 16, wiggleSpeed: 2 } }
+];
+
+function createFlowFromPreset(sel, p) {
+  const a = createFlowAnimator(sel);
+  a.name = p.name;
+  a.desc = p.desc;
+  a.delay = p.delay;
+  Object.assign(a, p.props);
+  if (p.dur > 0) {
+    const t0 = Number(((sel && sel.start) || 0).toFixed(2));
+    a.strengthKfs = [{ time: t0, value: 0 }, { time: Number((t0 + p.dur).toFixed(2)), value: 100 }];
+  }
+  return normalizeFlowAnim(a, 0);
+}

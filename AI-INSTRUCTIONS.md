@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-02
-Working on: Text Animator Presets
-Next: Build preset picker for animators
-Notes: Synced md: 37/38 added to code map; ANIM_PRESETS duplicated in js/26
+Working on: Text Animator Presets done (Flow-based)
+Next: Test presets on phone, then more presets or open bugs
+Notes: Presets now create editable Flow animators (FLOW_PRESETS in js/37); ANIM_PRESETS removed from js/26
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

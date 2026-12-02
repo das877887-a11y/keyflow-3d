@@ -840,13 +840,6 @@ function renderAnimatorTab(body, sel) {
     }
   }
   txState.editingAnimIdx = null;
-  const ANIM_PRESETS = [
-    { type: 'typewriter', name: 'Typewriter', desc: 'Reveal character by character' },
-    { type: 'fadeUp', name: 'Fade Up', desc: 'Slide & fade each letter in' },
-    { type: 'pop', name: 'Pop Scale', desc: 'Elastic scale-in per character' },
-    { type: 'tracking', name: 'Tracking Expand', desc: 'Contract wide letter spacing' },
-    { type: 'wave', name: 'Continuous Wave', desc: 'Floating wave across characters' }
-  ];
 
   let html = '';
   if (!anims.length) {
@@ -926,13 +919,6 @@ function renderAnimatorTab(body, sel) {
 }
 
 function renderAnimatorPickerView(sel) {
-  const ANIM_PRESETS = [
-    { type: 'typewriter', name: 'Typewriter', desc: 'Reveal character by character' },
-    { type: 'fadeUp', name: 'Fade Up', desc: 'Slide & fade each letter in' },
-    { type: 'pop', name: 'Pop Scale', desc: 'Elastic scale-in per character' },
-    { type: 'tracking', name: 'Tracking Expand', desc: 'Contract wide letter spacing' },
-    { type: 'wave', name: 'Continuous Wave', desc: 'Floating wave across characters' }
-  ];
 
   textPanel.innerHTML = `
     <button class="tx-fp-rail" id="txApBackBtn" title="Back">
@@ -989,13 +975,13 @@ function renderAnimatorPickerView(sel) {
   };
 
   textPanel.querySelector('#txApPresetsBtn').onclick = () => {
-    openSheetModal('Animator Presets', ANIM_PRESETS.map(ap => ({
+    openSheetModal('Animator Presets', FLOW_PRESETS.map(ap => ({
       label: ap.name,
       sub: ap.desc,
       fn: () => {
         pushHistory();
         sel.animators = sel.animators || [];
-        sel.animators.push({ ...ap });
+        sel.animators.push(createFlowFromPreset(sel, ap));
         txState.pickingAnimator = false;
         txRebuild(sel);
         openTextPanel();
