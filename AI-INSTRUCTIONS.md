@@ -12,6 +12,13 @@ I work from an Android phone using Termux only. My AI token limit runs out fast,
 - Keep explanations short. Do not change anything I didn't ask for.
 - If you need to see code, ask for a grep -n or sed -n output instead of the whole file.
 
+## When I send a video and ask to add a function
+1. Analyze the video first. Say in 3-5 short lines what the feature is: its name, what it does, controls/UI, animation and timing, and any states.
+2. Say which existing files/functions it touches (use the code map). If unsure, ask me for a grep -n instead of whole files.
+3. Then give the patch commands as usual (targeted edits only, anchored, one paste-ready block).
+4. Add a "Verify on phone" line to Open: bash bug.sh open "Verify on phone: <feature>"
+5. If you cannot read the video, ask me for 3-4 screenshots of the key moments. Do not guess.
+
 ## Project facts
 - Folder: ~/myapp. Run: python serve.py (port 8000).
 - Plain HTML/CSS/JS plus Three.js r128 from CDN. No build step.
@@ -24,16 +31,16 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: working on
-Next: next
-Notes: notes
+Working on: Light handle label fix, UI polish
+Next: Test preset browser, 3D text walls, light stretch, shadow lag on phone
+Notes: AI-INSTRUCTIONS: save block now pushes; added video-to-feature rule.
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
 1. Read this file. The STATUS block above is the source of truth.
 2. Do not ask for whole files. Ask for grep -n or sed -n output.
 3. After each change, end your reply with: bash status.sh "working on" "next" "notes"
-4. Remind me to commit when it works: git add -A && git commit -m "msg"
+4. Remind me to commit and push when it works: git add -A && git commit -m "msg" && git push
 
 ## Code map (js/ load order)
 01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport), 37 text Flow animator (engine + panel: createFlowAnimator, txEvalFlowUnit, txDrawFlowText, renderFlowAnimatorEditor), 38 text Range animator (shell, add picker, engine: createRangeAnimator, txRangeEvalWeight, txApplyRangeAnim, renderRangeAnimatorEditor, color picker). Text panel (26) opens 37/38 editors from txState.editingAnimIdx; ANIM_PRESETS list lives in 26 (defined twice, dedupe later).
@@ -85,7 +92,7 @@ Fill in the quotes. Tell me to run it only after I tested and it works. Do this 
 
     cd ~/myapp
     bash status.sh "working on" "next" "notes"
-    git add -A && git commit -m "short message"
+    git add -A && git commit -m "short message" && git push
 
 - If STATUS above is "(not set)" or does not match what we just did, give the status.sh line first.
 - If I say I lost the chat, refreshed, or switched AI, tell me to run: cd ~/myapp && bash resume.sh, then paste the output.
