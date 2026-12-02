@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-02
-Working on: 3D studio: pinch zoom, draggable panel, view menu, smoother text
-Next: Pick next: keyframe diamonds, info icons, text edit bar, or Capacitor wrapper
-Notes: tone mapping exposure 0.9, x-ray translucent
+Working on: 3D studio: smooth text side walls
+Next: Keyframe diamonds, info icons, text edit bar, Capacitor wrapper
+Notes: lights are SpotLights, stretch mode = hold sun 350ms then drag, text normals smoothed
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

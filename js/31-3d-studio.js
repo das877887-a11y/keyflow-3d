@@ -176,7 +176,7 @@ function buildExtrudedTextGeo(cfg) {
         return rdp(arr.slice(0, mi + 1), eps).slice(0, -1).concat(rdp(arr.slice(mi), eps));
       };
       const half = Math.floor(pts.length / 2);
-      const simp = rdp(pts.slice(0, half + 1), 0.5).slice(0, -1).concat(rdp(pts.slice(half).concat([pts[0]]), 0.5).slice(0, -1));
+      const simp = rdp(pts.slice(0, half + 1), 0.2).slice(0, -1).concat(rdp(pts.slice(half).concat([pts[0]]), 0.2).slice(0, -1));
       if (simp.length < 3) continue;
       pts = simp;
       let area = 0;
@@ -237,6 +237,39 @@ function buildExtrudedTextGeo(cfg) {
 
   const pos = raw.attributes.position;
   const nrm = raw.attributes.normal;
+  { // smooth side-wall normals, keep sharp corners (angle > ~45 deg stays crisp)
+    const groups = new Map();
+    const key = i => Math.round(pos.getX(i) * 1e4) + ',' + Math.round(pos.getY(i) * 1e4) + ',' + Math.round(pos.getZ(i) * 1e4);
+    const isSide = t => { const nz = (nrm.getZ(t) + nrm.getZ(t + 1) + nrm.getZ(t + 2)) / 3; return nz <= 0.65 && nz >= -0.65; };
+    for (let t = 0; t < pos.count; t += 3) {
+      if (!isSide(t)) continue;
+      for (let k = 0; k < 3; k++) {
+        const kk = key(t + k);
+        let g = groups.get(kk);
+        if (!g) groups.set(kk, g = []);
+        g.push([nrm.getX(t + k), nrm.getY(t + k), nrm.getZ(t + k)]);
+      }
+    }
+    const out = new Float32Array(pos.count * 3);
+    for (let t = 0; t < pos.count; t += 3) {
+      const side = isSide(t);
+      for (let k = 0; k < 3; k++) {
+        const i = t + k;
+        let x = nrm.getX(i), y = nrm.getY(i), z = nrm.getZ(i);
+        if (side) {
+          let sx = 0, sy = 0, sz = 0;
+          for (const n of groups.get(key(i))) {
+            if (n[0] * x + n[1] * y + n[2] * z > 0.7) { sx += n[0]; sy += n[1]; sz += n[2]; }
+          }
+          const l = Math.hypot(sx, sy, sz) || 1;
+          x = sx / l; y = sy / l; z = sz / l;
+        }
+        out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z;
+      }
+    }
+    nrm.array.set(out);
+    nrm.needsUpdate = true;
+  }
   const bb = raw.boundingBox;
   const spanX = Math.max(0.001, bb.max.x - bb.min.x);
   const spanY = Math.max(0.001, bb.max.y - bb.min.y);
@@ -631,11 +664,15 @@ function s3dInitThree(host) {
   s3d.aoPlane.receiveShadow = true;
   s3d.scene.add(s3d.aoPlane);
 
-  const mainL = new THREE.DirectionalLight('#ffffff', 1.0);
+  const mkSpot = (c, i) => { const l = new THREE.SpotLight(c, i, 0, Math.PI / 2.3, 0.5, 0); return l; };
+  const mainL = mkSpot('#ffffff', 1.0);
   mainL.castShadow = true;
-  mainL.shadow.mapSize.set(512, 512);
-  const fillL = new THREE.DirectionalLight('#dbeafe', 0.45);
-  const backL = new THREE.DirectionalLight('#ffffff', 0.65);
+  mainL.shadow.mapSize.set(1024, 1024);
+  mainL.shadow.camera.near = 0.5;
+  mainL.shadow.camera.far = 40;
+  mainL.shadow.bias = -0.0005;
+  const fillL = mkSpot('#dbeafe', 0.45);
+  const backL = mkSpot('#ffffff', 0.65);
   const ambL = new THREE.AmbientLight('#ffffff', 0.15);
   const hemiL = new THREE.HemisphereLight('#ffffff', '#111827', 0);
   s3d.scene.add(mainL, fillL, backL, ambL, hemiL);
@@ -654,8 +691,9 @@ function s3dSyncLights() {
     const light = s3d.lights[k];
     const zSign = cfg.behind ? -1 : 1;
     const z = zSign * Math.sqrt(Math.max(0.1, 1 - cfg.x * cfg.x - cfg.y * cfg.y));
-    light.position.set(cfg.x * 7, cfg.y * 7, z * 7);
-    light.intensity = cfg.intensity ?? 1;
+    const dist = Math.min(1.6, Math.max(0.3, cfg.dist ?? 1));
+    light.position.set(cfg.x * 7 * dist, cfg.y * 7 * dist, z * 7 * dist);
+    light.intensity = (cfg.intensity ?? 1) * Math.min(2.5, Math.max(0.3, Math.pow(1 / dist, 1.5)));
     light.color.set(cfg.color || '#ffffff');
   });
   s3d.lights.main.castShadow = Boolean(L.shadows);
@@ -741,9 +779,11 @@ function s3dResize() {
   const vp = studio3dScreen.querySelector('#s3dViewport');
   if (!vp) return;
   const w = Math.max(100, vp.clientWidth), h = Math.max(100, vp.clientHeight);
-  s3d.renderer.setSize(w, h, false);
+  const sz = s3d.renderer.getSize(new THREE.Vector2());
+  if (sz.x !== w || sz.y !== h) s3d.renderer.setSize(w, h, false);
   s3d.perspCam.aspect = w / h;
   s3dSyncTransformAndCam();
+  s3d.renderer.render(s3d.scene, s3d.ortho ? s3d.orthoCam : s3d.perspCam);
 }
 
 function s3dTick(now) {
@@ -761,6 +801,7 @@ function s3dTick(now) {
     if (tc) tc.textContent = formatTimecode(app.time, app.project.fps || 30);
   }
   s3d.renderer.render(s3d.scene, s3d.ortho ? s3d.orthoCam : s3d.perspCam);
+  if (typeof s3dUpdateLightHandles === 'function') s3dUpdateLightHandles();
 }
 
 function closeStudio3D() {
@@ -1328,6 +1369,7 @@ function renderS3DLightsTab(body) {
       <div class="s3d-chips">
         <button class="s3d-chip ${!cur.behind ? 'active' : ''}" id="s3dLFront">In front</button>
         <button class="s3d-chip ${cur.behind ? 'active' : ''}" id="s3dLBehind">Behind</button>
+        <button class="s3d-chip" id="s3dLReset">\u21ba Reset</button>
       </div>
     </div>
 
@@ -1338,6 +1380,7 @@ function renderS3DLightsTab(body) {
     </div>
 
     ${s3dSliderHtml('s3dLBright', 'Brightness', 0, 2.5, 0.05, cur.intensity, Number(cur.intensity).toFixed(2))}
+    ${s3dSliderHtml('s3dLDist', 'Distance', 0.3, 1.6, 0.05, cur.dist ?? 1, Number(cur.dist ?? 1).toFixed(2) + 'x')}
     <div class="s3d-rowbox">
       <span>Color</span>
       <label class="s3d-colpick" style="background:${cur.color}">
@@ -1367,6 +1410,13 @@ function renderS3DLightsTab(body) {
   body.querySelectorAll('[data-lsel]').forEach(b => b.onclick = () => { s3d.lightSel = b.dataset.lsel; renderStudio3DBody(); });
   body.querySelector('#s3dLFront').onclick = () => { cur.behind = false; s3dSyncLights(); renderStudio3DBody(); };
   body.querySelector('#s3dLBehind').onclick = () => { cur.behind = true; s3dSyncLights(); renderStudio3DBody(); };
+  body.querySelector('#s3dLReset').onclick = () => {
+    s3dPushUndo();
+    const keepEnv = L.envImg;
+    Object.assign(L, defaultStudioLights());
+    L.envImg = keepEnv;
+    s3dSyncLights(); renderStudio3DBody();
+  };
 
   const dome = body.querySelector('#s3dDome');
   let dragDot = null;
@@ -1396,6 +1446,7 @@ function renderS3DLightsTab(body) {
   dome.addEventListener('pointercancel', endDot);
 
   s3dBindRange(body, 's3dLBright', v => { cur.intensity = v; s3dSyncLights(); }, v => v.toFixed(2));
+  s3dBindRange(body, 's3dLDist', v => { cur.dist = v; s3dSyncLights(); }, v => v.toFixed(2) + 'x');
   body.querySelector('#s3dLCol').addEventListener('input', e => { cur.color = e.target.value; e.target.parentElement.style.background = e.target.value; s3dSyncLights(); });
   s3dBindRange(body, 's3dOverall', v => { L.overall = v; s3dSyncLights(); }, v => v.toFixed(2));
   body.querySelector('#s3dShadSw').onclick = () => { L.shadows = !L.shadows; s3dSyncLights(); renderStudio3DBody(); };
