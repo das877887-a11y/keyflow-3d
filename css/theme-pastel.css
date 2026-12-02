@@ -1,0 +1,340 @@
+/* =========================================================
+   KEYFLOW 3D — Warm Pastel Minimalist Theme
+   ========================================================= */
+:root {
+  --bg: #FAF3EE;
+  --bg-elev: #FFFBF8;
+  --card: #FFFFFF;
+  --pill: #F6E3DB;
+  --border: rgba(35, 43, 62, 0.09);
+  --border-strong: rgba(35, 43, 62, 0.16);
+  --text: #232B3E;
+  --muted: #7C8496;
+  --green: #E88672;
+  --blue: #8FAEB5;
+  --gold: #F2BA8C;
+  --danger: #D95B5B;
+
+  --navy: #232B3E;
+  --navy-stage: #1F273B;
+  --blush: #F8E2DA;
+  --peach: #F6CFB8;
+  --sage: #9AB3B8;
+  --shadow-sm: 0 4px 14px rgba(35, 43, 62, 0.06);
+  --shadow-md: 0 10px 28px rgba(35, 43, 62, 0.09);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Toast */
+.toast {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+/* ================= HOME SCREEN ================= */
+#homeScreen {
+  background: linear-gradient(165deg, #FCEAE3 0%, #FAF4F0 50%, #F5E5DE 100%) !important;
+}
+#homeScreen::before,
+#homeScreen::after {
+  display: none !important;
+}
+.wb-brand {
+  color: var(--navy) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--navy) !important;
+  text-shadow: none !important;
+  animation: none !important;
+  letter-spacing: 1.4px;
+}
+.wb-hero {
+  color: var(--navy) !important;
+  letter-spacing: -0.4px;
+}
+.wb-sub { color: var(--muted) !important; }
+
+.circle-icon-btn,
+.free-pill {
+  background: #FFFFFF !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.proj-row {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(35, 43, 62, 0.06) !important;
+  border-radius: 22px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.wb-footer {
+  background: rgba(255, 251, 248, 0.92) !important;
+  border-top: 1px solid var(--border) !important;
+}
+.kf-green-btn {
+  background: var(--blush) !important;
+  color: var(--navy) !important;
+  border: 1px solid rgba(35, 43, 62, 0.07) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+#openNewProjBtn {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  box-shadow: 0 8px 20px rgba(35, 43, 62, 0.22) !important;
+}
+#openNewProjBtn::after { display: none !important; }
+
+/* ================= MODALS & ADD MEDIA ================= */
+.modal-backdrop {
+  background: rgba(35, 43, 62, 0.36) !important;
+}
+.modal-card {
+  background: #FFFBF8 !important;
+  color: var(--navy) !important;
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 20px 50px rgba(35, 43, 62, 0.18) !important;
+}
+.modal-title { color: var(--navy) !important; }
+.field-label, .ps-head, .ps-sub, .ps-note { color: var(--muted) !important; }
+
+.kf-input, .mini-num, .box-panel, .fps-ruler-box, .res-summary, .ps-info {
+  background: #FFFFFF !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+}
+.seg-bar {
+  background: #F4E6DF !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+}
+.seg-btn { color: var(--muted) !important; }
+.seg-btn.active {
+  background: #FFFFFF !important;
+  color: var(--navy) !important;
+  border: 1px solid rgba(35, 43, 62, 0.08) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.ratio-tile, .ps-btn {
+  background: #FAF3EE !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+}
+.ratio-tile.active, .ps-btn.active {
+  background: var(--blush) !important;
+  color: var(--navy) !important;
+  border-color: var(--green) !important;
+  box-shadow: 0 4px 12px rgba(232, 134, 114, 0.22) !important;
+}
+.ratio-shape { border-color: currentColor !important; }
+.pbg-chip.active {
+  box-shadow: 0 0 0 3px var(--green) !important;
+}
+.pbg-wheel-box {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+}
+.pbg-wheel-box::before { display: none !important; }
+.pbg-wheel-hex {
+  background: #FAF3EE !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+}
+.fps-badge {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+}
+.fps-indicator { background: var(--green) !important; }
+
+.btn-create, .am-btn-primary {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border-radius: 18px !important;
+  box-shadow: 0 8px 20px rgba(35, 43, 62, 0.2) !important;
+}
+.btn-create::after { display: none !important; }
+.btn-cancel, .am-btn-secondary {
+  background: var(--blush) !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+}
+
+#addMediaScreen {
+  background: linear-gradient(165deg, #FCEAE3 0%, #FAF4F0 100%) !important;
+  color: var(--navy) !important;
+}
+.am-pill, .am-mode-card {
+  background: #FFFFFF !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.am-pill.active, .am-mode-card.active {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border-color: var(--navy) !important;
+}
+
+/* ================= EDITOR SCREEN ================= */
+#editorScreen {
+  background: var(--bg) !important;
+}
+.ed-header {
+  background: #FFFBF8 !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.ed-name { color: var(--navy) !important; }
+.ed-time { color: var(--muted) !important; }
+.ed-time strong { color: var(--navy) !important; }
+
+.ed-back, .ed-icon-btn {
+  background: #F6E6DF !important;
+  color: var(--navy) !important;
+  border: 1px solid transparent !important;
+  border-radius: 13px !important;
+}
+.ed-back { border-radius: 50% !important; }
+.ed-icon-btn.active {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border-color: var(--navy) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.export-pill {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 16px rgba(35, 43, 62, 0.22) !important;
+}
+.mini-switch.on { background: var(--green) !important; }
+
+/* Deep slate-navy viewport stage (matches dark navy cards in reference) */
+.viewport-stage {
+  background: radial-gradient(circle at 50% 45%, #2A344D 0%, var(--navy-stage) 75%) !important;
+}
+.canvas-shell {
+  box-shadow: 0 14px 36px rgba(15, 20, 32, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+}
+.view-chip, .sc3d-exit-pill {
+  background: rgba(255, 251, 248, 0.92) !important;
+  color: var(--navy) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+/* Mid transport bar */
+.mid-bar {
+  background: #FFFBF8 !important;
+  border-top: 1px solid var(--border) !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.mid-handle {
+  background: linear-gradient(90deg, var(--green), var(--peach)) !important;
+  box-shadow: none !important;
+}
+.mid-btn { color: var(--navy) !important; }
+.full-badge {
+  background: var(--blush) !important;
+  color: var(--navy) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+.full-badge.active {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  border-color: var(--navy) !important;
+  box-shadow: none !important;
+}
+.play-circle {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(35, 43, 62, 0.24) !important;
+}
+.play-circle.playing {
+  background: var(--green) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(232, 134, 114, 0.35) !important;
+}
+
+/* Timeline */
+.timeline-area {
+  background: #F7EDE7 !important;
+}
+.ruler-strip {
+  background: #FFFBF8 !important;
+  border-bottom: 1px solid var(--border) !important;
+}
+.timeline-empty { color: var(--muted) !important; }
+.center-playhead {
+  background: var(--green) !important;
+  box-shadow: 0 0 8px rgba(232, 134, 114, 0.45) !important;
+}
+.playhead-pill {
+  background: var(--navy) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(35, 43, 62, 0.22) !important;
+}
+.quick-trim-bar {
+  background: #FFFFFF !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--shadow-md) !important;
+}
+.qt-btn { color: var(--navy) !important; }
+
+/* Bottom dock */
+.bottom-dock-wrap {
+  background: #FFFFFF !important;
+  border-top: 1px solid var(--border) !important;
+}
+.dock-back-chevron {
+  background: var(--blush) !important;
+  color: var(--navy) !important;
+}
+.dock-item {
+  color: var(--muted) !important;
+  border-radius: 16px !important;
+}
+.dock-item.active {
+  background: var(--blush) !important;
+  color: var(--navy) !important;
+  box-shadow: inset 0 0 0 1px rgba(232, 134, 114, 0.45) !important;
+}
+
+/* ================= PANELS, MENUS & OVERLAYS ================= */
+.inspector-drawer,
+.mv-panel, .ge-panel, .tx-panel, .sl-panel, .vc-panel,
+.cm-panel, .lt-panel, .sc3d-panel, .pr-panel, .fx-panel, .bl-panel,
+.layer-more-menu, .parent-menu, .guides-menu, .quality-menu,
+.layers-menu, .view-menu, .prop-more-menu, .d3-menu, .shape-bar, .cv-panel {
+  background: #FFFBF8 !important;
+  color: var(--navy) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+#studio3dScreen {
+  background: var(--bg) !important;
+  color: var(--navy) !important;
+}
+#s3dViewport {
+  background: var(--navy-stage) !important;
+}
+
+#exportScreen {
+  background: linear-gradient(165deg, #FCEAE3 0%, #FAF4F0 100%) !important;
+  color: var(--navy) !important;
+}

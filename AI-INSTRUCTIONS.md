@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Modal perf fix + editor theme (css end)
-Next: Test preset browser, 3D text walls, shadow lag, export screen; theme remaining editor panels (text/3D/mask)
-Notes: Static 6px backdrop blur, no card blur anim, home anims paused under modals; editor glass/green theme.
+Working on: Warm pastel UI theme (css/theme-pastel.css)
+Next: Polish any remaining dark inner controls on Text/3D/Export panels; phone-test preset browser & export
+Notes: Replaced green glow theme with warm cream/blush/navy/coral pastel theme; deep navy viewport stage
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: Static 6px backdrop blur, no card blur anim, home anims paused under moda
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: warm pastel minimalist theme across Home, Editor, Panels, Export
 - [ ] Verify on phone: modal lag fixed + editor theme matches home
 - [ ] Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end)
 - [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
