@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Preset browser with In/Out/Loop (js/39)
-Next: Test the 18 presets on phone, then tweak timings or add more
-Notes: Presets: Flow for most, Range for Blur In/Decoder/Random Fade/Color Sweep/Blur Out. js/26 Presets button calls openTxPresetBrowser(sel). Old FLOW_PRESETS modal kept as fallback.
+Working on: Light handle label fix, UI polish
+Next: Test preset browser, 3D text walls, light stretch, shadow lag on phone
+Notes: Handle labels now show only on active/stretch light (css end of style.css).
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -66,12 +66,12 @@ Notes: Presets: Flow for most, Range for Blur In/Decoder/Random Fade/Color Sweep
 - [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
 - [ ] Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance)
 - [ ] Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does)
-- [ ] Light handle labels overlap the model or each other when lights are close
 - [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons
 - [ ] Export screen needs real-phone testing
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-03: Light handle labels overlap the model or each other when lights are close -> labels only on selected/stretching light + pill bg (css/style.css)
 - [x] 2026-12-02: black screen flash when dragging the bottom panel -> s3dResize renders right after setSize and skips setSize when size is unchanged (js/31-3d-studio.js)
 - [x] 2026-12-02: no lights visible in the viewport -> draggable suns added (js/36-light-handles.js)
 - [x] 2026-12-02: light distance did nothing (directional lights) -> SpotLights + dist slider + hold-to-stretch

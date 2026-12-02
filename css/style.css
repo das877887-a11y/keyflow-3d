@@ -2260,3 +2260,9 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 .txp-prev span{display:inline-block;will-change:transform,opacity}
 .txp-cell:active .txp-prev{background:#3e4249;outline:1px solid var(--green)}
 .txp-name{font-size:11.5px;font-weight:600;color:#e5e7eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* light handle labels: only on selected/stretching light, pill background */
+.s3d-lh span{display:none;top:40px;padding:2px 7px;border-radius:999px;background:rgba(14,16,20,.82);border:1px solid rgba(255,255,255,.14);font-weight:700;letter-spacing:.2px}
+.s3d-lh.active span,.s3d-lh.stretch span{display:block}
+.s3d-lh.active,.s3d-lh.stretch{z-index:2}
+.s3d-lh.stretch span{border-color:#22c55e;color:#22c55e}
