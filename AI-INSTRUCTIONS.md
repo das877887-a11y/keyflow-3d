@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-02
-Working on: Export screen UI (js/35-export-screen.js, css/export.css)
-Next: Test export on phone, fix issues; then frame-by-frame export; then Capacitor
-Notes: built, not tested on phone yet
+Working on: Export screen UI done and tested on phone
+Next: Pick next: frame-by-frame export, audio in export, or Capacitor wrapper
+Notes: no bugs found
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
