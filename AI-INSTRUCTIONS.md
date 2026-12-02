@@ -15,7 +15,7 @@ I work from an Android phone using Termux only. My AI token limit runs out fast,
 ## Project facts
 - Folder: ~/myapp. Run: python serve.py (port 8000).
 - Plain HTML/CSS/JS plus Three.js r128 from CDN. No build step.
-- Scripts in js/ load in numeric order (01 to 35) from index.html.
+- Scripts in js/ load in numeric order (01 to 36) from index.html.
 - Git is set up. I commit after each working change.
 
 ## Goal
@@ -24,9 +24,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-02
-Working on: 3D studio: smooth text side walls
+Working on: 3D studio: bug list in AI notes
 Next: Keyframe diamonds, info icons, text edit bar, Capacitor wrapper
-Notes: lights are SpotLights, stretch mode = hold sun 350ms then drag, text normals smoothed
+Notes: bug.sh added: open/fix bugs in AI-INSTRUCTIONS.md
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -36,7 +36,7 @@ Notes: lights are SpotLights, stretch mode = hold sun 350ms then drag, text norm
 4. Remind me to commit when it works: git add -A && git commit -m "msg"
 
 ## Code map (js/ load order)
-01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen.
+01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport).
 
 ## Export screen (built, needs real-phone testing)
 - Files: js/35-export-screen.js and css/export.css (linked in head). It sets #exportBtn.onclick last, so it overrides js/15.
@@ -46,6 +46,37 @@ Notes: lights are SpotLights, stretch mode = hold sun 350ms then drag, text norm
 - Capture Frame renders the current frame at export size to PNG.
 - Save to Gallery = browser download for now (real gallery save needs a Capacitor plugin).
 - recordVideoExport() in js/15 is now unused.
+
+## 3D studio notes (js/31, js/36)
+- Lights: 3 SpotLights (main, fill, back) pointed at the model. Per-light config in draft.studioLights: x, y (dial position), behind (bool), intensity, dist (0.3-1.6, default 1). Position = direction * 7 * dist; intensity is multiplied by a falloff of (1/dist)^1.5 (clamped 0.3-2.5). Only the main light casts shadows (1024 map).
+- Light handles (js/36-light-handles.js): little suns drawn in #s3dLightLayer inside #s3dViewport, only on the Lights tab. Drag = move around the model. Hold 350ms = stretch mode, then drag away/toward the model to change dist. Handle icon size shows distance. Drag also updates the dial.
+- Reset button (id s3dLReset) restores defaultStudioLights() and keeps the reflection image.
+- s3dResize: must render right after setSize (setSize clears the canvas, otherwise one black frame shows).
+- Text geometry (js/31 geometry builder): glyph traced from a bitmap, smoothed, simplified with rdp (eps 0.2), then ExtrudeGeometry. Side-wall normals are smoothed with a ~45 degree crease so curves look smooth and corners stay sharp.
+
+## Bug list (AI maintains this, keep it short)
+- When I report a bug, add it to Open: bash bug.sh open "short description"
+- When a fix works and I confirm, move it to Fixed: bash bug.sh fix "words from the open bug" "what fixed it + file"
+- Put these bug.sh lines in the save block when they apply.
+- Before debugging, read Open first. Do not re-fix things listed in Fixed; if one comes back, reopen it.
+
+### Open
+<!-- OPEN -->
+- [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
+- [ ] Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance)
+- [ ] Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does)
+- [ ] Light handle labels overlap the model or each other when lights are close
+- [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons
+- [ ] Export screen needs real-phone testing
+
+### Fixed
+<!-- FIXED -->
+- [x] 2026-12-02: black screen flash when dragging the bottom panel -> s3dResize renders right after setSize and skips setSize when size is unchanged (js/31-3d-studio.js)
+- [x] 2026-12-02: no lights visible in the viewport -> draggable suns added (js/36-light-handles.js)
+- [x] 2026-12-02: light distance did nothing (directional lights) -> SpotLights + dist slider + hold-to-stretch
+- [x] 2026-12-02: no way to reset lighting -> Reset chip next to In front / Behind
+- [x] 2026-12-02: 3D text side walls looked faceted -> smoothed side normals and rdp eps 0.5 to 0.2 (js/31-3d-studio.js)
+- [x] earlier: 3D text contour winding and smoothing (commit aea037c)
 
 ## AI: always end every code-change reply with this save block
 Fill in the quotes. Tell me to run it only after I tested and it works. Do this every time, without me asking.
