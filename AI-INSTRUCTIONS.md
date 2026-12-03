@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: silent video exports: audio bus mix + mime order + unmuted preview + audio meter
-Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser
-Notes: js/35 audio now goes through one mix node with a level meter; preview shows audio OK/silent; js/04 prime resumes the AudioContext
+Working on: instant scrub: two-texture swap + hold seeks while dragging + quiet 4x warm-up fill in js/04
+Next: fix: sound goes blank (need when it happens); Theme Editor inner panels to match Sunset Apricot
+Notes: js/04 kfBind/kfScrubPaint/kfWarmCache; seeks held 140ms while dragging over saved frames
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,7 +69,8 @@ Notes: js/35 audio now goes through one mix node with a level meter; preview sho
 
 ### Open
 <!-- OPEN -->
-- [ ] Verify on phone: export a video with sound, preview says 'audio OK' and you hear it, saved file has sound
+- [ ] Verify on phone: scrub is instant right after loading a clip (no need to play first), no black flash while scrubbing, sharp frame ~0.15s after you stop
+- [ ] Verify on phone: scrub a video you already played once - preview follows finger instantly (low-res), sharp frame after you stop, playback still smooth
 - [ ] Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth
 - [ ] Verify on phone: no black frames while scrubbing timeline backwards/forwards
 - [ ] Verify on phone: scrubbing timeline updates the preview frame live (not stuck)
@@ -89,6 +90,7 @@ Notes: js/35 audio now goes through one mix node with a level meter; preview sho
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-03: Verify on phone: export a video with sound, preview says 'audio OK' and you hear it, saved file has sound -> unmuted preview + mix node + mime order (js/35, js/04)
 - [x] 2026-12-03: Verify on phone: ratio bar fades on both edges, no fade over last chip at scroll end -> scroll-aware ::before/::after fades (js/07, theme-pastel.css)
 - [x] 2026-12-03: Verify on phone: reference typography tune (wordmark tracking, 15px card subtitle, Import vs New Project weight, card heights 116/160/258) -> superseded by spec: reverted heights/subtitle/Import, wordmark 21px bold, press 0.95 (theme-pastel.css, index.html)
 - [x] 2026-12-03: Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance) -> verified on phone, works fine (js/36-light-handles.js)

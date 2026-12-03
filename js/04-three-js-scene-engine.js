@@ -94,6 +94,10 @@
         if (m.el) { try { m.el.pause(); m.el.removeAttribute('src'); m.el.load(); } catch {} }
         m.optCancel = true;
         if (m.optEl) { try { m.optEl.pause(); m.optEl.removeAttribute('src'); m.optEl.load(); } catch {} }
+      if (m.fc) { m.fc.forEach(f => { try { f.b.close(); } catch {} }); m.fc.clear(); }
+      clearTimeout(m.holdT);
+      if (m.warmEl) { const w = m.warmEl; m.warmEl = null; try { w.pause(); w.removeAttribute('src'); w.load(); } catch {} }
+      if (m.cacheTex && m.cacheTex.dispose) m.cacheTex.dispose();
       if (m.cacheFrames) {
         m.cacheFrames.forEach(f => { if (f && f.bmp && f.bmp.close) try { f.bmp.close(); } catch {} });
         m.cacheFrames.length = 0;
@@ -163,7 +167,7 @@
       el.crossOrigin = 'anonymous';
       el.preload = 'auto';
 
-      entry = { el, src: layer.mediaSrc, dirtyFrame: false, unlocked: false };
+      entry = { el, src: layer.mediaSrc, dirtyFrame: false, unlocked: false, fc: new Map() };
       if (layer.type === 'video') {
         entry.texture = configureNpotTexture(new THREE.VideoTexture(el));
       }
@@ -185,8 +189,9 @@
           }
         };
         if (el.requestVideoFrameCallback) {
-          const onVidFrame = () => {
+          const onVidFrame = (now, meta) => {
             entry.dirtyFrame = true;
+            if (meta && !el.seeking && now - (entry.fcLast || 0) > 90) { entry.fcLast = now; kfCapFrame(entry, meta.mediaTime); }
             try { el.requestVideoFrameCallback(onVidFrame); } catch {}
           };
           try { el.requestVideoFrameCallback(onVidFrame); } catch {}
@@ -194,6 +199,7 @@
       }
       const onSeeked = () => {
         entry.dirtyFrame = true;
+        if (layer.type === 'video' && el.readyState >= 2) kfCapFrame(entry, el.currentTime);
         if (app.playing) {
           if (!app._waitingMediaSeek && el.paused && !el.seeking) el.play().catch(() => {});
           return;
@@ -214,6 +220,7 @@
       el.addEventListener('playing', () => { entry.dirtyFrame = true; entry.unlocked = true; });
       el.addEventListener('loadeddata', () => {
         entry.dirtyFrame = true;
+        if (layer.type === 'video') setTimeout(() => kfWarmCache(entry), 800);
         if (entry.texture && el.readyState >= 2 && !el.seeking) {
           entry.texture.image = el;
           entry.texture.needsUpdate = true;
@@ -221,6 +228,111 @@
         if (!app.playing && typeof evaluateAll === 'function') evaluateAll();
       });
       return entry;
+    }
+
+    /* scrub frame store: small frames saved while you play/scrub, shown instantly while the real seek catches up */
+    function kfCapFrame(entry, t) {
+      const el = entry.el;
+      if (!entry.fc || entry.fcOff || entry.fcBusy || typeof createImageBitmap !== 'function' || !el.videoWidth) return;
+      const step = Math.max(0.1, (el.duration || 10) / 160), k = Math.round(t / step);
+      if (entry.fc.has(k)) return;
+      entry.fcBusy = true;
+      const sc = Math.min(1, 320 / Math.max(el.videoWidth, el.videoHeight));
+      createImageBitmap(el, { resizeWidth: Math.max(2, Math.round(el.videoWidth * sc)), resizeHeight: Math.max(2, Math.round(el.videoHeight * sc)), resizeQuality: 'low', imageOrientation: 'flipY' }).then(b => {
+        entry.fcBusy = false;
+        if (entry.fc.has(k)) { try { b.close(); } catch {} return; }
+        entry.fc.set(k, { t, b });
+        if (entry.fc.size > 160) {
+          for (const [kk, v] of entry.fc) { if (v.b !== entry.shownBmp) { try { v.b.close(); } catch {} entry.fc.delete(kk); break; } }
+        }
+      }).catch(() => { entry.fcBusy = false; entry.fcFails = (entry.fcFails || 0) + 1; if (entry.fcFails > 3) entry.fcOff = true; });
+    }
+    function kfNearestFrame(entry, t) {
+      if (!entry.fc || !entry.fc.size) return null;
+      const step = Math.max(0.1, ((entry.el && entry.el.duration) || 10) / 160), k = Math.round(t / step);
+      let best = null, bd = step * 1.6 + 0.05;
+      for (let i = -2; i <= 2; i++) {
+        const f = entry.fc.get(k + i);
+        if (f && Math.abs(f.t - t) < bd) { bd = Math.abs(f.t - t); best = f; }
+      }
+      return best;
+    }
+    function kfBind(entry, tex) {
+      const A = entry.texture, B = entry.cacheTex;
+      scene.traverse(o => {
+        const u = o.material && o.material.uniforms;
+        if (u && u.uMap && (u.uMap.value === A || u.uMap.value === B)) u.uMap.value = tex;
+      });
+    }
+    function kfShowLive(entry, el) {
+      if (!entry.showingCache) return;
+      entry.texture.image = el; entry.texture.needsUpdate = true;
+      kfBind(entry, entry.texture);
+      entry.showingCache = false; entry.shownBmp = null; entry.lastPausedT = el.currentTime;
+    }
+    function kfScrubPaint(entry, el, tgt) {
+      if (el.readyState >= 2 && !el.seeking && Math.abs(el.currentTime - tgt) <= 0.06) { kfShowLive(entry, el); return; }
+      const hit = kfNearestFrame(entry, tgt);
+      if (!hit) return;
+      if (!entry.cacheTex) entry.cacheTex = configureNpotTexture(new THREE.Texture(hit.b));
+      if (entry.shownBmp !== hit.b) { entry.cacheTex.image = hit.b; entry.cacheTex.needsUpdate = true; entry.shownBmp = hit.b; }
+      kfBind(entry, entry.cacheTex);
+      entry.showingCache = true;
+    }
+
+    /* quiet background pass: decodes the clip once at 4x on a hidden muted video (only while you are idle) and saves small frames */
+    function kfWarmCache(entry) {
+      if (!entry || !entry.src || entry.warmRunning || entry.warmDone || entry.fcOff || !entry.fc) return;
+      if (typeof HTMLVideoElement === 'undefined' || !HTMLVideoElement.prototype.requestVideoFrameCallback || typeof createImageBitmap !== 'function') { entry.warmDone = true; return; }
+      entry.warmRunning = true;
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = entry.src;
+      entry.warmEl = v;
+      let wd = 0, last = performance.now();
+      const stop = kind => {
+        clearInterval(wd);
+        try { v.pause(); v.removeAttribute('src'); v.load(); } catch {}
+        if (entry.warmEl === v) entry.warmEl = null;
+        entry.warmRunning = false;
+        if (kind === 'done') entry.warmDone = true;
+        if (kind === 'fail') { entry.warmFails = (entry.warmFails || 0) + 1; if (entry.warmFails >= 2) entry.warmDone = true; }
+      };
+      const busy = () => app.playing || performance.now() - (entry.lastSeekAt || 0) < 700;
+      (async () => {
+        if (v.readyState < 1) await new Promise(r => { const t = setTimeout(r, 4000); v.addEventListener('loadedmetadata', () => { clearTimeout(t); r(); }, { once: true }); });
+        const dur = v.duration;
+        if (entry.warmEl !== v || !isFinite(dur) || !dur || !v.videoWidth) { stop('fail'); return; }
+        const step = Math.max(0.1, dur / 160), sc = Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight));
+        const rw = Math.max(2, Math.round(v.videoWidth * sc)), rh = Math.max(2, Math.round(v.videoHeight * sc));
+        let next = entry.warmNext || 0, pending = false;
+        if (next > 0.05) { try { v.currentTime = next; } catch {} }
+        v.playbackRate = 4;
+        wd = setInterval(() => {
+          if (entry.warmEl !== v) { clearInterval(wd); return; }
+          if (busy()) { if (!v.paused) v.pause(); last = performance.now(); }
+          else if (v.paused && !v.ended) v.play().catch(() => {});
+          else if (performance.now() - last > 6000) stop('fail');
+        }, 400);
+        const onFrame = (now, meta) => {
+          if (entry.warmEl !== v) return;
+          last = performance.now();
+          const t = meta.mediaTime;
+          if (t >= next - 0.001 && !pending) {
+            next = t + step; entry.warmNext = next; pending = true;
+            const k = Math.round(t / step);
+            createImageBitmap(v, { resizeWidth: rw, resizeHeight: rh, resizeQuality: 'low', imageOrientation: 'flipY' }).then(b => {
+              pending = false;
+              if (entry.warmEl !== v) { try { b.close(); } catch {} return; }
+              if (entry.fc.has(k)) { try { b.close(); } catch {} } else entry.fc.set(k, { t, b });
+            }).catch(() => { pending = false; });
+          }
+          if (v.ended || t >= dur - 0.06) { stop('done'); return; }
+          v.requestVideoFrameCallback(onFrame);
+        };
+        v.addEventListener('ended', () => { if (entry.warmEl === v) stop('done'); }, { once: true });
+        v.requestVideoFrameCallback(onFrame);
+        if (busy()) v.pause(); else { try { await v.play(); } catch { if (entry.warmEl === v) stop('fail'); } }
+      })();
     }
 
     function updateVidOptPill(pct) {
@@ -691,6 +803,7 @@
       }
 
       if (app.playing) {
+        if (entry.showingCache) kfShowLive(entry, el);
         const mdur = el.duration || 0;
         if (mdur > 0 && localT >= mdur - 0.05) {
           if (!el.paused) el.pause();
@@ -724,13 +837,19 @@
         el.playbackRate = baseRate;
         const tgt = Math.min(localT, Math.max(0, (el.duration || 10) - 0.05));
         entry.pendingTgt = tgt;
-        if (el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - tgt) > 0.05) {
+        const nowS = performance.now();
+        entry.lastSeekAt = nowS;
+        if (Math.abs(tgt - (entry.lastTgt === undefined ? -9 : entry.lastTgt)) > 0.02) { entry.lastTgt = tgt; entry.tgtAt = nowS; }
+        const holdSeek = layer.type === 'video' && nowS - (entry.tgtAt || 0) < 140 && Boolean(kfNearestFrame(entry, tgt));
+        if (holdSeek) { clearTimeout(entry.holdT); entry.holdT = setTimeout(() => { if (!app.playing && typeof evaluateAll === 'function') evaluateAll(); }, 170); }
+        if (!holdSeek && el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - tgt) > 0.05) {
           try { el.currentTime = tgt; } catch {}
-        } else if (layer.type === 'video' && entry.texture && el.readyState >= 2 && !el.seeking && entry.lastPausedT !== el.currentTime) {
+        } else if (!holdSeek && layer.type === 'video' && entry.texture && el.readyState >= 2 && !el.seeking && entry.lastPausedT !== el.currentTime) {
           entry.texture.image = el;
           entry.texture.needsUpdate = true;
           entry.lastPausedT = el.currentTime;
         }
+        if (layer.type === 'video' && entry.texture) kfScrubPaint(entry, el, tgt);
       }
     }
 
