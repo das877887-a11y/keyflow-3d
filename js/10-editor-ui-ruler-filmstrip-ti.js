@@ -20,9 +20,10 @@
     const viewChip = document.getElementById('viewChip');
     const keyframeBtn = document.getElementById('keyframeBtn');
 
-    function openProject(id) {
+    async function openProject(id) {
       const p = app.projects.find(x => x.id === id);
       if (!p) return;
+      if (p.layers.some(l => l.mediaKey && !l.mediaSrc)) { try { await restoreProjectMedia(p); } catch (e) {} }
       app.project = p;
       app.time = 0; app.playing = false; app.selectedId = null; app.activeTool = null; app.free3DMode = false;
       app.undoStack = []; app.redoStack = [];

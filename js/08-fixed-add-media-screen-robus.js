@@ -114,7 +114,7 @@
 
             const id = 'aud-' + app.project.nextLayerId++;
             const layer = defaultLayerProps({
-              id, type: 'audio', name, mediaSrc: url,
+              id, type: 'audio', name, mediaSrc: url, mediaKey: saveMediaBlob(file),
               start, end, waveSeed: Math.random() * 100
             });
             app.project.layers.push(layer);
@@ -132,7 +132,7 @@
 
             const id = 'vid-' + app.project.nextLayerId++;
             const layer = defaultLayerProps({
-              id, type: 'video', name, mediaSrc: url,
+              id, type: 'video', name, mediaSrc: url, mediaKey: saveMediaBlob(file),
               thumbSrc: info.thumb, mediaAspect: info.aspect,
               start, end
             });

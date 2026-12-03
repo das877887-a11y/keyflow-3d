@@ -93,6 +93,54 @@
       return [JSON.parse(JSON.stringify(STARTER_PROJECT))];
     }
 
+    /* Persistent media store: blob: URLs die on reload, so keep the real files in IndexedDB */
+    const VIDEO_SCRUB_CACHE = true; // sequential-decode scrub cache, built only while paused
+    const VIDEO_PREVIEW_CACHE = false; // true = old "Optimizing video" frame cache (causes 2nd decoder + lag)
+    const mediaDB = (() => {
+      let dbp = null;
+      function open() {
+        return dbp || (dbp = new Promise((res, rej) => {
+          try {
+            const r = indexedDB.open('keyflow-media', 1);
+            r.onupgradeneeded = () => r.result.createObjectStore('blobs');
+            r.onsuccess = () => res(r.result);
+            r.onerror = () => rej(r.error);
+          } catch (e) { rej(e); }
+        }));
+      }
+      function tx(mode, fn) {
+        return open().then(db => new Promise((res, rej) => {
+          const t = db.transaction('blobs', mode);
+          const rq = fn(t.objectStore('blobs'));
+          t.oncomplete = () => res(rq ? rq.result : null);
+          t.onerror = () => rej(t.error);
+          t.onabort = () => rej(t.error);
+        }));
+      }
+      return {
+        put: (k, b) => tx('readwrite', st => st.put(b, k)).catch(() => {}),
+        get: k => tx('readonly', st => st.get(k)).catch(() => null),
+        del: k => tx('readwrite', st => st.delete(k)).catch(() => {})
+      };
+    })();
+    function saveMediaBlob(file) {
+      const k = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      try { mediaDB.put(k, file); } catch (e) {}
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      return k;
+    }
+    async function restoreProjectMedia(p) {
+      const urls = {};
+      for (const l of p.layers) {
+        if (!l.mediaKey || l.mediaSrc) continue;
+        if (!urls[l.mediaKey]) {
+          const b = await mediaDB.get(l.mediaKey);
+          if (b) urls[l.mediaKey] = URL.createObjectURL(b);
+        }
+        if (urls[l.mediaKey]) l.mediaSrc = urls[l.mediaKey];
+      }
+    }
+
     function saveProjects() {
       try {
         const clean = app.projects.map(p => ({

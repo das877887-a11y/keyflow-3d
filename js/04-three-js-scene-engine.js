@@ -102,9 +102,6 @@
           m.texture.dispose();
         }
         if (m.model && typeof disposeGroup === 'function') disposeGroup(m.model);
-        if (m.src && typeof m.src === 'string' && m.src.startsWith('blob:')) {
-          try { URL.revokeObjectURL(m.src); } catch {}
-        }
       });
       runtimeMedia.clear();
     if (typeof updateVidOptPill === 'function') updateVidOptPill(null);
@@ -170,6 +167,29 @@
         entry.texture = configureNpotTexture(new THREE.VideoTexture(el));
       }
       runtimeMedia.set(layer.id, entry);
+      if (entry.texture) {
+        // no automatic uploads while paused/seeking (that is what produced the black frames)
+        entry.texture.update = function () {
+          const v = this.image;
+          if (app.playing && v && v.readyState >= 2 && !v.seeking) this.needsUpdate = true;
+        };
+      }
+      const markReady = () => {
+        if (app.playing) return;
+        let done = false;
+        const go = () => {
+          if (done || el.seeking) return;
+          done = true;
+          entry.frameReady = true;
+          entry.lastExactT = -1;
+          if (!app.playing && typeof evaluateAll === 'function') evaluateAll();
+        };
+        if (el.requestVideoFrameCallback) { try { el.requestVideoFrameCallback(go); } catch {} setTimeout(go, 300); }
+        else setTimeout(go, 60);
+      };
+      el.addEventListener('seeked', markReady);
+      el.addEventListener('loadedmetadata', () => { try { if (!app.playing && el.currentTime === 0) { entry.frameReady = false; el.currentTime = 0.001; } } catch {} });
+      el.addEventListener('loadeddata', () => { if (entry.frameReady === undefined) { entry.frameReady = false; markReady(); } });
       if (layer.type === 'video') startVideoPreviewCache(entry);
       return entry;
     }
@@ -193,6 +213,7 @@
     }
 
     function startVideoPreviewCache(entry) {
+      if (typeof VIDEO_PREVIEW_CACHE !== 'undefined' && !VIDEO_PREVIEW_CACHE) return;
       if (!entry || !entry.src || entry.optStarted) return;
       entry.optStarted = true;
       entry.optCancel = false;
@@ -226,8 +247,8 @@
 
         const dur = v.duration;
         entry.cacheDuration = dur;
-        const total = Math.max(12, Math.min(120, Math.round(dur * 15)));
-        const sc = Math.min(1, 360 / Math.max(v.videoWidth, v.videoHeight));
+        const total = Math.max(10, Math.min(60, Math.round(dur * 8)));
+        const sc = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
         const c = document.createElement('canvas');
         c.width = Math.max(2, Math.round(v.videoWidth * sc));
         c.height = Math.max(2, Math.round(v.videoHeight * sc));
@@ -237,18 +258,100 @@
         for (let i = 0; i < total; i++) {
           if (entry.optCancel) break;
           const t = Math.min(dur - 0.02, (i / Math.max(1, total - 1)) * dur);
+          while (app.playing && !entry.optCancel) await new Promise(r => setTimeout(r, 300));
+          if (entry.optCancel) break;
           try { v.currentTime = Math.max(0, t); } catch { break; }
           await waitEv('seeked', 900);
           if (entry.optCancel) break;
           try {
             ctx.drawImage(v, 0, 0, c.width, c.height);
-            const bmp = (typeof createImageBitmap === 'function') ? await createImageBitmap(c) : null;
+            let bmp = null;
+          if (typeof createImageBitmap === 'function') {
+            try { bmp = await createImageBitmap(c, { imageOrientation: 'flipY' }); }
+            catch { bmp = await createImageBitmap(c); }
+          }
             if (bmp) entry.cacheFrames.push({ t, bmp });
           } catch {}
           updateVidOptPill(((i + 1) / total) * 100);
           await new Promise(r => setTimeout(r, 0));
         }
         finish();
+      })();
+    }
+
+    function startScrubCache(entry) {
+      if (!entry || !entry.src || entry.scrubRunning || entry.scrubDone || entry.optCancel) return;
+      if (typeof HTMLVideoElement === 'undefined' || !HTMLVideoElement.prototype.requestVideoFrameCallback) { entry.scrubDone = true; return; }
+      entry.scrubRunning = true;
+      entry.scrubAbort = false;
+      entry.cacheFrames = entry.cacheFrames || [];
+      const v = document.createElement('video');
+      entry.optEl = v;
+      v.muted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+      v.src = entry.src;
+      let watchdog = null;
+      const stop = (kind) => {
+        if (watchdog) { clearInterval(watchdog); watchdog = null; }
+        try { v.pause(); } catch {}
+        try { v.removeAttribute('src'); v.load(); } catch {}
+        if (entry.optEl === v) entry.optEl = null;
+        entry.scrubRunning = false;
+        if (kind === 'done') entry.scrubDone = true;
+        if (kind === 'fail') { entry.scrubFails = (entry.scrubFails || 0) + 1; if (entry.scrubFails >= 3) entry.scrubDone = true; }
+        if (typeof updateVidOptPill === 'function') updateVidOptPill(100);
+      };
+      (async () => {
+        if (v.readyState < 1) {
+          await new Promise(r => { const t = setTimeout(r, 4000); v.addEventListener('loadedmetadata', () => { clearTimeout(t); r(); }, { once: true }); });
+        }
+        const dur = v.duration;
+        if (entry.optCancel || !isFinite(dur) || !dur || !v.videoWidth) { stop('fail'); return; }
+        entry.cacheDuration = dur;
+        const step = Math.max(0.1, dur / 100);
+        const sc = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(2, Math.round(v.videoWidth * sc));
+        c.height = Math.max(2, Math.round(v.videoHeight * sc));
+        const ctx = c.getContext('2d');
+        let next = entry.scrubNext || 0;
+        if (next > 0.05) {
+          try { v.currentTime = next; } catch {}
+          await new Promise(r => { const t = setTimeout(r, 3000); v.addEventListener('seeked', () => { clearTimeout(t); r(); }, { once: true }); });
+        }
+        if (entry.optEl !== v) return;
+        v.playbackRate = 4;
+        let lastProgress = performance.now();
+        watchdog = setInterval(() => {
+          if (entry.optEl !== v) { clearInterval(watchdog); watchdog = null; return; }
+          if (performance.now() - lastProgress > 4000) stop('fail');
+        }, 1000);
+        const onFrame = async (now, meta) => {
+          if (entry.optEl !== v) return;
+          if (entry.scrubAbort || entry.optCancel) { stop('abort'); return; }
+          const t = meta.mediaTime;
+          lastProgress = performance.now();
+          if (t >= next - 0.001) {
+            try {
+              ctx.drawImage(v, 0, 0, c.width, c.height);
+              let bmp = null;
+              try { bmp = await createImageBitmap(c, { imageOrientation: 'flipY' }); }
+              catch { bmp = await createImageBitmap(c); }
+              if (bmp) {
+                if (entry.optCancel) { try { bmp.close(); } catch {} }
+                else entry.cacheFrames.push({ t, bmp });
+              }
+            } catch {}
+            next = t + step;
+            entry.scrubNext = next;
+            if (typeof updateVidOptPill === 'function') updateVidOptPill((t / dur) * 100);
+          }
+          if (entry.optEl !== v) return;
+          if (v.ended || t >= dur - 0.06) { stop('done'); return; }
+          v.requestVideoFrameCallback(onFrame);
+        };
+        v.addEventListener('ended', () => { if (entry.optEl === v) stop('done'); }, { once: true });
+        v.requestVideoFrameCallback(onFrame);
+        try { await v.play(); } catch { if (entry.optEl === v) stop('fail'); }
       })();
     }
 
@@ -470,6 +573,7 @@
       const entry = runtimeMedia.get(layer.id);
       if (!entry || !entry.el) return;
       const el = entry.el;
+      el.muted = false;
       el.volume = layer.muted ? 0 : clamp(layer.volume ?? 1, 0, 1);
       el.playbackRate = clamp(layer.speed || 1, 0.25, 3);
 
@@ -480,29 +584,67 @@
       }
 
       if (app.playing) {
-        if (layer.type === 'video' && entry.texture && entry.texture.image !== el) {
+        entry.frameReady = true;
+        if (entry.scrubRunning) entry.scrubAbort = true;
+        if (layer.type === 'video' && entry.texture && entry.texture.image !== el && el.readyState >= 2 && !el.seeking) {
           entry.texture.image = el;
           entry.texture.needsUpdate = true;
           entry.lastCacheIdx = -1;
         }
-        if (Math.abs(el.currentTime - localT) > 0.35 && el.readyState >= 1) {
-          try { el.currentTime = localT % Math.max(0.1, el.duration || 999); } catch {}
+        const mdur = el.duration || 0;
+        if (mdur > 0 && localT >= mdur - 0.05) {
+          if (!el.paused) el.pause();
+          return;
         }
-        if (el.paused) el.play().catch(() => {});
+        if (Math.abs(el.currentTime - localT) > 0.35 && el.readyState >= 1 && !el.seeking) {
+          const f0 = entry.cacheFrames && entry.cacheFrames[0];
+          if (layer.type === 'video' && entry.texture && localT < 0.3 && f0 && f0.bmp) {
+            entry.texture.image = f0.bmp;
+            entry.texture.needsUpdate = true;
+          }
+          try { el.currentTime = localT; } catch {}
+        }
+        if (el.paused && !el.seeking) el.play().catch(() => {});
       } else {
         if (!el.paused) el.pause();
+        if (typeof VIDEO_SCRUB_CACHE !== 'undefined' && VIDEO_SCRUB_CACHE && layer.type === 'video' && !entry.scrubDone && !entry.scrubRunning) startScrubCache(entry);
         const frames = entry.cacheFrames;
-        if (layer.type === 'video' && entry.texture && frames && frames.length) {
-          const dur = entry.cacheDuration || el.duration || 1;
-          const clamped = Math.max(0, Math.min(dur, localT));
-          const idx = Math.min(frames.length - 1, Math.max(0, Math.round((clamped / Math.max(0.01, dur)) * (frames.length - 1))));
-          if (entry.lastCacheIdx !== idx && frames[idx] && frames[idx].bmp) {
-            entry.texture.image = frames[idx].bmp;
-            entry.texture.needsUpdate = true;
-            entry.lastCacheIdx = idx;
+        const haveCache = !!(frames && frames.length);
+        const tgt = Math.min(localT, Math.max(0, (el.duration || 10) - 0.05));
+        const nowMs = performance.now();
+        if (entry.lastTgt !== tgt) { entry.lastTgt = tgt; entry.tgtSince = nowMs; }
+        const needSeek = el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - tgt) > 0.05;
+        const settled = !haveCache || (nowMs - entry.tgtSince) > 150;
+        if (needSeek && settled) {
+          entry.frameReady = false;
+          try { el.currentTime = tgt; } catch {}
+        } else if (needSeek) {
+          clearTimeout(entry.settleT);
+          entry.settleT = setTimeout(() => { if (!app.playing && typeof evaluateAll === 'function') evaluateAll(); }, 170);
+        }
+        if (layer.type === 'video' && entry.texture) {
+          const near = Math.abs(el.currentTime - tgt) <= 0.05;
+          const exact = el.readyState >= 2 && !el.seeking && entry.frameReady !== false && (near || !haveCache);
+          if (exact) {
+            if (entry.texture.image !== el || entry.lastExactT !== el.currentTime) {
+              entry.texture.image = el;
+              entry.texture.needsUpdate = true;
+              entry.lastExactT = el.currentTime;
+            }
+            entry.lastCacheIdx = -1;
+          } else if (haveCache) {
+            let idx = 0, best = Infinity;
+            for (let i = 0; i < frames.length; i++) {
+              const d = Math.abs(frames[i].t - tgt);
+              if (d < best) { best = d; idx = i; } else if (frames[i].t > tgt) break;
+            }
+            if (entry.lastCacheIdx !== idx && frames[idx] && frames[idx].bmp) {
+              entry.texture.image = frames[idx].bmp;
+              entry.texture.needsUpdate = true;
+              entry.lastCacheIdx = idx;
+              entry.lastExactT = -1;
+            }
           }
-        } else if (el.readyState >= 1 && Math.abs(el.currentTime - localT) > 0.05) {
-          try { el.currentTime = Math.min(localT, Math.max(0, (el.duration || 10) - 0.05)); } catch {}
         }
       }
     }

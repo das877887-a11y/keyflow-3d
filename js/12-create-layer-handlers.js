@@ -129,11 +129,6 @@
               if (!shared) rm.texture.dispose();
             }
             if (rm.model && typeof disposeGroup === 'function') disposeGroup(rm.model);
-            if (rm.src && typeof rm.src === 'string' && rm.src.startsWith('blob:')) {
-              let sharedSrc = false;
-              runtimeMedia.forEach(other => { if (other && other.src === rm.src) sharedSrc = true; });
-              if (!sharedSrc) URL.revokeObjectURL(rm.src);
-            }
           } catch (err) { console.warn(err); }
         }
       });

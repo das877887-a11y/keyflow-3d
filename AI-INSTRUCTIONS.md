@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Ratio bar scroll-aware fades
+Working on: Video scrub cache (sequential decode)
 Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser & export
-Notes: Left/right sticky ::before/::after toggled by scroll (js/07 wbFadeSync, theme-pastel.css)
+Notes: js/04 startScrubCache + settle-based real seek, js/01 VIDEO_SCRUB_CACHE flag
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,12 @@ Notes: Left/right sticky ::before/::after toggled by scroll (js/07 wbFadeSync, t
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth
+- [ ] Verify on phone: no black frames while scrubbing timeline backwards/forwards
+- [ ] Verify on phone: scrubbing timeline updates the preview frame live (not stuck)
+- [ ] Verify on phone: video survives reload + re-enter (IndexedDB), no black/lag at loop wrap, no Optimizing pill
+- [ ] Verify on phone: video re-opens (no blank), smooth loop wrap, sharper preview
+- [ ] Verify on phone: video keeps sound + no freeze while looping, no flip on stop, sharp when paused, full canvas smooth
 - [ ] Verify on phone: deep text colour on dock, menus, 3D menu, grid panel, export sheet
 - [ ] Verify on phone: fullscreen no black strip on top + footer (Import/New Project) stays visible
 - [ ] Verify on phone: auto 3D cover thumbnails on Home cards + ratio bar right-edge fade
