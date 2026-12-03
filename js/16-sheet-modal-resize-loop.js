@@ -65,7 +65,7 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
           if (dur <= 0) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); } else {
           const waitSeek = typeof isAnyActiveMediaSeeking === 'function' && isAnyActiveMediaSeeking(now);
           if (!waitSeek) app.time += dt;
-          if (app.time >= dur) {
+          if (app.time >= dur && !(window.kfPR && kfPR.atEnd(dur))) {
             if (app.loop) {
               app.time = 0;
             } else {
@@ -79,7 +79,10 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
           syncDrawerSliders();
           }
         }
-        renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
+        if (!(window.kfPR && kfPR.tick())) {
+          renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
+          if (window.kfPR) kfPR.afterRender();
+        }
       }
       app.lastTick = now;
     }

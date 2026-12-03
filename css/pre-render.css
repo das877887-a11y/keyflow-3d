@@ -1,0 +1,27 @@
+/* 40. Pre-render: overlay canvas + long-press Play menu */
+.canvas-clip canvas.kfpr-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.kfpr-menu {
+  position: fixed; z-index: 90; display: none; align-items: center;
+  padding: 6px 4px; border-radius: 18px;
+  background: rgba(58, 35, 20, 0.96); color: #FFF8F2;
+  box-shadow: 0 10px 28px rgba(35, 20, 10, 0.35);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.kfpr-menu.open { display: flex; }
+.kfpr-menu::after {
+  content: ""; position: absolute; bottom: -6px; left: var(--ax, 50%);
+  width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg);
+  background: rgba(58, 35, 20, 0.96); border-radius: 3px; z-index: -1;
+}
+.kfpr-item {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  border: 0; background: transparent; color: inherit; font: inherit;
+  font-size: 14px; font-weight: 700; border-radius: 12px; white-space: nowrap;
+}
+.kfpr-item:active { background: rgba(255, 255, 255, 0.12); }
+.kfpr-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
+.kfpr-ico-play { border-radius: 50%; border: 2px solid var(--green, #FA8064); color: var(--green, #FA8064); width: 26px; height: 26px; box-sizing: border-box; }
+.kfpr-lbl { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.kfpr-lbl small { font-size: 10.5px; font-weight: 600; color: #FFB68A; }
+.kfpr-lbl small:empty { display: none; }
+.kfpr-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.18); }

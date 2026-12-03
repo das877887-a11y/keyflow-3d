@@ -743,7 +743,7 @@
         if (active) {
           const localT = Math.max(0, (app.time - start) * (layer.speed || 1) + (layer.mediaOffset || 0));
           el.muted = false;
-          el.volume = layer.muted ? 0 : clamp(layer.volume ?? 1, 0, 1);
+          el.volume = (layer.muted || app.kfMute) ? 0 : clamp(layer.volume ?? 1, 0, 1);
           el.playbackRate = clamp(layer.speed || 1, 0.25, 3);
           if (el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - localT) > 0.06) {
             try { el.currentTime = Math.min(localT, Math.max(0, (el.duration || localT) - 0.05)); } catch {}
@@ -808,10 +808,11 @@
       const el = entry.el;
       const baseRate = clamp(layer.speed || 1, 0.25, 3);
       el.muted = false;
-      el.volume = layer.muted ? 0 : clamp(layer.volume ?? 1, 0, 1);
+      el.volume = (layer.muted || app.kfMute) ? 0 : clamp(layer.volume ?? 1, 0, 1);
 
       const localT = Math.max(0, (app.time - (layer.start || 0)) * baseRate + (layer.mediaOffset || 0));
       if (!isActiveInTimeline || layer.visible === false) {
+        if (entry.aEl && !entry.aEl.paused) entry.aEl.pause();
         if (!el.paused) el.pause();
         el.playbackRate = baseRate;
         // Pre-park clip at its start frame before playhead arrives so entry has no seek delay
@@ -823,6 +824,7 @@
       }
 
       if (app.playing) {
+        if (window.kfPR && kfPR.cached && kfPR.audioOnly(layer, entry, el, localT, baseRate)) return;
         if (entry.showingCache) kfShowLive(entry, el);
         const mdur = el.duration || 0;
         if (mdur > 0 && localT >= mdur - 0.05) {

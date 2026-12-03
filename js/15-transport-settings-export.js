@@ -18,6 +18,7 @@
       clearTimeout(playHoldTimer);
       playHoldTimer = setTimeout(() => {
         playHoldFired = true;
+        if (window.kfPR && kfPR.openMenu()) return;
         app.loop = !app.loop;
         updateLoopUI();
         if (navigator.vibrate) navigator.vibrate(18);
