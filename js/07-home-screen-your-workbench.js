@@ -34,6 +34,17 @@ function cardShapeFor(p) {
 }
 
 const wbFiltersEl = document.getElementById('wbFilters');
+function wbFadeSync() {
+  const f = wbFiltersEl; if (!f) return;
+  f.classList.toggle('fade-l', f.scrollLeft > 2);
+  f.classList.toggle('fade-r', f.scrollLeft + f.clientWidth < f.scrollWidth - 2);
+}
+if (wbFiltersEl) {
+  wbFiltersEl.addEventListener('scroll', wbFadeSync, { passive: true });
+  window.addEventListener('resize', wbFadeSync);
+  window.addEventListener('load', wbFadeSync);
+  requestAnimationFrame(wbFadeSync);
+}
 if (wbFiltersEl && !wbFiltersEl.dataset.bound) {
   wbFiltersEl.dataset.bound = '1';
   wbFiltersEl.addEventListener('click', e => {

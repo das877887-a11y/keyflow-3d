@@ -915,10 +915,10 @@ html, body, button, input, textarea, select {
   transition: transform 0.34s cubic-bezier(0.22, 1.32, 0.36, 1), box-shadow 0.22s ease !important;
 }
 .proj-row.proj-card:active {
-  transform: perspective(520px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.93) !important;
+  transform: perspective(520px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.95) !important;
 }
 .proj-row.proj-card.holding {
-  transform: perspective(520px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.93) !important;
+  transform: perspective(520px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(0.95) !important;
   box-shadow: 0 3px 10px rgba(138, 86, 56, 0.16) !important;
   transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1), box-shadow 0.14s ease !important;
 }
@@ -1344,3 +1344,98 @@ html, body, button, input, textarea, select {
   background-size: cover !important;
   background-position: center !important;
 }
+
+/* ================= VIDEO PREVIEW OPTIMIZER PILL ================= */
+.vid-opt-pill {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(58, 35, 20, 0.78);
+  color: #FFF8F2;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.vid-opt-pill.show {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.vid-opt-pill .vop-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FA8064;
+  animation: vopPulse 0.9s ease-in-out infinite;
+}
+@keyframes vopPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.65; }
+  50%      { transform: scale(1.2); opacity: 1; }
+}
+
+
+/* ===== FULLSCREEN FIX: real height + cutout safe area ===== */
+html, body, .screen { height: var(--app-h, 100dvh) !important; }
+#homeScreen .wb-top { padding-top: calc(16px + env(safe-area-inset-top, 0px)) !important; }
+.ed-header { margin-top: env(safe-area-inset-top, 0px); }
+
+/* ===== SPEC ALIGN: wordmark Bold 21px ===== */
+.wb-brand { font-size: 21px !important; font-weight: 700 !important; letter-spacing: 0 !important; }
+
+/* ===== RATIO BAR: scroll-aware edge fades (left + right) ===== */
+.wb-filters::before,
+.wb-filters::after {
+  content: "";
+  position: sticky;
+  flex: 0 0 28px;
+  width: 28px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.wb-filters::before {
+  left: -4px;
+  margin-right: -32px;
+  background: linear-gradient(270deg, rgba(250, 228, 214, 0), #FAE4D6 80%);
+  border-radius: 999px 0 0 999px;
+}
+.wb-filters::after {
+  right: -4px;
+  margin-left: -32px;
+  background: linear-gradient(90deg, rgba(250, 228, 214, 0), #FAE4D6 80%);
+  border-radius: 0 999px 999px 0;
+}
+.wb-filters.fade-l::before { opacity: 1; }
+.wb-filters.fade-r::after { opacity: 1; }
+
+/* ===== DEEP TEXT: readable espresso ink across editor, menus, export ===== */
+:root { --text: #3A2012; --muted: #6B4A3A; }
+.dock-item:not(.active) span { color: #5E3C2B !important; font-weight: 600 !important; }
+.ruler-mark.sec span { color: #5E3C2B !important; }
+.track-clip.type-text .clip-label, .track-clip.type-audio .clip-label,
+.track-clip.type-solid .clip-label, .track-clip.type-shape .clip-label,
+.track-clip.type-adjustment .clip-label, .track-clip.type-3d .clip-label,
+.track-clip.type-cameraNull .clip-label { color: #3A2012 !important; text-shadow: none !important; }
+.sb-title, .sl-info-txt strong, .vm-item, .qm-item, .lm-item, .pm-item, .par-item,
+.lym-item, .lym-act, .d3m-item, .gm-txt strong, .gm-zoom-val, .gm-slider-row span,
+#gmThickVal { color: #3A2012 !important; }
+.d3m-item svg, .pm-item svg, .lym-act svg { color: #3A2012 !important; }
+#slDimsTxt, .sb-close, .tx-row-lbl, .am-section-lbl, .am-info, .am-foot-note,
+.am-mode-desc, .sl-pal-hint, .mv-tab, .vc-tab, .tx-tab, .lym-head, .xp-label,
+.xp-note, .ps-info-row, .fps-ruler-box span { color: #6B4A3A !important; }
+.mv-tab.active, .vc-tab.active, .tx-tab.active, .view-chip strong, .sl-comp-btn strong,
+.drawer-title, .vm-item.active, .qm-item.active { color: #C8442B !important; }
+.gm-step-btn { color: #FFF3EA !important; }
+#xpSettings .xp-chip:not(.on):not(.active), #xpSize, #xpCancel, #xpCap b { color: #FFF3EA !important; }
+#xpSettings .xp-chip.on, #xpSettings .xp-chip.active { color: #3A2012 !important; }

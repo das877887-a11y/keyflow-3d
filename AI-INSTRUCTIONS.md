@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Auto 3D cover thumbnails on Home cards + ratio bar fade
-Next: Theme/polish Editor inner panels to match Sunset Apricot; phone-test preset browser & export
-Notes: Snapshot 320px JPEG coverThumb on backToWorkbench(), display covers on masonry cards with scrim, added sticky right-edge fade on ASPECT RATIO bar
+Working on: Ratio bar scroll-aware fades
+Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser & export
+Notes: Left/right sticky ::before/::after toggled by scroll (js/07 wbFadeSync, theme-pastel.css)
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,8 @@ Notes: Snapshot 320px JPEG coverThumb on backToWorkbench(), display covers on ma
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: deep text colour on dock, menus, 3D menu, grid panel, export sheet
+- [ ] Verify on phone: fullscreen no black strip on top + footer (Import/New Project) stays visible
 - [ ] Verify on phone: auto 3D cover thumbnails on Home cards + ratio bar right-edge fade
 - [ ] Verify on phone: warm pastel minimalist theme across Home, Editor, Panels, Export
 - [ ] Verify on phone: modal lag fixed + editor theme matches home
@@ -80,6 +82,8 @@ Notes: Snapshot 320px JPEG coverThumb on backToWorkbench(), display covers on ma
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-03: Verify on phone: ratio bar fades on both edges, no fade over last chip at scroll end -> scroll-aware ::before/::after fades (js/07, theme-pastel.css)
+- [x] 2026-12-03: Verify on phone: reference typography tune (wordmark tracking, 15px card subtitle, Import vs New Project weight, card heights 116/160/258) -> superseded by spec: reverted heights/subtitle/Import, wordmark 21px bold, press 0.95 (theme-pastel.css, index.html)
 - [x] 2026-12-03: Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance) -> verified on phone, works fine (js/36-light-handles.js)
 - [x] 2026-12-03: words from the open bug -> what fixed it + file
 - [x] 2026-12-03: Light handle labels overlap the model or each other when lights are close -> labels only on selected/stretching light + pill bg (css/style.css)

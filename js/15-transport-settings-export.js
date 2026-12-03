@@ -314,3 +314,13 @@
     document.querySelectorAll('[data-fs-btn]').forEach(btn => { btn.onclick = toggleAppFullscreen; });
     document.addEventListener('fullscreenchange', syncFullscreenUI);
     document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+    function setAppH() {
+      document.documentElement.style.setProperty('--app-h', window.innerHeight + 'px');
+      if (typeof resizeViewport === 'function') resizeViewport();
+    }
+    function setAppHSoon() { [0, 150, 400, 800].forEach(t => setTimeout(setAppH, t)); }
+    setAppH();
+    window.addEventListener('resize', setAppH);
+    window.addEventListener('orientationchange', setAppHSoon);
+    document.addEventListener('fullscreenchange', setAppHSoon);
+    document.addEventListener('webkitfullscreenchange', setAppHSoon);
