@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: (still had the issue)silent video exports via Web Audio stream capture
+Working on: silent video exports: audio bus mix + mime order + unmuted preview + audio meter
 Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser
-Notes: js/35 routes runtimeMedia through shared AudioContext destination into captureStream + opus/mp4a MIME + primeActiveMediaPlayback
+Notes: js/35 audio now goes through one mix node with a level meter; preview shows audio OK/silent; js/04 prime resumes the AudioContext
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: js/35 routes runtimeMedia through shared AudioContext destination into ca
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: export a video with sound, preview says 'audio OK' and you hear it, saved file has sound
 - [ ] Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth
 - [ ] Verify on phone: no black frames while scrubbing timeline backwards/forwards
 - [ ] Verify on phone: scrubbing timeline updates the preview frame live (not stuck)

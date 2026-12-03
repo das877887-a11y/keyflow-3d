@@ -162,9 +162,12 @@
     if (!window._kfAudioBus) {
       const ctx = new AC();
       const dest = ctx.createMediaStreamDestination();
-      window._kfAudioBus = { ctx, dest };
+      const mix = ctx.createGain(), an = ctx.createAnalyser();
+      an.fftSize = 1024;
+      mix.connect(ctx.destination); mix.connect(dest); mix.connect(an);
+      window._kfAudioBus = { ctx, dest, mix, an };
     }
-    if (window._kfAudioBus.ctx.state === 'suspended') {
+    if (window._kfAudioBus.ctx.state !== 'running') {
       window._kfAudioBus.ctx.resume().catch(() => {});
     }
     return window._kfAudioBus;
@@ -180,24 +183,23 @@
       if (!entry._audioSrc) {
         try {
           entry._audioSrc = bus.ctx.createMediaElementSource(entry.el);
-          entry._audioSrc.connect(bus.ctx.destination);
-          entry._audioSrc.connect(bus.dest);
-        } catch { return; }
+          entry._audioSrc.connect(bus.mix);
+        } catch (err) { console.warn('export audio wire failed', err); return; }
       }
       wired++;
     });
     if (!wired) return false;
-    bus.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    bus.dest.stream.getAudioTracks().forEach(t => { if (!stream.getTracks().includes(t)) stream.addTrack(t); });
     return stream.getAudioTracks().length > 0;
   }
 
   function pickMime(hasAudio) {
     const c = [];
-    if (PREFER_MP4) {
-      if (hasAudio) c.push('video/mp4;codecs=avc1,mp4a.40.2');
-      c.push('video/mp4;codecs=avc1', 'video/mp4');
+    if (hasAudio) {
+      if (PREFER_MP4) c.push('video/mp4;codecs=avc1,mp4a.40.2');
+      c.push('video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus');
     }
-    if (hasAudio) c.push('video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus');
+    if (PREFER_MP4) c.push('video/mp4;codecs=avc1', 'video/mp4');
     c.push('video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm');
     return c.find(m => MediaRecorder.isTypeSupported(m)) || '';
   }
@@ -219,8 +221,13 @@
 
     const stream = renderer.domElement.captureStream(fps);
     const hasAudio = attachExportAudio(stream);
+    if (hasAudio) { try { await window._kfAudioBus.ctx.resume(); } catch {} }
+    const abus = hasAudio ? window._kfAudioBus : null;
+    const abuf = abus ? new Uint8Array(abus.an.fftSize) : null;
+    let apeak = 0;
     const mime = pickMime(hasAudio);
     const opts = { videoBitsPerSecond: bps }; if (mime) opts.mimeType = mime;
+    if (hasAudio) opts.audioBitsPerSecond = 128000;
     let rec;
     try { rec = new MediaRecorder(stream, opts); }
     catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { rec = null; } }
@@ -238,6 +245,7 @@
     await new Promise(res => {
       const loop = () => {
         if (st.cancel) return res();
+        if (abus) { abus.an.getByteTimeDomainData(abuf); for (let i = 0; i < abuf.length; i++) { const d = Math.abs(abuf[i] - 128); if (d > apeak) apeak = d; } }
         const left = Math.max(0, dur - app.time);
         setProg(2 + Math.min(1, app.time / dur) * 93, `Rendering video frames (${Math.round(Math.min(1, app.time / dur) * 100)}%)…`,
           left > 0.5 ? `About ${Math.ceil(left)} sec left` : '');
@@ -259,6 +267,7 @@
     const type = rec.mimeType || mime || 'video/webm';
     st.blob = new Blob(chunks, { type }); st.ext = type.includes('mp4') ? 'mp4' : 'webm';
     st.url = URL.createObjectURL(st.blob);
+    st.audioNote = !hasAudio ? 'no audio layers' : (apeak > 1 ? 'audio OK' : 'audio was silent');
     showVideoPreview(dur, fps);
   }
 
@@ -268,10 +277,11 @@
     $('xpPTitle').textContent = 'Preview Export';
     $('xpMedia').innerHTML = '';
     const v = document.createElement('video');
-    v.src = st.url; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; pv = v;
+    v.src = st.url; v.loop = true; v.muted = false; v.playsInline = true; pv = v;
     $('xpMedia').appendChild(v);
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     $('xpPlayer').classList.add('on');
-    $('xpMeta').textContent = `${st.w}×${st.h} @ ${fps} FPS`;
+    $('xpMeta').textContent = `${st.w}×${st.h} @ ${fps} FPS · ${st.audioNote || ''}`;
     $('xpDur').textContent = mmss(dur);
     $('xpSave').onclick = saveVideo; $('xpDiscard').onclick = discard;
     const D = () => (isFinite(v.duration) && v.duration > 0) ? v.duration : dur;
@@ -288,7 +298,7 @@
         v.addEventListener('timeupdate', fix); v.currentTime = 1e101;
       } else $('xpDur').textContent = mmss(v.duration);
     };
-    $('xpPP').onclick = () => { v.paused ? v.play().catch(() => {}) : v.pause(); };
+    $('xpPP').onclick = () => { v.muted = false; v.paused ? v.play().catch(() => {}) : v.pause(); };
     const seek = e => { const r = $('xpSeek').getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * D(); upd(); };
     $('xpSeek').onpointerdown = e => { $('xpSeek').setPointerCapture(e.pointerId); seek(e); $('xpSeek').onpointermove = seek; };
     $('xpSeek').onpointerup = () => { $('xpSeek').onpointermove = null; };

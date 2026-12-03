@@ -599,6 +599,7 @@
 
     function primeActiveMediaPlayback() {
       if (!app.project) return;
+      if (window._kfAudioBus && window._kfAudioBus.ctx.state !== 'running') window._kfAudioBus.ctx.resume().catch(() => {});
       (app.project.layers || []).forEach(layer => {
         if (layer.type !== 'video' && layer.type !== 'audio') return;
         const entry = runtimeMedia.get(layer.id);
