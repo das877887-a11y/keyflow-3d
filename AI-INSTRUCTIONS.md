@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Bug audit Must-Fix #4 done
-Next: Fix #5 (Mask 9:16/1:1 dims)
-Notes: Wired mkGetLayerMesh to objectMap and mkActiveCamera to mainCamera in js/34
+Working on: Bug audit Must-Fix #5 + Reset Shape done
+Next: Fix #6 (Vector zoom offset)
+Notes: Reset Shape preserves ellipse vs rect in js/34
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

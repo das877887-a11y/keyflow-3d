@@ -27,7 +27,7 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `mkGetLayerMesh` references `layerObjects` (app uses `objectMap`) and `mkActiveCamera` references `activeCam`/`sceneCamera` (app uses `mainCamera`).
   - **Fix:** Point `mkGetLayerMesh` to `objectMap` and `mkActiveCamera` to `app.free3DMode ? orbitCamera : mainCamera`.
 
-- [ ] **#5 Mask coordinates hardcoded to 1920x1080** (`js/34-mask-panel.js:286-290`)
+- [x] **#5 Mask coordinates hardcoded to 1920x1080** (`js/34-mask-panel.js:286-290`)
   - **Trigger:** Create a mask on a `9:16` or `1:1` project.
   - **Why:** `mkCompDims()` reads `p.width`/`p.height` (which don't exist) instead of `computeResolutionDims(...)`.
   - **Fix:** Return `computeResolutionDims(p.ratioW || 16, p.ratioH || 9, p.resolution || '1080p')`.

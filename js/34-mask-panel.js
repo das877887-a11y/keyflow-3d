@@ -286,6 +286,9 @@
   function mkCompDims() {
     const p = app.project;
     if (!p) return { w: 1920, h: 1080 };
+    if (typeof computeResolutionDims === 'function') {
+      return computeResolutionDims(p.ratioW || 16, p.ratioH || 9, p.resolution || '1080p');
+    }
     return { w: p.width || 1920, h: p.height || 1080 };
   }
 
@@ -1413,7 +1416,7 @@
                 <button data-mk-act="delpt">Delete Selected Point</button>
                 <button data-mk-act="invert">${mask.invert ? 'Un-invert Mask' : 'Invert Mask'}</button>
                 <button data-mk-act="close">${mask.closed !== false ? 'Open Path' : 'Close Path'}</button>
-                <button data-mk-act="reset">Reset to Rectangle</button>
+                <button data-mk-act="reset">Reset Shape</button>
                 <button class="danger" data-mk-act="delete">Delete Mask</button>
               </div>
               <div class="mk-pad" id="mkTrackpad">
@@ -1625,8 +1628,9 @@
           else if (act === 'close') mask.closed = mask.closed === false;
           else if (act === 'reset') {
             const { w, h } = mkCompDims();
-            mask.points = mkMakeRectPoints(w, h);
-            mask.kind = 'rect';
+            const isEll = mask.kind === 'ellipse';
+            mask.points = isEll ? mkMakeEllipsePoints(w, h) : mkMakeRectPoints(w, h);
+            if (!isEll) mask.kind = 'rect';
             mask.closed = true;
             mkState.selPt = mask.points.length - 1; mkState.selHandle = null;
           } else if (act === 'delete') {
