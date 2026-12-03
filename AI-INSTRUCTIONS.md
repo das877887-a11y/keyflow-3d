@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: instant scrub: two-texture swap + hold seeks while dragging + quiet 4x warm-up fill in js/04
+Working on: faster smooth-preview prep (8x, 3 parallel captures, earlier start) + friendly wait message in pill
 Next: fix: sound goes blank (need when it happens); Theme Editor inner panels to match Sunset Apricot
-Notes: js/04 kfBind/kfScrubPaint/kfWarmCache; seeks held 140ms while dragging over saved frames
+Notes: js/04 kfWarmCache speed tweaks; kfPillRender alternates percent/message every 4s; css .vid-opt-pill.msg
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,8 @@ Notes: js/04 kfBind/kfScrubPaint/kfWarmCache; seeks held 140ms while dragging ov
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: smooth-preview prep is faster, pill alternates percent text and 'Please wait a little...' message, scrubbing smooth after it says ready
+- [ ] Verify on phone: pill 'Preparing smooth preview' shows % after opening a video, then 'Smooth preview ready' and hides; scrub is smooth after that
 - [ ] Verify on phone: scrub is instant right after loading a clip (no need to play first), no black flash while scrubbing, sharp frame ~0.15s after you stop
 - [ ] Verify on phone: scrub a video you already played once - preview follows finger instantly (low-res), sharp frame after you stop, playback still smooth
 - [ ] Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth

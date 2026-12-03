@@ -220,7 +220,7 @@
       el.addEventListener('playing', () => { entry.dirtyFrame = true; entry.unlocked = true; });
       el.addEventListener('loadeddata', () => {
         entry.dirtyFrame = true;
-        if (layer.type === 'video') setTimeout(() => kfWarmCache(entry), 800);
+        if (layer.type === 'video') setTimeout(() => kfWarmCache(entry), 250);
         if (entry.texture && el.readyState >= 2 && !el.seeking) {
           entry.texture.image = el;
           entry.texture.needsUpdate = true;
@@ -280,6 +280,21 @@
       entry.showingCache = true;
     }
 
+    function kfPillRender(p) {
+      if (!p || p._ready || !p.classList.contains('show')) return;
+      const n = Math.min(99, Math.max(0, Math.round(p._pct || 0)));
+      const msg = Math.floor(performance.now() / 4000) % 2 === 1;
+      p.classList.toggle('msg', msg);
+      p.querySelector('.vop-txt').textContent = msg ? `Please wait a little, we're working to give you the best experience · ${n}%` : `Preparing smooth preview · ${n}%`;
+    }
+    function kfPillReady() {
+      const p = document.getElementById('vidOptPill');
+      if (!p) return;
+      p._ready = true; p.classList.remove('msg');
+      p.querySelector('.vop-txt').textContent = 'Smooth preview ready';
+      p.style.setProperty('--p', '100%');
+      setTimeout(() => p.classList.remove('show'), 1500);
+    }
     /* quiet background pass: decodes the clip once at 4x on a hidden muted video (only while you are idle) and saves small frames */
     function kfWarmCache(entry) {
       if (!entry || !entry.src || entry.warmRunning || entry.warmDone || entry.fcOff || !entry.fc) return;
@@ -294,19 +309,20 @@
         try { v.pause(); v.removeAttribute('src'); v.load(); } catch {}
         if (entry.warmEl === v) entry.warmEl = null;
         entry.warmRunning = false;
-        if (kind === 'done') entry.warmDone = true;
+        if (kind === 'done') { entry.warmDone = true; kfPillReady(); } else updateVidOptPill(null);
         if (kind === 'fail') { entry.warmFails = (entry.warmFails || 0) + 1; if (entry.warmFails >= 2) entry.warmDone = true; }
       };
-      const busy = () => app.playing || performance.now() - (entry.lastSeekAt || 0) < 700;
+      const busy = () => app.playing || performance.now() - (entry.lastSeekAt || 0) < 400;
       (async () => {
         if (v.readyState < 1) await new Promise(r => { const t = setTimeout(r, 4000); v.addEventListener('loadedmetadata', () => { clearTimeout(t); r(); }, { once: true }); });
         const dur = v.duration;
         if (entry.warmEl !== v || !isFinite(dur) || !dur || !v.videoWidth) { stop('fail'); return; }
         const step = Math.max(0.1, dur / 160), sc = Math.min(1, 320 / Math.max(v.videoWidth, v.videoHeight));
         const rw = Math.max(2, Math.round(v.videoWidth * sc)), rh = Math.max(2, Math.round(v.videoHeight * sc));
-        let next = entry.warmNext || 0, pending = false;
+        let next = entry.warmNext || 0, pending = 0;
         if (next > 0.05) { try { v.currentTime = next; } catch {} }
-        v.playbackRate = 4;
+        v.playbackRate = 8;
+        updateVidOptPill((next / dur) * 100);
         wd = setInterval(() => {
           if (entry.warmEl !== v) { clearInterval(wd); return; }
           if (busy()) { if (!v.paused) v.pause(); last = performance.now(); }
@@ -317,14 +333,15 @@
           if (entry.warmEl !== v) return;
           last = performance.now();
           const t = meta.mediaTime;
-          if (t >= next - 0.001 && !pending) {
-            next = t + step; entry.warmNext = next; pending = true;
+          if (t >= next - 0.001 && pending < 3) {
+            next = t + step; entry.warmNext = next; pending++;
+            updateVidOptPill((t / dur) * 100);
             const k = Math.round(t / step);
             createImageBitmap(v, { resizeWidth: rw, resizeHeight: rh, resizeQuality: 'low', imageOrientation: 'flipY' }).then(b => {
-              pending = false;
+              pending--;
               if (entry.warmEl !== v) { try { b.close(); } catch {} return; }
               if (entry.fc.has(k)) { try { b.close(); } catch {} } else entry.fc.set(k, { t, b });
-            }).catch(() => { pending = false; });
+            }).catch(() => { pending--; });
           }
           if (v.ended || t >= dur - 0.06) { stop('done'); return; }
           v.requestVideoFrameCallback(onFrame);
@@ -348,9 +365,12 @@
         pill.className = 'vid-opt-pill';
         pill.innerHTML = '<span class="vop-dot"></span><span class="vop-txt"></span>';
         host.appendChild(pill);
+        setInterval(() => kfPillRender(pill), 1000);
       }
-      pill.querySelector('.vop-txt').textContent = `Optimizing video for preview - ${Math.min(99, Math.max(0, Math.round(pct)))}%`;
+      pill._ready = false; pill._pct = pct;
       pill.classList.add('show');
+      kfPillRender(pill);
+      pill.style.setProperty('--p', Math.min(100, Math.max(0, pct)) + '%');
     }
 
     function startVideoPreviewCache(entry) {

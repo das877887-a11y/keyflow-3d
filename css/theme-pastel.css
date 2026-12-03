@@ -1439,3 +1439,19 @@ html, body, .screen { height: var(--app-h, 100dvh) !important; }
 .gm-step-btn { color: #FFF3EA !important; }
 #xpSettings .xp-chip:not(.on):not(.active), #xpSize, #xpCancel, #xpCap b { color: #FFF3EA !important; }
 #xpSettings .xp-chip.on, #xpSettings .xp-chip.active { color: #3A2012 !important; }
+
+/* progress bar under the preview-prep pill */
+.vid-opt-pill { overflow: hidden; }
+.vid-opt-pill::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: 0;
+  height: 2px;
+  width: var(--p, 0%);
+  background: #FA8064;
+  transition: width 0.25s ease;
+}
+
+/* longer friendly message: let the pill wrap */
+.vid-opt-pill.msg { max-width: min(80vw, 290px); white-space: normal; line-height: 1.3; border-radius: 16px; }
+.vid-opt-pill .vop-dot { flex: 0 0 auto; }
