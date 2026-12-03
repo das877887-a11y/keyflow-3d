@@ -294,8 +294,8 @@ function openLightPanel() {
 
         <div class="lt-row">
           <span>Color</span>
-          <label class="lt-col-box" style="background:${sel.color || '#ffffff'}">
-            <input type="color" id="ltColorInp" value="${sel.color || '#ffffff'}">
+          <label class="lt-col-box" style="background:${safeColor(sel.color, '#ffffff')}">
+            <input type="color" id="ltColorInp" value="${safeColor(sel.color, '#ffffff')}">
           </label>
         </div>
 

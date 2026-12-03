@@ -1050,7 +1050,7 @@
     const sel = getSelectedLayer();
     if (!sel || app.activeTool !== 'mask' || app.free3DMode) return false;
 
-    if (mkState.tab === 'roto' && sel.type === 'media' && sel.mediaKind === 'video') {
+    if (mkState.tab === 'roto' && sel.type === 'video') {
       const shell = document.getElementById('canvasShell');
       const rect = shell.getBoundingClientRect();
       let mask = mkActiveMask(sel);
@@ -1343,9 +1343,9 @@
           </div>`;
       } else {
         const pills = list.map(m => `
-          <button class="mk-pill ${mask && m.id === mask.id ? 'active' : ''}" data-mk-pick="${m.id}">
+          <button class="mk-pill ${mask && m.id === mask.id ? 'active' : ''}" data-mk-pick="${escapeHtml(m.id)}">
             ${mkKindIcon(m.kind || 'rect')}
-            <span>${m.name || 'Mask'}</span>
+            <span>${escapeHtml(m.name || 'Mask')}</span>
           </button>`).join('');
 
         bodyHtml = `
@@ -1455,7 +1455,7 @@
               ${rows.map(() => `<button class="mk-kf-btn ${isKf ? 'on' : ''}" data-mk-fkf="1" title="Toggle Keyframe">${isKf ? kfFillSvg : kfSvg}</button>`).join('')}
             </div>
             <div class="mk-feather-wrap">
-              <div class="mk-f-head">${mask.name || 'Mask 1'}</div>
+              <div class="mk-f-head">${escapeHtml(mask.name || 'Mask 1')}</div>
               ${rows.map(r => `
                 <div class="mk-ruler-col">
                   <div class="mk-ruler-top">
@@ -1471,7 +1471,7 @@
           </div>`;
       }
     } else if (mkState.tab === 'roto') {
-      const isVid = sel.type === 'media' && sel.mediaKind === 'video';
+      const isVid = sel.type === 'video';
       if (!isVid) {
         bodyHtml = `<div class="mk-pad-wrap"><div class="mk-muted">Roto Brush works on video layers.</div></div>`;
       } else {
@@ -1864,7 +1864,7 @@
     }
 
     // Roto controls
-    if (mkState.tab === 'roto' && sel.type === 'media' && sel.mediaKind === 'video') {
+    if (mkState.tab === 'roto' && sel.type === 'video') {
       mkPanel.querySelectorAll('[data-mk-roto]').forEach(b => {
         b.onclick = () => { mkState.rotoMode = b.dataset.mkRoto; renderMaskPanel(); };
       });

@@ -2,6 +2,14 @@
        1. CONSTANTS, DEFAULTS & SAFE STORAGE
     ===================================================== */
     const STORAGE_KEY = 'keyflow_3d_workbench_v2';
+    function safeColor(c, fb = '#ffffff') {
+      const s = String(c || '').trim();
+      return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(s) ? s : fb;
+    }
+    function safeImgUrl(u) {
+      const s = String(u || '').trim();
+      return /^(data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+|blob:[^"\'\s()<>]+)$/.test(s) ? s : '';
+    }
     let PX_PER_SEC = 74;
     const RATIO_PRESETS = {
       '16:9': [16, 9], '9:16': [9, 16], '1:1': [1, 1], '4:5': [4, 5],

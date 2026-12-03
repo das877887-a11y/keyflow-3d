@@ -39,6 +39,7 @@ const txState = {
   pickingAnimator: false,
   pickingRangeAdd: false,
   editingAnimIdx: null,
+  colorPick: null,
   fontFilter: 'All',
   fontQuery: '',
   importedFonts: (() => { try { return JSON.parse(localStorage.getItem(TX_CUSTOM_FONTS_KEY) || '[]'); } catch { return []; } })(),
@@ -282,6 +283,7 @@ function closeTextPanel() {
   txState.pickingAnimator = false;
   txState.pickingRangeAdd = false;
   txState.editingAnimIdx = null;
+  txState.colorPick = null;
   if (typeof closePropMoreMenu === 'function') closePropMoreMenu();
 }
 
@@ -319,6 +321,10 @@ function openTextPanel() {
   }
   if (txState.pickingRangeAdd && typeof renderRangeAddPickerView === 'function') {
     renderRangeAddPickerView(sel);
+    return;
+  }
+  if (txState.colorPick) {
+    renderTextColorPickerView(sel, txState.colorPick);
     return;
   }
 
@@ -607,7 +613,7 @@ function renderStyleTab(body, sel) {
       <div class="tx-row-lbl" style="width:96px">Fill</div>
       <div class="tx-swatches">
         ${TX_SWATCHES.map(hex => `<button class="tx-sw ${fillCol === hex ? 'active' : ''}" data-tx-fill="${hex}" style="background:${hex}"></button>`).join('')}
-        <label class="tx-sw more">•••<input type="color" id="txFillPick" value="${sel.color || '#ffffff'}"></label>
+        <button class="tx-sw more" id="txFillPick" type="button">•••</button>
       </div>
     </div>
 
@@ -618,6 +624,7 @@ function renderStyleTab(body, sel) {
       </div>
       <div class="tx-swatches">
         ${TX_SWATCHES.map(hex => `<button class="tx-sw ${strokeCol === hex ? 'active' : ''}" data-tx-stroke="${hex}" style="background:${hex}"></button>`).join('')}
+        <button class="tx-sw more" id="txStrokePick" type="button">•••</button>
         <button class="tx-sw none ${!strokeCol ? 'active' : ''}" id="txClearStroke" title="No Stroke">╱</button>
       </div>
     </div>
@@ -629,7 +636,7 @@ function renderStyleTab(body, sel) {
       </div>
       <div class="tx-swatches">
         ${TX_SWATCHES.map(hex => `<button class="tx-sw ${bgCol === hex ? 'active' : ''}" data-tx-bg="${hex}" style="background:${hex}"></button>`).join('')}
-        <label class="tx-sw more">•••<input type="color" id="txBgPick" value="${sel.bgColor || '#facc15'}"></label>
+        <button class="tx-sw more" id="txBgPick" type="button">•••</button>
       </div>
     </div>
 
@@ -681,10 +688,8 @@ function renderStyleTab(body, sel) {
     txRebuild(sel);
     openTextPanel();
   });
-  body.querySelector('#txFillPick').addEventListener('input', e => {
-    sel.color = e.target.value;
-    txRebuild(sel);
-  });
+  body.querySelector('#txFillPick').onclick = () => { txState.colorPick = 'fill'; openTextPanel(); };
+  body.querySelector('#txStrokePick').onclick = () => { txState.colorPick = 'stroke'; openTextPanel(); };
 
   body.querySelectorAll('[data-tx-stroke]').forEach(b => b.onclick = () => {
     pushHistory();
@@ -707,10 +712,7 @@ function renderStyleTab(body, sel) {
     txRebuild(sel);
     openTextPanel();
   });
-  body.querySelector('#txBgPick').addEventListener('input', e => {
-    sel.bgColor = e.target.value;
-    txRebuild(sel);
-  });
+  body.querySelector('#txBgPick').onclick = () => { txState.colorPick = 'bg'; openTextPanel(); };
 
   body.querySelector('#txGradSw').onclick = () => {
     pushHistory();
@@ -990,4 +992,105 @@ function renderAnimatorPickerView(sel) {
       }
     })));
   };
+}
+
+function renderTextColorPickerView(sel, target) {
+  const meta = target === 'stroke'
+    ? { title: 'Stroke Color', key: 'strokeColor', def: '#facc15' }
+    : (target === 'bg'
+      ? { title: 'Background Color', key: 'bgColor', def: '#facc15' }
+      : { title: 'Fill Color', key: 'color', def: '#ffffff' });
+  const initHex = safeColor(sel[meta.key], meta.def);
+  const hsv = typeof hexToHsv === 'function' ? hexToHsv(initHex) : { h: 0, s: 0, v: 1 };
+  const loadPal = () => { try { const a = JSON.parse(localStorage.getItem('keyflow_solid_palette_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch {} return ['#22c55e', '#0b0c0e']; };
+  const savePal = a => { try { localStorage.setItem('keyflow_solid_palette_v1', JSON.stringify(a)); } catch {} };
+  let palette = loadPal();
+
+  textPanel.innerHTML = `
+    <button class="tx-fp-rail" id="txCpBack" title="Back">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="tx-fp-main" style="padding:10px 12px;overflow-y:auto">
+      <div class="sl-col-lbl">${meta.title}</div>
+      <div class="sl-picker-grid" style="grid-template-columns:1fr 24px">
+        <div class="sl-sv-box" id="txSvBox">
+          <div class="sl-sv-white"></div>
+          <div class="sl-sv-black"></div>
+          <div class="sl-sv-thumb" id="txSvThumb"></div>
+        </div>
+        <div class="sl-vbar sl-hue-bar" id="txHueBar"><div class="sl-vbar-thumb" id="txHueThumb"></div></div>
+      </div>
+      <div class="sl-hex-row">
+        <div class="sl-hex-swatch" id="txHexSw"></div>
+        <input class="sl-hex-inp" id="txHexInp" type="text" maxlength="7" value="${initHex.toUpperCase()}">
+      </div>
+      <div class="sl-pal-row" id="txPalRow"></div>
+    </div>
+  `;
+
+  textPanel.querySelector('#txCpBack').onclick = () => { txState.colorPick = null; openTextPanel(); };
+  const svBox = textPanel.querySelector('#txSvBox'), svThumb = textPanel.querySelector('#txSvThumb');
+  const hueBar = textPanel.querySelector('#txHueBar'), hueThumb = textPanel.querySelector('#txHueThumb');
+  const hexSw = textPanel.querySelector('#txHexSw'), hexInp = textPanel.querySelector('#txHexInp');
+  const palRow = textPanel.querySelector('#txPalRow');
+
+  const sync = (apply = true) => {
+    const hex = typeof hsvToHex === 'function' ? hsvToHex(hsv.h, hsv.s, hsv.v) : initHex;
+    const pure = typeof hsvToHex === 'function' ? hsvToHex(hsv.h, 1, 1) : '#ff0000';
+    svBox.style.background = pure;
+    svThumb.style.left = (hsv.s * 100) + '%';
+    svThumb.style.top = ((1 - hsv.v) * 100) + '%';
+    hueThumb.style.top = ((hsv.h / 360) * 100) + '%';
+    hexSw.style.background = hex;
+    if (document.activeElement !== hexInp) hexInp.value = hex;
+    if (apply) {
+      sel[meta.key] = hex;
+      if (target === 'stroke' && !sel.strokeWidth) sel.strokeWidth = 6;
+      buildLayerVisual(sel);
+      syncHierarchyAndTransforms();
+    }
+  };
+
+  const bindDrag = (el, onPt) => {
+    let down = false;
+    const move = e => {
+      const r = el.getBoundingClientRect();
+      onPt(clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1), clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1));
+      sync(true);
+    };
+    el.addEventListener('pointerdown', e => { down = true; pushHistory(); el.setPointerCapture(e.pointerId); move(e); });
+    el.addEventListener('pointermove', e => { if (down) move(e); });
+    const end = () => { if (down) { down = false; saveProjects(); } };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  };
+  bindDrag(svBox, (x, y) => { hsv.s = x; hsv.v = 1 - y; });
+  bindDrag(hueBar, (_, y) => { hsv.h = y * 359.9; });
+
+  hexInp.addEventListener('input', () => {
+    const v = hexInp.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v) && typeof hexToHsv === 'function') {
+      Object.assign(hsv, hexToHsv(v));
+      sync(true);
+      saveProjects();
+    }
+  });
+
+  const renderPal = () => {
+    palRow.innerHTML = `<div class="sl-pal-lbl">Saved<br>Palette</div><button class="sl-pal-add" id="txPalAdd" type="button">+</button>` +
+      palette.map((c, i) => `<button class="sl-pal-dot" data-tp="${i}" style="background:${safeColor(c, '#ffffff')}" type="button"></button>`).join('') +
+      `<span class="sl-pal-hint">Long-press to delete</span>`;
+    palRow.querySelector('#txPalAdd').onclick = () => {
+      const h = safeColor(sel[meta.key], meta.def).toUpperCase();
+      if (!palette.includes(h)) { palette.unshift(h); if (palette.length > 12) palette.pop(); savePal(palette); renderPal(); showToast('Saved to palette'); }
+    };
+    palRow.querySelectorAll('[data-tp]').forEach(b => {
+      let t = 0, held = false;
+      b.addEventListener('pointerdown', () => { held = false; t = setTimeout(() => { held = true; palette.splice(+b.dataset.tp, 1); savePal(palette); renderPal(); showToast('Removed color'); }, 450); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t)));
+      b.onclick = () => { if (held) return; pushHistory(); Object.assign(hsv, hexToHsv(palette[+b.dataset.tp])); sync(true); saveProjects(); };
+    });
+  };
+  renderPal();
+  sync(false);
 }

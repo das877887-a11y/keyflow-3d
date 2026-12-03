@@ -1277,8 +1277,8 @@ function renderS3DMaterialTab(body) {
 
     <div class="s3d-rowbox">
       <span>Color</span>
-      <label class="s3d-colpick" style="background:${cur.color || '#e5e7eb'}">
-        <input type="color" id="s3dMatCol" value="${cur.color || '#e5e7eb'}">
+      <label class="s3d-colpick" style="background:${safeColor(cur.color, '#e5e7eb')}">
+        <input type="color" id="s3dMatCol" value="${safeColor(cur.color, '#e5e7eb')}">
       </label>
     </div>
 
@@ -1383,8 +1383,8 @@ function renderS3DLightsTab(body) {
     ${s3dSliderHtml('s3dLDist', 'Distance', 0.3, 1.6, 0.05, cur.dist ?? 1, Number(cur.dist ?? 1).toFixed(2) + 'x')}
     <div class="s3d-rowbox">
       <span>Color</span>
-      <label class="s3d-colpick" style="background:${cur.color}">
-        <input type="color" id="s3dLCol" value="${cur.color}">
+      <label class="s3d-colpick" style="background:${safeColor(cur.color, '#ffffff')}">
+        <input type="color" id="s3dLCol" value="${safeColor(cur.color, '#ffffff')}">
       </label>
     </div>
 

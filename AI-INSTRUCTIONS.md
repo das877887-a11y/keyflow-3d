@@ -30,10 +30,10 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
-Updated: 2026-12-03
-Working on: Bug audit Must-Fix #1 done
-Next: Fix #2 (DOM XSS)
-Notes: Replaced new Function with txSafeEvalExpr in js/38
+Updated: 2026-12-04
+Working on: Bug audit Must-Fix #3 done
+Next: Fix #4 (Mask transforms/3D)
+Notes: Fixed Roto video layer check in js/34-mask-panel.js
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: Replaced new Function with txSafeEvalExpr in js/38
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Text Style custom color wheel (Fill/Stroke/Background)
 - [ ] Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export
 - [ ] Verify on phone: long-press Play > Pre-render opens range bar (In/Out/Full/Go In/Go Out/Loop/Clear/X); tap Play renders only that range (ring + stop square), then plays saved frames inside In-Out, Loop repeats the range, ruler shows green range line
 - [ ] Verify on phone: long-press Play shows Play / Pre-render / Loop popup; Pre-render shows % pill, then Play uses saved frames (smooth with 4 videos), sound still plays, any edit goes back to live

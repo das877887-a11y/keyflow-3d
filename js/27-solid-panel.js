@@ -142,7 +142,7 @@ function renderSolidAdjustTab(body, sel) {
   body.innerHTML = `
     <div class="sl-info-row">
       <div class="sl-info-left">
-        <div class="sl-swatch-lg" style="background:${sel.color}"></div>
+        <div class="sl-swatch-lg" style="background:${safeColor(sel.color, '#1A1A2E')}"></div>
         <div class="sl-info-txt">
           <strong>Layer Solid</strong>
           <small id="slDimsTxt">${Math.round(sel.solidW)} × ${Math.round(sel.solidH)} px</small>
@@ -232,11 +232,11 @@ function renderSolidColorTab(body, sel) {
 
     <div class="sl-hex-row">
       <div class="sl-hex-swatch" id="slHexSwatch"></div>
-      <input class="sl-hex-inp" id="slHexInp" type="text" maxlength="7" value="${(sel.color || '#1A1A2E').toUpperCase()}">
+      <input class="sl-hex-inp" id="slHexInp" type="text" maxlength="7" value="${safeColor(sel.color, '#1A1A2E').toUpperCase()}">
       <div class="sl-alpha-txt" id="slAlphaTxt">${Math.round((sel.opacity ?? 1) * 100)}%</div>
       <button class="sl-drop-btn" id="slDropBtn" title="Pick Color">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M19.5 4.5a2.1 2.1 0 0 0-3 0L13 8l-1.5-1.5-1.4 1.4L11.6 9.4 5 16v3h3l6.6-6.6 1.5 1.5 1.4-1.4L16 11l3.5-3.5a2.1 2.1 0 0 0 0-3z"/></svg>
-        <input type="color" id="slNativePick" value="${sel.color || '#1A1A2E'}">
+        <input type="color" id="slNativePick" value="${safeColor(sel.color, '#1A1A2E')}">
       </button>
     </div>
 
@@ -320,20 +320,15 @@ function renderSolidColorTab(body, sel) {
     saveProjects();
   });
 
-  if (window.EyeDropper) {
-    nativePick.style.display = 'none';
-    body.querySelector('#slDropBtn').onclick = async () => {
-      try {
-        const res = await new EyeDropper().open();
-        pushHistory();
-        sel.color = res.sRGBHex.toUpperCase();
-        slState.hsv = hexToHsv(sel.color);
-        syncHierarchyAndTransforms();
-        syncPickerUI(true);
-        saveProjects();
-      } catch {}
-    };
-  }
+  nativePick.style.display = 'none';
+  body.querySelector('#slDropBtn').onclick = () => {
+    kfPickViewportColor(hex => {
+      sel.color = hex;
+      slState.hsv = hexToHsv(hex);
+      syncHierarchyAndTransforms();
+      syncPickerUI(true);
+    }, () => { pushHistory(); }, () => { saveProjects(); });
+  };
 
   function renderPalette() {
     const palRow = body.querySelector('#slPalRow');
@@ -382,4 +377,44 @@ function renderSolidColorTab(body, sel) {
 
   syncPickerUI(true);
   renderPalette();
+}
+
+function kfPickViewportColor(onPick, onStart, onDone) {
+  if (typeof renderer === 'undefined' || !canvasShell) return;
+  renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
+  const src = renderer.domElement;
+  const c = document.createElement('canvas');
+  c.width = src.width || 1; c.height = src.height || 1;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(src, 0, 0);
+
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:absolute;inset:0;z-index:99;touch-action:none;cursor:crosshair';
+  const ring = document.createElement('div');
+  ring.style.cssText = 'position:absolute;width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #000,0 4px 12px rgba(0,0,0,.45);transform:translate(-50%,-125%);pointer-events:none;display:none';
+  ov.appendChild(ring);
+  canvasShell.appendChild(ov);
+  showToast('Tap or drag on preview to pick color');
+
+  let started = false;
+  const sample = e => {
+    const r = ov.getBoundingClientRect();
+    const nx = clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1);
+    const ny = clamp((e.clientY - r.top) / Math.max(1, r.height), 0, 1);
+    const px = Math.min(c.width - 1, Math.floor(nx * c.width));
+    const py = Math.min(c.height - 1, Math.floor(ny * c.height));
+    const d = ctx.getImageData(px, py, 1, 1).data;
+    const hex = ('#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('')).toUpperCase();
+    ring.style.display = 'block';
+    ring.style.left = (nx * 100) + '%';
+    ring.style.top = (ny * 100) + '%';
+    ring.style.background = hex;
+    if (!started) { started = true; if (onStart) onStart(); }
+    onPick(hex);
+  };
+  ov.addEventListener('pointerdown', e => { e.stopPropagation(); ov.setPointerCapture(e.pointerId); sample(e); });
+  ov.addEventListener('pointermove', e => { if (started) { e.stopPropagation(); sample(e); } });
+  const finish = e => { e.stopPropagation(); ov.remove(); if (started && onDone) onDone(); };
+  ov.addEventListener('pointerup', finish);
+  ov.addEventListener('pointercancel', finish);
 }

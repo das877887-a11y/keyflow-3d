@@ -159,7 +159,7 @@ function renderHome(skipEnter) {
   list.forEach((p, idx) => {
     const card = document.createElement('div');
     const shape = cardShapeFor(p);
-    const coverSrc = p.coverThumb || (p.layers.find(l => l.thumbSrc) || {}).thumbSrc;
+    const coverSrc = safeImgUrl(p.coverThumb || (p.layers.find(l => l.thumbSrc) || {}).thumbSrc);
     const pal = cardColorFor(p.id);
 
     card.className = `proj-row proj-card ${shape.cls}` + (coverSrc ? ' has-cover' : '');

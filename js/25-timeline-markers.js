@@ -35,7 +35,7 @@ function renderRulerMarkers() {
     pin.className = 'ruler-marker';
     pin.style.left = (m.time * PX_PER_SEC) + 'px';
     pin.title = `${m.label || ('Marker ' + (idx + 1))} (${formatTimecode(m.time, app.project.fps || 30)})`;
-    const col = m.color || '#f59e0b';
+    const col = safeColor(m.color, '#f59e0b');
     pin.innerHTML = `<div class="ruler-marker-pin" style="background:${col}"></div><div class="ruler-marker-stem" style="background:${col}"></div>`;
     pin.addEventListener('pointerdown', e => {
       e.stopPropagation();

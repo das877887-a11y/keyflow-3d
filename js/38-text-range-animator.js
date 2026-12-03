@@ -645,11 +645,11 @@ function renderRangeColorPicker(main, body, sel, a, propId) {
     </div>
     <div class="sl-hex-row">
       <div class="sl-hex-swatch" id="rgHexSw"></div>
-      <input class="sl-hex-inp" id="rgHexInp" type="text" maxlength="7" value="${(pv.color || '#ff0000').toUpperCase()}">
+      <input class="sl-hex-inp" id="rgHexInp" type="text" maxlength="7" value="${safeColor(pv.color, '#ff0000').toUpperCase()}">
       <span class="sl-alpha-txt" id="rgAlphaTxt">${Math.round(alpha * 100)}%</span>
       <label class="sl-drop-btn" title="Pick color">
         <svg width="18" height="18" viewBox="0 0 24 24"><path d="M19 5a2.83 2.83 0 0 0-4 0l-9 9-2 5 5-2 9-9a2.83 2.83 0 0 0 0-4z"/><path d="M13 7l4 4"/></svg>
-        <input type="color" id="rgNativeCol" value="${pv.color || '#ff0000'}">
+        <input type="color" id="rgNativeCol" value="${safeColor(pv.color, '#ff0000')}">
       </label>
     </div>
     <div class="sl-pal-row" id="rgPalRow"></div>
@@ -1352,7 +1352,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
       crow.className = 'tx-rg-crow';
       crow.innerHTML = `
         <button class="tx-rg-rgbbtn" type="button"><span>RGB</span><svg width="13" height="13" viewBox="0 0 24 24">${pv.rgbOpen ? '<path d="M18 15l-6-6-6 6"/>' : '<path d="M6 9l6 6 6-6"/>'}</svg></button>
-        <button class="tx-rg-dot" data-rg-dot="${def.id}" type="button" style="background:${pv.color}" title="Pick ${def.label}"></button>
+        <button class="tx-rg-dot" data-rg-dot="${def.id}" type="button" style="background:${safeColor(pv.color, '#ff0000')}" title="Pick ${def.label}"></button>
       `;
       const dotBtn = crow.querySelector('.tx-rg-dot');
       crow.querySelector('.tx-rg-rgbbtn').onclick = () => {

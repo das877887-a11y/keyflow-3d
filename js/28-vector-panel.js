@@ -799,7 +799,7 @@ function renderVectorStrokeTab(body, sel) {
       <div class="tx-row-lbl" style="width:70px">Color</div>
       <div class="tx-swatches">
         ${swatches.map(h => `<button class="tx-sw ${curCol === h ? 'active' : ''}" data-vc-scol="${h}" style="background:${h}"></button>`).join('')}
-        <label class="tx-sw more">•••<input type="color" id="vcStrokePick" value="${sel.strokeColor || '#22c55e'}"></label>
+        <label class="tx-sw more">•••<input type="color" id="vcStrokePick" value="${safeColor(sel.strokeColor, '#22c55e')}"></label>
       </div>
     </div>
 
@@ -889,7 +889,7 @@ function renderVectorColorTab(body, sel) {
       <div class="tx-row-lbl" style="width:70px">Fill Color</div>
       <div class="tx-swatches">
         ${swatches.map(h => `<button class="tx-sw ${curFill === h ? 'active' : ''}" data-vc-fcol="${h}" style="background:${h}"></button>`).join('')}
-        <label class="tx-sw more">•••<input type="color" id="vcFillPick" value="${sel.color || '#22c55e'}"></label>
+        <label class="tx-sw more">•••<input type="color" id="vcFillPick" value="${safeColor(sel.color, '#22c55e')}"></label>
       </div>
     </div>
 

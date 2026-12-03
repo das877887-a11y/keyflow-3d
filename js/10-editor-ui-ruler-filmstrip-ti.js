@@ -346,12 +346,12 @@
           clip.style.boxShadow = 'inset 0 3px 0 ' + layer.labelColor;
         }
 
-        const thumbHtml = layer.thumbSrc ? `<div class="clip-thumbs" style="background-image:url(${layer.thumbSrc})"></div>` : '';
+        const safeThumb = safeImgUrl(layer.thumbSrc); const thumbHtml = safeThumb ? `<div class="clip-thumbs" style="background-image:url(${safeThumb})"></div>` : '';
         const waveHtml = layer.type === 'audio' ? `<div class="clip-wave">${buildWaveHtml(layer.waveSeed, clipW)}</div>` : '';
         const showKfs = isPrimarySel || isMultiSel || (typeof lmMenuState !== 'undefined' && lmMenuState.showAllKeyframes);
         const kfsHtml = showKfs ? (layer.keyframes || []).map((k, i) => {
           const pct = ((k.time - start) / lenSec) * 100;
-          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond" data-kf-idx="${i}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
+          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond" data-kf-idx="${i}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
         const allFlowEntries = (layer.animators || []).flatMap((a, aIdx) => {
           if (!a || (a.type !== 'flow' && a.type !== 'range')) return [];
@@ -370,7 +370,7 @@
         });
         const flowKfsHtml = showKfs ? allFlowEntries.map(({ k, aIdx, kIdx, prop }) => {
           const pct = ((k.time - start) / lenSec) * 100;
-          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${prop}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
+          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${escapeHtml(prop)}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
 
         clip.innerHTML = `

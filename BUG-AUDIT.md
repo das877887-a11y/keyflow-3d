@@ -12,12 +12,12 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `new Function(...)` runs raw JS on every frame; critical security risk in Capacitor/Play Store builds.
   - **Fix:** Replace `new Function` with a safe math-only expression parser (like `evalExprString` in `js/21` extended for `Math.sin/cos/abs`, `time`, `textIndex`, `textTotal`, `value`).
 
-- [ ] **#2 Stored DOM XSS via unescaped `.keyflow.json` fields** (`js/07:169`, `js/10:349,354,373`, `js/13:164,221,227`, `js/25:39`, `js/26:610,632`, `js/27:145,235,239`, `js/28:802,892`, `js/30:278`, `js/31:1280,1386`, `js/32:297`, `js/34:1346,1348,1458`, `js/38:610,1317`)
+- [x] **#2 Stored DOM XSS via unescaped `.keyflow.json` fields** (`js/07:169`, `js/10:349,354,373`, `js/13:164,221,227`, `js/25:39`, `js/26:610,632`, `js/27:145,235,239`, `js/28:802,892`, `js/30:278`, `js/31:1280,1386`, `js/32:297`, `js/34:1346,1348,1458`, `js/38:610,1317`)
   - **Trigger:** Import a crafted `.keyflow.json` with payloads in `thumbSrc`, `coverThumb`, `id`, `color`, `glowColor`, `bgColor`, `strokeColor`, `m.color`, `m.name`, or `cp.name`.
   - **Why:** Values are interpolated directly into `innerHTML` / `style=""` without `escapeHtml()` or hex/URL validation.
   - **Fix:** Add `safeColor(hex)` and `safeImgUrl(url)` helpers in `js/01`, and wrap all dynamic `innerHTML` attributes with `escapeHtml()`.
 
-- [ ] **#3 Roto Brush never activates on video layers** (`js/34-mask-panel.js:1053,1474,1867`)
+- [x] **#3 Roto Brush never activates on video layers** (`js/34-mask-panel.js:1053,1474,1867`)
   - **Trigger:** Select a video layer, open Mask -> Roto tab.
   - **Why:** Checks `sel.type === 'media' && sel.mediaKind === 'video'`, but video layers use `sel.type === 'video'`.
   - **Fix:** Change all three checks to `sel.type === 'video'`.

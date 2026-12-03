@@ -161,8 +161,8 @@
           const colors = document.createElement('div');
           colors.className = 'inline-2';
           colors.innerHTML = `
-            <div class="color-box"><span>Color</span><input type="color" id="txtCol" value="${sel.color}"></div>
-            <div class="color-box"><span>Glow</span><input type="color" id="glwCol" value="${sel.glowColor}"></div>
+            <div class="color-box"><span>Color</span><input type="color" id="txtCol" value="${safeColor(sel.color, '#ffffff')}"></div>
+            <div class="color-box"><span>Glow</span><input type="color" id="glwCol" value="${safeColor(sel.glowColor, '#000000')}"></div>
           `;
           colors.querySelector('#txtCol').addEventListener('input', e => { sel.color = e.target.value; buildLayerVisual(sel); syncHierarchyAndTransforms(); saveProjects(); });
           colors.querySelector('#glwCol').addEventListener('input', e => { sel.glowColor = e.target.value; buildLayerVisual(sel); syncHierarchyAndTransforms(); saveProjects(); });
@@ -218,13 +218,13 @@
           });
           const col = document.createElement('div');
           col.className = 'color-box';
-          col.innerHTML = `<span>Light Color</span><input type="color" value="${sel.color || '#ffffff'}">`;
+          col.innerHTML = `<span>Light Color</span><input type="color" value="${safeColor(sel.color, '#ffffff')}">`;
           col.querySelector('input').addEventListener('input', e => { sel.color = e.target.value; syncHierarchyAndTransforms(); saveProjects(); });
           inspectorDrawer.append(chips, col, makeCustomSlider('Intensity', sel.intensity ?? 1.4, 0, 4, 0.1, v => { sel.intensity = v; syncHierarchyAndTransforms(); saveProjects(); }));
         } else {
           const col = document.createElement('div');
           col.className = 'color-box';
-          col.innerHTML = `<span>Color</span><input type="color" value="${sel.color || '#22c55e'}">`;
+          col.innerHTML = `<span>Color</span><input type="color" value="${safeColor(sel.color, '#22c55e')}">`;
           col.querySelector('input').addEventListener('input', e => {
             sel.color = e.target.value;
             if (sel.type !== 'adjustment') buildLayerVisual(sel);
@@ -379,7 +379,7 @@
       const row = document.createElement('div');
       row.className = 'slider-row';
       row.innerHTML = `
-        <div class="slider-lbl">${label}</div>
+        <div class="slider-lbl">${escapeHtml(label)}</div>
         <input type="range" min="${min}" max="${max}" step="${step}" value="${sel[prop] ?? 0}" data-prop="${prop}">
         <div class="slider-val" data-val="${prop}">${fmtVal(sel[prop] ?? 0, unit)}</div>
       `;
