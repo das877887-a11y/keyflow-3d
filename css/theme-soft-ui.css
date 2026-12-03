@@ -1,0 +1,135 @@
+/* =========================================
+   Product UI Styleguide - Soft Minimalism
+   ========================================= */
+
+:root {
+  /* Color Tokens (Mapping to existing vars from style.css) */
+  --bg: #F8F7F3;
+  --bg-elev: #FFFFFF;
+  --card: #F8F7F3;
+  --pill: #FFFFFF;
+  --border: #D5D3CC;
+  --border-strong: #D5D3CC;
+  --text: #30302E;
+  --muted: #777771;
+  --green: #9EBECE; /* Primary accent */
+  --blue: #9EBECE;
+  --gold: #F1D990;
+  --danger: #E9A6A2;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Neumorphic Shadows */
+  --shadow-raised: 6px 6px 16px rgba(0,0,0,0.06), -6px -6px 16px rgba(255,255,255,0.9);
+  --shadow-inset: inset 4px 4px 8px rgba(0,0,0,0.04), inset -4px -4px 8px rgba(255,255,255,0.9);
+  --shadow-pressed: inset 2px 2px 6px rgba(0,0,0,0.08), inset -2px -2px 6px rgba(255,255,255,0.9);
+}
+
+/* Base Reset & Typography */
+body, .screen, .modal-card, .inspector-drawer, .bottom-dock, .mv-panel, .ge-panel, .tx-panel, .sl-panel, .vc-panel, .cm-panel, .lt-panel, .sc3d-panel {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: 'Plus Jakarta Sans', sans-serif !important;
+}
+
+/* Primary Buttons -> Solid Mint */
+.kf-green-btn, .btn-create, .am-btn-primary, .export-pill, .xp-btn.primary {
+  background: var(--green) !important;
+  color: #111 !important;
+  border: 1px solid var(--green) !important;
+  box-shadow: var(--shadow-raised) !important;
+  border-radius: var(--radius-pill) !important;
+  font-weight: 700 !important;
+  text-shadow: none !important;
+}
+.kf-green-btn:active, .btn-create:active, .am-btn-primary:active, .export-pill:active, .xp-btn.primary:active {
+  box-shadow: var(--shadow-pressed) !important;
+  transform: scale(0.98) !important;
+}
+
+/* Secondary Buttons, Nav, Cards -> Raised Surface */
+.circle-icon-btn, .ed-icon-btn, .mid-btn, .am-btn-secondary, .xp-chip, .xp-card, .xp-btn,
+.modal-card, .wb-sheet, .inspector-drawer, .bottom-dock,
+.ratio-tile, .ps-btn, .seg-bar {
+  background-color: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-raised) !important;
+  border-radius: var(--radius-lg) !important;
+  color: var(--text) !important;
+}
+
+/* Tabs & Chips */
+.wb-chip, .am-pill, .seg-btn, .drawer-mini-btn, .chip-opt {
+  border-radius: var(--radius-pill) !important;
+  background-color: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-raised) !important;
+  color: var(--muted) !important;
+}
+.wb-chip.active, .am-pill.active, .seg-btn.active, .chip-opt.active {
+  background-color: var(--green) !important;
+  color: #111 !important;
+  border-color: var(--green) !important;
+  box-shadow: var(--shadow-pressed) !important;
+  font-weight: 700 !important;
+}
+
+/* Inputs & Recessed Elements */
+.kf-input, input[type="text"], input[type="number"],
+.kf-textarea, .kf-select, .mini-num,
+.fps-ruler-box {
+  background-color: var(--bg) !important;
+  box-shadow: var(--shadow-inset) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--text) !important;
+}
+.kf-input:focus, input[type="text"]:focus, input[type="number"]:focus {
+  border-color: var(--green) !important;
+}
+
+/* Modals & Backdrops */
+.modal-card {
+  border-radius: var(--radius-xl) !important;
+  padding: 24px !important;
+}
+.modal-backdrop {
+  background: rgba(248, 247, 243, 0.85) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* Typography */
+.wb-brand, .ed-name, .modal-title, .wb-hero {
+  color: var(--text) !important;
+  letter-spacing: -0.5px !important;
+}
+
+/* Panel backgrounds */
+.mid-bar, .ed-header, .wb-top, .timeline-area, .wb-footer {
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+}
+
+/* Timeline Clips */
+.track-clip {
+  border-radius: var(--radius-sm) !important;
+  border-width: 1px !important;
+}
+.track-clip.selected {
+  border: 2px solid var(--green) !important;
+  box-shadow: var(--shadow-raised) !important;
+}
+
+/* Toast */
+.toast {
+  background: var(--bg-elev) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--shadow-raised) !important;
+  border-radius: var(--radius-pill) !important;
+}

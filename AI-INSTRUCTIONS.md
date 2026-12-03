@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Bug audit Must-Fix #5 + Reset Shape done
+Working on: Soft theme variables mapped and applied
 Next: Fix #6 (Vector zoom offset)
-Notes: Reset Shape preserves ellipse vs rect in js/34
+Notes: Overwrote theme-soft-ui.css with precise variable mappings
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,9 @@ Notes: Reset Shape preserves ellipse vs rect in js/34
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Soft minimalism theme applied (mint primary, warm bg, neumorphic depth)
+- [ ] Verify on phone: Full Neumorphic UI (squircles, inset inputs, soft dual shadows, exact hex tokens)
+- [ ] Verify on phone: Soft UI theme (soft shadows, mint primary, rounded pills)
 - [ ] Verify on phone: Text Style custom color wheel (Fill/Stroke/Background)
 - [ ] Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export
 - [ ] Verify on phone: long-press Play > Pre-render opens range bar (In/Out/Full/Go In/Go Out/Loop/Clear/X); tap Play renders only that range (ring + stop square), then plays saved frames inside In-Out, Loop repeats the range, ruler shows green range line
