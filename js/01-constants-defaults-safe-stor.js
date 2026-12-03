@@ -94,7 +94,7 @@
     }
 
     /* Persistent media store: blob: URLs die on reload, so keep the real files in IndexedDB */
-    const VIDEO_SCRUB_CACHE = true; // sequential-decode scrub cache, built only while paused
+const VIDEO_SCRUB_CACHE = false; // disabled: extra decoders starve Android video playback
     const VIDEO_PREVIEW_CACHE = false; // true = old "Optimizing video" frame cache (causes 2nd decoder + lag)
     const mediaDB = (() => {
       let dbp = null;

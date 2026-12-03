@@ -162,35 +162,64 @@
       el.crossOrigin = 'anonymous';
       el.preload = 'auto';
 
-      entry = { el, src: layer.mediaSrc };
+      entry = { el, src: layer.mediaSrc, dirtyFrame: false, unlocked: false };
       if (layer.type === 'video') {
         entry.texture = configureNpotTexture(new THREE.VideoTexture(el));
       }
       runtimeMedia.set(layer.id, entry);
       if (entry.texture) {
-        // no automatic uploads while paused/seeking (that is what produced the black frames)
+        // Upload whenever a real decoded frame lands (playing OR paused scrub), never while seeking
         entry.texture.update = function () {
           const v = this.image;
-          if (app.playing && v && v.readyState >= 2 && !v.seeking) this.needsUpdate = true;
+          if (!v || v.readyState < 2 || v.seeking) return;
+          if (entry.dirtyFrame) {
+            entry.dirtyFrame = false;
+            this.needsUpdate = true;
+          } else if (app.playing && !el.requestVideoFrameCallback) {
+            const now = performance.now();
+            if (now - (entry.lastUpload || 0) >= 32) {
+              entry.lastUpload = now;
+              this.needsUpdate = true;
+            }
+          }
         };
+        if (el.requestVideoFrameCallback) {
+          const onVidFrame = () => {
+            entry.dirtyFrame = true;
+            try { el.requestVideoFrameCallback(onVidFrame); } catch {}
+          };
+          try { el.requestVideoFrameCallback(onVidFrame); } catch {}
+        }
       }
-      const markReady = () => {
-        if (app.playing) return;
-        let done = false;
-        const go = () => {
-          if (done || el.seeking) return;
-          done = true;
-          entry.frameReady = true;
-          entry.lastExactT = -1;
-          if (!app.playing && typeof evaluateAll === 'function') evaluateAll();
-        };
-        if (el.requestVideoFrameCallback) { try { el.requestVideoFrameCallback(go); } catch {} setTimeout(go, 300); }
-        else setTimeout(go, 60);
+      const onSeeked = () => {
+        entry.dirtyFrame = true;
+        if (app.playing) {
+          if (el.paused && !el.seeking) el.play().catch(() => {});
+          return;
+        }
+        // Re-flag after GPU presents the sought frame, then chase pendingTgt after painting
+        clearTimeout(entry.seekPaintT);
+        entry.seekPaintT = setTimeout(() => {
+          if (!app.playing && !el.seeking) entry.dirtyFrame = true;
+        }, 80);
+        clearTimeout(entry.seekChaseT);
+        entry.seekChaseT = setTimeout(() => {
+          if (app.playing || el.seeking) return;
+          if (entry.pendingTgt !== undefined && Math.abs(el.currentTime - entry.pendingTgt) > 0.06) {
+            try { el.currentTime = entry.pendingTgt; } catch {}
+          }
+        }, 40);
       };
-      el.addEventListener('seeked', markReady);
-      el.addEventListener('loadedmetadata', () => { try { if (!app.playing && el.currentTime === 0) { entry.frameReady = false; el.currentTime = 0.001; } } catch {} });
-      el.addEventListener('loadeddata', () => { if (entry.frameReady === undefined) { entry.frameReady = false; markReady(); } });
-      if (layer.type === 'video') startVideoPreviewCache(entry);
+      el.addEventListener('seeked', onSeeked);
+      el.addEventListener('playing', () => { entry.dirtyFrame = true; entry.unlocked = true; });
+      el.addEventListener('loadeddata', () => {
+        entry.dirtyFrame = true;
+        if (entry.texture && el.readyState >= 2 && !el.seeking) {
+          entry.texture.image = el;
+          entry.texture.needsUpdate = true;
+        }
+        if (!app.playing && typeof evaluateAll === 'function') evaluateAll();
+      });
       return entry;
     }
 
@@ -568,83 +597,103 @@
       });
     }
 
+    function primeActiveMediaPlayback() {
+      if (!app.project) return;
+      (app.project.layers || []).forEach(layer => {
+        if (layer.type !== 'video' && layer.type !== 'audio') return;
+        const entry = runtimeMedia.get(layer.id);
+        if (!entry || !entry.el) return;
+        const el = entry.el;
+        const start = layer.start || 0;
+        const end = layer.end != null ? layer.end : (start + (layer.duration || app.project.duration || 5));
+        const active = layer.visible !== false && app.time >= start && app.time < end;
+        if (active) {
+          const localT = Math.max(0, (app.time - start) * (layer.speed || 1) + (layer.mediaOffset || 0));
+          el.muted = false;
+          el.volume = layer.muted ? 0 : clamp(layer.volume ?? 1, 0, 1);
+          el.playbackRate = clamp(layer.speed || 1, 0.25, 3);
+          if (el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - localT) > 0.06) {
+            try { el.currentTime = Math.min(localT, Math.max(0, (el.duration || localT) - 0.05)); } catch {}
+          }
+          entry.dirtyFrame = true;
+          entry.unlocked = true;
+          entry.lastPlaySeek = performance.now();
+          entry.lastPlayTry = 0;
+          el.play().catch(() => {});
+        } else if (!entry.unlocked) {
+          el.muted = true;
+          const pr = el.play();
+          if (pr && pr.then) {
+            pr.then(() => {
+              el.pause();
+              el.muted = false;
+              entry.unlocked = true;
+            }).catch(() => { el.muted = false; });
+          } else {
+            el.muted = false;
+          }
+        }
+      });
+    }
+
     function syncMediaTime(layer, isActiveInTimeline) {
       if (layer.type !== 'video' && layer.type !== 'audio') return;
       const entry = runtimeMedia.get(layer.id);
       if (!entry || !entry.el) return;
       const el = entry.el;
+      const baseRate = clamp(layer.speed || 1, 0.25, 3);
       el.muted = false;
       el.volume = layer.muted ? 0 : clamp(layer.volume ?? 1, 0, 1);
-      el.playbackRate = clamp(layer.speed || 1, 0.25, 3);
 
-      const localT = Math.max(0, (app.time - (layer.start || 0)) * (layer.speed || 1) + (layer.mediaOffset || 0));
+      const localT = Math.max(0, (app.time - (layer.start || 0)) * baseRate + (layer.mediaOffset || 0));
       if (!isActiveInTimeline || layer.visible === false) {
         if (!el.paused) el.pause();
+        el.playbackRate = baseRate;
+        // Pre-park clip at its start frame before playhead arrives so entry has no seek delay
+        const startOff = Math.max(0, layer.mediaOffset || 0);
+        if (app.time < (layer.start || 0) && el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - startOff) > 0.1) {
+          try { el.currentTime = startOff; } catch {}
+        }
         return;
       }
 
       if (app.playing) {
-        entry.frameReady = true;
-        if (entry.scrubRunning) entry.scrubAbort = true;
-        if (layer.type === 'video' && entry.texture && entry.texture.image !== el && el.readyState >= 2 && !el.seeking) {
-          entry.texture.image = el;
-          entry.texture.needsUpdate = true;
-          entry.lastCacheIdx = -1;
-        }
         const mdur = el.duration || 0;
         if (mdur > 0 && localT >= mdur - 0.05) {
           if (!el.paused) el.pause();
           return;
         }
-        if (Math.abs(el.currentTime - localT) > 0.35 && el.readyState >= 1 && !el.seeking) {
-          const f0 = entry.cacheFrames && entry.cacheFrames[0];
-          if (layer.type === 'video' && entry.texture && localT < 0.3 && f0 && f0.bmp) {
-            entry.texture.image = f0.bmp;
-            entry.texture.needsUpdate = true;
-          }
+        const nowP = performance.now();
+        const drift = localT - el.currentTime;
+        const isWrap = localT < 0.35 && el.currentTime > 0.8;
+        const hugeDrift = !isWrap && Math.abs(drift) > 1.8 && nowP - (entry.lastPlaySeek || 0) > 3000;
+        if ((isWrap || hugeDrift) && el.readyState >= 1 && !el.seeking) {
+          entry.lastPlaySeek = nowP;
+          entry.lastPlayTry = 0;
+          el.playbackRate = baseRate;
           try { el.currentTime = localT; } catch {}
+        } else if (Math.abs(drift) > 0.07) {
+          // Proportional catch-up closes startup/loop delay quickly without seeking
+          const adj = clamp(1 + drift * 0.45, 0.8, 1.25);
+          el.playbackRate = clamp(baseRate * adj, 0.25, 3);
+        } else {
+          el.playbackRate = baseRate;
         }
-        if (el.paused && !el.seeking) el.play().catch(() => {});
+        if (el.paused && !el.seeking && nowP - (entry.lastPlayTry || 0) > 250) {
+          entry.lastPlayTry = nowP;
+          el.play().catch(() => {});
+        }
       } else {
         if (!el.paused) el.pause();
-        if (typeof VIDEO_SCRUB_CACHE !== 'undefined' && VIDEO_SCRUB_CACHE && layer.type === 'video' && !entry.scrubDone && !entry.scrubRunning) startScrubCache(entry);
-        const frames = entry.cacheFrames;
-        const haveCache = !!(frames && frames.length);
+        el.playbackRate = baseRate;
         const tgt = Math.min(localT, Math.max(0, (el.duration || 10) - 0.05));
-        const nowMs = performance.now();
-        if (entry.lastTgt !== tgt) { entry.lastTgt = tgt; entry.tgtSince = nowMs; }
-        const needSeek = el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - tgt) > 0.05;
-        const settled = !haveCache || (nowMs - entry.tgtSince) > 150;
-        if (needSeek && settled) {
-          entry.frameReady = false;
+        entry.pendingTgt = tgt;
+        if (el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - tgt) > 0.05) {
           try { el.currentTime = tgt; } catch {}
-        } else if (needSeek) {
-          clearTimeout(entry.settleT);
-          entry.settleT = setTimeout(() => { if (!app.playing && typeof evaluateAll === 'function') evaluateAll(); }, 170);
-        }
-        if (layer.type === 'video' && entry.texture) {
-          const near = Math.abs(el.currentTime - tgt) <= 0.05;
-          const exact = el.readyState >= 2 && !el.seeking && entry.frameReady !== false && (near || !haveCache);
-          if (exact) {
-            if (entry.texture.image !== el || entry.lastExactT !== el.currentTime) {
-              entry.texture.image = el;
-              entry.texture.needsUpdate = true;
-              entry.lastExactT = el.currentTime;
-            }
-            entry.lastCacheIdx = -1;
-          } else if (haveCache) {
-            let idx = 0, best = Infinity;
-            for (let i = 0; i < frames.length; i++) {
-              const d = Math.abs(frames[i].t - tgt);
-              if (d < best) { best = d; idx = i; } else if (frames[i].t > tgt) break;
-            }
-            if (entry.lastCacheIdx !== idx && frames[idx] && frames[idx].bmp) {
-              entry.texture.image = frames[idx].bmp;
-              entry.texture.needsUpdate = true;
-              entry.lastCacheIdx = idx;
-              entry.lastExactT = -1;
-            }
-          }
+        } else if (layer.type === 'video' && entry.texture && el.readyState >= 2 && !el.seeking && entry.lastPausedT !== el.currentTime) {
+          entry.texture.image = el;
+          entry.texture.needsUpdate = true;
+          entry.lastPausedT = el.currentTime;
         }
       }
     }

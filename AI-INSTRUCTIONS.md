@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Video scrub cache (sequential decode)
+Working on: on hold  paused scrub texture upload for stacked videos
 Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser & export
-Notes: js/04 startScrubCache + settle-based real seek, js/01 VIDEO_SCRUB_CACHE flag
+Notes: js/04 allow dirtyFrame uploads while paused; paint sought frame before chasing pendingTgt
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

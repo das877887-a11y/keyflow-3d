@@ -25,6 +25,7 @@
         if (app.loop && app.project && !app.playing && app.project.duration > 0) {
           if (app.time >= app.project.duration - 0.03) app.time = 0;
           app.playing = true; app.lastTick = performance.now(); updatePlayBtnUI();
+          if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
         }
       }, 500);
     });
@@ -37,6 +38,7 @@
       app.playing = !app.playing;
       if (app.playing && app.project && app.time >= app.project.duration - 0.03) app.time = 0;
       if (!app.playing) stopAllMediaPlayback();
+      else if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
       app.lastTick = performance.now();
       updatePlayBtnUI();
     };
