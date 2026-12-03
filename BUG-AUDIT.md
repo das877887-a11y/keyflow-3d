@@ -22,7 +22,7 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** Checks `sel.type === 'media' && sel.mediaKind === 'video'`, but video layers use `sel.type === 'video'`.
   - **Fix:** Change all three checks to `sel.type === 'video'`.
 
-- [ ] **#4 Mask overlay & touch ignore layer transforms/3D** (`js/34-mask-panel.js:774-787`)
+- [x] **#4 Mask overlay & touch ignore layer transforms/3D** (`js/34-mask-panel.js:774-787`)
   - **Trigger:** Move, scale, or rotate a layer, then edit its Mask.
   - **Why:** `mkGetLayerMesh` references `layerObjects` (app uses `objectMap`) and `mkActiveCamera` references `activeCam`/`sceneCamera` (app uses `mainCamera`).
   - **Fix:** Point `mkGetLayerMesh` to `objectMap` and `mkActiveCamera` to `app.free3DMode ? orbitCamera : mainCamera`.

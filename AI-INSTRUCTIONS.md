@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Bug audit Must-Fix #3 done
-Next: Fix #4 (Mask transforms/3D)
-Notes: Fixed Roto video layer check in js/34-mask-panel.js
+Working on: Bug audit Must-Fix #4 done
+Next: Fix #5 (Mask 9:16/1:1 dims)
+Notes: Wired mkGetLayerMesh to objectMap and mkActiveCamera to mainCamera in js/34
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

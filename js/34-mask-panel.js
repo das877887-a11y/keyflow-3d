@@ -772,8 +772,8 @@
 
   // ---------- Layer-aware Screen <-> Mask Coordinate Mapping ----------
   function mkGetLayerMesh(layer) {
-    if (!layer || typeof layerObjects === 'undefined') return null;
-    const obj = layerObjects.get(layer.id);
+    if (!layer || typeof objectMap === 'undefined') return null;
+    const obj = objectMap.get(layer.id);
     if (!obj) return null;
     let mesh = null;
     obj.traverse(c => { if (!mesh && c.isMesh && c.geometry && c.geometry.parameters && c.geometry.parameters.width) mesh = c; });
@@ -781,8 +781,8 @@
   }
 
   function mkActiveCamera() {
-    if (typeof activeCam !== 'undefined' && activeCam) return activeCam;
-    if (typeof sceneCamera !== 'undefined' && sceneCamera) return sceneCamera;
+    if (typeof app !== 'undefined' && app.free3DMode && typeof orbitCamera !== 'undefined') return orbitCamera;
+    if (typeof mainCamera !== 'undefined') return mainCamera;
     return null;
   }
 
