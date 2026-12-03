@@ -190,8 +190,11 @@
     function updateTimeReadoutAndClips() {
       if (!app.project) return;
       const tc = formatTimecode(app.time, app.project.fps || 30);
-      edTimeNow.textContent = tc;
-      playheadPill.textContent = tc;
+      if (app._lastTc !== tc) {
+        app._lastTc = tc;
+        edTimeNow.textContent = tc;
+        playheadPill.textContent = tc;
+      }
 
       const shiftX = -app.time * PX_PER_SEC;
       rulerCanvas.style.transform = `translate3d(${shiftX}px, 0, 0)`;
@@ -210,15 +213,17 @@
       }
       if (typeof syncQuickTrimBar === 'function') syncQuickTrimBar();
       if (typeof syncMarkerBtnUI === 'function') syncMarkerBtnUI();
-      if (typeof mvSyncKfBtn === 'function') mvSyncKfBtn();
-      if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
-      if (typeof vcSyncKfBtn === 'function') vcSyncKfBtn();
-      if (typeof cmSyncKfBtn === 'function') cmSyncKfBtn();
-      if (typeof slSyncKfBtn === 'function') slSyncKfBtn();
-      if (typeof ltSyncKfBtn === 'function') ltSyncKfBtn();
-      if (typeof sc3dSyncKfBtn === 'function') sc3dSyncKfBtn();
-      if (typeof blSyncKfBtn === 'function') blSyncKfBtn();
-      if (typeof refreshGraphEditor === 'function') refreshGraphEditor();
+      if (!app.playing || editorScreen.classList.contains('panel-open')) {
+        if (typeof mvSyncKfBtn === 'function') mvSyncKfBtn();
+        if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
+        if (typeof vcSyncKfBtn === 'function') vcSyncKfBtn();
+        if (typeof cmSyncKfBtn === 'function') cmSyncKfBtn();
+        if (typeof slSyncKfBtn === 'function') slSyncKfBtn();
+        if (typeof ltSyncKfBtn === 'function') ltSyncKfBtn();
+        if (typeof sc3dSyncKfBtn === 'function') sc3dSyncKfBtn();
+        if (typeof blSyncKfBtn === 'function') blSyncKfBtn();
+        if (typeof refreshGraphEditor === 'function') refreshGraphEditor();
+      }
     }
 
     function buildWaveHtml(seed, widthPx) {

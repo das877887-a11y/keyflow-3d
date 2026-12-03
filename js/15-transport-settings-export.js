@@ -26,6 +26,7 @@
           if (app.time >= app.project.duration - 0.03) app.time = 0;
           app.playing = true; app.lastTick = performance.now(); updatePlayBtnUI();
           if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
+          if (typeof guidesState !== 'undefined' && guidesState.quality === 'auto' && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
         }
       }, 500);
     });
@@ -39,6 +40,7 @@
       if (app.playing && app.project && app.time >= app.project.duration - 0.03) app.time = 0;
       if (!app.playing) stopAllMediaPlayback();
       else if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
+      if (typeof guidesState !== 'undefined' && guidesState.quality === 'auto' && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
       app.lastTick = performance.now();
       updatePlayBtnUI();
     };

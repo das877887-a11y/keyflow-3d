@@ -156,8 +156,48 @@
   }
   $('xpAbort').onclick = () => { st.cancel = true; };
 
-  function pickMime() {
-    const c = PREFER_MP4 ? ['video/mp4;codecs=avc1', 'video/mp4'] : [];
+  function getExportAudioBus() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!window._kfAudioBus) {
+      const ctx = new AC();
+      const dest = ctx.createMediaStreamDestination();
+      window._kfAudioBus = { ctx, dest };
+    }
+    if (window._kfAudioBus.ctx.state === 'suspended') {
+      window._kfAudioBus.ctx.resume().catch(() => {});
+    }
+    return window._kfAudioBus;
+  }
+
+  function attachExportAudio(stream) {
+    if (typeof runtimeMedia === 'undefined' || !runtimeMedia.size) return false;
+    const bus = getExportAudioBus();
+    if (!bus) return false;
+    let wired = 0;
+    runtimeMedia.forEach(entry => {
+      if (!entry || !entry.el) return;
+      if (!entry._audioSrc) {
+        try {
+          entry._audioSrc = bus.ctx.createMediaElementSource(entry.el);
+          entry._audioSrc.connect(bus.ctx.destination);
+          entry._audioSrc.connect(bus.dest);
+        } catch { return; }
+      }
+      wired++;
+    });
+    if (!wired) return false;
+    bus.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    return stream.getAudioTracks().length > 0;
+  }
+
+  function pickMime(hasAudio) {
+    const c = [];
+    if (PREFER_MP4) {
+      if (hasAudio) c.push('video/mp4;codecs=avc1,mp4a.40.2');
+      c.push('video/mp4;codecs=avc1', 'video/mp4');
+    }
+    if (hasAudio) c.push('video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus');
     c.push('video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm');
     return c.find(m => MediaRecorder.isTypeSupported(m)) || '';
   }
@@ -167,7 +207,8 @@
     const p = app.project;
     if (!p || !(p.duration > 0)) { showToast('Add a layer before exporting'); return; }
     if (typeof MediaRecorder === 'undefined' || !renderer.domElement.captureStream) { showToast('Video export not supported here'); return; }
-    const { w, h } = outSize(), fps = st.fps, bps = Math.round(mbps() * 1e6), dur = p.duration, mime = pickMime();
+    const { w, h } = outSize(), fps = st.fps, bps = Math.round(mbps() * 1e6), dur = p.duration;
+    getExportAudioBus(); // unlock AudioContext synchronously inside tap gesture
     st.running = true; st.cancel = false; st.w = w; st.h = h;
     show('xpProgress'); setProg(0, 'Preparing assets…');
     app.playing = false; stopAllMediaPlayback();
@@ -177,18 +218,21 @@
     if (st.cancel) { restore(); st.running = false; show('xpSettings'); renderSettings(); return; }
 
     const stream = renderer.domElement.captureStream(fps);
+    const hasAudio = attachExportAudio(stream);
+    const mime = pickMime(hasAudio);
     const opts = { videoBitsPerSecond: bps }; if (mime) opts.mimeType = mime;
     let rec;
     try { rec = new MediaRecorder(stream, opts); }
     catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { rec = null; } }
     if (!rec) {
-      stream.getTracks().forEach(t => t.stop()); restore(); st.running = false;
+      stream.getVideoTracks().forEach(t => t.stop()); restore(); st.running = false;
       showToast("This phone can't export at these settings"); show('xpSettings'); renderSettings(); return;
     }
     const chunks = [];
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => { rec.onstop = r; });
     app.time = 0; app.playing = true; app.lastTick = performance.now(); updatePlayBtnUI();
+    if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
     rec.start(500);
     const t0 = performance.now();
     await new Promise(res => {
@@ -206,7 +250,7 @@
     app.playing = false;
     if (rec.state !== 'inactive') rec.stop();
     await stopped;
-    stream.getTracks().forEach(t => t.stop());
+    stream.getVideoTracks().forEach(t => t.stop());
     stopAllMediaPlayback(); restore();
     st.running = false;
     if (st.cancel) { show('xpSettings'); renderSettings(); showToast('Export cancelled'); return; }

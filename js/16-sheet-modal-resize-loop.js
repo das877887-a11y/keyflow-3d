@@ -60,16 +60,18 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
       requestAnimationFrame(tick);
       if (editorScreen.classList.contains('active') && app.project) {
         if (app.playing) {
-          const dt = Math.min(0.05, (now - app.lastTick) / 1000);
+          const dt = Math.min(0.25, Math.max(0, (now - app.lastTick) / 1000));
           const dur = app.project.duration || 0;
           if (dur <= 0) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); } else {
-          app.time += dt;
+          const waitSeek = typeof isAnyActiveMediaSeeking === 'function' && isAnyActiveMediaSeeking(now);
+          if (!waitSeek) app.time += dt;
           if (app.time >= dur) {
             if (app.loop) {
               app.time = 0;
             } else {
               app.time = dur; app.playing = false;
               stopAllMediaPlayback(); updatePlayBtnUI();
+              if (typeof guidesState !== 'undefined' && guidesState.quality === 'auto' && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
             }
           }
           evaluateAll();

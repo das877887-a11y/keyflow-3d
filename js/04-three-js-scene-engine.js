@@ -9,7 +9,7 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#090b0e');
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -57,12 +57,12 @@
     const objectMap = new Map();
 
     function disposeGroup(group) {
+      const ownedIds = new Set();
+      runtimeMedia.forEach(entry => { if (entry && entry.texture) ownedIds.add(entry.texture.uuid); });
       group.traverse(c => {
         if (c.userData && c.userData.sharedAsset) return;
         if (c.geometry) c.geometry.dispose();
         if (c.material) {
-          const ownedIds = new Set();
-          runtimeMedia.forEach(entry => { if (entry && entry.texture) ownedIds.add(entry.texture.uuid); });
           (Array.isArray(c.material) ? c.material : [c.material]).forEach(m => {
             if (!m) return;
             const tex = m.uniforms && m.uniforms.uMap && m.uniforms.uMap.value;
@@ -90,9 +90,10 @@
       const disposedTex = new Set();
       runtimeMedia.forEach(m => {
         if (!m) return;
-        if (m.el) { try { m.el.pause(); m.el.src = ''; } catch {} }
-      m.optCancel = true;
-      if (m.optEl) { try { m.optEl.pause(); m.optEl.src = ''; } catch {} }
+        clearTimeout(m.seekPaintT); clearTimeout(m.seekChaseT);
+        if (m.el) { try { m.el.pause(); m.el.removeAttribute('src'); m.el.load(); } catch {} }
+        m.optCancel = true;
+        if (m.optEl) { try { m.optEl.pause(); m.optEl.removeAttribute('src'); m.optEl.load(); } catch {} }
       if (m.cacheFrames) {
         m.cacheFrames.forEach(f => { if (f && f.bmp && f.bmp.close) try { f.bmp.close(); } catch {} });
         m.cacheFrames.length = 0;
@@ -194,21 +195,20 @@
       const onSeeked = () => {
         entry.dirtyFrame = true;
         if (app.playing) {
-          if (el.paused && !el.seeking) el.play().catch(() => {});
+          if (!app._waitingMediaSeek && el.paused && !el.seeking) el.play().catch(() => {});
           return;
         }
-        // Re-flag after GPU presents the sought frame, then chase pendingTgt after painting
         clearTimeout(entry.seekPaintT);
         entry.seekPaintT = setTimeout(() => {
           if (!app.playing && !el.seeking) entry.dirtyFrame = true;
-        }, 80);
+        }, 50);
         clearTimeout(entry.seekChaseT);
         entry.seekChaseT = setTimeout(() => {
           if (app.playing || el.seeking) return;
           if (entry.pendingTgt !== undefined && Math.abs(el.currentTime - entry.pendingTgt) > 0.06) {
             try { el.currentTime = entry.pendingTgt; } catch {}
           }
-        }, 40);
+        }, 20);
       };
       el.addEventListener('seeked', onSeeked);
       el.addEventListener('playing', () => { entry.dirtyFrame = true; entry.unlocked = true; });
@@ -636,6 +636,38 @@
       });
     }
 
+    function isAnyActiveMediaSeeking(now) {
+      if (!app.project || !app.playing) {
+        app._seekWaitStart = 0;
+        app._waitingMediaSeek = false;
+        return false;
+      }
+      let seeking = false;
+      const layers = app.project.layers || [];
+      for (let i = 0; i < layers.length; i++) {
+        const l = layers[i];
+        if ((l.type !== 'video' && l.type !== 'audio') || l.visible === false) continue;
+        const st = l.start || 0;
+        const en = l.end != null ? l.end : (st + (l.duration || app.project.duration || 5));
+        if (app.time < st || app.time >= en) continue;
+        const e = runtimeMedia.get(l.id);
+        if (e && e.el && e.el.seeking) { seeking = true; break; }
+      }
+      if (!seeking) {
+        app._seekWaitStart = 0;
+        app._waitingMediaSeek = false;
+        return false;
+      }
+      if (!app._seekWaitStart) app._seekWaitStart = now || performance.now();
+      // Safety cap so a stalled decoder never freezes playback forever
+      if ((now || performance.now()) - app._seekWaitStart > 900) {
+        app._waitingMediaSeek = false;
+        return false;
+      }
+      app._waitingMediaSeek = true;
+      return true;
+    }
+
     function syncMediaTime(layer, isActiveInTimeline) {
       if (layer.type !== 'video' && layer.type !== 'audio') return;
       const entry = runtimeMedia.get(layer.id);
@@ -679,7 +711,10 @@
         } else {
           el.playbackRate = baseRate;
         }
-        if (el.paused && !el.seeking && nowP - (entry.lastPlayTry || 0) > 250) {
+        if (app._waitingMediaSeek) {
+          if (!el.paused) el.pause();
+          entry.lastPlayTry = 0;
+        } else if (el.paused && !el.seeking && nowP - (entry.lastPlayTry || 0) > 250) {
           entry.lastPlayTry = nowP;
           el.play().catch(() => {});
         }

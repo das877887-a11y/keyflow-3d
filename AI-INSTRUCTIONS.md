@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: on hold  paused scrub texture upload for stacked videos
-Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser & export
-Notes: js/04 allow dirtyFrame uploads while paused; paint sought frame before chasing pendingTgt
+Working on: (still had the issue)silent video exports via Web Audio stream capture
+Next: Theme Editor inner panels to match Sunset Apricot; phone-test preset browser
+Notes: js/35 routes runtimeMedia through shared AudioContext destination into captureStream + opus/mp4a MIME + primeActiveMediaPlayback
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
