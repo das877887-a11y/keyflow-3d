@@ -64,12 +64,13 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
           const dur = app.project.duration || 0;
           if (dur <= 0) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); } else {
           const waitSeek = typeof isAnyActiveMediaSeeking === 'function' && isAnyActiveMediaSeeking(now);
-          if (!waitSeek) app.time += dt;
-          if (app.time >= dur && !(window.kfPR && kfPR.atEnd(dur))) {
+          const endT = window.kfPR ? kfPR.endT(dur) : dur;
+          if (!waitSeek) app.time += dt * (window.kfPR ? kfPR.clock() : 1);
+          if (app.time >= endT && !(window.kfPR && kfPR.atEnd(endT))) {
             if (app.loop) {
-              app.time = 0;
+              app.time = window.kfPR ? kfPR.startT() : 0;
             } else {
-              app.time = dur; app.playing = false;
+              app.time = endT; app.playing = false;
               stopAllMediaPlayback(); updatePlayBtnUI();
               if (typeof guidesState !== 'undefined' && guidesState.quality === 'auto' && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
             }

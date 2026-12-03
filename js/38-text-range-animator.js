@@ -278,6 +278,50 @@ function txWiggle1D(x, seed) {
   return txWiggleHash(i + seed * 19.37) * (1 - u) + txWiggleHash(i + 1 + seed * 19.37) * u;
 }
 
+// shortcut: math-only parser for range expressions; blocks arbitrary JS execution
+function txSafeEvalExpr(expr, vars) {
+  const s = String(expr || "").trim();
+  if (!s || s.length > 200) return NaN;
+  const toks = s.match(/Math\.[a-zA-Z]+|[a-zA-Z_]\w*|\d*\.?\d+|[()+\-*/%,]/g);
+  if (!toks || toks.join("") !== s.replace(/\s+/g, "")) return NaN;
+  const FNS = { sin: Math.sin, cos: Math.cos, tan: Math.tan, abs: Math.abs, min: Math.min, max: Math.max, pow: Math.pow, sqrt: Math.sqrt, floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign, exp: Math.exp, log: Math.log };
+  let i = 0;
+  const peek = () => toks[i], next = () => toks[i++];
+  function parseAdd() {
+    let v = parseMul();
+    while (peek() === "+" || peek() === "-") { const op = next(), r = parseMul(); v = op === "+" ? v + r : v - r; }
+    return v;
+  }
+  function parseMul() {
+    let v = parseUnary();
+    while (peek() === "*" || peek() === "/" || peek() === "%") { const op = next(), r = parseUnary(); v = op === "*" ? v * r : (op === "/" ? v / r : v % r); }
+    return v;
+  }
+  function parseUnary() {
+    if (peek() === "-") { next(); return -parseUnary(); }
+    if (peek() === "+") { next(); return parseUnary(); }
+    return parseAtom();
+  }
+  function parseAtom() {
+    const t = next();
+    if (t === undefined) return NaN;
+    if (t === "(") { const v = parseAdd(); return next() === ")" ? v : NaN; }
+    if (/^\d|^\./.test(t)) return parseFloat(t);
+    if (t === "Math.PI" || t === "PI") return Math.PI;
+    if (Object.prototype.hasOwnProperty.call(vars, t)) return vars[t];
+    const fnName = t.startsWith("Math.") ? t.slice(5) : t;
+    if (FNS[fnName] && peek() === "(") {
+      next();
+      const args = [];
+      if (peek() !== ")") { args.push(parseAdd()); while (peek() === ",") { next(); args.push(parseAdd()); } }
+      return next() === ")" ? FNS[fnName](...args) : NaN;
+    }
+    return NaN;
+  }
+  const out = parseAdd();
+  return (i === toks.length && Number.isFinite(out)) ? out : NaN;
+}
+
 function txRangeEvalWeight(a, item, counts, axisSalt = 0) {
   const sels = (a.selectors || []).filter(s => s && s.enabled !== false);
   if (!sels.length) return 1;
@@ -329,11 +373,8 @@ function txRangeEvalWeight(a, item, counts, axisSalt = 0) {
       let amt = txEvalRangePropVal(a, `sel_${si}_amount`, s.amount ?? 100);
       const expr = (s.amountExpr || '').trim();
       if (expr) {
-        try {
-          const fn = new Function('value', 'time', 'textIndex', 'textTotal', 'return Number(' + expr + ')');
-          const res = fn(amt, nowT, uIdx + 1, uCnt);
-          if (Number.isFinite(res)) amt = res;
-        } catch {}
+        const res = txSafeEvalExpr(expr, { value: amt, time: nowT, textIndex: uIdx + 1, textTotal: uCnt });
+        if (Number.isFinite(res)) amt = res;
       }
       w *= amt / 100;
       total = txRangeCombine(hasPrev, total, w, s.mode || 'add');
@@ -359,11 +400,8 @@ function txRangeEvalWeight(a, item, counts, axisSalt = 0) {
       let w = amt / 100;
       const expr = (s.expr || '').trim();
       if (expr) {
-        try {
-          const fn = new Function('value', 'time', 'textIndex', 'textTotal', 'return Number(' + expr + ')');
-          const res = fn(amt, nowT, uIdx + 1, uCnt);
-          if (Number.isFinite(res)) w = res / 100;
-        } catch {}
+        const res = txSafeEvalExpr(expr, { value: amt, time: nowT, textIndex: uIdx + 1, textTotal: uCnt });
+        if (Number.isFinite(res)) w = res / 100;
       }
       total = txRangeCombine(hasPrev, total, w, s.mode || 'add');
       hasPrev = true;

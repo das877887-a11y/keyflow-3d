@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-03
-Working on: Pre-render (long-press Play popup)
-Next: tune pre-render speed/memory after phone test; Pre-export later
-Notes: js/40-pre-render.js + css/pre-render.css; hooks in js/04, js/15, js/16, index.html
+Working on: Bug audit Must-Fix #1 done
+Next: Fix #2 (DOM XSS)
+Notes: Replaced new Function with txSafeEvalExpr in js/38
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,8 @@ Notes: js/40-pre-render.js + css/pre-render.css; hooks in js/04, js/15, js/16, i
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export
+- [ ] Verify on phone: long-press Play > Pre-render opens range bar (In/Out/Full/Go In/Go Out/Loop/Clear/X); tap Play renders only that range (ring + stop square), then plays saved frames inside In-Out, Loop repeats the range, ruler shows green range line
 - [ ] Verify on phone: long-press Play shows Play / Pre-render / Loop popup; Pre-render shows % pill, then Play uses saved frames (smooth with 4 videos), sound still plays, any edit goes back to live
 - [ ] Verify on phone: smooth-preview prep is faster, pill alternates percent text and 'Please wait a little...' message, scrubbing smooth after it says ready
 - [ ] Verify on phone: pill 'Preparing smooth preview' shows % after opening a video, then 'Smooth preview ready' and hides; scrub is smooth after that

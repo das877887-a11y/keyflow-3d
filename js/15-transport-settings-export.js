@@ -36,6 +36,7 @@
 
     playPauseBtn.onclick = () => {
       if (playHoldFired) { playHoldFired = false; return; }
+      if (window.kfPR && kfPR.onPlayTap && kfPR.onPlayTap()) return;
       if (!app.playing && (!app.project || !(app.project.duration > 0))) { showToast('Add a layer first'); return; }
       app.playing = !app.playing;
       if (app.playing && app.project && app.time >= app.project.duration - 0.03) app.time = 0;

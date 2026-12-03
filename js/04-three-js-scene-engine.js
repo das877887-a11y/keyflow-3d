@@ -854,6 +854,7 @@
           entry.lastPlayTry = nowP;
           el.play().catch(() => {});
         }
+        if (window.kfPR && kfPR.clock() < 1) el.playbackRate = Math.max(0.0625, el.playbackRate * kfPR.clock());
       } else {
         if (!el.paused) el.pause();
         el.playbackRate = baseRate;

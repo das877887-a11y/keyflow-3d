@@ -18,7 +18,10 @@
     cw: 0, ch: 0, bytes: 0, pending: 0, lastIdx: -1, run: 0, prevLoop: false,
     cached: false, wasPlaying: false,
     bmps: new Map(), dec: new Set(), last: null, drawn: null, shown: false, gen: 0,
-    cv: null, cx: null, ov: null, ox: null
+    cv: null, cx: null, ov: null, ox: null,
+    rIn: 0, rOut: null, t0: 0, t1: 0, pct: 0, spd: 1, good: 0, bpf: 0,
+    px: false, maxSide: 0, q: 0, maxBytes: 0, onDone: null, onFail: null, autoplay: false,
+    MAXB: MAX_BYTES, MAXSIDE: MAX_LONG_SIDE
   };
 
   /* ---------- helpers ---------- */
@@ -94,12 +97,14 @@
   };
   S.cancel = function (msg) {
     if (S.state !== 'rendering' && S.state !== 'finishing') return;
+    const failCb = S.onFail; S.onFail = null; S.onDone = null; S.autoplay = false;
     S.discard();
     restoreAfterRun();
     if (app.playing) { app.playing = false; stopAllMediaPlayback(); if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI(); }
-    if (typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
+    if (!S.px && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
     pillHide(0);
     if (msg) toast(msg);
+    if (failCb) failCb(msg);
   };
   /* called when the project is edited (pushHistory / undo / redo / rebuild) */
   S.markStale = function () {
@@ -111,27 +116,32 @@
     }
   };
 
-  S.start = function () {
+  S.start = function (o) {
+    o = o || {};
     const p = app.project;
     if (!p || !(p.duration > 0)) { toast('Add a layer first'); return; }
     if (app.free3DMode) { toast('Pre-render needs the Active Camera view'); return; }
-    if (exportOpen()) return;
+    if (exportOpen() && !o.px) return;
     S.discard();
+    S.px = Boolean(o.px); S.maxSide = o.maxSide || 0; S.q = o.q || 0; S.maxBytes = o.maxBytes || 0;
+    S.onDone = o.onDone || null; S.onFail = o.onFail || null; S.spd = 1; S.good = 0; S.pct = 0;
+    S.t0 = Math.max(0, Math.min(p.duration - 0.1, o.t0 != null ? o.t0 : (S.rIn || 0)));
+    S.t1 = Math.max(S.t0 + 0.1, Math.min(p.duration, o.t1 != null ? o.t1 : (S.rOut == null ? p.duration : S.rOut)));
     S.state = 'rendering'; S.project = p;
-    S.fps = Math.max(10, Math.min(30, p.fps || 30));
-    S.n = Math.floor(p.duration * S.fps) + 1;
+    S.fps = Math.max(10, Math.min(30, o.fps || p.fps || 30));
+    S.n = Math.floor((S.t1 - S.t0) * S.fps) + 1;
     S.blobs = new Array(S.n); S.lastIdx = -1; S.pending = 0; S.bytes = 0; S.cw = 0;
     S.prevLoop = Boolean(app.loop); app.loop = false;
     if (typeof updateLoopUI === 'function') updateLoopUI();
     app.kfMute = true;
     app.playing = false; stopAllMediaPlayback();
-    app.time = 0; evaluateAll();
+    app.time = S.t0; evaluateAll();
     app.playing = true; app.lastTick = performance.now();
     if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
     if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
-    if (typeof applyPreviewQuality === 'function') applyPreviewQuality(true);   // full quality while saving frames
+    if (!S.px && typeof applyPreviewQuality === 'function') applyPreviewQuality(true);   // full quality while saving frames
     pillShow(0);
-    toast('Pre-rendering - keep this screen open');
+    if (!S.px) toast('Pre-rendering - keep this screen open');
   };
 
   S.finalize = function () {
@@ -144,15 +154,18 @@
     if (!b[0]) { S.cancel('Pre-render failed - try again'); return; }
     restoreAfterRun();
     app.playing = false; stopAllMediaPlayback();
-    app.time = 0; evaluateAll();
+    app.time = S.t0; evaluateAll();
     if (typeof updateTimeReadoutAndClips === 'function') updateTimeReadoutAndClips();
     if (typeof syncDrawerSliders === 'function') syncDrawerSliders();
     if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
-    if (typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
+    if (!S.px && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
     S.sig = kfSig();
     S.state = 'ready';
     ensureOverlay();
     S.ov.width = S.cw; S.ov.height = S.ch;
+    if (!S.px) S.bpf = S.bytes / Math.max(1, S.n);
+    S.pct = 100;
+    if (S.px) { const f = S.onDone; S.onDone = null; if (f) f(); return; }
     pillShow(100, 'Pre-render ready');
     pillHide(1800);
     toast('Pre-render ready (' + (S.bytes / 1048576).toFixed(1) + ' MB) - Play now uses saved frames');
@@ -161,30 +174,39 @@
   /* ---------- capture (called from tick right after the live render) ---------- */
   S.afterRender = function () {
     if (S.state !== 'rendering' && S.state !== 'finishing') return;
-    const dur = app.project.duration, src = renderer.domElement;
-    const idx = Math.min(S.n - 1, Math.max(0, Math.round(app.time * S.fps)));
+    const dur = S.t1 - S.t0, src = renderer.domElement;
+    const idx = Math.min(S.n - 1, Math.max(0, Math.round((app.time - S.t0) * S.fps)));
     if (idx > S.lastIdx && S.pending < 4 && src.width > 0 && src.height > 0) {
       if (!S.cv) { S.cv = document.createElement('canvas'); S.cx = S.cv.getContext('2d'); }
       if (!S.cw) {
-        const sc = Math.min(1, MAX_LONG_SIDE / Math.max(src.width, src.height));
+        const sc = Math.min(1, (S.maxSide || MAX_LONG_SIDE) / Math.max(src.width, src.height));
         S.cw = Math.max(2, Math.round(src.width * sc)); S.ch = Math.max(2, Math.round(src.height * sc));
         S.cv.width = S.cw; S.cv.height = S.ch;
       }
       S.cx.drawImage(src, 0, 0, S.cw, S.ch);       // same task as render, so the WebGL buffer is still valid
+      if (S.px) {   // pre-export: slow the clock when frames get skipped, so none are missed
+        if (idx - S.lastIdx > 1) { S.spd = Math.max(0.3, S.spd * 0.7); S.good = 0; }
+        else if (++S.good > 25) { S.spd = Math.min(1, S.spd * 1.15); S.good = 0; }
+      }
       S.lastIdx = idx; S.pending++;
       const run = S.run;
       S.cv.toBlob(blob => {
         S.pending--;
         if (run === S.run && blob && S.blobs) { S.blobs[idx] = blob; S.bytes += blob.size; }
-        if (run === S.run && S.bytes > MAX_BYTES) { S.cancel('Project too long to pre-render on this phone'); return; }
+        if (run === S.run && S.bytes > (S.maxBytes || MAX_BYTES)) { S.cancel('Project too long to pre-render on this phone'); return; }
         if (run === S.run && S.state === 'finishing' && S.pending === 0) S.finalize();
-      }, 'image/jpeg', JPEG_Q);
+      }, 'image/jpeg', S.q || JPEG_Q);
     }
     if (S.state === 'rendering') {
-      const pct = Math.min(99, (app.time / dur) * 100);
+      const pct = Math.min(99, Math.max(0, ((app.time - S.t0) / dur) * 100)); S.pct = pct;
       if (Math.round(pct) !== pillPct) { pillPct = Math.round(pct); pillShow(pct); }
     } else if (S.pending === 0) S.finalize();
   };
+
+  /* range helpers (js/16): where playback ends / loops back to, and the pre-render clock speed */
+  S.endT = function (dur) { return (S.state === 'rendering' || S.state === 'finishing' || S.cached) ? Math.min(dur, S.t1) : dur; };
+  S.startT = function () { return S.cached ? S.t0 : 0; };
+  S.clock = function () { return S.state === 'rendering' ? S.spd : 1; };
 
   /* tick hook: playhead reached the end. true = we handled it (skip loop/stop code) */
   S.atEnd = function (dur) {
@@ -199,7 +221,7 @@
   S.canUse = function () {
     if (S.state !== 'ready' && S.state !== 'stale') return false;
     if (S.state === 'stale') return false;
-    if (S.project !== app.project || app.free3DMode || exportOpen()) return false;
+    if (S.project !== app.project || app.free3DMode || (exportOpen() && !S.px)) return false;
     if (S.sig !== kfSig()) {
       S.discard(); S.state = 'stale';
       toast('Edits found - playing live. Pre-render again for smooth play');
@@ -254,11 +276,14 @@
     let a = entry.aEl;
     if (silent) { if (a && !a.paused) a.pause(); return true; }
     if (!a) { a = entry.aEl = new Audio(); a.preload = 'auto'; a.src = entry.src; }
+    if (S.px && window._kfAudioBus && !entry._aSrc2) {   // pre-export: send this sound into the recorder
+      try { entry._aSrc2 = window._kfAudioBus.ctx.createMediaElementSource(a); entry._aSrc2.connect(window._kfAudioBus.mix); } catch (e) {}
+    }
     a.volume = Math.max(0, Math.min(1, layer.volume == null ? 1 : layer.volume));
     a.playbackRate = rate;
     const d = a.duration || 0;
     if (d > 0 && localT >= d - 0.05) { if (!a.paused) a.pause(); return true; }
-    if (a.readyState >= 1 && !a.seeking && Math.abs(localT - a.currentTime) > 0.25) { try { a.currentTime = localT; } catch (e) {} }
+    if (a.readyState >= 1 && !a.seeking && Math.abs(localT - a.currentTime) > (S.px ? 0.08 : 0.25)) { try { a.currentTime = localT; } catch (e) {} }
     if (a.paused && !a.seeking) a.play().catch(() => {});
     return true;
   };
@@ -271,14 +296,14 @@
     const playing = Boolean(app.playing);
     if (playing && !S.wasPlaying) {
       S.wasPlaying = true;
-      if (S.state === 'ready' && S.canUse()) prep();
+      if (S.state === 'ready' && S.canUse() && app.time >= S.t0 - 0.03 && app.time < S.t1 - 0.02) prep();
     } else if (!playing && S.wasPlaying) {
       S.wasPlaying = false;
       if (S.state === 'rendering') S.cancel('Pre-render stopped');
       S.endCached();
     }
     if (!S.cached) return false;
-    const cur = Math.min(S.n - 1, Math.max(0, Math.round(app.time * S.fps)));
+    const cur = Math.min(S.n - 1, Math.max(0, Math.round((app.time - S.t0) * S.fps)));
     feed(cur);
     let b = S.bmps.get(cur) || S.last;
     if (!b) return false;                        // first frames still decoding: draw live this tick
@@ -319,7 +344,7 @@
       S.closeMenu();
       if (act === 'play') { if (!app.playing && typeof playPauseBtn !== 'undefined') playPauseBtn.onclick(); }
       else if (act === 'pre') {
-        if (S.state === 'rendering' || S.state === 'finishing') S.cancel('Pre-render cancelled'); else S.start();
+        if (S.state === 'rendering' || S.state === 'finishing') S.cancel('Pre-render cancelled'); else if (S.openBar) S.openBar(); else S.start();
       } else if (act === 'loop') {
         if (S.state === 'rendering' || S.state === 'finishing') { toast('Wait for pre-render to finish'); return; }
         app.loop = !app.loop;

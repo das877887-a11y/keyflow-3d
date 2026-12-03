@@ -155,6 +155,7 @@
     $('xpStage').textContent = stage; $('xpLeft').textContent = left || '';
   }
   $('xpAbort').onclick = () => { st.cancel = true; };
+  window.kfXP = { st, root, show, setProg, outSize, mbps, prepareCanvas, attachExportAudio, getExportAudioBus, pickMime, showVideoPreview, renderSettings, wait };
 
   function getExportAudioBus() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -209,6 +210,7 @@
     const p = app.project;
     if (!p || !(p.duration > 0)) { showToast('Add a layer before exporting'); return; }
     if (typeof MediaRecorder === 'undefined' || !renderer.domElement.captureStream) { showToast('Video export not supported here'); return; }
+    if (window.kfPX && kfPX.wants() && await kfPX.run()) return;
     const { w, h } = outSize(), fps = st.fps, bps = Math.round(mbps() * 1e6), dur = p.duration;
     getExportAudioBus(); // unlock AudioContext synchronously inside tap gesture
     st.running = true; st.cancel = false; st.w = w; st.h = h;
