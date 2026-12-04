@@ -929,7 +929,10 @@
         const obj = objectMap.get(layer.id);
         if (!obj) return;
 
-        const targetParent = (layer.parentId && objectMap.get(layer.parentId)) || scene;
+        let targetParent = (layer.parentId && layer.parentId !== layer.id && objectMap.get(layer.parentId)) || scene;
+        for (let p = targetParent; p; p = p.parent) {
+          if (p === obj) { targetParent = scene; layer.parentId = null; break; }
+        }
         if (obj.parent !== targetParent) targetParent.add(obj);
 
         obj.visible = typeof isClippedLayerVisible === "function" ? isClippedLayerVisible(layer, inRange) : ((layer.visible !== false) && inRange);

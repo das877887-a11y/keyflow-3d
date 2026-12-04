@@ -61,20 +61,36 @@
       requestAnimationFrame(resizeViewport);
     };
 
-    function toggleKeyframeAtPlayhead() {
+    function toggleKeyframeAtPlayhead(props, label) {
       const sel = getSelectedLayer();
       if (!sel || sel.type === 'audio') return;
+      const pList = Array.isArray(props) && props.length ? props : null;
+      const pre = typeof label === 'string' && label ? label + ' k' : 'K';
       pushHistory();
-      const idx = findKfIndex(sel, app.time);
-      if (idx >= 0) { sel.keyframes.splice(idx, 1); showToast('Keyframe removed'); }
-      else { upsertKeyframe(sel, app.time); showToast('Keyframe added'); }
+      const idx = findKfIndex(sel, app.time, pList);
+      if (idx >= 0 && (!pList || kfHasProps(sel.keyframes[idx], pList))) {
+        const kf = sel.keyframes[idx];
+        if (pList && Array.isArray(kf.keys)) {
+          kf.keys = kf.keys.filter(k => !pList.includes(k));
+          if (!kf.keys.length) sel.keyframes.splice(idx, 1);
+        } else {
+          sel.keyframes.splice(idx, 1);
+        }
+        showToast(pre + 'eyframe removed');
+      } else {
+        upsertKeyframe(sel, app.time, pList);
+        showToast(pre + 'eyframe added');
+      }
       saveProjects(); renderTimeline();
     }
     if (keyframeBtn) keyframeBtn.onclick = toggleKeyframeAtPlayhead;
 
     function getAllSelectedKfTimes(sel) {
       if (!sel) return [];
-      const times = (sel.keyframes || []).map(k => k.time);
+      const pFilter = typeof getActiveParamFilter === 'function' ? getActiveParamFilter(sel) : null;
+      const times = (sel.keyframes || [])
+        .filter(k => !pFilter || typeof kfHasProps !== 'function' || kfHasProps(k, pFilter))
+        .map(k => k.time);
       (sel.animators || []).forEach(a => {
         if (!a) return;
         if (Array.isArray(a.strengthKfs)) a.strengthKfs.forEach(k => times.push(k.time));

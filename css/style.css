@@ -1484,7 +1484,8 @@
 /* ===== Graph Editor & Keyframe Feedback ===== */
 .mv-rail-btn.kf-add, #keyframeBtn.kf-add{color:var(--green)}
 .mv-rail-btn.kf-remove, #keyframeBtn.kf-remove{color:#ef4444;background:rgba(239,68,68,.18);box-shadow:0 0 12px rgba(239,68,68,.55)}
-.kf-diamond{pointer-events:auto;touch-action:none}
+.kf-diamond{pointer-events:auto;touch-action:none;z-index:2}
+.kf-diamond.kf-dim{opacity:.3;pointer-events:none;z-index:1}
 .kf-diamond::after{content:"";position:absolute;inset:-10px}
 .kf-diamond.dragging{background:#ef4444;border-color:#ffffff;transform:translate(-50%,-50%) rotate(45deg) scale(1.45);z-index:9}
 .motion-path-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
@@ -2180,6 +2181,8 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 .track-sublane{height:26px;position:relative;margin-bottom:3px}
 .sub-lbl{position:sticky;left:0;top:0;width:96px;height:26px;padding-left:14px;display:flex;align-items:center;font-size:10.5px;font-weight:700;color:#9ba1ac;background:linear-gradient(to right,#050506 78%,transparent);z-index:10;pointer-events:none;white-space:nowrap}
 .track-clip.sub-clip{top:2px;bottom:2px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.track-sublane.active .sub-lbl{color:var(--green)}
+.track-sublane.active .track-clip.sub-clip{background:rgba(143,227,198,.10);border-color:rgba(143,227,198,.42)}
 
 /* ===== Graph Editor Floating Mode Menu ===== */
 .ge-mode-menu{position:absolute;left:56px;bottom:140px;width:154px;background:#16181c;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.85);padding:5px 0;display:none;flex-direction:column;z-index:75}
@@ -2426,3 +2429,21 @@ body:has(.modal-backdrop.open) #homeScreen::before,body:has(.modal-backdrop.open
 #editorScreen.active .mid-bar{animation:kfRise .45s cubic-bezier(.2,.9,.25,1) .08s backwards}
 #editorScreen.active .bottom-dock-wrap{animation:kfRise .45s cubic-bezier(.2,.9,.25,1) .14s backwards}
 @media (prefers-reduced-motion:reduce){#editorScreen.active .ed-header,#editorScreen.active .mid-bar,#editorScreen.active .bottom-dock-wrap{animation:none}}
+
+/* Active 3D layer toggle — match theme green */
+#editorScreen #topMake3DBtn.active,
+#topMake3DBtn.active {
+  background: var(--green) !important;
+  background-color: var(--green) !important;
+  color: #07160f !important;
+  border-color: var(--green) !important;
+  box-shadow: 0 2px 8px rgba(143, 227, 198, .25) !important;
+}
+#topMake3DBtn.active svg,
+#topMake3DBtn.active svg * {
+  stroke: #07160f !important;
+  color: #07160f !important;
+}
+#topMake3DBtn.active svg [fill]:not([fill="none"]) {
+  fill: #07160f !important;
+}

@@ -83,14 +83,46 @@ function mvAlignCanvas(dir) {
   refreshMovePanel();
 }
 
+function mvPropsForKey(f) {
+  if (f === 'pos') return ['px', 'py', 'pz'];
+  if (f === 'px' || f === 'py' || f === 'pz') return [f];
+  if (f === 'scale') return ['scale'];
+  if (f === 'rot') return ['rx', 'ry', 'rz'];
+  if (f === 'opacity') return ['opacity'];
+  return null;
+}
+
+function mvFocusedKfMeta() {
+  if (mvState.tab !== 'attr') return { props: null, label: '' };
+  const f = mvState.focused;
+  const props = mvPropsForKey(f);
+  if (f === 'pos') return { props, label: 'Position' };
+  if (f === 'px' || f === 'py' || f === 'pz') return { props, label: 'Position ' + f[1].toUpperCase() };
+  if (f === 'scale') return { props, label: 'Scale' };
+  if (f === 'rot') return { props, label: 'Rotation' };
+  if (f === 'opacity') return { props, label: 'Opacity' };
+  return { props: null, label: '' };
+}
+
 function mvSyncKfBtn() {
   const btn = movePanel.querySelector('#mvKfBtn');
   if (!btn) return;
   const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
+  const meta = mvFocusedKfMeta();
+  const idx = sel ? findKfIndex(sel, app.time, meta.props) : -1;
+  const onKf = idx >= 0 && (typeof kfHasProps !== 'function' || kfHasProps(sel.keyframes[idx], meta.props));
   btn.classList.toggle('kf-remove', Boolean(onKf));
   btn.classList.toggle('kf-add', Boolean(sel && !onKf));
   btn.title = onKf ? 'Remove Keyframe' : 'Add Keyframe';
+  movePanel.querySelectorAll('[data-mv-kfi]').forEach(dot => {
+    const props = mvPropsForKey(dot.dataset.mvKfi);
+    const kfs = (sel && sel.keyframes) || [];
+    const has = props && kfs.some(k => typeof kfHasProps !== 'function' || kfHasProps(k, props));
+    const atNow = has && idx >= 0 && (typeof kfHasProps !== 'function' || kfHasProps(kfs[idx], props));
+    dot.style.opacity = has ? '1' : '0';
+    dot.style.background = atNow ? '#8FE3C6' : 'rgba(143,227,198,0.45)';
+    dot.style.boxShadow = atNow ? '0 0 6px #8FE3C6' : 'none';
+  });
 }
 
 function refreshMovePanel() {
@@ -98,6 +130,7 @@ function refreshMovePanel() {
   const sel = getSelectedLayer();
   if (!sel) { closeMovePanel(); return; }
   mvState.dials.forEach(d => d.render());
+  mvSyncKfBtn();
 
   const u = mvPxScale();
   movePanel.querySelectorAll('[data-mv-paxis]').forEach(b => {
@@ -167,7 +200,7 @@ function openMovePanel() {
   `;
 
   movePanel.querySelector('#mvCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  movePanel.querySelector('#mvKfBtn').onclick = () => { if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); mvSyncKfBtn(); };
+  movePanel.querySelector('#mvKfBtn').onclick = () => { const m = mvFocusedKfMeta(); if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(m.props, m.label); mvSyncKfBtn(); };
   movePanel.querySelector('#mvEaseBtn').onclick = () => {
     if (typeof openGraphEditor === 'function') openGraphEditor();
   };
@@ -185,6 +218,11 @@ function openMovePanel() {
   function addDialRow(cfg, axesHtml) {
     const row = document.createElement('div');
     row.className = 'mv-row' + (mvState.focused === cfg.key ? ' focused' : '');
+    row.style.position = 'relative';
+    const kfi = document.createElement('span');
+    kfi.dataset.mvKfi = cfg.key;
+    kfi.style.cssText = 'position:absolute;top:7px;right:8px;width:6px;height:6px;transform:rotate(45deg);border-radius:1px;pointer-events:none;opacity:0;transition:opacity .15s';
+    row.appendChild(kfi);
     const dial = document.createElement('div');
     dial.className = 'mv-dial';
     row.appendChild(dial);
@@ -194,6 +232,15 @@ function openMovePanel() {
       ax.innerHTML = axesHtml;
       row.appendChild(ax);
     }
+    row.addEventListener('pointerdown', () => {
+      if (mvState.focused !== cfg.key) {
+        mvState.focused = cfg.key;
+        movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === row));
+        mvSyncKfBtn();
+        if (typeof renderTimeline === 'function') renderTimeline();
+        if (typeof graphPanel !== 'undefined' && graphPanel.classList.contains('open') && typeof openGraphEditor === 'function') openGraphEditor();
+      }
+    }, { capture: true });
     body.appendChild(row);
     mvState.dials.push(mvMakeDial(row, dial, cfg));
     return row;
@@ -235,6 +282,7 @@ function openMovePanel() {
         mvState.focused = 'pos';
         movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === posRow));
         refreshMovePanel();
+        if (typeof renderTimeline === 'function') renderTimeline();
         if (alreadyActive && typeof openDialNumPad === 'function') {
           const lim = k === 'pz' ? 10 : 8;
           const u = mvPxScale();
@@ -280,6 +328,7 @@ function openMovePanel() {
       mvState.focused = 'rot';
       movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === rotRow));
       refreshMovePanel();
+      if (typeof renderTimeline === 'function') renderTimeline();
       if (alreadyActive && typeof openDialNumPad === 'function') {
         openDialNumPad({
           title: 'Rotation ' + k.slice(1).toUpperCase(),

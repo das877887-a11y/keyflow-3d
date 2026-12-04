@@ -206,7 +206,8 @@
       const sel = getSelectedLayer();
       if (keyframeBtn) {
         keyframeBtn.disabled = !sel || sel.type === 'audio';
-        const onKf = sel && findKfIndex(sel, app.time) >= 0;
+        const pFiltBtn = sel && typeof getActiveParamFilter === 'function' ? getActiveParamFilter(sel) : null;
+        const onKf = sel && findKfIndex(sel, app.time, pFiltBtn) >= 0;
         keyframeBtn.classList.toggle('active', Boolean(onKf));
         keyframeBtn.classList.toggle('kf-remove', Boolean(onKf));
         keyframeBtn.classList.toggle('kf-add', Boolean(sel && !keyframeBtn.disabled && !onKf));
@@ -246,15 +247,53 @@
         renderRuler();
         return;
       }
-      const util = ['adjustment', 'cameraNull', 'null'];
-      let list = P.layers.filter(l => !util.includes(l.type));
-      if (!list.length) list = P.layers;
       const old = P.duration || 0;
-      const end = Math.max(0.25, ...list.map(l => (l.end ?? old)));
+      const end = Math.max(0.25, ...P.layers.map(l => (l.end ?? old)));
       P.duration = Number(end.toFixed(2));
       if (app.time > P.duration) app.time = P.duration;
       edTimeTotal.textContent = formatTimecode(P.duration, P.fps || 30);
       if (P.duration !== old) renderRuler();
+    }
+
+    function renderLayerParamSubLanes(layer, start, lenSec, startPx, clipW) {
+      if (typeof lmMenuState === 'undefined' || !lmMenuState.showAllKeyframes) return;
+      const kfs = layer.keyframes || [];
+      if (!kfs.length) return;
+      const groups = [
+        { key: 'pos', label: 'Position', props: ['px', 'py', 'pz'] },
+        { key: 'scale', label: 'Scale', props: ['scale'] },
+        { key: 'rot', label: 'Rotation', props: ['rx', 'ry', 'rz'] },
+        { key: 'opacity', label: 'Opacity', props: ['opacity'] },
+        { key: 'camDist', label: 'Cam Dist', props: ['camDist'] },
+        { key: 'fov', label: 'FOV', props: ['fov'] },
+        { key: 'intensity', label: 'Intensity', props: ['intensity'] },
+        { key: 'points', label: 'Path', props: ['points'] }
+      ];
+      const isSel = layer.id === app.selectedId;
+      const curFocus = (typeof mvState !== 'undefined' && mvState.focused) || 'pos';
+      groups.forEach(g => {
+        const matching = kfs.map((k, i) => ({ k, i })).filter(({ k }) => typeof kfHasProps === 'function' && kfHasProps(k, g.props));
+        if (!matching.length) return;
+        const lane = document.createElement('div');
+        const isActive = isSel && app.activeTool === 'move' && curFocus === g.key;
+        lane.className = 'track-sublane' + (isActive ? ' active' : '');
+        const diamonds = matching.map(({ k, i }) => {
+          const pct = ((k.time - start) / lenSec) * 100;
+          return (pct >= 0 && pct <= 100)
+            ? `<div class="kf-diamond" data-kf-idx="${i}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>`
+            : '';
+        }).join('');
+        lane.innerHTML = `<div class="sub-lbl">${g.label}</div><div class="track-clip sub-clip" data-start-px="${startPx}" data-layer-id="${escapeHtml(layer.id)}" style="left:50%;width:${clipW}px"><div class="clip-kfs">${diamonds}</div></div>`;
+        lane.onclick = e => {
+          e.stopPropagation();
+          app.selectedId = layer.id;
+          if (typeof mvState !== 'undefined') { mvState.tab = 'attr'; mvState.focused = g.key; }
+          if (!app.activeTool) app.activeTool = 'move';
+          renderEditor();
+          if (typeof graphPanel !== 'undefined' && graphPanel.classList.contains('open') && typeof openGraphEditor === 'function') openGraphEditor();
+        };
+        tracksScroll.appendChild(lane);
+      });
     }
 
     function renderTimeline() {
@@ -349,9 +388,11 @@
         const safeThumb = safeImgUrl(layer.thumbSrc); const thumbHtml = safeThumb ? `<div class="clip-thumbs" style="background-image:url(${safeThumb})"></div>` : '';
         const waveHtml = layer.type === 'audio' ? `<div class="clip-wave">${buildWaveHtml(layer.waveSeed, clipW)}</div>` : '';
         const showKfs = isPrimarySel || isMultiSel || (typeof lmMenuState !== 'undefined' && lmMenuState.showAllKeyframes);
+        const pFilter = (isPrimarySel && typeof getActiveParamFilter === 'function') ? getActiveParamFilter(layer) : null;
         const kfsHtml = showKfs ? (layer.keyframes || []).map((k, i) => {
+          const isDim = Boolean(pFilter && typeof kfHasProps === 'function' && !kfHasProps(k, pFilter));
           const pct = ((k.time - start) / lenSec) * 100;
-          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond" data-kf-idx="${i}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
+          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond${isDim ? ' kf-dim' : ''}" data-kf-idx="${i}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
         const allFlowEntries = (layer.animators || []).flatMap((a, aIdx) => {
           if (!a || (a.type !== 'flow' && a.type !== 'range')) return [];
@@ -448,6 +489,7 @@
 
         lane.append(eyeBtn, clip);
         tracksScroll.appendChild(lane);
+        renderLayerParamSubLanes(layer, start, lenSec, startPx, clipW);
 
         if (typeof lmMenuState !== 'undefined' && lmMenuState.showAllKeyframes && layer.type === 'text' && Array.isArray(layer.animators)) {
           layer.animators.forEach((a, aIdx) => {

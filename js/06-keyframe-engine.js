@@ -91,23 +91,53 @@
       return (EASINGS[(kf && kf.ease) || 'easeInOut'] || EASINGS.easeInOut)(raw);
     }
 
+    function kfHasProps(kf, props) {
+      if (!kf) return false;
+      if (!Array.isArray(props) || !props.length || !Array.isArray(kf.keys)) return true;
+      return props.some(p => kf.keys.includes(p));
+    }
+
+    function getActiveParamFilter(layer) {
+      if (!layer || typeof getSelectedLayer !== 'function' || getSelectedLayer() !== layer) return null;
+      if (app.activeTool === 'move' && typeof mvFocusedKfMeta === 'function') {
+        return mvFocusedKfMeta().props;
+      }
+      return null;
+    }
+
     function evalLayer(layer, time) {
       const kfs = layer.keyframes;
       if (!kfs || !kfs.length) return;
       kfs.sort((a, b) => a.time - b.time);
 
-      if (time <= kfs[0].time) { applySnap(layer, kfs[0]); return; }
-      if (time >= kfs[kfs.length - 1].time) { applySnap(layer, kfs[kfs.length - 1]); return; }
+      const propSet = new Set(ANIM_PROPS);
+      ['camDist', 'fov', 'intensity', 'fogDensity', 'bloomStrength', 'flareIntensity'].forEach(p => propSet.add(p));
+      propSet.forEach(p => {
+        const pkfs = kfs.filter(k => (!Array.isArray(k.keys) || k.keys.includes(p)) && k[p] !== undefined);
+        if (!pkfs.length) return;
+        if (time <= pkfs[0].time) { layer[p] = pkfs[0][p]; if (pkfs[0].ease) layer.ease = pkfs[0].ease; return; }
+        if (time >= pkfs[pkfs.length - 1].time) { layer[p] = pkfs[pkfs.length - 1][p]; return; }
+        for (let i = 0; i < pkfs.length - 1; i++) {
+          const a = pkfs[i], b = pkfs[i + 1];
+          if (time >= a.time && time <= b.time) {
+            const raw = (time - a.time) / Math.max(0.0001, b.time - a.time);
+            const t = evalSegmentEase(a, raw);
+            layer[p] = a[p] + (b[p] - a[p]) * t;
+            layer.ease = a.ease || 'easeInOut';
+            return;
+          }
+        }
+      });
 
-      for (let i = 0; i < kfs.length - 1; i++) {
-        const a = kfs[i], b = kfs[i + 1];
-        if (time >= a.time && time <= b.time) {
-          const raw = (time - a.time) / Math.max(0.0001, b.time - a.time);
-          const t = evalSegmentEase(a, raw);
-          ANIM_PROPS.forEach(p => {
-            if (a[p] !== undefined && b[p] !== undefined) layer[p] = a[p] + (b[p] - a[p]) * t;
-          });
-          if (layer.type === 'vector' && Array.isArray(a.points) && Array.isArray(b.points) && a.points.length === b.points.length) {
+      if (layer.type === 'vector') {
+        const vkfs = kfs.filter(k => (!Array.isArray(k.keys) || k.keys.includes('points')) && Array.isArray(k.points));
+        if (!vkfs.length) return;
+        if (time <= vkfs[0].time) { layer.points = JSON.parse(JSON.stringify(vkfs[0].points)); return; }
+        if (time >= vkfs[vkfs.length - 1].time) { layer.points = JSON.parse(JSON.stringify(vkfs[vkfs.length - 1].points)); return; }
+        for (let i = 0; i < vkfs.length - 1; i++) {
+          const a = vkfs[i], b = vkfs[i + 1];
+          if (time >= a.time && time <= b.time && a.points.length === b.points.length) {
+            const t = evalSegmentEase(a, (time - a.time) / Math.max(0.0001, b.time - a.time));
             layer.points = a.points.map((pa, idx) => {
               const pb = b.points[idx];
               return {
@@ -120,9 +150,8 @@
                 outY: (pa.outY ?? pa.y) + ((pb.outY ?? pb.y) - (pa.outY ?? pa.y)) * t
               };
             });
+            return;
           }
-          layer.ease = a.ease || 'easeInOut';
-          return;
         }
       }
     }
@@ -135,12 +164,16 @@
       if (kf.ease) layer.ease = kf.ease;
     }
 
-    function findKfIndex(layer, time) {
-      return (layer.keyframes || []).findIndex(k => Math.abs(k.time - time) <= 0.06);
+    function findKfIndex(layer, time, props) {
+      const eps = Math.max(0.008, 0.45 / ((app.project && app.project.fps) || 30));
+      return (layer.keyframes || []).findIndex(k =>
+        Math.abs(k.time - time) <= eps && (!props || kfHasProps(k, props))
+      );
     }
 
-    function upsertKeyframe(layer, time) {
-      const t = Number(time.toFixed(2));
+    function upsertKeyframe(layer, time, props) {
+      const t = Number(time.toFixed(3));
+      const pList = Array.isArray(props) && props.length ? props : null;
       const snap = {
         time: t, px: layer.px, py: layer.py, pz: layer.pz,
         rx: layer.rx, ry: layer.ry, rz: layer.rz,
@@ -151,9 +184,23 @@
       if (layer.type === 'light3d') { snap.intensity = layer.intensity; }
       if (layer.type === 'scene3d') { snap.fogDensity = layer.fogDensity; snap.bloomStrength = layer.bloomStrength; snap.flareIntensity = layer.flareIntensity; }
       if (layer.type === 'vector' && Array.isArray(layer.points)) { snap.points = JSON.parse(JSON.stringify(layer.points)); }
-      const idx = findKfIndex(layer, t);
-      if (idx >= 0) { const prev = layer.keyframes[idx]; snap.time = prev.time; if (prev.bezier) snap.bezier = prev.bezier.slice(); if (prev.interp) snap.interp = prev.interp; layer.keyframes[idx] = snap; }
-      else { layer.keyframes.push(snap); layer.keyframes.sort((a, b) => a.time - b.time); }
+      const idx = findKfIndex(layer, t, pList);
+      if (idx >= 0) {
+        const prev = layer.keyframes[idx];
+        if (pList) {
+          pList.forEach(p => { if (snap[p] !== undefined) prev[p] = snap[p]; });
+          if (Array.isArray(prev.keys)) pList.forEach(p => { if (!prev.keys.includes(p)) prev.keys.push(p); });
+        } else {
+          snap.time = prev.time;
+          if (prev.bezier) snap.bezier = prev.bezier.slice();
+          if (prev.interp) snap.interp = prev.interp;
+          layer.keyframes[idx] = snap;
+        }
+      } else {
+        if (pList) snap.keys = [...new Set(pList)];
+        layer.keyframes.push(snap);
+        layer.keyframes.sort((a, b) => a.time - b.time);
+      }
     }
 
     function evaluateAll() {

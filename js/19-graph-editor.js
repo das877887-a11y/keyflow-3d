@@ -46,7 +46,10 @@ function gePropMeta() {
 function geActiveSegment() {
   const sel = getSelectedLayer();
   if (!sel) return null;
-  let kfs = sel.keyframes;
+  const pFilter = typeof getActiveParamFilter === 'function' ? getActiveParamFilter(sel) : null;
+  let kfs = (pFilter && Array.isArray(sel.keyframes))
+    ? sel.keyframes.filter(k => typeof kfHasProps !== 'function' || kfHasProps(k, pFilter))
+    : sel.keyframes;
   let isFlow = false;
   if (geState.flowAnimIdx !== null) {
     const anim = sel.animators && sel.animators[geState.flowAnimIdx];

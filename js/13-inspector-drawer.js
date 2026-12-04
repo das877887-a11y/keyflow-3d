@@ -264,7 +264,8 @@
         });
         easeSel.onchange = () => {
           sel.ease = easeSel.value;
-          const idx = findKfIndex(sel, app.time);
+          const pFilt = typeof getActiveParamFilter === 'function' ? getActiveParamFilter(sel) : null;
+          const idx = findKfIndex(sel, app.time, pFilt);
           if (idx >= 0) sel.keyframes[idx].ease = easeSel.value;
           evaluateAll(); saveProjects();
         };
@@ -416,8 +417,8 @@
       if (!sel) return;
       sel[prop] = value;
 
-      if (app.autoKey && sel.keyframes && sel.keyframes.length > 0) {
-        upsertKeyframe(sel, app.time);
+      if (app.autoKey && sel.keyframes && sel.keyframes.some(k => typeof kfHasProps === 'function' ? kfHasProps(k, [prop]) : true)) {
+        upsertKeyframe(sel, app.time, [prop]);
         if (!window._dialDragging) renderTimeline();
       }
       syncHierarchyAndTransforms();
