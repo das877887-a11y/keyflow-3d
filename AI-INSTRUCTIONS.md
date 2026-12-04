@@ -70,6 +70,7 @@ Notes: full-code audit; list in BUG-AUDIT.md Round 2
 ### Open
 <!-- OPEN -->
 - [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
+- [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
 - [ ] R2-11 remove dead code (see BUG-AUDIT.md Round 2)
 - [ ] R2-7 Export Project File has no media inside (js/07)
 - [ ] R2-6 photos not saved to IndexedDB; big PNG blank after reload (js/08, js/01)
