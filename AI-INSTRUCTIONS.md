@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Audit round 2: fixed R2-1..10
-Next: R2-11 remove dead code (js/10 etc, see BUG-AUDIT.md)
-Notes: full-code audit; list in BUG-AUDIT.md Round 2
+Working on: Audit round 2 done (R2-1..11)
+Next: Pick next: Capacitor wrap / bundle Three.js locally, or more features
+Notes: BUG-AUDIT.md Round 2 all fixed
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -73,7 +73,6 @@ Notes: full-code audit; list in BUG-AUDIT.md Round 2
 - [ ] Verify on phone: add a big PNG photo, reload the page, re-open project - photo still shows (not blank); delete project frees it
 - [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
 - [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
-- [ ] R2-11 remove dead code (see BUG-AUDIT.md Round 2)
 - [ ] Verify on phone: 3D studio projection menu - tap button again closes it
 - [ ] Verify on phone: mask with 2+ keyframes - at a time between them the handles sit on the visible mask, dragging a point or slider there adds a keyframe without a jump, and curve set in mask graph survives editing at a keyframe
 - [ ] Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel
@@ -116,6 +115,7 @@ Notes: full-code audit; list in BUG-AUDIT.md Round 2
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-04: R2-11 remove dead code (see BUG-AUDIT.md Round 2) -> removed 9 dead functions incl. duplicate updateViewChip in js/10 (js/04,06,10,12,15,19,33)
 - [x] 2026-12-04: R2-7 Export Project File has no media inside (js/07) -> export embeds media as _media, import restores to IndexedDB with new keys (js/07)
 - [x] 2026-12-04: R2-6 photos not saved to IndexedDB; big PNG blank after reload (js/08, js/01) -> photo layers now get mediaKey via saveMediaBlob (js/08)
 - [x] 2026-12-04: Verify on phone: new Null starts at the playhead and lasts 5s like Adjustment layer (project length grows if needed) -> Null created at app.time, 5s long, ensureProjectDuration like Adjustment (js/12)

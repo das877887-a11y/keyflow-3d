@@ -255,7 +255,6 @@
       if (app.time > sec) app.time = sec;
       saveProjects(); renderRuler(); renderTimeline();
     }
-    function setBg(hex) { app.project.bg = hex; syncHierarchyAndTransforms(); saveProjects(); }
 
     document.getElementById('exportBtn').onclick = () => {
       if (!app.project) return;

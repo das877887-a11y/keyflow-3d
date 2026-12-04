@@ -156,13 +156,6 @@
       }
     }
 
-    function applySnap(layer, kf) {
-      ANIM_PROPS.forEach(p => { if (kf[p] !== undefined) layer[p] = kf[p]; });
-      if (layer.type === 'vector' && Array.isArray(kf.points)) {
-        layer.points = JSON.parse(JSON.stringify(kf.points));
-      }
-      if (kf.ease) layer.ease = kf.ease;
-    }
 
     function findKfIndex(layer, time, props) {
       const eps = Math.max(0.008, 0.45 / ((app.project && app.project.fps) || 30));

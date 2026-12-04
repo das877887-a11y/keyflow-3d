@@ -33,16 +33,6 @@ function geSaveCustom() {
   try { localStorage.setItem(GE_CUSTOM_KEY, JSON.stringify(geState.custom)); } catch {}
 }
 
-function gePropMeta() {
-  if (geState.flowAnimIdx !== null) return { key: geState.flowProp || 'strength', label: (typeof FLOW_PROP_LABELS !== 'undefined' && FLOW_PROP_LABELS[geState.flowProp]) ? ('Flow ' + FLOW_PROP_LABELS[geState.flowProp]) : 'Flow Strength', mul: 1 };
-  const f = (typeof mvState !== 'undefined' && mvState.focused) || 'pos';
-  if (f === 'scale') return { key: 'scale', label: 'Scale', mul: 100 };
-  if (f === 'rot') return { key: (typeof mvState !== 'undefined' && mvState.rotAxis) || 'rz', label: 'Rotation', mul: 1 };
-  if (f === 'opacity') return { key: 'opacity', label: 'Opacity', mul: 100 };
-  if (f === 'zoom') return { key: 'camDist', label: 'Zoom', mul: 10 };
-  if (f === 'fov') return { key: 'fov', label: 'FOV', mul: 1 };
-  return { key: (typeof mvState !== 'undefined' && mvState.posAxis) || 'px', label: 'Position', mul: typeof mvPxScale === 'function' ? mvPxScale() : 100 };
-}
 
 function geActiveSegment() {
   const sel = getSelectedLayer();

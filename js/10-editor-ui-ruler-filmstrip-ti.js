@@ -137,12 +137,6 @@
       requestAnimationFrame(resizeViewport);
     }
 
-    function updateViewChip() {
-      const sel = getSelectedLayer();
-      if (app.free3DMode) viewChip.innerHTML = `<strong>3D Orbit View</strong> · Drag to inspect`;
-      else if (sel) viewChip.innerHTML = `<strong>${escapeHtml(sel.name)}</strong> · ${sel.is3D ? '3D Mode' : '2D Mode'}`;
-      else viewChip.textContent = `Camera View · ${app.project?.ratioLabel || '16:9'}`;
-    }
 
     function renderRuler() {
       if (!app.project) return;

@@ -85,21 +85,9 @@
       }
     }
 
-    function spawn3D(primitive, name, color) {
-      addLayerToProject(defaultLayerProps({
-        id: 'obj-' + app.project.nextLayerId++, type: '3d', primitive, name, color, is3D: true,
-        pz: -0.6, rx: 20, ry: 30, scale: 0.9, start: 0, end: app.project.duration || 5
-      }), 'move');
-    }
     function spawnShape(shapeKind, name, color) {
       addLayerToProject(defaultLayerProps({
         id: 'shp-' + app.project.nextLayerId++, type: 'shape', shapeKind, name, color,
-        start: 0, end: app.project.duration || 5
-      }), 'move');
-    }
-    function spawnVector(vecKind, name, color) {
-      addLayerToProject(defaultLayerProps({
-        id: 'vec-' + app.project.nextLayerId++, type: 'vector', vecKind, name, color, is3D: true,
         start: 0, end: app.project.duration || 5
       }), 'move');
     }

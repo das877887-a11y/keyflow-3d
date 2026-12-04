@@ -133,9 +133,6 @@ function closeParamsPanel() {
   if (paramsPanel) paramsPanel.classList.remove('open');
 }
 
-function refreshParamsPanel() {
-  if (paramsPanel && paramsPanel.classList.contains('open')) openParamsPanel();
-}
 
 function applyCustomParamValue(sel, param, nextVal) {
   const prev = param.val || 0;
