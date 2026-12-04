@@ -31,7 +31,7 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Three.js bundled locally (vendor/), no CDN
+Working on: All Open verify items tested OK on phone
 Next: Capacitor wrap: set up android project, then reliable video export
 Notes: Play Store plan; closed test needs 12 testers 14 days
 <!-- STATUS:END -->
@@ -69,52 +69,52 @@ Notes: Play Store plan; closed test needs 12 testers 14 days
 
 ### Open
 <!-- OPEN -->
-- [ ] Verify on phone: Export Project File on a project with a photo + video, delete the project, Import the .json - media shows and plays, even after Chrome restart
-- [ ] Verify on phone: add a big PNG photo, reload the page, re-open project - photo still shows (not blank); delete project frees it
-- [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
-- [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
-- [ ] Verify on phone: 3D studio projection menu - tap button again closes it
-- [ ] Verify on phone: mask with 2+ keyframes - at a time between them the handles sit on the visible mask, dragging a point or slider there adds a keyframe without a jump, and curve set in mask graph survives editing at a keyframe
-- [ ] Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel
-- [ ] Verify on phone: drag a Flow/Range keyframe with Show All Keyframes on - clip-row and sub-row diamonds move together live, no diamonds vanish while dragging
-- [ ] Verify on phone: text clip with Range/Flow animator keyframes + a mask keyframe - drag it, Move Clip to Playhead, copy/paste at another time - animator and mask diamonds move with the clip
-- [ ] Verify on phone: tap blank timeline space clears multi-select; Select All + 3D toggle enables 3D on every selected layer (camera/adjustment/audio skipped)
-- [ ] Verify on phone: Diamond stays visible after parenting Null 1 to Null 2 (out-of-range or hidden Null no longer hides its children)
-- [ ] Verify on phone: Null parenting - Parent drawer hides Nulls that are already children of this layer, importing a json with circular/self parents loads without crash and links are cleaned
-- [ ] Verify on phone: no glow on preview edge or Camera View pill, dock icons equal size and spacing, back button clay
-- [ ] Verify on phone: Android 17 style motion (spring press, shape morph on press, tap ripple + haptic, neighbour cards shrink, blurred modal backdrop, blur-in toast)
-- [ ] Verify on phone: clay texture + animations (list entrance, chip pop, breathing New Project, modal spring), orange header glow gone
-- [ ] Verify on phone: clay colours on Home, New Project modal, Add Media, Editor header/timeline/dock; cards mint/yellow/rose/gray
-- [ ] Verify on phone: mint #8FE3C6 replaces old green everywhere (buttons, timeline, bbox, panels, 3D handles)
-- [ ] Verify on phone: Clay UI theme (mint, raised/inset shadows, glow) across Home, Editor, panels, Export
-- [ ] Verify on phone: Soft UI theme (soft shadows, mint primary, rounded pills)
-- [ ] Verify on phone: Text Style custom color wheel (Fill/Stroke/Background)
-- [ ] Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export
-- [ ] Verify on phone: long-press Play > Pre-render opens range bar (In/Out/Full/Go In/Go Out/Loop/Clear/X); tap Play renders only that range (ring + stop square), then plays saved frames inside In-Out, Loop repeats the range, ruler shows green range line
-- [ ] Verify on phone: long-press Play shows Play / Pre-render / Loop popup; Pre-render shows % pill, then Play uses saved frames (smooth with 4 videos), sound still plays, any edit goes back to live
-- [ ] Verify on phone: smooth-preview prep is faster, pill alternates percent text and 'Please wait a little...' message, scrubbing smooth after it says ready
-- [ ] Verify on phone: pill 'Preparing smooth preview' shows % after opening a video, then 'Smooth preview ready' and hides; scrub is smooth after that
-- [ ] Verify on phone: scrub is instant right after loading a clip (no need to play first), no black flash while scrubbing, sharp frame ~0.15s after you stop
-- [ ] Verify on phone: scrub a video you already played once - preview follows finger instantly (low-res), sharp frame after you stop, playback still smooth
-- [ ] Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth
-- [ ] Verify on phone: no black frames while scrubbing timeline backwards/forwards
-- [ ] Verify on phone: scrubbing timeline updates the preview frame live (not stuck)
-- [ ] Verify on phone: video survives reload + re-enter (IndexedDB), no black/lag at loop wrap, no Optimizing pill
-- [ ] Verify on phone: video re-opens (no blank), smooth loop wrap, sharper preview
-- [ ] Verify on phone: video keeps sound + no freeze while looping, no flip on stop, sharp when paused, full canvas smooth
-- [ ] Verify on phone: deep text colour on dock, menus, 3D menu, grid panel, export sheet
-- [ ] Verify on phone: fullscreen no black strip on top + footer (Import/New Project) stays visible
-- [ ] Verify on phone: auto 3D cover thumbnails on Home cards + ratio bar right-edge fade
-- [ ] Verify on phone: warm pastel minimalist theme across Home, Editor, Panels, Export
-- [ ] Verify on phone: modal lag fixed + editor theme matches home
-- [ ] Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end)
-- [ ] Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly)
-- [ ] Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does)
 - [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons
-- [ ] Export screen needs real-phone testing
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-04: Verify on phone: airplane mode, app loads with no CDN, font + 3D text + GLB import work (vendor/) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Export Project File on a project with a photo + video, delete the project, Import the .json - media shows and plays, even after Chrome restart -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: add a big PNG photo, reload the page, re-open project - photo still shows (not blank); delete project frees it -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: 3D studio projection menu - tap button again closes it -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: mask with 2+ keyframes - at a time between them the handles sit on the visible mask, dragging a point or slider there adds a keyframe without a jump, and curve set in mask graph survives editing at a keyframe -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: drag a Flow/Range keyframe with Show All Keyframes on - clip-row and sub-row diamonds move together live, no diamonds vanish while dragging -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: text clip with Range/Flow animator keyframes + a mask keyframe - drag it, Move Clip to Playhead, copy/paste at another time - animator and mask diamonds move with the clip -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: tap blank timeline space clears multi-select; Select All + 3D toggle enables 3D on every selected layer (camera/adjustment/audio skipped) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Diamond stays visible after parenting Null 1 to Null 2 (out-of-range or hidden Null no longer hides its children) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Null parenting - Parent drawer hides Nulls that are already children of this layer, importing a json with circular/self parents loads without crash and links are cleaned -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: no glow on preview edge or Camera View pill, dock icons equal size and spacing, back button clay -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Android 17 style motion (spring press, shape morph on press, tap ripple + haptic, neighbour cards shrink, blurred modal backdrop, blur-in toast) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: clay texture + animations (list entrance, chip pop, breathing New Project, modal spring), orange header glow gone -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: clay colours on Home, New Project modal, Add Media, Editor header/timeline/dock; cards mint/yellow/rose/gray -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: mint #8FE3C6 replaces old green everywhere (buttons, timeline, bbox, panels, 3D handles) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Clay UI theme (mint, raised/inset shadows, glow) across Home, Editor, panels, Export -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Soft UI theme (soft shadows, mint primary, rounded pills) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Text Style custom color wheel (Fill/Stroke/Background) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: long-press Play > Pre-render opens range bar (In/Out/Full/Go In/Go Out/Loop/Clear/X); tap Play renders only that range (ring + stop square), then plays saved frames inside In-Out, Loop repeats the range, ruler shows green range line -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: long-press Play shows Play / Pre-render / Loop popup; Pre-render shows % pill, then Play uses saved frames (smooth with 4 videos), sound still plays, any edit goes back to live -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: smooth-preview prep is faster, pill alternates percent text and 'Please wait a little...' message, scrubbing smooth after it says ready -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: pill 'Preparing smooth preview' shows % after opening a video, then 'Smooth preview ready' and hides; scrub is smooth after that -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrub is instant right after loading a clip (no need to play first), no black flash while scrubbing, sharp frame ~0.15s after you stop -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrub a video you already played once - preview follows finger instantly (low-res), sharp frame after you stop, playback still smooth -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: no black frames while scrubbing timeline backwards/forwards -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrubbing timeline updates the preview frame live (not stuck) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: video survives reload + re-enter (IndexedDB), no black/lag at loop wrap, no Optimizing pill -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: video re-opens (no blank), smooth loop wrap, sharper preview -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: video keeps sound + no freeze while looping, no flip on stop, sharp when paused, full canvas smooth -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: deep text colour on dock, menus, 3D menu, grid panel, export sheet -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: fullscreen no black strip on top + footer (Import/New Project) stays visible -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: auto 3D cover thumbnails on Home cards + ratio bar right-edge fade -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: warm pastel minimalist theme across Home, Editor, Panels, Export -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: modal lag fixed + editor theme matches home -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does) -> verified on phone, works
+- [x] 2026-12-04: Export screen needs real-phone testing -> verified on phone, works
 - [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
 - [x] 2026-12-04: R2-11 remove dead code (see BUG-AUDIT.md Round 2) -> removed 9 dead functions incl. duplicate updateViewChip in js/10 (js/04,06,10,12,15,19,33)
 - [x] 2026-12-04: R2-7 Export Project File has no media inside (js/07) -> export embeds media as _media, import restores to IndexedDB with new keys (js/07)
