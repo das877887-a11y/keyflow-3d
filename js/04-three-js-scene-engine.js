@@ -936,6 +936,8 @@
         if (obj.parent !== targetParent) targetParent.add(obj);
 
         obj.visible = typeof isClippedLayerVisible === "function" ? isClippedLayerVisible(layer, inRange) : ((layer.visible !== false) && inRange);
+        const ownVis = obj.visible;
+        if (layer.type === 'null') obj.visible = true;
 
         const shakeAmt = layer.fxShake || 0;
         const sx = shakeAmt ? Math.sin(app.time * 47.0 + 1.1) * shakeAmt * 0.25 : 0;
@@ -981,7 +983,7 @@
 
         if (layer.type === 'null') {
           const vis = obj.getObjectByName('nullVisual');
-          if (vis) vis.visible = app.showGrid || app.selectedId === layer.id;
+          if (vis) vis.visible = ownVis && (app.showGrid || app.selectedId === layer.id);
         }
         if (layer.type === 'light3d' && typeof syncLight3DObject === 'function') {
           syncLight3DObject(obj, layer, inRange);

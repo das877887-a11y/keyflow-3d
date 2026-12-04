@@ -356,7 +356,7 @@
         );
 
       } else if (t === 'parent') {
-        const nulls = app.project.layers.filter(l => l.type === 'null' && l.id !== sel.id);
+        const nulls = app.project.layers.filter(l => l.type === 'null' && l.id !== sel.id && !parIsDescendant(l.id, sel.id));
         const pSel = document.createElement('select');
         pSel.className = 'kf-select';
         const none = document.createElement('option'); none.value = ''; none.textContent = 'None (Independent)';

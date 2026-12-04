@@ -405,7 +405,7 @@
       scrubbingTimeline = false;
       tlScrollMode = null;
       const isMulti = typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect;
-      if (tapEmpty && app.selectedId && !isMulti) deselectLayer();
+      if (tapEmpty && (app.selectedId || isMulti)) deselectLayer();
       if (wasScrubbing && timelineMoved && performance.now() - tlLastT < 120) {
         if (mode === 'y' && Math.abs(tlVelY) > 0.08) {
           const t0 = performance.now();

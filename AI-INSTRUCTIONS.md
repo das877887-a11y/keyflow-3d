@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Force green active state on 3D layer toggle and soften toast popup glow (css/style.css, index.html)
-Next: Editor playhead/stage recolor, Export screen pass, or Should Fix #9
-Notes: Added high-specificity #topMake3DBtn.active green style, cache-busted style.css, and reduced #toast box-shadow
+Working on: New Null starts at playhead like Adjustment layer
+Next: Should Fix #9 (text propKfs move)
+Notes: handleCreateClick null branch uses app.time + 5s
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,9 @@ Notes: Added high-specificity #topMake3DBtn.active green style, cache-busted sty
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: tap blank timeline space clears multi-select; Select All + 3D toggle enables 3D on every selected layer (camera/adjustment/audio skipped)
+- [ ] Verify on phone: Diamond stays visible after parenting Null 1 to Null 2 (out-of-range or hidden Null no longer hides its children)
+- [ ] Verify on phone: Null parenting - Parent drawer hides Nulls that are already children of this layer, importing a json with circular/self parents loads without crash and links are cleaned
 - [ ] Verify on phone: no glow on preview edge or Camera View pill, dock icons equal size and spacing, back button clay
 - [ ] Verify on phone: Android 17 style motion (spring press, shape morph on press, tap ripple + haptic, neighbour cards shrink, blurred modal backdrop, blur-in toast)
 - [ ] Verify on phone: clay texture + animations (list entrance, chip pop, breathing New Project, modal spring), orange header glow gone
@@ -103,6 +106,7 @@ Notes: Added high-specificity #topMake3DBtn.active green style, cache-busted sty
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-04: Verify on phone: new Null starts at the playhead and lasts 5s like Adjustment layer (project length grows if needed) -> Null created at app.time, 5s long, ensureProjectDuration like Adjustment (js/12)
 - [x] 2026-12-03: Verify on phone: export a video with sound, preview says 'audio OK' and you hear it, saved file has sound -> unmuted preview + mix node + mime order (js/35, js/04)
 - [x] 2026-12-03: Verify on phone: ratio bar fades on both edges, no fade over last chip at scroll end -> scroll-aware ::before/::after fades (js/07, theme-pastel.css)
 - [x] 2026-12-03: Verify on phone: reference typography tune (wordmark tracking, 15px card subtitle, Import vs New Project weight, card heights 116/160/258) -> superseded by spec: reverted heights/subtitle/Import, wordmark 21px bold, press 0.95 (theme-pastel.css, index.html)

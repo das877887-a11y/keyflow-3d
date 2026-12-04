@@ -97,13 +97,16 @@
     function toggleMake3D(sel) {
       if (!sel) return;
       pushHistory();
-      sel.is3D = !sel.is3D;
-      if (sel.type === 'text') buildLayerVisual(sel);
-      if (sel.is3D) app.activeTool = 'move';
+      const multi = (typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect) ? lmGetSelectedLayers() : [];
+      const targets = multi.length > 1 ? multi.filter(l => !['cameraNull', 'adjustment', 'audio'].includes(l.type)) : [sel];
+      if (!targets.length) return;
+      const on = !(targets.includes(sel) ? sel : targets[0]).is3D;
+      targets.forEach(l => { l.is3D = on; if (l.type === 'text') buildLayerVisual(l); });
+      if (on && targets.length === 1) app.activeTool = 'move';
       syncHierarchyAndTransforms();
       saveProjects();
       renderEditor();
-      showToast(sel.is3D ? '3D Layer Enabled (X/Y/Z unlocked)' : 'Switched to 2D Layer');
+      showToast(targets.length > 1 ? (on ? '3D enabled on ' : '2D set on ') + targets.length + ' layers' : (on ? '3D Layer Enabled (X/Y/Z unlocked)' : 'Switched to 2D Layer'));
     }
 
     function deselectLayer() {

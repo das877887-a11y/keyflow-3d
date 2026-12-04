@@ -257,7 +257,7 @@ function downloadProjectJson(proj) {
         try {
           const data = JSON.parse(r.result);
           if (!data || !Array.isArray(data.layers)) throw new Error();
-          data.id = 'proj-' + Date.now();
+          data.id = 'proj-' + Date.now(); sanitizeParentLinks(data.layers);
           app.projects.unshift(data); saveProjects(); renderHome();
           showToast('Imported ' + (data.name || 'Project'));
         } catch { showToast('Invalid project file'); }

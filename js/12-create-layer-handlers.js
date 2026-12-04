@@ -40,9 +40,12 @@
         if (typeof toggle3DMenu === 'function') toggle3DMenu();
       } else if (kind === 'null') {
         const count = app.project.layers.filter(l => l.type === 'null').length + 1;
+        const start = Number(app.time.toFixed(2));
+        const end = Number((start + 5).toFixed(2));
+        ensureProjectDuration(end);
         const id = 'null-' + app.project.nextLayerId++;
         addLayerToProject(defaultLayerProps({
-          id, type: 'null', name: `Null Object ${count}`, is3D: false, start: 0, end: dur
+          id, type: 'null', name: `Null Object ${count}`, is3D: false, start, end
         }), null);
       } else if (kind === 'solid') {
         const p = app.project;

@@ -90,12 +90,29 @@
       ]
     };
 
+    function sanitizeParentLinks(layers) {
+      if (!Array.isArray(layers)) return;
+      const byId = new Map(layers.filter(Boolean).map(l => [l.id, l]));
+      layers.forEach(l => {
+        if (l && l.parentId && (l.parentId === l.id || !byId.has(l.parentId))) l.parentId = null;
+      });
+      layers.forEach(l => {
+        if (!l || !l.parentId) return;
+        const seen = new Set();
+        for (let p = byId.get(l.parentId); p; p = p.parentId ? byId.get(p.parentId) : null) {
+          if (p.id === l.id) { l.parentId = null; break; }
+          if (seen.has(p.id)) break;
+          seen.add(p.id);
+        }
+      });
+    }
+
     function loadProjects() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) return arr;
+          if (Array.isArray(arr)) { arr.forEach(p => p && sanitizeParentLinks(p.layers)); return arr; }
         }
       } catch (e) {}
       return [JSON.parse(JSON.stringify(STARTER_PROJECT))];
