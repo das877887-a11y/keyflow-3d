@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Three.js bundled locally (vendor/), no CDN
+Working on: Export screen visual/label fixes verified
 Next: Capacitor wrap: set up android project, then reliable video export
-Notes: Play Store plan; closed test needs 12 testers 14 days
+Notes: Size estimate is now a ceiling; real MediaRecorder size ~half of target
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,13 @@ Notes: Play Store plan; closed test needs 12 testers 14 days
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: export fixes - chip labels readable, preview not cropped, Cancel/Discard readable, Back to Editor normal size, labels correct
+- [ ] Export: preview black box before load; size estimate ~2x too high
+- [ ] Export: Back to Editor button stretches full screen
+- [ ] Export: Cancel/Discard black on black, faint grey texts
+- [ ] Export: wrong labels (Smooth 30 FPS at 60, Rendering frames while live)
+- [ ] Export: preview box square, crops bottom of 4:5 video
+- [ ] Export: unselected chips (res/fps/bitrate/pre-export) labels invisible
 - [ ] Verify on phone: lock the screen / background the app for a minute during editing, return - canvas is not black (or shows 'Graphics restored')
 - [ ] Verify on phone: edit a layer then switch to another app and back - change is kept; play a video then switch app - it pauses; dragging sliders/keyframes feels smoother
 - [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons

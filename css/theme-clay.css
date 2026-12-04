@@ -65,3 +65,8 @@ html,body,:not(#_) #homeScreen,:not(#_) #addMediaScreen,:not(#_) #editorScreen,:
 :not(#_) .dock-item svg{width:22px!important;height:22px!important;flex:none!important}
 :not(#_) .dock-item span{text-align:center}
 :not(#_) .dock-item:not(.active) span{color:var(--muted)!important}
+
+/* export screen contrast fixes */
+:not(#_) #xpSettings .xp-chip:not(.on):not(.active){color:var(--text)!important}
+:not(#_) #xpDiscard,:not(#_) #xpAbort{color:#FFF3EA!important}
+:not(#_) .xp-stage,:not(#_) .xp-left,:not(#_) .xp-prev p,:not(#_) .xp-meta,:not(#_) .xp-done-s{color:#5A5A55!important}

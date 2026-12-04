@@ -48,7 +48,7 @@
 .xp-pill{margin-top:22px;height:34px;padding:0 18px;border-radius:10px;border:1px solid var(--border-strong);background:#0b0c0d;font-weight:700;font-size:13px}
 .xp-prev p{text-align:center;color:#a3a8b0;font-size:13px;margin:0 0 22px}
 .xp-media{position:relative;width:100%;aspect-ratio:1/1;max-height:52vh;margin:0 auto;border-radius:18px;background:#141416;overflow:hidden;display:grid;place-items:center}
-.xp-media video,.xp-media img{width:100%;height:100%;object-fit:contain;background:#000}
+.xp-media video,.xp-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 .xp-spin{width:26px;height:26px;border-radius:50%;border:3px solid #333;border-top-color:#9aa0a8;animation:xpspin .8s linear infinite}
 @keyframes xpspin{to{transform:rotate(360deg)}}
 .xp-player{display:none;align-items:center;gap:12px;margin:16px 4px 0;color:#a3a8b0;font-size:13px}
@@ -63,4 +63,4 @@
 .xp-check svg{width:40px;height:40px;stroke:#04120a;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .xp-done-t{font-size:22px;font-weight:800;margin-top:20px}
 .xp-done-s{color:#a3a8b0;font-size:13px;margin:8px 0 28px}
-.xp-wide{width:100%;flex:none}
+.xp-btn.xp-wide{width:100%;max-width:320px;flex:none}

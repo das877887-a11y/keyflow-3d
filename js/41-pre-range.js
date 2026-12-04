@@ -296,8 +296,8 @@
         if (!px.on) { n.textContent = 'Off: records live while playing (can lag on heavy projects).'; return; }
         const pl = pxPlan(), full = pl.a < 0.02 && pl.b > durOf() - 0.02;
         n.textContent = 'Saves the frames first, then records them smooth. Range ' + tc(pl.a) + ' \u2192 ' + tc(pl.b) + (full ? ' (full)' : ' (from Pre-render In/Out)') +
-          (pl.need > PX_MAX ? '. Too long for this size, so it will export live (max ~' + Math.floor(pl.fitsSec) + 's).' : '.') +
-          (X.st.fps > 30 ? ' Smooth at 30 FPS.' : '');
+          (pl.need > PX_MAX ? '. Too long for this size, so it will export live at ' + X.st.fps + ' FPS (pre-export fits ~' + Math.floor(pl.fitsSec) + 's here).' : '.') +
+          (pl.need <= PX_MAX && X.st.fps > 30 ? ' Smooth at 30 FPS.' : '');
       };
       $('xpPX').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { px.on = b.dataset.k === 'On'; draw(); } };
       X.root.addEventListener('click', () => setTimeout(draw, 0));

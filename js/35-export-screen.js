@@ -101,7 +101,7 @@
     }
     const mb = mbps(), dur = (app.project && app.project.duration) || 0, o = outSize();
     $('xpNote').textContent = `The encoder will use ${mb} Mbps.`;
-    $('xpSize').textContent = `~${(mb * dur / 8).toFixed(2)} MB`;
+    $('xpSize').textContent = `Up to ~${(mb * dur / 8).toFixed(2)} MB`;
     $('xpCapSub').textContent = `Frame at ${frameT(app.time)} · ${o.w}×${o.h}`;
   }
 
@@ -249,7 +249,7 @@
         if (st.cancel) return res();
         if (abus) { abus.an.getByteTimeDomainData(abuf); for (let i = 0; i < abuf.length; i++) { const d = Math.abs(abuf[i] - 128); if (d > apeak) apeak = d; } }
         const left = Math.max(0, dur - app.time);
-        setProg(2 + Math.min(1, app.time / dur) * 93, `Rendering video frames (${Math.round(Math.min(1, app.time / dur) * 100)}%)…`,
+        setProg(2 + Math.min(1, app.time / dur) * 93, `Recording live (${Math.round(Math.min(1, app.time / dur) * 100)}%)…`,
           left > 0.5 ? `About ${Math.ceil(left)} sec left` : '');
         if ((!app.playing && app.time >= dur - 0.001) || performance.now() - t0 > dur * 5000 + 8000) return setTimeout(res, 300);
         requestAnimationFrame(loop);
@@ -280,6 +280,9 @@
     $('xpMedia').innerHTML = '';
     const v = document.createElement('video');
     v.src = st.url; v.loop = true; v.muted = false; v.playsInline = true; pv = v;
+    const sp = document.createElement('div'); sp.className = 'xp-spin'; $('xpMedia').appendChild(sp);
+    v.style.opacity = '0'; v.style.transition = 'opacity .2s';
+    v.addEventListener('loadeddata', () => { v.style.opacity = '1'; sp.remove(); }, { once: true });
     $('xpMedia').appendChild(v);
     v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     $('xpPlayer').classList.add('on');
