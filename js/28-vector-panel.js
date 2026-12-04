@@ -121,7 +121,7 @@ function buildVectorTexture(layer) {
   };
 
   if (pts.length === 1) {
-    ctx.fillStyle = layer.strokeColor || layer.color || '#22c55e';
+    ctx.fillStyle = layer.strokeColor || layer.color || '#8FE3C6';
     ctx.beginPath();
     ctx.arc(pts[0].x * sx, pts[0].y * sy, Math.max(3, (layer.strokeWidth || 6) * sx * 0.6), 0, Math.PI * 2);
     ctx.fill();
@@ -132,7 +132,7 @@ function buildVectorTexture(layer) {
     ctx.save();
     tracePath();
     ctx.globalAlpha = clamp(layer.fillOpacity ?? 1, 0, 1);
-    ctx.fillStyle = layer.color || '#22c55e';
+    ctx.fillStyle = layer.color || '#8FE3C6';
     ctx.fill();
     ctx.restore();
   }
@@ -140,7 +140,7 @@ function buildVectorTexture(layer) {
   if (layer.strokeEnabled !== false && (layer.strokeWidth ?? 6) > 0) {
     ctx.save();
     tracePath();
-    ctx.strokeStyle = layer.strokeColor || '#22c55e';
+    ctx.strokeStyle = layer.strokeColor || '#8FE3C6';
     ctx.lineWidth = Math.max(1, (layer.strokeWidth ?? 6) * sx);
     ctx.lineCap = layer.strokeCap || 'round';
     ctx.lineJoin = layer.strokeJoin || 'round';
@@ -296,8 +296,8 @@ function updateVectorOverlay() {
   pts.forEach((pt, idx) => {
     const [sx, sy] = vcCompToScreen(pt.x, pt.y);
     const isSel = idx === vcState.selPt;
-    const fill = isSel ? '#22c55e' : '#ffffff';
-    const stroke = isSel ? '#04140a' : '#22c55e';
+    const fill = isSel ? '#8FE3C6' : '#ffffff';
+    const stroke = isSel ? '#04140a' : '#8FE3C6';
     if (pt.mode === 'corner') {
       html += `<rect x="${(sx - 4.5).toFixed(1)}" y="${(sy - 4.5).toFixed(1)}" width="9" height="9" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
     } else {
@@ -786,8 +786,8 @@ function renderVectorDrawTab(body, sel) {
 }
 
 function renderVectorStrokeTab(body, sel) {
-  const swatches = ['#22c55e', '#ffffff', '#38bdf8', '#facc15', '#ef4444', '#a855f7'];
-  const curCol = (sel.strokeColor || '#22c55e').toLowerCase();
+  const swatches = ['#8FE3C6', '#ffffff', '#38bdf8', '#facc15', '#ef4444', '#a855f7'];
+  const curCol = (sel.strokeColor || '#8FE3C6').toLowerCase();
 
   body.innerHTML = `
     <div class="tx-switch-row" style="border-top:none;padding-top:0">
@@ -799,7 +799,7 @@ function renderVectorStrokeTab(body, sel) {
       <div class="tx-row-lbl" style="width:70px">Color</div>
       <div class="tx-swatches">
         ${swatches.map(h => `<button class="tx-sw ${curCol === h ? 'active' : ''}" data-vc-scol="${h}" style="background:${h}"></button>`).join('')}
-        <label class="tx-sw more">•••<input type="color" id="vcStrokePick" value="${safeColor(sel.strokeColor, '#22c55e')}"></label>
+        <label class="tx-sw more">•••<input type="color" id="vcStrokePick" value="${safeColor(sel.strokeColor, '#8FE3C6')}"></label>
       </div>
     </div>
 
@@ -873,8 +873,8 @@ function renderVectorStrokeTab(body, sel) {
 }
 
 function renderVectorColorTab(body, sel) {
-  const swatches = ['#22c55e', '#ffffff', '#38bdf8', '#facc15', '#ef4444', '#a855f7'];
-  const curFill = (sel.color || '#22c55e').toLowerCase();
+  const swatches = ['#8FE3C6', '#ffffff', '#38bdf8', '#facc15', '#ef4444', '#a855f7'];
+  const curFill = (sel.color || '#8FE3C6').toLowerCase();
 
   body.innerHTML = `
     <div class="tx-switch-row" style="border-top:none;padding-top:0">
@@ -889,7 +889,7 @@ function renderVectorColorTab(body, sel) {
       <div class="tx-row-lbl" style="width:70px">Fill Color</div>
       <div class="tx-swatches">
         ${swatches.map(h => `<button class="tx-sw ${curFill === h ? 'active' : ''}" data-vc-fcol="${h}" style="background:${h}"></button>`).join('')}
-        <label class="tx-sw more">•••<input type="color" id="vcFillPick" value="${safeColor(sel.color, '#22c55e')}"></label>
+        <label class="tx-sw more">•••<input type="color" id="vcFillPick" value="${safeColor(sel.color, '#8FE3C6')}"></label>
       </div>
     </div>
 

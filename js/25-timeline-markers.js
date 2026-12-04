@@ -2,7 +2,7 @@
 const markerBtnEl = document.getElementById('markerBtn');
 const MARKER_COLORS = [
   { name: 'Amber', hex: '#f59e0b' },
-  { name: 'Green', hex: '#22c55e' },
+  { name: 'Green', hex: '#8FE3C6' },
   { name: 'Blue', hex: '#38bdf8' },
   { name: 'Rose', hex: '#f43f5e' },
   { name: 'Purple', hex: '#a855f7' }

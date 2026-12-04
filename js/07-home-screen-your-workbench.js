@@ -12,10 +12,10 @@
     let homeRatioFilter = 'all';
 const KNOWN_RATIOS = ['16:9', '9:16', '1:1', '4:5', '4:3', '3:4', '3:2', '21:9'];
 const WB_PALETTE = [
-  { bg: '#FFC68E', fg: '#4D2A1B' },
-  { bg: '#FCE17A', fg: '#4D2A1B' },
-  { bg: '#FA8064', fg: '#FFFFFF' },
-  { bg: '#E6B09D', fg: '#4D2A1B' }
+  { bg: '#8FE3C6', fg: '#0E4A39' },
+  { bg: '#F3DF8E', fg: '#5C4A05' },
+  { bg: '#F0A3A3', fg: '#6B1F1F' },
+  { bg: '#CFCFCA', fg: '#2B2B29' }
 ];
 
 function cardColorFor(id) {

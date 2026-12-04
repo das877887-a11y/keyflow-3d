@@ -31,7 +31,7 @@ const TX_BUILTIN_PRESETS = [
   { id: 'neon', name: 'Neon', previewBg: 'transparent', previewCol: '#38bdf8', previewBorder: 'none', italic: true, apply: l => { l.color = '#38bdf8'; l.strokeColor = '#0284c7'; l.strokeWidth = 3; l.bgColor = ''; l.glowColor = '#38bdf8'; l.gradient = false; } }
 ];
 
-const TX_SWATCHES = ['#ffffff', '#111316', '#facc15', '#ef4444', '#22c55e', '#2563eb'];
+const TX_SWATCHES = ['#ffffff', '#111316', '#facc15', '#ef4444', '#8FE3C6', '#2563eb'];
 
 const txState = {
   tab: 'text',
@@ -143,7 +143,7 @@ function buildStyledTextTexture(layer, isBack) {
   let fillStyle = layer.color || '#ffffff';
   if (!isBack && layer.gradient) {
     const grad = ctx.createLinearGradient(c.width * 0.2, 0, c.width * 0.8, 0);
-    grad.addColorStop(0, layer.color || '#22c55e');
+    grad.addColorStop(0, layer.color || '#8FE3C6');
     grad.addColorStop(1, layer.gradientColor2 || '#38bdf8');
     fillStyle = grad;
   } else if (isBack) {
@@ -1002,7 +1002,7 @@ function renderTextColorPickerView(sel, target) {
       : { title: 'Fill Color', key: 'color', def: '#ffffff' });
   const initHex = safeColor(sel[meta.key], meta.def);
   const hsv = typeof hexToHsv === 'function' ? hexToHsv(initHex) : { h: 0, s: 0, v: 1 };
-  const loadPal = () => { try { const a = JSON.parse(localStorage.getItem('keyflow_solid_palette_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch {} return ['#22c55e', '#0b0c0e']; };
+  const loadPal = () => { try { const a = JSON.parse(localStorage.getItem('keyflow_solid_palette_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch {} return ['#8FE3C6', '#0b0c0e']; };
   const savePal = a => { try { localStorage.setItem('keyflow_solid_palette_v1', JSON.stringify(a)); } catch {} };
   let palette = loadPal();
 

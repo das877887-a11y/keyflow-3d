@@ -603,7 +603,7 @@ function rgLoadPalette() {
     const arr = JSON.parse(localStorage.getItem(RG_PALETTE_KEY) || 'null');
     if (Array.isArray(arr) && arr.length) return arr;
   } catch {}
-  return ['#22c55e', '#ef4444'];
+  return ['#8FE3C6', '#ef4444'];
 }
 
 function rgSavePalette(arr) {
@@ -825,7 +825,7 @@ function updateRangeViewportOverlay(sel, a) {
     const [tx, ty] = projUV(u, nb.vT);
     const [bx, by] = projUV(u, nb.vB);
     const cap = dir * 10;
-    return `<path d="M ${(tx + cap).toFixed(1)} ${ty.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)} L ${(bx + cap).toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#22c55e" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>`;
+    return `<path d="M ${(tx + cap).toFixed(1)} ${ty.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)} L ${(bx + cap).toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#8FE3C6" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>`;
   };
 
   svg.innerHTML = Math.abs(u1 - u2) < 0.005

@@ -79,7 +79,7 @@
         }),
         defaultLayerProps({
           id: 'text-2', type: 'text', name: 'KEYFLOW 3D', is3D: true,
-          text: 'KEYFLOW\n3D', color: '#22c55e', glowColor: '#4ade80',
+          text: 'KEYFLOW\n3D', color: '#8FE3C6', glowColor: '#A8EBD3',
           font: 'Impact, "Arial Black", sans-serif', depth: 9,
           keyframes: [
             { time: 0.0, px: 0, py: -0.4, pz: -1.4, rx: 32, ry: -40, rz: -6, scale: 0.8, ease: 'easeOut' },

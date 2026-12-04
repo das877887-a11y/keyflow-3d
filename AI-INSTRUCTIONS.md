@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Soft theme variables mapped and applied
-Next: Fix #6 (Vector zoom offset)
-Notes: Overwrote theme-soft-ui.css with precise variable mappings
+Working on: Fixed preview glow, equal dock icons
+Next: Editor playhead/stage recolor, Export screen pass, then Fix #6 (Vector zoom offset)
+Notes: restored --shadow-sm/md to dark values; dock create-mode flex 1 1 0; css at ?v=6
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,8 +69,12 @@ Notes: Overwrote theme-soft-ui.css with precise variable mappings
 
 ### Open
 <!-- OPEN -->
-- [ ] Verify on phone: Soft minimalism theme applied (mint primary, warm bg, neumorphic depth)
-- [ ] Verify on phone: Full Neumorphic UI (squircles, inset inputs, soft dual shadows, exact hex tokens)
+- [ ] Verify on phone: no glow on preview edge or Camera View pill, dock icons equal size and spacing, back button clay
+- [ ] Verify on phone: Android 17 style motion (spring press, shape morph on press, tap ripple + haptic, neighbour cards shrink, blurred modal backdrop, blur-in toast)
+- [ ] Verify on phone: clay texture + animations (list entrance, chip pop, breathing New Project, modal spring), orange header glow gone
+- [ ] Verify on phone: clay colours on Home, New Project modal, Add Media, Editor header/timeline/dock; cards mint/yellow/rose/gray
+- [ ] Verify on phone: mint #8FE3C6 replaces old green everywhere (buttons, timeline, bbox, panels, 3D handles)
+- [ ] Verify on phone: Clay UI theme (mint, raised/inset shadows, glow) across Home, Editor, panels, Export
 - [ ] Verify on phone: Soft UI theme (soft shadows, mint primary, rounded pills)
 - [ ] Verify on phone: Text Style custom color wheel (Fill/Stroke/Background)
 - [ ] Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export

@@ -320,12 +320,12 @@ function openMovePanel() {
     aa.className = 'mv-aa-grid';
     const presets = [['TL',0,0],['TC',50,0],['TR',100,0],['ML',0,50],['C',50,50],['MR',100,50],['BL',0,100],['BC',50,100],['BR',100,100]];
     const aligns = [
-      ['left', '<line x1="5" y1="5" x2="5" y2="19"/><rect x="8" y="9" width="10" height="6" rx="1" fill="#22c55e" stroke="none"/>'],
-      ['centerH', '<line x1="12" y1="4" x2="12" y2="20"/><rect x="7" y="9" width="10" height="6" rx="1" fill="#22c55e" stroke="none"/>'],
-      ['right', '<line x1="19" y1="5" x2="19" y2="19"/><rect x="6" y="9" width="10" height="6" rx="1" fill="#22c55e" stroke="none"/>'],
-      ['top', '<line x1="5" y1="5" x2="19" y2="5"/><rect x="9" y="8" width="6" height="10" rx="1" fill="#22c55e" stroke="none"/>'],
-      ['centerV', '<line x1="4" y1="12" x2="20" y2="12"/><rect x="9" y="7" width="6" height="10" rx="1" fill="#22c55e" stroke="none"/>'],
-      ['bottom', '<line x1="5" y1="19" x2="19" y2="19"/><rect x="9" y="6" width="6" height="10" rx="1" fill="#22c55e" stroke="none"/>']
+      ['left', '<line x1="5" y1="5" x2="5" y2="19"/><rect x="8" y="9" width="10" height="6" rx="1" fill="#8FE3C6" stroke="none"/>'],
+      ['centerH', '<line x1="12" y1="4" x2="12" y2="20"/><rect x="7" y="9" width="10" height="6" rx="1" fill="#8FE3C6" stroke="none"/>'],
+      ['right', '<line x1="19" y1="5" x2="19" y2="19"/><rect x="6" y="9" width="10" height="6" rx="1" fill="#8FE3C6" stroke="none"/>'],
+      ['top', '<line x1="5" y1="5" x2="19" y2="5"/><rect x="9" y="8" width="6" height="10" rx="1" fill="#8FE3C6" stroke="none"/>'],
+      ['centerV', '<line x1="4" y1="12" x2="20" y2="12"/><rect x="9" y="7" width="6" height="10" rx="1" fill="#8FE3C6" stroke="none"/>'],
+      ['bottom', '<line x1="5" y1="19" x2="19" y2="19"/><rect x="9" y="6" width="6" height="10" rx="1" fill="#8FE3C6" stroke="none"/>']
     ];
     aa.innerHTML = `
       <div>

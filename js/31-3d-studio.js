@@ -22,7 +22,7 @@ const S3D_LIGHT_PRESETS = {
   dramatic: {
     main: { x: -0.68, y: 0.55, behind: false, intensity: 1.55, color: '#fff1d6' },
     fill: { x: 0.5, y: -0.35, behind: false, intensity: 0.18, color: '#60a5fa' },
-    back: { x: 0.62, y: 0.48, behind: true, intensity: 1.15, color: '#22c55e' },
+    back: { x: 0.62, y: 0.48, behind: true, intensity: 1.15, color: '#8FE3C6' },
     overall: 0.06
   },
   soft: {
@@ -757,7 +757,7 @@ function s3dDrawAxisGizmo() {
   const invQ = cam.quaternion.clone().invert();
   const axes = [
     { v: new THREE.Vector3(1, 0, 0), col: '#ef4444', lbl: 'X' },
-    { v: new THREE.Vector3(0, 1, 0), col: '#22c55e', lbl: 'Y' },
+    { v: new THREE.Vector3(0, 1, 0), col: '#8FE3C6', lbl: 'Y' },
     { v: new THREE.Vector3(0, 0, 1), col: '#3b82f6', lbl: 'Z' }
   ].map(a => { a.v.applyQuaternion(invQ); return a; }).sort((a, b) => a.v.z - b.v.z);
 
@@ -1107,7 +1107,7 @@ function s3dBindRange(root, id, onVal, fmtFn) {
     if (valEl.querySelector('input')) return;
     const box = document.createElement('input');
     box.type = 'number'; box.inputMode = 'decimal'; box.step = inp.step; box.value = parseFloat(inp.value);
-    box.style.cssText = 'width:100%;background:#0d0e11;border:1px solid #22c55e;border-radius:6px;color:#fff;font:inherit;text-align:right;padding:2px 4px';
+    box.style.cssText = 'width:100%;background:#0d0e11;border:1px solid #8FE3C6;border-radius:6px;color:#fff;font:inherit;text-align:right;padding:2px 4px';
     valEl.textContent = ''; valEl.appendChild(box); box.focus(); box.select();
     let done = false;
     const commit = ok => {

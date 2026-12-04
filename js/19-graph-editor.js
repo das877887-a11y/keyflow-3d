@@ -573,21 +573,21 @@ function geDrawCanvas(seg) {
     const phX = rect.l + rawNow * rect.gw;
     const phY = mapY(evalSegmentEase(seg.a, rawNow));
     ctx.save();
-    ctx.strokeStyle = 'rgba(34,197,94,0.55)';
+    ctx.strokeStyle = 'rgba(143,227,198,0.55)';
     ctx.setLineDash([4, 4]);
     ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(phX, rect.t); ctx.lineTo(phX, rect.b); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = '#8FE3C6';
     ctx.beginPath(); ctx.arc(phX, phY, 3.6, 0, Math.PI * 2); ctx.fill();
 
     if (mode === 'bezier' && seg.a.interp !== 'hold') {
-      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#8FE3C6'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(rect.l, botY); ctx.lineTo(p1.x, p1.y); ctx.stroke();
       ctx.strokeStyle = '#f59e0b';
       ctx.beginPath(); ctx.moveTo(rect.r, topY); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-      if (geState.dragHandle === 1) { ctx.fillStyle = 'rgba(34,197,94,0.28)'; ctx.beginPath(); ctx.arc(p1.x, p1.y, 16, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = '#22c55e';
+      if (geState.dragHandle === 1) { ctx.fillStyle = 'rgba(143,227,198,0.28)'; ctx.beginPath(); ctx.arc(p1.x, p1.y, 16, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#8FE3C6';
       ctx.beginPath(); ctx.arc(p1.x, p1.y, 7.5, 0, Math.PI * 2); ctx.fill();
       if (geState.dragHandle === 2) { ctx.fillStyle = 'rgba(245,158,11,0.28)'; ctx.beginPath(); ctx.arc(p2.x, p2.y, 16, 0, Math.PI * 2); ctx.fill(); }
       ctx.fillStyle = '#f59e0b';
@@ -595,8 +595,8 @@ function geDrawCanvas(seg) {
     } else if (['elastic', 'bounce', 'wave', 'steps'].includes(mode)) {
       ctx.font = '700 10.5px ui-monospace, monospace';
       if (p1) {
-        if (geState.dragHandle === 1) { ctx.fillStyle = 'rgba(34,197,94,0.28)'; ctx.beginPath(); ctx.arc(p1.x, p1.y, 16, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#22c55e';
+        if (geState.dragHandle === 1) { ctx.fillStyle = 'rgba(143,227,198,0.28)'; ctx.beginPath(); ctx.arc(p1.x, p1.y, 16, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#8FE3C6';
         ctx.beginPath(); ctx.arc(p1.x, p1.y, 7.5, 0, Math.PI * 2); ctx.fill();
         if (p1.lbl) ctx.fillText(p1.lbl, Math.min(rect.r - 36, p1.x + 11), Math.max(rect.t + 10, p1.y + 4));
       }
@@ -637,11 +637,11 @@ function geDrawCanvas(seg) {
     const phX = rect.l + rawNow * rect.gw;
     const phY = clamp(baseY - sNow * scaleY, rect.t + 6, rect.b - 4);
     ctx.save();
-    ctx.strokeStyle = 'rgba(34,197,94,0.55)';
+    ctx.strokeStyle = 'rgba(143,227,198,0.55)';
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(phX, rect.t); ctx.lineTo(phX, rect.b); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = '#8FE3C6';
     ctx.beginPath(); ctx.arc(phX, phY, 3.6, 0, Math.PI * 2); ctx.fill();
   }
 }

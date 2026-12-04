@@ -8,8 +8,8 @@ const slState = {
   dials: [],
   hsv: { h: 240, s: 0.43, v: 0.18 },
   palette: (() => {
-    try { return JSON.parse(localStorage.getItem(SL_PALETTE_KEY) || '["#22c55e","#0b0c0e"]'); }
-    catch { return ['#22c55e', '#0b0c0e']; }
+    try { return JSON.parse(localStorage.getItem(SL_PALETTE_KEY) || '["#8FE3C6","#0b0c0e"]'); }
+    catch { return ['#8FE3C6', '#0b0c0e']; }
   })()
 };
 

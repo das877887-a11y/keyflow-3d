@@ -479,7 +479,7 @@
     const qtEndBtn = document.getElementById('qtTrimEnd');
     const QT_ICONS = {
       inStart: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="6" y1="5" x2="6" y2="19"/><polyline points="14 8 10 12 14 16"/><line x1="10" y1="12" x2="19" y2="12"/></svg>',
-      inSplit: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="4" x2="12" y2="20" stroke="#22c55e"/><line x1="16" y1="6" x2="16" y2="18"/></svg>',
+      inSplit: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="4" x2="12" y2="20" stroke="#8FE3C6"/><line x1="16" y1="6" x2="16" y2="18"/></svg>',
       inEnd: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="18" y1="5" x2="18" y2="19"/><polyline points="10 8 14 12 10 16"/><line x1="5" y1="12" x2="14" y2="12"/></svg>',
       outMove: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="5" y1="5" x2="5" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/><polyline points="10 9 7 12 10 15"/><polyline points="14 9 17 12 14 15"/><line x1="7" y1="12" x2="17" y2="12"/></svg>',
       outExtL: '<svg width="18" height="18" viewBox="0 0 24 24"><line x1="5" y1="5" x2="5" y2="19"/><line x1="19" y1="5" x2="19" y2="19"/><polyline points="12 8 8 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
