@@ -69,6 +69,8 @@ Notes: Size estimate is now a ceiling; real MediaRecorder size ~half of target
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: audio react (scale)
+- [ ] Verify on phone: export selected chips turn mint
 - [ ] Verify on phone: export fixes - chip labels readable, preview not cropped, Cancel/Discard readable, Back to Editor normal size, labels correct
 - [ ] Export: preview black box before load; size estimate ~2x too high
 - [ ] Export: Back to Editor button stretches full screen

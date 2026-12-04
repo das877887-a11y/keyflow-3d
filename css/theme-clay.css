@@ -70,3 +70,6 @@ html,body,:not(#_) #homeScreen,:not(#_) #addMediaScreen,:not(#_) #editorScreen,:
 :not(#_) #xpSettings .xp-chip:not(.on):not(.active){color:var(--text)!important}
 :not(#_) #xpDiscard,:not(#_) #xpAbort{color:#FFF3EA!important}
 :not(#_) .xp-stage,:not(#_) .xp-left,:not(#_) .xp-prev p,:not(#_) .xp-meta,:not(#_) .xp-done-s{color:#5A5A55!important}
+
+/* export: selected option = mint */
+:not(#_) #xpSettings .xp-chip.on{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}

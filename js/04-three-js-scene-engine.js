@@ -815,7 +815,7 @@
           (layer.is3D ? ery : 0) * DEG,
           (erz + srz) * DEG
         );
-        const sc = Math.max(0.05, ev('scale', 1));
+        const sc = Math.max(0.05, ev('scale', 1)) * (window.kfAR ? kfAR.mul(layer) : 1);
         obj.scale.set(sc * (layer.flipX ? -1 : 1), sc * (layer.flipY ? -1 : 1), sc);
         if (typeof applyAnchorOffset === 'function') applyAnchorOffset(obj, layer);
 
