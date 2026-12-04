@@ -121,15 +121,7 @@
         const rm = runtimeMedia.get(id);
         runtimeMedia.delete(id);
         if (rm) {
-          try { if (rm.el) { rm.el.pause(); rm.el.src = ''; } } catch (err) { console.warn(err); }
-          try {
-            if (rm.texture && rm.texture.dispose) {
-              let shared = false;
-              runtimeMedia.forEach(other => { if (other && other.texture === rm.texture) shared = true; });
-              if (!shared) rm.texture.dispose();
-            }
-            if (rm.model && typeof disposeGroup === 'function') disposeGroup(rm.model);
-          } catch (err) { console.warn(err); }
+          try { disposeRuntimeEntry(rm); } catch (err) { console.warn(err); }
         }
       });
       renderEditor();

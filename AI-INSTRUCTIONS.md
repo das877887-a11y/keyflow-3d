@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Fixed #6 vector zoom offset in js/28-vector-panel.js
-Next: Editor playhead/stage recolor, Export screen pass, or Fix #7
-Notes: Divided pointer offsets by guidesState.zoom in vcHandleViewportDown
+Working on: Fixed #7 and #14 video/audio runtime disposal in js/04 and js/12
+Next: Fix #8 circular parenting guard or Editor playhead/stage recolor
+Notes: Shared disposeRuntimeEntry() cleans up el/optEl/warmEl/aEl, fc bitmaps, cacheTex, timers
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

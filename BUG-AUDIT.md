@@ -37,7 +37,7 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `getBoundingClientRect()` is scaled by CSS `guidesState.zoom`, while `vcCompToScreen`/`vcScreenToComp` divide by unscaled `clientWidth`/`clientHeight`.
   - **Fix:** Divide `sx`/`sy` by `guidesState.zoom || 1` inside `vcHandleViewportDown`.
 
-- [ ] **#7 Deleting a video layer leaks decoders & `ImageBitmap` RAM** (`js/12-create-layer-handlers.js:121-133`)
+- [x] **#7 Deleting a video layer leaks decoders & `ImageBitmap` RAM** (`js/12-create-layer-handlers.js:121-133`)
   - **Trigger:** Add and delete several video clips in one session on Android.
   - **Why:** `deleteSelectedLayer()` only pauses `rm.el` and clears `src`; it never closes `rm.fc` bitmaps, stops `rm.warmEl`/`rm.aEl`, disposes `rm.cacheTex`, or clears seek timers.
   - **Fix:** Extract a shared `disposeRuntimeEntry(rm)` helper in `js/04` and call it from both `clearRuntimeMedia()` and `deleteSelectedLayer()`.
@@ -76,7 +76,7 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `URL.createObjectURL()` is never revoked, and `probeVideoInfo`/`probeMediaDuration` never call `v.removeAttribute('src'); v.load()`.
   - **Fix:** Clean up temporary `<video>`/`<audio>` elements in `probe*` and track/revoke blob URLs on project close.
 
-- [ ] **#14 Pre-render `entry.aEl` audio elements never cleaned up** (`js/40-pre-render.js:278`, `js/04:89`)
+- [x] **#14 Pre-render `entry.aEl` audio elements never cleaned up** (`js/40-pre-render.js:278`, `js/04:89`)
   - **Trigger:** Pre-render a project with video, then close project or delete the layer.
   - **Why:** `clearRuntimeMedia()` never pauses or clears `src` on `m.aEl`.
   - **Fix:** Clean up `m.aEl` inside `disposeRuntimeEntry()`.

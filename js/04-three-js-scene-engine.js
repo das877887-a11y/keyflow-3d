@@ -86,28 +86,37 @@
       runtimeMedia.forEach(m => { if (m.el) try { m.el.pause(); } catch {} });
     }
 
-    function clearRuntimeMedia() {
-      const disposedTex = new Set();
-      runtimeMedia.forEach(m => {
-        if (!m) return;
-        clearTimeout(m.seekPaintT); clearTimeout(m.seekChaseT);
-        if (m.el) { try { m.el.pause(); m.el.removeAttribute('src'); m.el.load(); } catch {} }
-        m.optCancel = true;
-        if (m.optEl) { try { m.optEl.pause(); m.optEl.removeAttribute('src'); m.optEl.load(); } catch {} }
+    function disposeRuntimeEntry(m, disposedTex) {
+      if (!m) return;
+      clearTimeout(m.seekPaintT); clearTimeout(m.seekChaseT); clearTimeout(m.holdT);
+      m.optCancel = true;
+      ['el', 'optEl', 'warmEl', 'aEl'].forEach(k => {
+        const el = m[k];
+        if (!el) return;
+        if (k === 'warmEl' || k === 'aEl') m[k] = null;
+        try { el.pause(); el.removeAttribute('src'); el.load(); } catch {}
+      });
       if (m.fc) { m.fc.forEach(f => { try { f.b.close(); } catch {} }); m.fc.clear(); }
-      clearTimeout(m.holdT);
-      if (m.warmEl) { const w = m.warmEl; m.warmEl = null; try { w.pause(); w.removeAttribute('src'); w.load(); } catch {} }
       if (m.cacheTex && m.cacheTex.dispose) m.cacheTex.dispose();
       if (m.cacheFrames) {
         m.cacheFrames.forEach(f => { if (f && f.bmp && f.bmp.close) try { f.bmp.close(); } catch {} });
         m.cacheFrames.length = 0;
       }
-        if (m.texture && m.texture.dispose && !disposedTex.has(m.texture.uuid)) {
-          disposedTex.add(m.texture.uuid);
-          m.texture.dispose();
+      if (m.texture && m.texture.dispose) {
+        if (disposedTex) {
+          if (!disposedTex.has(m.texture.uuid)) { disposedTex.add(m.texture.uuid); m.texture.dispose(); }
+        } else {
+          let shared = false;
+          runtimeMedia.forEach(other => { if (other && other.texture === m.texture) shared = true; });
+          if (!shared) m.texture.dispose();
         }
-        if (m.model && typeof disposeGroup === 'function') disposeGroup(m.model);
-      });
+      }
+      if (m.model && typeof disposeGroup === 'function') disposeGroup(m.model);
+    }
+
+    function clearRuntimeMedia() {
+      const disposedTex = new Set();
+      runtimeMedia.forEach(m => disposeRuntimeEntry(m, disposedTex));
       runtimeMedia.clear();
     if (typeof updateVidOptPill === 'function') updateVidOptPill(null);
       if (typeof disposeAllMaskTextures === 'function') disposeAllMaskTextures();
