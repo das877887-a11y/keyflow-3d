@@ -64,6 +64,7 @@ function lmCloneLayerObject(src, startOffset = 0, nameSuffix = '') {
     (copy.keyframes || []).forEach(k => {
       k.time = Number((k.time + startOffset).toFixed(3));
     });
+    shiftSubKfs(copy, startOffset);
   }
   const origMedia = runtimeMedia.get(src.id);
   if (origMedia && origMedia.texture && src.type === 'media') {
@@ -97,6 +98,7 @@ function lmPasteLayers() {
     (copy.keyframes || []).forEach(k => {
       k.time = Math.max(0, Number((k.time + delta).toFixed(3)));
     });
+    shiftSubKfs(copy, delta);
     const origMedia = runtimeMedia.get(item.origId);
     if (origMedia && origMedia.texture && copy.type === 'media') {
       runtimeMedia.set(copy.id, { texture: origMedia.texture });

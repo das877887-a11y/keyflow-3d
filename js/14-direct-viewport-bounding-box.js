@@ -177,7 +177,9 @@
         start: l.start || 0,
         end: l.end ?? (app.project.duration || 5),
         kfs: (l.keyframes || []).map(k => k.time),
-        flowKfs: (l.animators || []).map(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : null)
+        flowKfs: (l.animators || []).map(a => (a && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map(k => k.time) : null),
+        propKfs: (l.animators || []).map(a => (a && a.propKfs && typeof a.propKfs === 'object') ? Object.fromEntries(Object.entries(a.propKfs).map(([key, arr]) => [key, Array.isArray(arr) ? arr.map(k => k.time) : null])) : null),
+        maskKfs: (l.masks || []).map(m => (m && Array.isArray(m.kf)) ? m.kf.map(k => k.time) : null)
       }));
       clipDrag = { id, x: originX ?? tlLastX, items };
       try { timelineArea.setPointerCapture(tlPointerId); } catch (err) {}
@@ -297,12 +299,27 @@
               const dragCls = k === kfDrag.kf ? ' dragging' : '';
               return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond${dragCls}" data-kf-idx="${i}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
             }).join('');
-            const flowHtml = (layer.animators || []).flatMap((a, aIdx) => (a && a.type === 'flow' && Array.isArray(a.strengthKfs)) ? a.strengthKfs.map((k, kIdx) => ({ k, aIdx, kIdx })) : []).map(({ k, aIdx, kIdx }) => {
+            const flowEntries = (layer.animators || []).flatMap((a, aIdx) => {
+              if (!a || (a.type !== 'flow' && a.type !== 'range')) return [];
+              const out = [];
+              if (Array.isArray(a.strengthKfs)) a.strengthKfs.forEach((k, kIdx) => out.push({ k, aIdx, kIdx, prop: 'strength' }));
+              if (a.propKfs && typeof a.propKfs === 'object') Object.entries(a.propKfs).forEach(([prop, arr]) => { if (prop !== 'strength' && Array.isArray(arr)) arr.forEach((k, kIdx) => out.push({ k, aIdx, kIdx, prop })); });
+              return out;
+            });
+            const flowHtml = flowEntries.map(({ k, aIdx, kIdx, prop }) => {
               const pct = ((k.time - s) / lenSec) * 100;
               const dragCls = k === kfDrag.kf ? ' dragging' : '';
-              return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow${dragCls}" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-layer-id="${layer.id}" style="left:${pct}%"></div>` : '';
+              return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow${dragCls}" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${escapeHtml(prop)}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
             }).join('');
             kfsEl.innerHTML = normHtml + flowHtml;
+            tracksScroll.querySelectorAll('.track-sublane .kf-diamond[data-layer-id="' + layer.id + '"]').forEach(d => {
+              const an = (layer.animators || [])[Number(d.dataset.flowAnimIdx)];
+              const arr = an && (d.dataset.flowProp === 'strength' ? an.strengthKfs : (an.propKfs && an.propKfs[d.dataset.flowProp]));
+              const kk = arr && arr[Number(d.dataset.kfIdx)];
+              if (!kk) return;
+              d.style.left = (((kk.time - s) / lenSec) * 100) + '%';
+              d.classList.toggle('dragging', kk === kfDrag.kf);
+            });
           }
         }
         if (kfDrag.isFlow && typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(layer);
@@ -329,6 +346,18 @@
                 if (it.flowKfs[ai][ki] !== undefined) k.time = Number((it.flowKfs[ai][ki] + delta).toFixed(3));
               });
             }
+          });
+          (l.animators || []).forEach((a, ai) => {
+            const snap = it.propKfs && it.propKfs[ai];
+            if (!a || !snap || !a.propKfs) return;
+            Object.keys(snap).forEach(key => {
+              if (!Array.isArray(snap[key]) || !Array.isArray(a.propKfs[key])) return;
+              a.propKfs[key].forEach((k, ki) => { if (snap[key][ki] !== undefined) k.time = Number((snap[key][ki] + delta).toFixed(3)); });
+            });
+          });
+          (l.masks || []).forEach((m, mi) => {
+            const snap = it.maskKfs && it.maskKfs[mi];
+            if (m && snap && Array.isArray(m.kf)) m.kf.forEach((k, ki) => { if (snap[ki] !== undefined) k.time = Number((snap[ki] + delta).toFixed(3)); });
           });
           const el = clipElFor(it.id);
           if (el) el.dataset.startPx = Math.round(ns * PX_PER_SEC);

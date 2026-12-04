@@ -69,6 +69,8 @@ Notes: handleCreateClick null branch uses app.time + 5s
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: drag a Flow/Range keyframe with Show All Keyframes on - clip-row and sub-row diamonds move together live, no diamonds vanish while dragging
+- [ ] Verify on phone: text clip with Range/Flow animator keyframes + a mask keyframe - drag it, Move Clip to Playhead, copy/paste at another time - animator and mask diamonds move with the clip
 - [ ] Verify on phone: tap blank timeline space clears multi-select; Select All + 3D toggle enables 3D on every selected layer (camera/adjustment/audio skipped)
 - [ ] Verify on phone: Diamond stays visible after parenting Null 1 to Null 2 (out-of-range or hidden Null no longer hides its children)
 - [ ] Verify on phone: Null parenting - Parent drawer hides Nulls that are already children of this layer, importing a json with circular/self parents loads without crash and links are cleaned

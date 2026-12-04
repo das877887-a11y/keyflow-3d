@@ -614,7 +614,7 @@
           l.start = ns;
           l.end = Number((ns + len).toFixed(3));
           (l.keyframes || []).forEach(k => { k.time = Math.max(0, Number((k.time + delta).toFixed(3))); });
-          (l.animators || []).forEach(a => { if (a && Array.isArray(a.strengthKfs)) a.strengthKfs.forEach(k => { k.time = Math.max(0, Number((k.time + delta).toFixed(3))); }); });
+          shiftSubKfs(l, delta);
         });
         saveProjects(); evaluateAll(); renderTimeline();
         showToast(targets.length > 1 ? `Moved ${targets.length} clips` : 'Moved clip to playhead');

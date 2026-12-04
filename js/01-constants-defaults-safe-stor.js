@@ -107,6 +107,18 @@
       });
     }
 
+    function shiftSubKfs(l, delta) {
+      const seen = new Set();
+      const sh = k => { if (k && typeof k.time === 'number') k.time = Math.max(0, Number((k.time + delta).toFixed(3))); };
+      const run = arr => { if (Array.isArray(arr) && !seen.has(arr)) { seen.add(arr); arr.forEach(sh); } };
+      (l.animators || []).forEach(a => {
+        if (!a) return;
+        run(a.strengthKfs);
+        if (a.propKfs && typeof a.propKfs === 'object') Object.values(a.propKfs).forEach(run);
+      });
+      (l.masks || []).forEach(m => { if (m) run(m.kf); });
+    }
+
     function loadProjects() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
