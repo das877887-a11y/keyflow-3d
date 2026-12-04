@@ -348,12 +348,36 @@
         muteBtn.className = 'chip-opt' + (sel.muted ? ' active' : '');
         muteBtn.textContent = sel.muted ? 'Unmute Audio' : 'Mute Audio';
         muteBtn.onclick = () => { sel.muted = !sel.muted; syncHierarchyAndTransforms(); saveProjects(); renderInspectorDrawer(); };
+        const row = document.createElement('div');
+        row.className = 'audio-mix-row';
+        row.appendChild(muteBtn);
         inspectorDrawer.append(
           makeCustomSlider('Volume', Math.round((sel.volume ?? 1) * 100), 0, 100, 1, v => {
             sel.volume = v / 100; syncHierarchyAndTransforms(); saveProjects();
           }, '%'),
-          muteBtn
+          row
         );
+        if (sel.type === 'audio' && window.kfMix) {
+          kfMix.defaults(sel);
+          const upd = () => { kfMix.applyNow(sel); saveProjects(); };
+          const compBtn = document.createElement('button');
+          compBtn.className = 'chip-opt' + (sel.comp ? ' active' : '');
+          compBtn.textContent = 'Compressor: ' + (sel.comp ? 'ON' : 'OFF');
+          compBtn.onclick = () => { sel.comp = !sel.comp; upd(); renderInspectorDrawer(); };
+          row.appendChild(compBtn);
+          const head = document.createElement('div');
+          head.className = 'audio-mix-head';
+          head.textContent = 'Mix & EQ';
+          inspectorDrawer.append(
+            head,
+            makeCustomSlider('Fade In', sel.fadeIn, 0, 5, 0.1, v => { sel.fadeIn = v; upd(); }, 's'),
+            makeCustomSlider('Fade Out', sel.fadeOut, 0, 5, 0.1, v => { sel.fadeOut = v; upd(); }, 's'),
+            makeCustomSlider('Pan', Math.round(sel.pan * 100), -100, 100, 5, v => { sel.pan = v / 100; upd(); }, '%'),
+            makeCustomSlider('Bass EQ', sel.eqLow, -12, 12, 1, v => { sel.eqLow = v; upd(); }, 'dB'),
+            makeCustomSlider('Mid EQ', sel.eqMid, -12, 12, 1, v => { sel.eqMid = v; upd(); }, 'dB'),
+            makeCustomSlider('Treble EQ', sel.eqHigh, -12, 12, 1, v => { sel.eqHigh = v; upd(); }, 'dB')
+          );
+        }
 
       } else if (t === 'parent') {
         const nulls = app.project.layers.filter(l => l.type === 'null' && l.id !== sel.id && !parIsDescendant(l.id, sel.id));

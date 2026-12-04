@@ -1182,6 +1182,10 @@
       flex-shrink: 0;
     }
     .inspector-drawer.open { display: flex; }
+.inspector-drawer { max-height: 42vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.audio-mix-row { display: flex; gap: 8px; }
+.audio-mix-row .chip-opt { flex: 1; }
+.audio-mix-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .65; padding-top: 6px; border-top: 1px solid var(--border, rgba(0,0,0,.08)); }
 
     .drawer-head {
       display: flex;
