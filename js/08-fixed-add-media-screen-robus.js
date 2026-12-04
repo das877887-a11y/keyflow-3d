@@ -163,6 +163,7 @@
               type: 'media',
               name,
               mediaSrc: makeCompressedPhotoDataUrl(img, 720, isPng),
+              mediaKey: saveMediaBlob(file),
               thumbSrc: makeSmallThumb(img),
               mediaAspect: iw / Math.max(1, ih),
               start,
