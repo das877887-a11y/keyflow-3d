@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Audit round 2 done (R2-1..11)
-Next: Pick next: Capacitor wrap / bundle Three.js locally, or more features
-Notes: BUG-AUDIT.md Round 2 all fixed
+Working on: Three.js bundled locally (vendor/), no CDN
+Next: Capacitor wrap: set up android project, then reliable video export
+Notes: Play Store plan; closed test needs 12 testers 14 days
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -115,6 +115,7 @@ Notes: BUG-AUDIT.md Round 2 all fixed
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
 - [x] 2026-12-04: R2-11 remove dead code (see BUG-AUDIT.md Round 2) -> removed 9 dead functions incl. duplicate updateViewChip in js/10 (js/04,06,10,12,15,19,33)
 - [x] 2026-12-04: R2-7 Export Project File has no media inside (js/07) -> export embeds media as _media, import restores to IndexedDB with new keys (js/07)
 - [x] 2026-12-04: R2-6 photos not saved to IndexedDB; big PNG blank after reload (js/08, js/01) -> photo layers now get mediaKey via saveMediaBlob (js/08)
