@@ -957,7 +957,7 @@ function renderStudio3DShell() {
     menu.className = 's3d-menu'; menu.id = 's3dProjMenu';
     menu.innerHTML = items.map((it, i) => `<button data-i="${i}" class="${(it[1] === 'p' && !s3d.ortho) || (it[1] === 'o' && s3d.ortho) ? 'on' : ''}">${it[0]}</button>`).join('');
     vp.appendChild(menu);
-    const close = ev => { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener('pointerdown', close, true); } };
+    const close = ev => { if (!menu.contains(ev.target) && !ev.target.closest('#s3dProjBtn')) { menu.remove(); document.removeEventListener('pointerdown', close, true); } };
     setTimeout(() => document.addEventListener('pointerdown', close, true), 0);
     menu.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;

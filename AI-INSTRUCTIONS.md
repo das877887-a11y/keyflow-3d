@@ -31,8 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Mask keyframe diamonds on timeline + graph editor for masks
-Next: Phone-test audit fixes #12-#20 and mask kf/graph
+Working on: Mask keyframe editing fixes (static/eval sync, keep curves)
+Next: Phone-test mask kf + graph, then audit #21/#22
+Notes: full-code audit done; bug.sh lists were stale
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -68,6 +69,8 @@ Next: Phone-test audit fixes #12-#20 and mask kf/graph
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: 3D studio projection menu - tap button again closes it
+- [ ] Verify on phone: mask with 2+ keyframes - at a time between them the handles sit on the visible mask, dragging a point or slider there adds a keyframe without a jump, and curve set in mask graph survives editing at a keyframe
 - [ ] Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel
 - [ ] Verify on phone: drag a Flow/Range keyframe with Show All Keyframes on - clip-row and sub-row diamonds move together live, no diamonds vanish while dragging
 - [ ] Verify on phone: text clip with Range/Flow animator keyframes + a mask keyframe - drag it, Move Clip to Playhead, copy/paste at another time - animator and mask diamonds move with the clip

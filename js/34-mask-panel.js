@@ -535,8 +535,18 @@
       points: JSON.parse(JSON.stringify(mask.points || []))
     };
     const idx = mask.kf.findIndex(k => Math.abs(k.time - t) < 0.04);
-    if (idx >= 0) mask.kf[idx] = snap;
+    if (idx >= 0) { const prev = mask.kf[idx]; mask.kf[idx] = Object.assign({}, prev, snap, { time: prev.time }); }
     else { mask.kf.push(snap); mask.kf.sort((a, b) => a.time - b.time); }
+  }
+
+  // keyframed masks: load the value at the playhead into the editable mask so overlay/rulers/new keyframes match what is rendered
+  function mkSyncStaticFromKf(m, t) {
+    if (!m || !Array.isArray(m.kf) || !m.kf.length) return;
+    const e = mkEvalMask(m, t);
+    m.feather = e.feather; m.expansion = e.expansion; m.opacity = e.opacity;
+    const src = e.points || [];
+    if (Array.isArray(m.points) && m.points.length === src.length) src.forEach((p, i) => Object.assign(m.points[i], p));
+    else m.points = JSON.parse(JSON.stringify(src));
   }
 
   // ---------- GPU Mask Rasterizer (All 7 Modes Exact Pixel Compositing) ----------
@@ -655,6 +665,7 @@
     const ch = Math.max(64, Math.min(384, Math.round(cw * (h / Math.max(1, w)))));
     const sx = cw / Math.max(1, w), sy = ch / Math.max(1, h);
     const t = app.time || 0;
+    list.forEach(m => mkSyncStaticFromKf(m, t));
     const evalList = list.map(m => mkEvalMask(m, t));
     const hash = mkHashMasks(evalList, cw, ch);
     const entry = mkGetOrCreateEntry(layer.id, cw, ch);
