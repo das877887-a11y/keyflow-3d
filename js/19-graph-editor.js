@@ -25,7 +25,8 @@ const geState = {
   built: false,
   returnPanel: 'move',
   flowAnimIdx: null,
-  flowProp: 'strength'
+  flowProp: 'strength',
+  maskIdx: null
 };
 
 function geSaveCustom() {
@@ -50,8 +51,13 @@ function geActiveSegment() {
   let kfs = (pFilter && Array.isArray(sel.keyframes))
     ? sel.keyframes.filter(k => typeof kfHasProps !== 'function' || kfHasProps(k, pFilter))
     : sel.keyframes;
-  let isFlow = false;
-  if (geState.flowAnimIdx !== null) {
+  let isFlow = false, isMask = false;
+  if (geState.maskIdx !== null && geState.maskIdx !== undefined) {
+    const mk = sel.masks && sel.masks[geState.maskIdx];
+    kfs = mk && mk.kf;
+    if (!Array.isArray(kfs) || kfs.length < 2) return null;
+    isMask = true;
+  } else if (geState.flowAnimIdx !== null) {
     const anim = sel.animators && sel.animators[geState.flowAnimIdx];
     if (!anim || (anim.type !== 'flow' && anim.type !== 'range')) return null;
     kfs = anim.type === 'range'
@@ -68,7 +74,7 @@ function geActiveSegment() {
     if (app.time >= kfs[i].time - 0.001 && app.time <= kfs[i + 1].time + 0.001) { idx = i; break; }
     if (app.time > kfs[i + 1].time) idx = i;
   }
-  return { sel, a: kfs[idx], b: kfs[idx + 1], idx, isFlow };
+  return { sel, a: kfs[idx], b: kfs[idx + 1], idx, isFlow, isMask };
 }
 
 function geCommitChange(seg, save = false) {
@@ -202,6 +208,8 @@ function geBuildUI() {
     closeGraphEditor();
     if (geState.returnPanel === 'text' && (app.activeTool === 'edit' || app.activeTool === 'animate') && typeof openTextPanel === 'function') {
       openTextPanel();
+    } else if (geState.returnPanel === 'mask' && typeof openMaskPanel === 'function') {
+      openMaskPanel();
     } else if (app.activeTool === 'move' && typeof openMovePanel === 'function') {
       openMovePanel();
     }
@@ -682,6 +690,7 @@ function openGraphEditor() {
   const fromText = Boolean(tp && tp.classList.contains('open'));
   geState.returnPanel = fromText ? 'text' : 'move';
   geState.flowAnimIdx = null;
+  geState.maskIdx = null;
   if (fromText) {
     const sel = getSelectedLayer();
     if (typeof txState !== 'undefined' && txState.tab === 'animator' && sel && Array.isArray(sel.animators)) {
@@ -718,6 +727,20 @@ function openGraphEditor() {
   if (typeof syncPanelLayout === 'function') syncPanelLayout();
   requestAnimationFrame(refreshGraphEditor);
 }
+
+function openMaskGraphEditor(maskIdx) {
+  const sel = getSelectedLayer();
+  const mk = sel && sel.masks && sel.masks[maskIdx];
+  if (!mk || !Array.isArray(mk.kf) || mk.kf.length < 2) return;
+  mk.kf.forEach(k => { if (!k.interp && !k.bezier && !k.ease) { k.interp = 'bezier'; k.bezier = [0, 0, 1, 1]; } });
+  if (typeof closeMaskPanel === 'function') closeMaskPanel();
+  openGraphEditor();
+  geState.maskIdx = maskIdx;
+  geState.flowAnimIdx = null;
+  geState.returnPanel = 'mask';
+  requestAnimationFrame(refreshGraphEditor);
+}
+window.openMaskGraphEditor = openMaskGraphEditor;
 
 function closeGraphEditor() {
   graphPanel.classList.remove('open');

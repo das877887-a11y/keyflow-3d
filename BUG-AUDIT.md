@@ -42,7 +42,7 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `deleteSelectedLayer()` only pauses `rm.el` and clears `src`; it never closes `rm.fc` bitmaps, stops `rm.warmEl`/`rm.aEl`, disposes `rm.cacheTex`, or clears seek timers.
   - **Fix:** Extract a shared `disposeRuntimeEntry(rm)` helper in `js/04` and call it from both `clearRuntimeMedia()` and `deleteSelectedLayer()`.
 
-- [ ] **#8 Circular parenting crashes `updateMatrixWorld`** (`js/04-three-js-scene-engine.js:923-924`)
+- [x] **#8 Circular parenting crashes `updateMatrixWorld`** (`js/04-three-js-scene-engine.js:923-924`)
   - **Trigger:** Import a `.keyflow.json` where layer A has `parentId: B` and layer B has `parentId: A` (or self-parented).
   - **Why:** `syncHierarchyAndTransforms()` adds `obj` to `targetParent` without cycle detection.
   - **Fix:** Guard `targetParent` with a cycle check (reuse `parIsDescendant` logic) before calling `targetParent.add(obj)`.
@@ -51,27 +51,27 @@ Mark items `[x]` as we fix and verify each one.
 
 ## Should Fix (Leaks, Lag & Keyframe Desyncs)
 
-- [ ] **#9 Moving a text clip leaves Range/Flow `propKfs` behind** (`js/10:575`, `js/14:180,326-332`)
+- [x] **#9 Moving a text clip leaves Range/Flow `propKfs` behind** (`js/10:575`, `js/14:180,326-332`)
   - **Trigger:** Drag a text clip or use "Move Clip to Playhead" when it has Range or Flow `propKfs`.
   - **Why:** Only `strengthKfs` is shifted; `a.propKfs` timestamps stay at old positions.
   - **Fix:** Shift every array inside `a.propKfs` alongside `a.strengthKfs`.
 
-- [ ] **#10 Pasting/cloning layers leaves Animator & Mask keyframes unshifted** (`js/24-layers-menu.js:64-66,97-99`)
+- [x] **#10 Pasting/cloning layers leaves Animator & Mask keyframes unshifted** (`js/24-layers-menu.js:64-66,97-99`)
   - **Trigger:** Copy and paste a text or masked layer to a different playhead time.
   - **Why:** `lmPasteLayers()` only shifts `copy.keyframes`, not `copy.animators` or `copy.masks[i].kf`.
   - **Fix:** Shift `strengthKfs`, `propKfs`, and `mask.kf` by `delta`.
 
-- [ ] **#11 Dragging a keyframe hides `range` & `propKfs` diamonds** (`js/14-direct-viewport-bounding-box.js:300-304`)
+- [x] **#11 Dragging a keyframe hides `range` & `propKfs` diamonds** (`js/14-direct-viewport-bounding-box.js:300-304`)
   - **Trigger:** Hold and drag any keyframe on a text clip with Range animators.
   - **Why:** Live redraw during `kfDrag` only renders `flow` `strengthKfs`.
   - **Fix:** Reuse the same `allFlowEntries` logic from `js/10:356-374`.
 
-- [ ] **#12 `saveProjects()` runs at 60fps during vector point dragging** (`js/28-vector-panel.js:79,353,402,469,726`)
+- [x] **#12 `saveProjects()` runs at 60fps during vector point dragging** (`js/28-vector-panel.js:79,353,402,469,726`)
   - **Trigger:** Drag a vector anchor point or tangent handle on mobile.
   - **Why:** `vcRebuild()` calls `saveProjects()` on every `pointermove`, serializing the whole project to `localStorage` 60 times/sec.
   - **Fix:** Add a `save = true` flag to `vcRebuild(sel, save)` — pass `false` during `onMove` and call `saveProjects()` once in `onUp`.
 
-- [ ] **#13 Unrevoked `blob:` URLs & lingering probe decoders** (`js/01:138`, `js/08:108,126,214-253`)
+- [x] **#13 Unrevoked `blob:` URLs & lingering probe decoders** (`js/01:138`, `js/08:108,126,214-253`)
   - **Trigger:** Add/reopen video or audio clips across sessions.
   - **Why:** `URL.createObjectURL()` is never revoked, and `probeVideoInfo`/`probeMediaDuration` never call `v.removeAttribute('src'); v.load()`.
   - **Fix:** Clean up temporary `<video>`/`<audio>` elements in `probe*` and track/revoke blob URLs on project close.
@@ -81,32 +81,32 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `clearRuntimeMedia()` never pauses or clears `src` on `m.aEl`.
   - **Fix:** Clean up `m.aEl` inside `disposeRuntimeEntry()`.
 
-- [ ] **#15 3D Studio texture leaks (`d3TexCache` & `s3d.envTex`)** (`js/31-3d-studio.js:5,315-324,1461-1472`)
+- [x] **#15 3D Studio texture leaks (`d3TexCache` & `s3d.envTex`)** (`js/31-3d-studio.js:5,315-324,1461-1472`)
   - **Trigger:** Swap material images or reflection images in 3D Studio.
   - **Why:** `d3TexCache` never evicts/disposes old textures, and `s3d.envTex` is replaced without `.dispose()`.
   - **Fix:** Dispose old `s3d.envTex` before replacing/clearing, and cap `d3TexCache` size with disposal on eviction.
 
-- [ ] **#16 Texture leak on rapid `buildLayerVisual` / `ensureMediaElement`** (`js/04-three-js-scene-engine.js:161-174,573-581`)
+- [x] **#16 Texture leak on rapid `buildLayerVisual` / `ensureMediaElement`** (`js/04-three-js-scene-engine.js:161-174,573-581`)
   - **Trigger:** Swap media source or rapidly rebuild a photo layer while `img.onload` is in flight.
   - **Why:** `ensureMediaElement` overwrites old `runtimeMedia` entries without disposing, and `img.onload` checks `objectMap.get(layer.id) !== group` even though `group` is reused.
   - **Fix:** Dispose previous entry before overwriting, and guard `img.onload` with a generation counter or `mat.uniforms.uMap.value` check.
 
-- [ ] **#17 Silent `localStorage` quota failure** (`js/01:157`, `js/26:58-60`)
+- [x] **#17 Silent `localStorage` quota failure** (`js/01:157`, `js/26:58-60`)
   - **Trigger:** Save a large project or import a large `.ttf`/`.otf` font (>5MB).
   - **Why:** `catch (e) {}` swallows `QuotaExceededError` silently, causing silent data loss on reload.
   - **Fix:** Show a `showToast('Storage full — remove unused media/fonts')` warning on `QuotaExceededError`.
 
-- [ ] **#18 3D Text animators flatten 3D extrusion shading** (`js/26-text-panel.js:252-266`)
+- [x] **#18 3D Text animators flatten 3D extrusion shading** (`js/26-text-panel.js:252-266`)
   - **Trigger:** Enable 3D on a text layer that has an animator.
   - **Why:** `updateAnimatedTextLayer()` overwrites `uMap` on every child mesh with `frontTex`, replacing the darker `backTex` slices.
   - **Fix:** Only update front mesh with `frontTex` and back slices with `backTex` (or tag meshes with `userData.isBack`).
 
-- [ ] **#19 Prev/Next Keyframe buttons ignore mask keyframes** (`js/15-transport-settings-export.js:87`)
+- [x] **#19 Prev/Next Keyframe buttons ignore mask keyframes** (`js/15-transport-settings-export.js:87`)
   - **Trigger:** Add mask keyframes and tap Prev/Next Keyframe.
   - **Why:** `getAllSelectedKfTimes()` reads `sel.maskKfs`, but `js/34` stores them in `sel.masks[i].kf`.
   - **Fix:** Loop through `sel.masks` and collect `m.kf` times.
 
-- [ ] **#20 Applying a Layer Preset wipes the user's clipboard** (`js/24-layers-menu.js:207-208`)
+- [x] **#20 Applying a Layer Preset wipes the user's clipboard** (`js/24-layers-menu.js:207-208`)
   - **Trigger:** Copy a layer, then apply a saved Layer Preset.
   - **Why:** `lmOpenPresetsModal()` overwrites `lmMenuState.clipboard` to reuse `lmPasteProperties()`.
   - **Fix:** Pass `srcOverride` as an optional parameter to `lmPasteProperties(srcOverride)`.

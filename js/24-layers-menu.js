@@ -122,10 +122,10 @@ function lmPasteLayers() {
   showToast(`Pasted ${newIds.length} layer${newIds.length > 1 ? 's' : ''}`);
 }
 
-function lmPasteProperties() {
+function lmPasteProperties(srcOverride) {
   const targets = lmGetSelectedLayers();
-  if (!lmMenuState.clipboard.length || !targets.length) return;
-  const src = lmMenuState.clipboard[0].data;
+  if ((!srcOverride && !lmMenuState.clipboard.length) || !targets.length) return;
+  const src = srcOverride || lmMenuState.clipboard[0].data;
   const PROP_KEYS = [
     'px', 'py', 'pz', 'ax', 'ay', 'rx', 'ry', 'rz', 'scale', 'flipX', 'flipY',
     'opacity', 'brightness', 'contrast', 'saturation',
@@ -206,8 +206,7 @@ function lmOpenPresetsModal() {
       sub: targets.length ? 'Apply to selected layer' : 'Select a layer to apply',
       fn: () => {
         if (!targets.length) { showToast('Select a layer first'); return; }
-        lmMenuState.clipboard = [{ data: p.data, origId: null }];
-        lmPasteProperties();
+        lmPasteProperties(p.data);
       }
     });
   });

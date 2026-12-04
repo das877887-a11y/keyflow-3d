@@ -215,8 +215,9 @@
       return new Promise(res => {
         const el = document.createElement(tag);
         el.preload = 'metadata';
-        el.onloadedmetadata = () => res(isFinite(el.duration) && el.duration > 0 ? Math.min(60, el.duration) : fallback);
-        el.onerror = () => res(fallback);
+        const fin = v => { el.onloadedmetadata = el.onerror = null; try { el.removeAttribute('src'); el.load(); } catch (e) {} res(v); };
+        el.onloadedmetadata = () => fin(isFinite(el.duration) && el.duration > 0 ? Math.min(60, el.duration) : fallback);
+        el.onerror = () => fin(fallback);
         el.src = url;
       });
     }
@@ -236,6 +237,8 @@
             aspect: (v.videoWidth || 16) / Math.max(1, v.videoHeight || 9),
             thumb
           });
+          v.onloadeddata = v.onerror = null;
+          try { v.removeAttribute('src'); v.load(); } catch (e) {}
         };
         v.onloadeddata = () => {
           try {

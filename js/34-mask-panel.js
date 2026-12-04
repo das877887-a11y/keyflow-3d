@@ -471,7 +471,8 @@
     for (let i = 0; i < kfs.length - 1; i++) {
       if (t >= kfs[i].time && t <= kfs[i + 1].time) { a = kfs[i]; b = kfs[i + 1]; break; }
     }
-    const u = Math.max(0, Math.min(1, (t - a.time) / Math.max(0.0001, b.time - a.time)));
+    const u0 = Math.max(0, Math.min(1, (t - a.time) / Math.max(0.0001, b.time - a.time)));
+    const u = ((a.interp || a.bezier) && typeof evalSegmentEase === 'function') ? evalSegmentEase(a, u0) : u0;
     const lerp = (v0, v1) => v0 + (v1 - v0) * u;
     let pts = a.points || mask.points;
     if (a.points && b.points && a.points.length === b.points.length) {
@@ -1594,7 +1595,12 @@
       const curveBtn = mkPanel.querySelector('#mkCurveBtn');
       if (curveBtn) curveBtn.onclick = () => {
         if (!mask.kf || mask.kf.length < 2) showToast('Add 2+ mask keyframes to animate');
-        else showToast(`${mask.kf.length} mask keyframes active`);
+        else {
+          const L = getSelectedLayer();
+          const mi = (L && L.masks) ? L.masks.indexOf(mask) : -1;
+          if (mi >= 0 && typeof openMaskGraphEditor === 'function') openMaskGraphEditor(mi);
+          else showToast(`${mask.kf.length} mask keyframes active`);
+        }
       };
       const eyeBtn = mkPanel.querySelector('#mkGuideEyeBtn');
       if (eyeBtn) eyeBtn.onclick = () => {
@@ -1935,6 +1941,7 @@
   }
 
   window.openMaskPanel = openMaskPanel;
+  window.closeMaskPanel = closeMaskPanel;
   window.closeMaskPanel = closeMaskPanel;
   window.addEventListener('resize', () => { if (mkState.open) updateMaskOverlay(); });
 })();

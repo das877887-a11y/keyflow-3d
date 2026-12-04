@@ -51,7 +51,7 @@ function closeVectorPanel() {
   if (vectorOverlaySvg) vectorOverlaySvg.innerHTML = '';
 }
 
-function vcRebuild(sel) {
+function vcRebuild(sel, save = true) {
   if (!sel) return;
   const obj = objectMap.get(sel.id);
   const newTex = buildVectorTexture(sel);
@@ -76,7 +76,7 @@ function vcRebuild(sel) {
   }
   syncHierarchyAndTransforms();
   updateVectorOverlay();
-  saveProjects();
+  if (save) saveProjects();
 }
 
 function buildVectorTexture(layer) {
@@ -308,9 +308,12 @@ function updateVectorOverlay() {
   // Red precision crosshair cursor (Pen mode)
   if (vcState.tool === 'pen') {
     const [cx, cy] = vcCompToScreen(vcState.cursorX, vcState.cursorY);
+    const bw = canvasShell.clientWidth || 1, bh = canvasShell.clientHeight || 1;
+    const bx = Math.min(Math.max(cx - 15, 0), Math.max(0, bw - 30)) - cx;
+    const by = Math.min(Math.max(cy - 15, 0), Math.max(0, bh - 30)) - cy;
     html += `
       <g transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)})">
-        <rect x="-15" y="-15" width="30" height="30" fill="none" stroke="#ef4444" stroke-width="1.3" stroke-opacity="0.85"/>
+        <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="30" height="30" fill="none" stroke="#ef4444" stroke-width="1.3" stroke-opacity="0.85"/>
         <circle cx="0" cy="0" r="6" fill="none" stroke="#38bdf8" stroke-width="1.4"/>
         <line x1="-10" y1="0" x2="10" y2="0" stroke="#ef4444" stroke-width="1.2"/>
         <line x1="0" y1="-10" x2="0" y2="10" stroke="#ef4444" stroke-width="1.2"/>
@@ -351,9 +354,10 @@ function vcHandleViewportDown(e) {
           sp.outX = cx; sp.outY = cy;
           if (sp.mode === 'smooth') { sp.inX = sp.x - (cx - sp.x); sp.inY = sp.y - (cy - sp.y); }
         }
-        vcRebuild(sel);
+        vcRebuild(sel, false);
       };
       const onUp = () => {
+        saveProjects();
         canvasShell.removeEventListener('pointermove', onMove);
         canvasShell.removeEventListener('pointerup', onUp);
         canvasShell.removeEventListener('pointercancel', onUp);
@@ -400,10 +404,11 @@ function vcHandleViewportDown(e) {
       pt.outX = orig.outX + dx; pt.outY = orig.outY + dy;
       vcState.cursorX = pt.x;
       vcState.cursorY = pt.y;
-      vcRebuild(sel);
+      vcRebuild(sel, false);
       vcUpdateReadout();
     };
     const onUp = () => {
+      saveProjects();
       canvasShell.removeEventListener('pointermove', onMove);
       canvasShell.removeEventListener('pointerup', onUp);
       canvasShell.removeEventListener('pointercancel', onUp);
@@ -467,9 +472,10 @@ function vcHandleViewportDown(e) {
       newPt.outY = hy;
       newPt.inX = newPt.x - (hx - newPt.x);
       newPt.inY = newPt.y - (hy - newPt.y);
-      vcRebuild(sel);
+      vcRebuild(sel, false);
     };
     const onUp = () => {
+      saveProjects();
       canvasShell.removeEventListener('pointermove', onMove);
       canvasShell.removeEventListener('pointerup', onUp);
       canvasShell.removeEventListener('pointercancel', onUp);
@@ -849,8 +855,10 @@ function renderVectorStrokeTab(body, sel) {
 
   const wInp = body.querySelector('#vcWidthInp');
   const wVal = body.querySelector('#vcWidthVal');
+  txSyncSliderFill(wInp);
   wInp.addEventListener('pointerdown', () => pushHistory());
   wInp.addEventListener('input', () => {
+    txSyncSliderFill(wInp);
     sel.strokeWidth = parseInt(wInp.value, 10);
     wVal.textContent = sel.strokeWidth;
     vcRebuild(sel);
@@ -865,8 +873,10 @@ function renderVectorStrokeTab(body, sel) {
 
   const tInp = body.querySelector('#vcTrimInp');
   const tVal = body.querySelector('#vcTrimVal');
+  txSyncSliderFill(tInp);
   tInp.addEventListener('pointerdown', () => pushHistory());
   tInp.addEventListener('input', () => {
+    txSyncSliderFill(tInp);
     sel.trimEnd = parseInt(tInp.value, 10);
     tVal.textContent = sel.trimEnd + '%';
     vcRebuild(sel);
@@ -924,8 +934,10 @@ function renderVectorColorTab(body, sel) {
 
   const opInp = body.querySelector('#vcFillOpInp');
   const opVal = body.querySelector('#vcFillOpVal');
+  txSyncSliderFill(opInp);
   opInp.addEventListener('pointerdown', () => pushHistory());
   opInp.addEventListener('input', () => {
+    txSyncSliderFill(opInp);
     sel.fillOpacity = parseInt(opInp.value, 10) / 100;
     opVal.textContent = opInp.value + '%';
     vcRebuild(sel);

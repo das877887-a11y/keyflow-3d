@@ -132,7 +132,7 @@
       const isFlow = info.flowAnimIdx !== null && info.flowAnimIdx !== undefined;
       const list = isFlow
         ? (typeof txGetFlowPropKfs === 'function' ? txGetFlowPropKfs(layer.animators && layer.animators[info.flowAnimIdx], info.flowProp || 'strength', false) : (layer.animators && layer.animators[info.flowAnimIdx] && layer.animators[info.flowAnimIdx].strengthKfs))
-        : layer.keyframes;
+        : ((info.maskIdx !== null && info.maskIdx !== undefined) ? (layer.masks && layer.masks[info.maskIdx] && layer.masks[info.maskIdx].kf) : layer.keyframes);
       if (!list || !list[info.idx]) return;
       scrubbingTimeline = false;
       timelineMoved = true;
@@ -143,7 +143,7 @@
       try { timelineArea.setPointerCapture(tlPointerId); } catch (err) {}
       if (navigator.vibrate) navigator.vibrate(18);
       if (app.selectedId !== info.layerId) { app.selectedId = info.layerId; renderEditor(); syncHierarchyAndTransforms(); }
-      const selAttr = isFlow ? `[data-flow-anim-idx="${info.flowAnimIdx}"]` : ':not([data-flow-anim-idx])';
+      const selAttr = (info.maskIdx !== null && info.maskIdx !== undefined) ? `[data-mask-idx="${info.maskIdx}"]` : (isFlow ? `[data-flow-anim-idx="${info.flowAnimIdx}"]` : ':not([data-flow-anim-idx]):not([data-mask-idx])');
       const d = tracksScroll.querySelector(`.kf-diamond[data-layer-id="${info.layerId}"][data-kf-idx="${info.idx}"]${selAttr}`);
       if (d) d.classList.add('dragging');
       showToast('Drag left or right to move keyframe');
@@ -268,7 +268,7 @@
       const kfEl = e.target.closest('.kf-diamond');
       if (kfEl && kfEl.dataset.layerId) {
         const fai = kfEl.dataset.flowAnimIdx !== undefined ? Number(kfEl.dataset.flowAnimIdx) : null;
-        kfHoldInfo = { layerId: kfEl.dataset.layerId, idx: Number(kfEl.dataset.kfIdx), flowAnimIdx: fai, flowProp: kfEl.dataset.flowProp || 'strength' };
+        kfHoldInfo = { layerId: kfEl.dataset.layerId, idx: Number(kfEl.dataset.kfIdx), flowAnimIdx: fai, flowProp: kfEl.dataset.flowProp || 'strength', maskIdx: kfEl.dataset.maskIdx !== undefined ? Number(kfEl.dataset.maskIdx) : null };
         kfHoldTimer = setTimeout(startKfDrag, KF_HOLD_MS);
       } else {
         const clipEl = e.target.closest('.track-clip');
@@ -311,7 +311,12 @@
               const dragCls = k === kfDrag.kf ? ' dragging' : '';
               return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow${dragCls}" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${escapeHtml(prop)}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
             }).join('');
-            kfsEl.innerHTML = normHtml + flowHtml;
+            const maskHtml = (layer.masks || []).map((m, mIdx) => (m && Array.isArray(m.kf)) ? m.kf.map((k, kIdx) => {
+              const pct = ((k.time - s) / lenSec) * 100;
+              const dragCls = k === kfDrag.kf ? ' dragging' : '';
+              return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow kf-mask${dragCls}" data-kf-idx="${kIdx}" data-mask-idx="${mIdx}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
+            }).join('') : '').join('');
+            kfsEl.innerHTML = normHtml + flowHtml + maskHtml;
             tracksScroll.querySelectorAll('.track-sublane .kf-diamond[data-layer-id="' + layer.id + '"]').forEach(d => {
               const an = (layer.animators || [])[Number(d.dataset.flowAnimIdx)];
               const arr = an && (d.dataset.flowProp === 'strength' ? an.strengthKfs : (an.propKfs && an.propKfs[d.dataset.flowProp]));

@@ -57,7 +57,7 @@ const txState = {
 })();
 
 function txSaveImportedFonts() {
-  try { localStorage.setItem(TX_CUSTOM_FONTS_KEY, JSON.stringify(txState.importedFonts)); } catch {}
+  try { localStorage.setItem(TX_CUSTOM_FONTS_KEY, JSON.stringify(txState.importedFonts)); } catch { if (typeof showToast === 'function') showToast('Storage full - remove unused fonts'); }
 }
 function txSaveCustomPresets() {
   try { localStorage.setItem(TX_STYLE_PRESETS_KEY, JSON.stringify(txState.customPresets)); } catch {}
@@ -256,12 +256,16 @@ function updateAnimatedTextLayer(group, layer) {
   if (group.userData.lastAnimFrame === qTime) return;
   group.userData.lastAnimFrame = qTime;
   const newTex = buildStyledTextTexture(layer, false);
+  let hasBack = false;
+  group.traverse(c => { if (c.userData && c.userData.isBack) hasBack = true; });
+  const newBack = hasBack ? buildStyledTextTexture(layer, true) : null;
   const disposed = new Set();
   group.traverse(child => {
     if (child.material && child.material.uniforms && child.material.uniforms.uMap) {
       const old = child.material.uniforms.uMap.value;
-      child.material.uniforms.uMap.value = newTex;
-      if (old && old !== newTex && old.dispose && !disposed.has(old.uuid)) { disposed.add(old.uuid); old.dispose(); }
+      const nt = (child.userData && child.userData.isBack && newBack) ? newBack : newTex;
+      child.material.uniforms.uMap.value = nt;
+      if (old && old !== nt && old.dispose && !disposed.has(old.uuid)) { disposed.add(old.uuid); old.dispose(); }
     }
   });
 }

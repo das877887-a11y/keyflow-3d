@@ -31,9 +31,8 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: New Null starts at playhead like Adjustment layer
-Next: Should Fix #9 (text propKfs move)
-Notes: handleCreateClick null branch uses app.time + 5s
+Working on: Mask keyframe diamonds on timeline + graph editor for masks
+Next: Phone-test audit fixes #12-#20 and mask kf/graph
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +68,7 @@ Notes: handleCreateClick null branch uses app.time + 5s
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel
 - [ ] Verify on phone: drag a Flow/Range keyframe with Show All Keyframes on - clip-row and sub-row diamonds move together live, no diamonds vanish while dragging
 - [ ] Verify on phone: text clip with Range/Flow animator keyframes + a mask keyframe - drag it, Move Clip to Playhead, copy/paste at another time - animator and mask diamonds move with the clip
 - [ ] Verify on phone: tap blank timeline space clears multi-select; Select All + 3D toggle enables 3D on every selected layer (camera/adjustment/audio skipped)

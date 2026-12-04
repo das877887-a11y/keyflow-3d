@@ -169,6 +169,7 @@
       if ((layer.type !== 'video' && layer.type !== 'audio') || !layer.mediaSrc) return null;
       let entry = runtimeMedia.get(layer.id);
       if (entry && entry.src === layer.mediaSrc && entry.el) return entry;
+      if (entry) { runtimeMedia.delete(layer.id); disposeRuntimeEntry(entry); }
 
       const el = document.createElement(layer.type === 'video' ? 'video' : 'audio');
       el.src = layer.mediaSrc;
@@ -561,6 +562,7 @@
           const backMat = makeFxShaderMaterial(backTex, '#ffffff');
           for (let i = 1; i < slices; i++) {
             const m = new THREE.Mesh(geo, backMat);
+            m.userData.isBack = true;
             m.position.z = startZ - i * step;
             group.add(m);
           }
@@ -580,8 +582,9 @@
 
         if (!cached?.texture && layer.mediaSrc) {
           const img = new Image();
+          const reqSrc = layer.mediaSrc;
           img.onload = () => {
-            if (objectMap.get(layer.id) !== group) return;
+            if (objectMap.get(layer.id) !== group || layer.mediaSrc !== reqSrc || mat.uniforms.uHasMap.value) return;
             const tex = createResizedPhotoTexture(img);
             runtimeMedia.set(layer.id, { texture: tex });
             mat.uniforms.uMap.value = tex;

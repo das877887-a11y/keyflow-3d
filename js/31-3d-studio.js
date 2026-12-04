@@ -319,6 +319,12 @@ function getCachedImgTex(dataUrl) {
   const img = new Image();
   img.onload = () => { tex.image = img; configureNpotTexture(tex); };
   img.src = dataUrl;
+  if (d3TexCache.size >= 24) {
+    const oldest = d3TexCache.keys().next().value;
+    const ot = d3TexCache.get(oldest);
+    d3TexCache.delete(oldest);
+    if (ot && ot.dispose) ot.dispose();
+  }
   d3TexCache.set(dataUrl, tex);
   return tex;
 }
@@ -1461,6 +1467,7 @@ function renderS3DLightsTab(body) {
         const tex = new THREE.Texture(img);
         tex.mapping = THREE.EquirectangularReflectionMapping;
         tex.needsUpdate = true;
+        if (s3d.envTex && s3d.envTex.dispose) s3d.envTex.dispose();
         s3d.envTex = tex;
         s3dRebuildMesh(); renderStudio3DBody();
       };
@@ -1469,7 +1476,7 @@ function renderS3DLightsTab(body) {
     r.readAsDataURL(f);
   });
   const clrEnv = body.querySelector('#s3dClearEnv');
-  if (clrEnv) clrEnv.onclick = () => { s3d.envTex = null; s3dRebuildMesh(); renderStudio3DBody(); };
+  if (clrEnv) clrEnv.onclick = () => { if (s3d.envTex && s3d.envTex.dispose) s3d.envTex.dispose(); s3d.envTex = null; s3dRebuildMesh(); renderStudio3DBody(); };
 }
 
 function renderS3DViewTab(body) {

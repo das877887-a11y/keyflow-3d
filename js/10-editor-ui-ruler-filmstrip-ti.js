@@ -414,11 +414,16 @@
           return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow" data-kf-idx="${kIdx}" data-flow-anim-idx="${aIdx}" data-flow-prop="${escapeHtml(prop)}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
 
+        const maskKfsHtml = showKfs ? (layer.masks || []).map((m, mIdx) => (m && Array.isArray(m.kf)) ? m.kf.map((k, kIdx) => {
+          const pct = ((k.time - start) / lenSec) * 100;
+          return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond kf-flow kf-mask" data-kf-idx="${kIdx}" data-mask-idx="${mIdx}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
+        }).join('') : '').join('') : '';
+
         clip.innerHTML = `
           ${thumbHtml}${waveHtml}
           <div class="trim-cap left" data-trim="left">◂</div>
           <div class="clip-label">${escapeHtml(layer.name)}</div>
-          <div class="clip-kfs">${kfsHtml}${flowKfsHtml}</div>
+          <div class="clip-kfs">${kfsHtml}${flowKfsHtml}${maskKfsHtml}</div>
           <div class="trim-cap right" data-trim="right">≡</div>
         `;
 

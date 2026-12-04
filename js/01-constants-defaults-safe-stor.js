@@ -191,5 +191,7 @@ const VIDEO_SCRUB_CACHE = false; // disabled: extra decoders starve Android vide
           })
         }));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
-      } catch (e) {}
+      } catch (e) {
+        if (typeof showToast === 'function' && Date.now() - (window._quotaToastAt || 0) > 8000) { window._quotaToastAt = Date.now(); showToast('Storage full - remove unused media/fonts'); }
+      }
     }

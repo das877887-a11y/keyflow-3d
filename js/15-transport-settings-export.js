@@ -101,6 +101,7 @@
         }
       });
       if (Array.isArray(sel.maskKfs)) sel.maskKfs.forEach(k => times.push(k.time));
+      (sel.masks || []).forEach(m => { if (m && Array.isArray(m.kf)) m.kf.forEach(k => times.push(k.time)); });
       return times;
     }
 
