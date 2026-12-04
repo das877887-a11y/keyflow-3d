@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Mask keyframe editing fixes (static/eval sync, keep curves)
-Next: Phone-test mask kf + graph, then audit #21/#22
-Notes: full-code audit done; bug.sh lists were stale
+Working on: Audit round 2: fixed R2-1..5, 8-10
+Next: Fix R2-6 (photos in IndexedDB) then R2-7 (export with media)
+Notes: full-code audit; list in BUG-AUDIT.md Round 2
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,10 @@ Notes: full-code audit done; bug.sh lists were stale
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus
+- [ ] R2-11 remove dead code (see BUG-AUDIT.md Round 2)
+- [ ] R2-7 Export Project File has no media inside (js/07)
+- [ ] R2-6 photos not saved to IndexedDB; big PNG blank after reload (js/08, js/01)
 - [ ] Verify on phone: 3D studio projection menu - tap button again closes it
 - [ ] Verify on phone: mask with 2+ keyframes - at a time between them the handles sit on the visible mask, dragging a point or slider there adds a keyframe without a jump, and curve set in mask graph survives editing at a keyframe
 - [ ] Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel

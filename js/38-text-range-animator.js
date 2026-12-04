@@ -310,7 +310,7 @@ function txSafeEvalExpr(expr, vars) {
     if (t === "Math.PI" || t === "PI") return Math.PI;
     if (Object.prototype.hasOwnProperty.call(vars, t)) return vars[t];
     const fnName = t.startsWith("Math.") ? t.slice(5) : t;
-    if (FNS[fnName] && peek() === "(") {
+    if (Object.prototype.hasOwnProperty.call(FNS, fnName) && peek() === "(") {
       next();
       const args = [];
       if (peek() !== ")") { args.push(parseAdd()); while (peek() === ",") { next(); args.push(parseAdd()); } }

@@ -111,7 +111,7 @@
       if (!targets.length || !app.project) return;
       pushHistory();
       const ids = new Set(targets.map(l => l.id));
-      app.project.layers.forEach(l => { if (ids.has(l.parentId)) l.parentId = null; });
+      app.project.layers.forEach(l => { if (ids.has(l.parentId)) l.parentId = null; if (ids.has(l.dofTargetLayerId)) l.dofTargetLayerId = null; });
       app.project.layers = app.project.layers.filter(l => !ids.has(l.id));
       app.selectedId = null; app.activeTool = null;
       if (typeof lmClearSelection === 'function') lmClearSelection();

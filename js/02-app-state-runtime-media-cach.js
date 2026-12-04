@@ -31,9 +31,21 @@
       el._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    const _hBig = new Map(), _hTok = new Map();
+    function histReplacer(k, v) {
+      if ((k === 'mediaSrc' || k === 'thumbSrc') && typeof v === 'string' && v.length > 2000 && v.startsWith('data:')) {
+        let t = _hTok.get(v);
+        if (!t) { t = '@hist' + _hTok.size; _hTok.set(v, t); _hBig.set(t, v); }
+        return t;
+      }
+      return v;
+    }
+    function histReviver(k, v) { return (typeof v === 'string' && v.startsWith('@hist') && _hBig.has(v)) ? _hBig.get(v) : v; }
+    function histClear() { _hBig.clear(); _hTok.clear(); }
+
     function pushHistory() {
       if (!app.project) return;
-      const snap = JSON.stringify(app.project.layers);
+      const snap = JSON.stringify(app.project.layers, histReplacer);
       if (app.undoStack[app.undoStack.length - 1] === snap) return;
       app.undoStack.push(snap);
       if (app.undoStack.length > 30) app.undoStack.shift();
@@ -43,8 +55,8 @@
 
     function undo() {
       if (!app.undoStack.length || !app.project) return;
-      app.redoStack.push(JSON.stringify(app.project.layers));
-      app.project.layers = JSON.parse(app.undoStack.pop());
+      app.redoStack.push(JSON.stringify(app.project.layers, histReplacer));
+      app.project.layers = JSON.parse(app.undoStack.pop(), histReviver);
       rebuildEntireScene();
       evaluateAll();
       renderEditor();
@@ -54,8 +66,8 @@
 
     function redo() {
       if (!app.redoStack.length || !app.project) return;
-      app.undoStack.push(JSON.stringify(app.project.layers));
-      app.project.layers = JSON.parse(app.redoStack.pop());
+      app.undoStack.push(JSON.stringify(app.project.layers, histReplacer));
+      app.project.layers = JSON.parse(app.redoStack.pop(), histReviver);
       rebuildEntireScene();
       evaluateAll();
       renderEditor();

@@ -26,7 +26,7 @@
       if (p.layers.some(l => l.mediaKey && !l.mediaSrc)) { try { await restoreProjectMedia(p); } catch (e) {} }
       app.project = p;
       app.time = 0; app.playing = false; app.selectedId = null; app.activeTool = null; app.free3DMode = false;
-      app.undoStack = []; app.redoStack = [];
+      app.undoStack = []; app.redoStack = []; histClear();
 
       edProjectName.textContent = p.name;
       edTimeTotal.textContent = formatTimecode(p.duration || 0, p.fps || 30);

@@ -67,6 +67,11 @@ function deleteProjectAnimated(p) {
     });
 
     app.projects = app.projects.filter(x => x.id !== p.id);
+    try {
+      const used = new Set();
+      app.projects.forEach(q => (q.layers || []).forEach(l => { if (l && l.mediaKey) used.add(l.mediaKey); }));
+      (p.layers || []).forEach(l => { if (l && l.mediaKey && !used.has(l.mediaKey)) mediaDB.del(l.mediaKey); });
+    } catch (e) {}
     saveProjects();
     renderHome(true);
     projectList.scrollTop = scrollTop;
@@ -257,7 +262,7 @@ function downloadProjectJson(proj) {
         try {
           const data = JSON.parse(r.result);
           if (!data || !Array.isArray(data.layers)) throw new Error();
-          data.id = 'proj-' + Date.now(); sanitizeParentLinks(data.layers);
+          data.id = 'proj-' + Date.now(); data.layers = data.layers.filter(l => l && typeof l === 'object' && l.id); sanitizeParentLinks(data.layers);
           app.projects.unshift(data); saveProjects(); renderHome();
           showToast('Imported ' + (data.name || 'Project'));
         } catch { showToast('Invalid project file'); }

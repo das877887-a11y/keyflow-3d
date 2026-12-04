@@ -120,3 +120,17 @@ Mark items `[x]` as we fix and verify each one.
 
 - [ ] **#22 Dedupe `ANIM_PRESETS` / `FLOW_PRESETS` and local Three.js bundle for Play Store** (`index.html:7-8`)
   - **Why:** `AI-INSTRUCTIONS.md` notes Three.js r128 + GLTFLoader must be bundled locally (no CDN) before wrapping with Capacitor for Google Play.
+
+---
+## Round 2 (full-code audit, Dec 2026)
+- [x] R2-1 Mask kf: overlay/sliders/new kf used stale static mask (js/34 mkSyncStaticFromKf)
+- [x] R2-2 Mask kf curve wiped when editing at a keyframe (js/34 mkTouchKfIfKeyframed)
+- [x] R2-3 3D studio projection menu closes+reopens on button tap (js/31)
+- [ ] R2-4 Project delete never frees IndexedDB media (js/07)
+- [ ] R2-5 Undo keeps 30 full copies of photo data URLs (js/02)
+- [ ] R2-6 Photos have no IndexedDB copy; PNG data URL >450k chars blank after reload (js/08, js/01)
+- [ ] R2-7 Export Project File has no media inside (js/07)
+- [ ] R2-8 Deleted DOF target layer leaves dead link (js/12)
+- [ ] R2-9 Expression parser reads inherited names (js/38)
+- [ ] R2-10 Import project crashes on null layer entries (js/07)
+- [ ] R2-11 Dead code: dup updateViewChip (js/10), startVideoPreviewCache, startScrubCache, applySnap, spawn3D, spawnVector, setBg, gePropMeta, refreshParamsPanel
