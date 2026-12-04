@@ -243,14 +243,37 @@ function renderHome(skipEnter) {
   projectList.appendChild(grid);
 }
 
-function downloadProjectJson(proj) {
-      const blob = new Blob([JSON.stringify(proj, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${proj.name.replace(/\s+/g, '_')}.keyflow.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-      showToast('Project file saved');
+async function downloadProjectJson(proj) {
+      showToast('Packing project...');
+      try {
+        const copy = JSON.parse(JSON.stringify(proj));
+        copy.layers.forEach(l => { if (l && l.mediaSrc && l.mediaSrc.startsWith('blob:')) l.mediaSrc = ''; });
+        const media = {};
+        const keys = new Set(copy.layers.map(l => l && l.mediaKey).filter(Boolean));
+        for (const k of keys) {
+          const b = await mediaDB.get(k);
+          if (!b) continue;
+          media[k] = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+        }
+        if (Object.keys(media).length) copy._media = media;
+        const blob = new Blob([JSON.stringify(copy)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${proj.name.replace(/\s+/g, '_')}.keyflow.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('Project file saved');
+      } catch (e) { showToast('Export failed (file too big?)'); }
+    }
+
+    async function restoreImportedMedia(data) {
+      const m = data._media; delete data._media;
+      if (!m) return;
+      const map = {};
+      for (const k of Object.keys(m)) {
+        try { map[k] = saveMediaBlob(await (await fetch(m[k])).blob()); } catch (e) {}
+      }
+      data.layers.forEach(l => { if (l.mediaKey && map[l.mediaKey]) l.mediaKey = map[l.mediaKey]; });
     }
 
     const importProjectInput = document.getElementById('importProjectInput');
@@ -258,11 +281,12 @@ function downloadProjectJson(proj) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const r = new FileReader();
-      r.onload = () => {
+      r.onload = async () => {
         try {
           const data = JSON.parse(r.result);
           if (!data || !Array.isArray(data.layers)) throw new Error();
           data.id = 'proj-' + Date.now(); data.layers = data.layers.filter(l => l && typeof l === 'object' && l.id); sanitizeParentLinks(data.layers);
+          await restoreImportedMedia(data);
           app.projects.unshift(data); saveProjects(); renderHome();
           showToast('Imported ' + (data.name || 'Project'));
         } catch { showToast('Invalid project file'); }
