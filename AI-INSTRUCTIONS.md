@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: Fixed preview glow, equal dock icons
-Next: Editor playhead/stage recolor, Export screen pass, then Fix #6 (Vector zoom offset)
-Notes: restored --shadow-sm/md to dark values; dock create-mode flex 1 1 0; css at ?v=6
+Working on: Fixed #6 vector zoom offset in js/28-vector-panel.js
+Next: Editor playhead/stage recolor, Export screen pass, or Fix #7
+Notes: Divided pointer offsets by guidesState.zoom in vcHandleViewportDown
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

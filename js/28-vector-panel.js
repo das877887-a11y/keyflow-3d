@@ -326,8 +326,9 @@ function vcHandleViewportDown(e) {
   if (!sel || sel.type !== 'vector' || app.activeTool !== 'edit') return false;
   vcEnsureCursorInit(sel);
   const rect = canvasShell.getBoundingClientRect();
-  const sx = e.clientX - rect.left;
-  const sy = e.clientY - rect.top;
+  const z = (typeof guidesState !== 'undefined' && guidesState.zoom) || 1;
+  const sx = (e.clientX - rect.left) / z;
+  const sy = (e.clientY - rect.top) / z;
   const pts = sel.points || [];
 
   // 1. Check tangent handles of selected point
@@ -342,7 +343,7 @@ function vcHandleViewportDown(e) {
       pushHistory();
       canvasShell.setPointerCapture(e.pointerId);
       const onMove = ev => {
-        const [cx, cy] = vcScreenToComp(ev.clientX - rect.left, ev.clientY - rect.top);
+        const [cx, cy] = vcScreenToComp((ev.clientX - rect.left) / z, (ev.clientY - rect.top) / z);
         if (which === 'in') {
           sp.inX = cx; sp.inY = cy;
           if (sp.mode === 'smooth') { sp.outX = sp.x - (cx - sp.x); sp.outY = sp.y - (cy - sp.y); }
@@ -392,7 +393,7 @@ function vcHandleViewportDown(e) {
     const orig = { x: pt.x, y: pt.y, inX: pt.inX ?? pt.x, inY: pt.inY ?? pt.y, outX: pt.outX ?? pt.x, outY: pt.outY ?? pt.y };
     const [startCx, startCy] = vcScreenToComp(sx, sy);
     const onMove = ev => {
-      const [cx, cy] = vcScreenToComp(ev.clientX - rect.left, ev.clientY - rect.top);
+      const [cx, cy] = vcScreenToComp((ev.clientX - rect.left) / z, (ev.clientY - rect.top) / z);
       const dx = cx - startCx, dy = cy - startCy;
       pt.x = orig.x + dx; pt.y = orig.y + dy;
       pt.inX = orig.inX + dx; pt.inY = orig.inY + dy;
@@ -457,7 +458,7 @@ function vcHandleViewportDown(e) {
     canvasShell.setPointerCapture(e.pointerId);
     let draggedCurve = false;
     const onMove = ev => {
-      const msx = ev.clientX - rect.left, msy = ev.clientY - rect.top;
+      const msx = (ev.clientX - rect.left) / z, msy = (ev.clientY - rect.top) / z;
       if (!draggedCurve && Math.hypot(msx - sx, msy - sy) < 8) return;
       draggedCurve = true;
       const [hx, hy] = vcScreenToComp(msx, msy);

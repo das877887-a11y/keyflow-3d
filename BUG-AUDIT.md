@@ -32,7 +32,7 @@ Mark items `[x]` as we fix and verify each one.
   - **Why:** `mkCompDims()` reads `p.width`/`p.height` (which don't exist) instead of `computeResolutionDims(...)`.
   - **Fix:** Return `computeResolutionDims(p.ratioW || 16, p.ratioH || 9, p.resolution || '1080p')`.
 
-- [ ] **#6 Vector pen & point dragging miss when viewport is zoomed** (`js/28-vector-panel.js:231-246,328-330`)
+- [x] **#6 Vector pen & point dragging miss when viewport is zoomed** (`js/28-vector-panel.js:231-246,328-330`)
   - **Trigger:** Zoom viewport via Guides menu (e.g. 200%), then tap/drag a vector path.
   - **Why:** `getBoundingClientRect()` is scaled by CSS `guidesState.zoom`, while `vcCompToScreen`/`vcScreenToComp` divide by unscaled `clientWidth`/`clientHeight`.
   - **Fix:** Divide `sx`/`sy` by `guidesState.zoom || 1` inside `vcHandleViewportDown`.
