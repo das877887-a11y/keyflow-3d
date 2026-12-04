@@ -31,7 +31,7 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-04
-Working on: All Open verify items tested OK on phone
+Working on: Three.js bundled locally (vendor/), no CDN
 Next: Capacitor wrap: set up android project, then reliable video export
 Notes: Play Store plan; closed test needs 12 testers 14 days
 <!-- STATUS:END -->
@@ -69,10 +69,13 @@ Notes: Play Store plan; closed test needs 12 testers 14 days
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: lock the screen / background the app for a minute during editing, return - canvas is not black (or shows 'Graphics restored')
+- [ ] Verify on phone: edit a layer then switch to another app and back - change is kept; play a video then switch app - it pauses; dragging sliders/keyframes feels smoother
 - [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
 - [x] 2026-12-04: Verify on phone: airplane mode, app loads with no CDN, font + 3D text + GLB import work (vendor/) -> verified on phone, works
 - [x] 2026-12-04: Verify on phone: Export Project File on a project with a photo + video, delete the project, Import the .json - media shows and plays, even after Chrome restart -> verified on phone, works
 - [x] 2026-12-04: Verify on phone: add a big PNG photo, reload the page, re-open project - photo still shows (not blank); delete project frees it -> verified on phone, works
