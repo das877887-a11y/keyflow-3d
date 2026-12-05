@@ -789,7 +789,7 @@
         camGizmo.visible = false;
       }
 
-      app.project.layers.forEach(layer => {
+      app.project.layers.forEach((layer, layerIdx) => {
         const inRange = app.time >= (layer.start || 0) - 0.001 && app.time <= (layer.end ?? app.project.duration) + 0.011;
         syncMediaTime(layer, inRange);
 
@@ -814,7 +814,9 @@
         const ev = typeof getExprVal === 'function' ? (k, d) => getExprVal(layer, k, d) : (k, d) => (layer[k] ?? d);
         const epx = ev('px', 0), epy = ev('py', 0), epz = ev('pz', 0);
         const erx = ev('rx', 0), ery = ev('ry', 0), erz = ev('rz', 0);
-        obj.position.set(epx + sx, epy + sy, layer.is3D ? epz : epz * 0.001);
+        // Top timeline row (highest layerIdx) sits in front on canvas
+        obj.position.set(epx + sx, epy + sy, layer.is3D ? epz : epz * 0.001 + layerIdx * 0.001);
+        obj.traverse(ch => { if (ch.renderOrder !== layerIdx) ch.renderOrder = layerIdx; });
         obj.rotation.set(
           (layer.is3D ? erx : 0) * DEG,
           (layer.is3D ? ery : 0) * DEG,

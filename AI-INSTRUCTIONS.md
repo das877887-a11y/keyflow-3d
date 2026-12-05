@@ -34,9 +34,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
-Working on: Fixed Three r128 tex.userData crash in text bounds
+Working on: Timeline drag-to-reorder layers
 Next: Speed ramp keyframes (Speed % + graph ease), Flow mode
-Notes: js/26 init tex.userData before setting textBounds (fixes text add + project open)
+Notes: js/10 ≡ drag-col, js/04 layerIdx z+renderOrder, js/14 touch reorder+auto-scroll+undo, ui-kit.css Clay handle
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -75,6 +75,7 @@ Notes: js/26 init tex.userData before setting textBounds (fixes text add + proje
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: timeline drag-to-reorder (≡ handle, top=front on canvas, vertical + auto-scroll, undo/redo, Clay style)
 - [ ] Verify on phone: tight text selection box (descenders, multi-line, 4 corners, 32px hit area)
 - [ ] Code audit 2026-12-05 (js/01 saveMediaBlob): IndexedDB write errors are swallowed, so if storage is full a new clip/photo loses its media after reload with no warning. Fix idea: toast on put failure
 - [ ] Code audit 2026-12-05 (js/08 ~108,126 and js/01 restoreProjectMedia ~173): blob: URLs for added video/audio and re-opened projects are never revoked, memory grows in long sessions (BUG-AUDIT #13 only cleaned the probe elements)

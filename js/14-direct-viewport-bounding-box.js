@@ -219,6 +219,7 @@
         tlStopGlide();
         clipDrag = null;
         kfDrag = null;
+        if (layerDrag) endLayerDrag();
       }
     }, true);
 
@@ -256,9 +257,119 @@
     window.addEventListener('pointerup', clearTlPointer, true);
     window.addEventListener('pointercancel', clearTlPointer, true);
 
+    let layerDrag = null;
+
+    function getLaneBlock(lane) {
+      const nodes = [lane];
+      let n = lane.nextElementSibling;
+      while (n && n.classList.contains('track-sublane')) { nodes.push(n); n = n.nextElementSibling; }
+      return nodes;
+    }
+
+    function moveLayerDragBy(delta) {
+      if (!layerDrag || !app.project) return false;
+      const lanes = Array.from(tracksScroll.querySelectorAll('.track-lane'));
+      const pos = lanes.indexOf(layerDrag.lane);
+      const targetPos = pos + delta;
+      if (pos < 0 || targetPos < 0 || targetPos >= lanes.length) return false;
+      const targetLane = lanes[targetPos];
+      const layers = app.project.layers;
+      const idx = layers.findIndex(l => l.id === layerDrag.layerId);
+      // Timeline is reversed: moving up (delta < 0) increases array index (front)
+      const nextIdx = idx - delta;
+      if (idx < 0 || nextIdx < 0 || nextIdx >= layers.length) return false;
+      if (!layerDrag.historyPushed) { pushHistory(); layerDrag.historyPushed = true; }
+      const [item] = layers.splice(idx, 1);
+      layers.splice(nextIdx, 0, item);
+      const block = getLaneBlock(layerDrag.lane);
+      if (delta < 0) {
+        block.forEach(n => tracksScroll.insertBefore(n, targetLane));
+      } else {
+        const targetBlock = getLaneBlock(targetLane);
+        const anchor = targetBlock[targetBlock.length - 1].nextSibling;
+        block.forEach(n => tracksScroll.insertBefore(n, anchor));
+      }
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch {}
+      syncHierarchyAndTransforms();
+      return true;
+    }
+
+    function updateLayerDrag() {
+      if (!layerDrag) return;
+      const lane = layerDrag.lane;
+      const h = lane.offsetHeight || 40;
+      const dragCenterY = layerDrag.curY - layerDrag.grabOffsetY + h * 0.5;
+      for (let guard = 0; guard < 12; guard++) {
+        const lanes = Array.from(tracksScroll.querySelectorAll('.track-lane'));
+        const pos = lanes.indexOf(lane);
+        const prev = pos > 0 ? lanes[pos - 1] : null;
+        const next = pos >= 0 && pos < lanes.length - 1 ? lanes[pos + 1] : null;
+        if (prev && dragCenterY < prev.getBoundingClientRect().top + prev.offsetHeight * 0.5) {
+          if (!moveLayerDragBy(-1)) break;
+        } else if (next && dragCenterY > next.getBoundingClientRect().top + next.offsetHeight * 0.5) {
+          if (!moveLayerDragBy(1)) break;
+        } else break;
+      }
+      const naturalTop = lane.getBoundingClientRect().top - layerDrag.ty;
+      layerDrag.ty = layerDrag.curY - layerDrag.grabOffsetY - naturalTop;
+      lane.style.transform = `translateY(${layerDrag.ty}px)`;
+    }
+
+    function layerDragAutoScroll() {
+      if (!layerDrag) return;
+      const rect = tracksScroll.getBoundingClientRect();
+      const edge = 38;
+      let step = 0;
+      if (layerDrag.curY < rect.top + edge) {
+        step = -Math.ceil(clamp((rect.top + edge - layerDrag.curY) / edge, 0.25, 1) * 9);
+      } else if (layerDrag.curY > rect.bottom - edge) {
+        step = Math.ceil(clamp((layerDrag.curY - (rect.bottom - edge)) / edge, 0.25, 1) * 9);
+      }
+      if (step !== 0) {
+        const before = tracksScroll.scrollTop;
+        tracksScroll.scrollTop = before + step;
+        if (tracksScroll.scrollTop !== before) updateLayerDrag();
+      }
+      layerDrag.scrollRaf = requestAnimationFrame(layerDragAutoScroll);
+    }
+
+    function endLayerDrag() {
+      if (!layerDrag) return;
+      const done = layerDrag;
+      layerDrag = null;
+      if (done.scrollRaf) cancelAnimationFrame(done.scrollRaf);
+      done.lane.classList.remove('reordering');
+      done.lane.style.transform = '';
+      if (done.historyPushed) {
+        renderTimeline();
+        syncHierarchyAndTransforms();
+        saveProjects();
+      }
+    }
+
     timelineArea.addEventListener('pointerdown', e => {
+      const dragBtn = e.target.closest('.drag-col');
+      if (dragBtn && app.project && !window._tlPinching && tlPointers.size <= 1) {
+        const lane = dragBtn.closest('.track-lane');
+        const lid = dragBtn.dataset.dragLayerId;
+        if (lane && lid) {
+          e.preventDefault();
+          tlStopGlide(); cancelHold();
+          const rect = lane.getBoundingClientRect();
+          layerDrag = {
+            pointerId: e.pointerId, layerId: lid, lane,
+            grabOffsetY: e.clientY - rect.top, curY: e.clientY,
+            ty: 0, historyPushed: false, scrollRaf: 0
+          };
+          lane.classList.add('reordering');
+          try { timelineArea.setPointerCapture(e.pointerId); } catch (err) {}
+          if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+          layerDrag.scrollRaf = requestAnimationFrame(layerDragAutoScroll);
+        }
+        return;
+      }
       if (!app.project || !(app.project.duration > 0)) return;
-      if (window._tlPinching || tlPointers.size > 1 || e.target.closest('.quick-trim-bar') || e.target.closest('.eye-col') || e.target.closest('.trim-cap') || e.target.closest('.ruler-marker')) return;
+      if (window._tlPinching || tlPointers.size > 1 || e.target.closest('.quick-trim-bar') || e.target.closest('.eye-col') || e.target.closest('.drag-col') || e.target.closest('.trim-cap') || e.target.closest('.ruler-marker')) return;
       tlStopGlide(); tlVel = 0; tlVelY = 0; tlScrollMode = null; cancelHold();
       scrubbingTimeline = true; timelineMoved = false;
       tlStartX = e.clientX; tlStartY = e.clientY; tlStartTime = app.time;
@@ -282,6 +393,13 @@
 
     timelineArea.addEventListener('pointermove', e => {
       if (window._tlPinching) return;
+      if (layerDrag) {
+        if (e.pointerId === layerDrag.pointerId) {
+          layerDrag.curY = e.clientY;
+          updateLayerDrag();
+        }
+        return;
+      }
       if (kfDrag) {
         const layer = app.project && app.project.layers.find(l => l.id === kfDrag.layerId);
         if (!layer) return;
@@ -431,6 +549,7 @@
 
     timelineArea.addEventListener('pointerup', e => {
       cancelHold();
+      if (layerDrag) { endLayerDrag(); return; }
       if (kfDrag) { endKfDrag(); return; }
       if (clipDrag) { endClipDrag(); return; }
       const tapEmpty = !timelineMoved && (e.target === timelineArea || e.target === tracksScroll || e.target.classList.contains('track-lane'));
@@ -452,6 +571,7 @@
     });
     timelineArea.addEventListener('pointercancel', () => {
       cancelHold(); scrubbingTimeline = false; tlScrollMode = null;
+      if (layerDrag) endLayerDrag();
       if (kfDrag) endKfDrag();
       if (clipDrag) endClipDrag();
     });

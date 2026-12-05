@@ -301,6 +301,7 @@
 
         const lane = document.createElement('div');
         lane.className = 'track-lane';
+        lane.dataset.layerId = layer.id;
 
         const isMultiEye = typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(layer.id);
         const eyeBtn = document.createElement('button');
@@ -475,7 +476,13 @@
           syncHierarchyAndTransforms();
         };
 
-        lane.append(eyeBtn, clip);
+        const dragBtn = document.createElement('button');
+        dragBtn.type = 'button';
+        dragBtn.className = 'drag-col';
+        dragBtn.dataset.dragLayerId = layer.id;
+        dragBtn.setAttribute('aria-label', 'Reorder layer');
+        dragBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+        lane.append(eyeBtn, clip, dragBtn);
         tracksScroll.appendChild(lane);
         renderLayerParamSubLanes(layer, start, lenSec, startPx, clipW);
 
