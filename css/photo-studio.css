@@ -262,3 +262,21 @@
   box-shadow: var(--press); color: var(--muted); font-size: 12.5px; font-weight: 600;
 }
 .ps-layer-item.locked { opacity: .72; }
+
+/* Phase 3: Categorized template browser with real canvas previews */
+.ps-cat-row {
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px;
+}
+.ps-cat-row .k-btn {
+  flex: 0 0 auto; padding: 7px 12px; font-size: 12px; border-radius: 999px;
+}
+.ps-tpl-card { flex: 0 0 156px; padding: 7px; gap: 5px; }
+.ps-tpl-prev {
+  width: 100%; aspect-ratio: 16/9; border-radius: 10px;
+  background: var(--bg); display: block;
+}
+.ps-tpl-name {
+  font-size: 12px; font-weight: 700; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ps-tpl-cat { font-size: 10.5px; font-weight: 600; color: var(--muted); }

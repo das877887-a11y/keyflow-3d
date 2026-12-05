@@ -31,40 +31,39 @@
     { id: 'fade',     label: 'Fade',     css: 'contrast(0.85) brightness(1.1) saturate(0.85)' }
   ];
 
-  const YT_TEMPLATES = [
-    {
-      name: 'Bold Pop', bg1: '#ff512f', bg2: '#dd2476',
-      layers: [
-        { name: 'Base 1', kind: 'gradient', c1: '#ff512f', c2: '#dd2476' },
-        { name: 'Text 1', kind: 'text', text: 'BIG REVEAL!', y: -40, fontSize: 132, color: '#ffdf3b', stroke: true, strokeColor: '#111111', strokeWidth: 14, shadow: true, shadowColor: '#111111', shadowBlur: 18, font: 'Impact, sans-serif' },
-        { name: 'Text 2', kind: 'text', text: 'WATCH TILL THE END', y: 110, fontSize: 56, color: '#ffffff', stroke: true, strokeColor: '#111111', strokeWidth: 8, shadow: true, shadowColor: '#111111', shadowBlur: 12, font: 'Plus Jakarta Sans' }
-      ]
-    },
-    {
-      name: 'Clean Tech', bg1: '#0f172a', bg2: '#1e293b',
-      layers: [
-        { name: 'Base 1', kind: 'gradient', c1: '#0f172a', c2: '#1e293b' },
-        { name: 'Text 1', kind: 'text', text: '2026 SETUP', y: -50, fontSize: 118, color: '#8FE3C6', stroke: false, strokeColor: '#111111', strokeWidth: 6, shadow: true, shadowColor: '#000000', shadowBlur: 20, font: 'Plus Jakarta Sans' },
-        { name: 'Text 2', kind: 'text', text: 'FULL REVIEW', y: 95, fontSize: 64, color: '#ffffff', stroke: false, strokeColor: '#111111', strokeWidth: 4, shadow: false, shadowColor: '#000000', shadowBlur: 10, font: 'Plus Jakarta Sans' }
-      ]
-    },
-    {
-      name: 'Vlog Glow', bg1: '#f59e0b', bg2: '#ef4444',
-      layers: [
-        { name: 'Base 1', kind: 'gradient', c1: '#f59e0b', c2: '#ef4444' },
-        { name: 'Text 1', kind: 'text', text: 'DAY IN MY LIFE', y: 0, fontSize: 112, color: '#ffffff', stroke: true, strokeColor: '#111111', strokeWidth: 12, shadow: true, shadowColor: '#111111', shadowBlur: 16, font: 'Impact, sans-serif' }
-      ]
-    },
-    {
-      name: 'Minimal', bg1: '#f4f6f4', bg2: '#dce7e2',
-      layers: [
-        { name: 'Base 1', kind: 'gradient', c1: '#f4f6f4', c2: '#dce7e2' },
-        { name: 'Text 1', kind: 'text', text: 'HOW I EDIT', y: -35, fontSize: 116, color: '#111111', stroke: false, strokeColor: '#ffffff', strokeWidth: 6, shadow: false, shadowColor: '#000000', shadowBlur: 10, font: 'Plus Jakarta Sans' },
-        { name: 'Text 2', kind: 'text', text: 'STEP BY STEP', y: 85, fontSize: 52, color: '#334155', stroke: false, strokeColor: '#ffffff', strokeWidth: 4, shadow: false, shadowColor: '#000000', shadowBlur: 8, font: 'Plus Jakarta Sans' }
-      ]
-    }
-  ];
+  const TPL_CATS = ["All", "Gaming", "Tech", "Vlog", "Education", "Motivation", "Podcast"];
 
+  function mkModernTpl(name, cat, cfg) {
+    const sideX = cfg.side === "left" ? -330 : 330;
+    const txtX = cfg.side === "left" ? 190 : -210;
+    const listX = cfg.side === "left" ? -420 : 410;
+    return {
+      name, cat, bg1: cfg.c1, bg2: cfg.c2,
+      layers: [
+        { name: "BG Gradient", kind: "gradient", c1: cfg.c1, c2: cfg.c2, tex: cfg.tex, scene: cfg.scene, accent: cfg.accent },
+        { name: "Subject Cutout", kind: "photo", placeholder: true, dataUrl: "", x: sideX, y: 40, scale: 1, rimColor: cfg.accent },
+        { name: "Headline Top", kind: "text", text: cfg.h1, x: txtX, y: -130, fontSize: cfg.h1Size || 112, font: "Impact, sans-serif", color: "#ffffff", stroke: true, strokeColor: "#0b0f14", strokeWidth: 12, shadow: true, shadowColor: "#000000", shadowBlur: 18 },
+        { name: "Highlight Word", kind: "text", text: cfg.h2, x: txtX, y: 12, fontSize: cfg.h2Size || 96, font: "Impact, sans-serif", color: cfg.boxInk || "#0b0f14", box: true, boxColor: cfg.accent, boxPad: 22, boxRadius: 16, stroke: false, strokeColor: "#0b0f14", strokeWidth: 4, shadow: true, shadowColor: "#000000", shadowBlur: 14 },
+        { name: "Sub Headline", kind: "text", text: cfg.h3, x: txtX, y: 148, fontSize: 54, font: "Plus Jakarta Sans", color: "#f1f5f9", stroke: true, strokeColor: "#0b0f14", strokeWidth: 7, shadow: true, shadowColor: "#000000", shadowBlur: 10 },
+        { name: "Side List", kind: "list", items: cfg.list, activeIdx: cfg.activeIdx ?? 1, accent: cfg.accent, x: listX, y: -155, scale: 1 }
+      ]
+    };
+  }
+
+  const YT_TEMPLATES = [
+    mkModernTpl("Clutch Rank Up", "Gaming", { c1: "#1b0b2e", c2: "#7f1d1d", accent: "#facc15", boxInk: "#090d16", tex: "rays", scene: "glow", side: "right", h1: "IMPOSSIBLE", h2: "1v5 CLUTCH", h3: "ZERO HP LEFT", list: ["01 AIM", "02 IQ PLAY", "03 RANK UP"], activeIdx: 1 }),
+    mkModernTpl("Broken Meta", "Gaming", { c1: "#071a2b", c2: "#0f3d5e", accent: "#38bdf8", boxInk: "#04121f", tex: "grid", scene: "rings", side: "left", h1: "NEW PATCH", h2: "META", h3: "INSTANT WINS", list: ["LOADOUT", "PERKS", "SETTINGS"], activeIdx: 0 }),
+    mkModernTpl("2026 Desk Setup", "Tech", { c1: "#0b1320", c2: "#16302b", accent: "#8FE3C6", boxInk: "#042016", tex: "dots", scene: "rings", side: "right", h1: "ULTIMATE", h2: "2026 SETUP", h3: "MINIMAL & FAST", list: ["4K OLED", "PRO CHIP", "NO CABLES"], activeIdx: 1 }),
+    mkModernTpl("Wait Before Buy", "Tech", { c1: "#18181b", c2: "#451a03", accent: "#fb923c", boxInk: "#1c0a00", tex: "noise", scene: "glow", side: "left", h1: "STOP!", h2: "DON'T BUY", h3: "WATCH THIS FIRST", list: ["BATTERY", "CAMERA", "REAL PRICE"], activeIdx: 2 }),
+    mkModernTpl("24H Solo Trip", "Vlog", { c1: "#3b1d5a", c2: "#c2410c", accent: "#fde047", boxInk: "#1a1004", tex: "noise", scene: "horizon", side: "right", h1: "24 HOURS", h2: "SOLO TRIP", h3: "NO PLAN AT ALL", list: ["06:00 TRAIN", "13:00 FOOD", "22:00 VIEW"], activeIdx: 1 }),
+    mkModernTpl("Moving Cities", "Vlog", { c1: "#1e1b4b", c2: "#9d174d", accent: "#f9a8d4", boxInk: "#28071a", tex: "dots", scene: "glow", side: "left", h1: "I MOVED", h2: "NEW CITY", h3: "DAY ONE VLOG", list: ["PACKING", "NEW ROOM", "FIRST NIGHT"], activeIdx: 0 }),
+    mkModernTpl("Learn in 7 Days", "Education", { c1: "#0c1e4a", c2: "#1d4ed8", accent: "#fde047", boxInk: "#091126", tex: "grid", scene: "rings", side: "right", h1: "MASTER IT", h2: "IN 7 DAYS", h3: "FULL ROADMAP", list: ["DAY 1 BASICS", "DAY 4 BUILD", "DAY 7 SHIP"], activeIdx: 1 }),
+    mkModernTpl("3 Big Mistakes", "Education", { c1: "#052e2b", c2: "#1e293b", accent: "#fb7185", boxInk: "#1f040b", tex: "dots", scene: "horizon", side: "left", h1: "STOP", h2: "3 MISTAKES", h3: "FIX THEM TODAY", list: ["MISTAKE #1", "MISTAKE #2", "MISTAKE #3"], activeIdx: 2 }),
+    mkModernTpl("6 Month Lock In", "Motivation", { c1: "#09090b", c2: "#422006", accent: "#facc15", boxInk: "#110d02", tex: "rays", scene: "glow", side: "right", h1: "6 MONTHS", h2: "LOCK IN", h3: "DISAPPEAR & WIN", list: ["5AM WAKE", "DEEP WORK", "ZERO NOISE"], activeIdx: 1 }),
+    mkModernTpl("Quiet Grind", "Motivation", { c1: "#140c29", c2: "#312e81", accent: "#8FE3C6", boxInk: "#042016", tex: "noise", scene: "rings", side: "left", h1: "BUILD IN", h2: "SILENCE", h3: "LET RESULTS TALK", list: ["FOCUS", "CONSISTENCY", "PATIENCE"], activeIdx: 0 }),
+    mkModernTpl("Deep Talk Ep", "Podcast", { c1: "#1c1010", c2: "#7f1d1d", accent: "#ef4444", boxInk: "#ffffff", tex: "dots", scene: "rings", side: "right", h1: "THE TRUTH", h2: "EXPOSED", h3: "EPISODE 42", list: ["00:00 INTRO", "14:20 REALITY", "41:00 FUTURE"], activeIdx: 1 }),
+    mkModernTpl("Unfiltered Show", "Podcast", { c1: "#042f2e", c2: "#0f172a", accent: "#fde047", boxInk: "#091112", tex: "grid", scene: "horizon", side: "left", h1: "WHY MOST", h2: "FAIL EARLY", h3: "RAW CONVERSATION", list: ["MINDSET", "MONEY", "HABITS"], activeIdx: 2 })
+  ];
   const ICONS = {
     back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
     undo: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
@@ -222,7 +221,7 @@
         const target = replaceLayerId && proj.layers.find(x => x.id === replaceLayerId);
         replaceLayerId = null;
         if (target && target.kind === 'photo') {
-          target.dataUrl = dataUrl;
+          target.dataUrl = dataUrl; target.placeholder = false;
           adjCache.delete(target.id);
           activeId = target.id;
         } else {
@@ -426,7 +425,14 @@
       ctx.font = `800 ${fs}px ${l.font || "Plus Jakarta Sans"}`;
       const m = ctx.measureText(l.text || "TEXT");
       ctx.restore();
-      return { bw: Math.max(80, m.width + 28), bh: fs * 1.25 };
+      const pad = l.box ? (l.boxPad || 20) * 2 : 28;
+      return { bw: Math.max(80, m.width + pad), bh: fs * 1.2 + (l.box ? (l.boxPad || 20) : 0) };
+    }
+    if (l.kind === "list") {
+      return { bw: 260, bh: ((l.items && l.items.length) || 3) * 52 + 24 };
+    }
+    if (l.kind === "photo" && l.placeholder && !l.dataUrl) {
+      return { bw: w * 0.36, bh: h * 0.82 };
     }
     return { bw: w, bh: h };
   }
@@ -521,19 +527,111 @@
           const src = getFilteredPhotoCanvas(l, im, (showSelection && isAdjustDragging) ? 512 : 0);
           ctx.drawImage(src, -bw / 2, -bh / 2, bw, bh);
         }
+      } else if (l.kind === "photo" && l.placeholder) {
+        const pw = w * 0.36, ph = h * 0.82;
+        ctx.save();
+        ctx.shadowColor = l.rimColor || "#8FE3C6";
+        ctx.shadowBlur = 26;
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.strokeStyle = l.rimColor || "#8FE3C6";
+        ctx.lineWidth = 4;
+        // Stylized cutout person silhouette (original vector art)
+        ctx.beginPath();
+        ctx.arc(0, -ph * 0.23, pw * 0.24, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-pw * 0.44, ph * 0.48);
+        ctx.quadraticCurveTo(-pw * 0.42, -ph * 0.02, 0, -ph * 0.02);
+        ctx.quadraticCurveTo(pw * 0.42, -ph * 0.02, pw * 0.44, ph * 0.48);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        if (showSelection) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "rgba(0,0,0,0.55)";
+          ctx.fillRect(-pw * 0.36, ph * 0.14, pw * 0.72, 42);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 18px Plus Jakarta Sans";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("TAP > REPLACE", 0, ph * 0.14 + 21);
+        }
+        ctx.restore();
       } else if (l.kind === "gradient") {
         const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
         g.addColorStop(0, l.c1 || "#0f172a");
         g.addColorStop(1, l.c2 || "#1e293b");
         ctx.fillStyle = g;
         ctx.fillRect(-w / 2, -h / 2, w, h);
+        // Faded background scene
+        ctx.save();
+        if (l.scene === "glow") {
+          const rg = ctx.createRadialGradient(w * 0.18, -h * 0.1, 20, w * 0.18, -h * 0.1, w * 0.52);
+          rg.addColorStop(0, (l.accent || "#ffffff") + "44");
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+        } else if (l.scene === "rings") {
+          ctx.strokeStyle = "rgba(255,255,255,0.08)";
+          ctx.lineWidth = 3;
+          [160, 280, 410].forEach(r => { ctx.beginPath(); ctx.arc(w * 0.2, 0, r, 0, Math.PI * 2); ctx.stroke(); });
+        } else if (l.scene === "horizon") {
+          ctx.fillStyle = "rgba(0,0,0,0.22)";
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, h * 0.18);
+          ctx.quadraticCurveTo(-w * 0.1, -h * 0.04, w * 0.2, h * 0.12);
+          ctx.quadraticCurveTo(w * 0.4, h * 0.22, w / 2, h * 0.06);
+          ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath(); ctx.fill();
+        }
+        // Subtle texture overlay
+        if (l.tex === "grid") {
+          ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
+          for (let gx = -w / 2; gx <= w / 2; gx += 64) { ctx.beginPath(); ctx.moveTo(gx, -h / 2); ctx.lineTo(gx, h / 2); ctx.stroke(); }
+          for (let gy = -h / 2; gy <= h / 2; gy += 64) { ctx.beginPath(); ctx.moveTo(-w / 2, gy); ctx.lineTo(w / 2, gy); ctx.stroke(); }
+        } else if (l.tex === "dots") {
+          ctx.fillStyle = "rgba(255,255,255,0.09)";
+          for (let gy = -h / 2 + 24; gy < h / 2; gy += 48) {
+            for (let gx = -w / 2 + 24; gx < w / 2; gx += 48) { ctx.fillRect(gx, gy, 4, 4); }
+          }
+        } else if (l.tex === "rays") {
+          ctx.fillStyle = "rgba(255,255,255,0.05)";
+          for (let a = 0; a < 12; a++) {
+            const ang = (a / 12) * Math.PI * 2;
+            ctx.beginPath(); ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ang) * w, Math.sin(ang) * w);
+            ctx.lineTo(Math.cos(ang + 0.12) * w, Math.sin(ang + 0.12) * w);
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (l.tex === "noise") {
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          for (let k = 0; k < 220; k++) {
+            const rx = ((Math.sin(k * 78.233) * 43758.5453) % 1);
+            const ry = ((Math.sin(k * 19.191) * 23421.631) % 1);
+            ctx.fillRect((rx - 0.5) * w, (ry - 0.5) * h, 4, 4);
+          }
+        }
+        ctx.restore();
       } else if (l.kind === "text") {
         const fs = l.fontSize || 96;
         ctx.font = `800 ${fs}px ${l.font || "Plus Jakarta Sans"}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         const txt = l.text || "TEXT";
-        if (l.shadow) {
+        if (l.box) {
+          const pad = l.boxPad || 20, rad = l.boxRadius || 14;
+          const m = ctx.measureText(txt);
+          const bx = -(m.width / 2 + pad), by = -(fs * 0.58 + pad * 0.45);
+          const bww = m.width + pad * 2, bhh = fs * 1.16 + pad * 0.9;
+          ctx.save();
+          if (l.shadow) { ctx.shadowColor = l.shadowColor || "#000000"; ctx.shadowBlur = l.shadowBlur || 14; ctx.shadowOffsetY = 6; }
+          ctx.fillStyle = l.boxColor || "#facc15";
+          ctx.beginPath();
+          ctx.moveTo(bx + rad, by);
+          ctx.arcTo(bx + bww, by, bx + bww, by + bhh, rad);
+          ctx.arcTo(bx + bww, by + bhh, bx, by + bhh, rad);
+          ctx.arcTo(bx, by + bhh, bx, by, rad);
+          ctx.arcTo(bx, by, bx + bww, by, rad);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        } else if (l.shadow) {
           ctx.shadowColor = l.shadowColor || "#000000";
           ctx.shadowBlur = l.shadowBlur || 14;
           ctx.shadowOffsetY = 4;
@@ -546,6 +644,23 @@
         }
         ctx.fillStyle = l.color || "#ffffff";
         ctx.fillText(txt, 0, 0);
+      } else if (l.kind === "list") {
+        const items = l.items || ["ITEM 1", "ITEM 2", "ITEM 3"];
+        const lw = 250, rowH = 48, lh = items.length * rowH + 18;
+        ctx.fillStyle = "rgba(10,14,20,0.72)";
+        ctx.fillRect(-lw / 2, -lh / 2, lw, lh);
+        ctx.font = "800 22px Plus Jakarta Sans";
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        items.forEach((it, idx) => {
+          const ry = -lh / 2 + 9 + idx * rowH;
+          const active = idx === (l.activeIdx ?? 1);
+          if (active) {
+            ctx.fillStyle = l.accent || "#8FE3C6";
+            ctx.fillRect(-lw / 2 + 8, ry + 3, lw - 16, rowH - 6);
+          }
+          ctx.fillStyle = active ? "#090d16" : "#e2e8f0";
+          ctx.fillText(it, -lw / 2 + 20, ry + rowH / 2);
+        });
       } else {
         ctx.fillStyle = l.color || "#ffffff";
         ctx.fillRect(-w / 2, -h / 2, w, h);
@@ -722,6 +837,7 @@
     });
 
     const isText = l.kind === 'text';
+    if (l.kind === 'list') { const ti = document.getElementById('psTextInput'); if (ti) ti.value = (l.items || []).join(' | '); }
     const txEd = document.getElementById('psTextEditor');
     if (txEd) txEd.style.display = isText ? 'flex' : 'none';
     if (isText) {
@@ -1275,16 +1391,64 @@
     document.body.append(fileInput, modal, confirmModal, exportModal, screen);
     bindStageGestures(document.getElementById('psStageWrap'), document.getElementById('psCanvas'));
 
-    /* Populate in-editor Templates strip */
-    const edTpl = document.getElementById('psEditorTplStrip');
-    YT_TEMPLATES.forEach(tpl => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'ps-tpl-card';
-      card.innerHTML = `<div class="ps-tpl-prev" style="background:linear-gradient(135deg,${tpl.bg1},${tpl.bg2});display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;">${tpl.name}</div><div class="ps-tpl-name">${tpl.name}</div>`;
-      card.onclick = () => openTemplate(tpl);
-      edTpl.appendChild(card);
-    });
+    /* Real-preview categorized Template Browser */
+    function renderTemplatePreview(cv, tpl) {
+      const prevProj = proj;
+      proj = { w: 1280, h: 720, layers: tpl.layers.map((d, idx) => makeLayer(Object.assign({ id: "tp_" + idx }, d))).reverse() };
+      const ctx = cv.getContext("2d");
+      ctx.save();
+      ctx.scale(cv.width / 1280, cv.height / 720);
+      drawLayersToCtx(ctx, 1280, 720, false, false);
+      ctx.restore();
+      proj = prevProj;
+    }
+
+    function mountTemplateBrowser(stripEl) {
+      if (!stripEl || !stripEl.parentNode) return;
+      let activeCat = "All";
+      const catRow = document.createElement("div");
+      catRow.className = "ps-cat-row";
+      stripEl.parentNode.insertBefore(catRow, stripEl);
+
+      function drawCards() {
+        stripEl.innerHTML = "";
+        const list = activeCat === "All" ? YT_TEMPLATES : YT_TEMPLATES.filter(t => t.cat === activeCat);
+        list.forEach(tpl => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "ps-tpl-card";
+          const cv = document.createElement("canvas");
+          cv.className = "ps-tpl-prev";
+          cv.width = 240; cv.height = 135;
+          const nm = document.createElement("div");
+          nm.className = "ps-tpl-name";
+          nm.textContent = tpl.name;
+          const ct = document.createElement("div");
+          ct.className = "ps-tpl-cat";
+          ct.textContent = tpl.cat;
+          card.append(cv, nm, ct);
+          card.onclick = () => openTemplate(tpl);
+          stripEl.appendChild(card);
+          renderTemplatePreview(cv, tpl);
+        });
+      }
+
+      TPL_CATS.forEach(cat => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "k-btn" + (cat === "All" ? " active" : "");
+        b.textContent = cat;
+        b.onclick = () => {
+          activeCat = cat;
+          catRow.querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+          drawCards();
+        };
+        catRow.appendChild(b);
+      });
+      drawCards();
+    }
+
+    mountTemplateBrowser(document.getElementById('psEditorTplStrip'));
 
     /* Contextual toolbar definitions */
     const BARS = {
@@ -1341,7 +1505,7 @@
       const qbar = document.getElementById('psQuickBar');
       const tbar = document.getElementById('psToolbar');
       if (!qbar || !tbar) return;
-      const mode = !l ? 'main' : l.kind === 'photo' ? 'photo' : l.kind === 'text' ? 'text' : 'bg';
+      const mode = !l ? 'main' : l.kind === 'photo' ? 'photo' : (l.kind === 'text' || l.kind === 'list') ? 'text' : 'bg';
       qbar.classList.toggle('open', !!l);
       if (l) {
         const lk = document.getElementById('psQLock');
@@ -1530,8 +1694,9 @@
     document.getElementById('psAddTextBtn2').onclick = addTextLayer;
 
     document.getElementById('psTextInput').oninput = e => {
-      const l = getActive(); if (!l || l.kind !== 'text') return;
-      l.text = e.target.value; dirty = true; renderCanvas();
+      const l = getActive(); if (!l) return;
+      if (l.kind === 'text') { l.text = e.target.value; dirty = true; renderCanvas(); }
+      else if (l.kind === 'list') { l.items = e.target.value.split('|').map(x => x.trim()).filter(Boolean); dirty = true; renderCanvas(); }
     };
     document.getElementById('psFontRow').querySelectorAll('button').forEach(b => {
       b.onclick = () => {
@@ -1664,15 +1829,7 @@
 
       document.getElementById('psNewCanvasBtn').onclick = () => modal.classList.add('open');
 
-      const strip = document.getElementById('psTplStrip');
-      YT_TEMPLATES.forEach(tpl => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'ps-tpl-card';
-        card.innerHTML = `<div class="ps-tpl-prev" style="background:linear-gradient(135deg,${tpl.bg1},${tpl.bg2});display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;">${tpl.name}</div><div class="ps-tpl-name">${tpl.name}</div>`;
-        card.onclick = () => openTemplate(tpl);
-        strip.appendChild(card);
-      });
+      mountTemplateBrowser(document.getElementById('psTplStrip'));
     }
   }
 
