@@ -328,8 +328,8 @@ function renderLayersMenu() {
 if (layersToggleBtnEl) {
   layersToggleBtnEl.onclick = e => {
     e.stopPropagation();
-    if (typeof closeGuidesMenu === 'function') closeGuidesMenu();
-    if (typeof closeQualityMenu === 'function') closeQualityMenu();
+    closeGuidesMenu();
+    closeQualityMenu();
     if (layersMenu.classList.contains('open')) {
       closeLayersMenu();
     } else {

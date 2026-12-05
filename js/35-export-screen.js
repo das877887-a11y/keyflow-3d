@@ -117,7 +117,7 @@
 
   function openExport() {
     if (!app.project) return;
-    app.playing = false; if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
+    app.playing = false; updatePlayBtnUI();
     $('xpSub').textContent = app.project.name || '';
     show('xpSettings'); renderSettings(); root.classList.add('open');
   }
@@ -241,7 +241,7 @@
     rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => { rec.onstop = r; });
     app.time = 0; app.playing = true; app.lastTick = performance.now(); updatePlayBtnUI();
-    if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
+    primeActiveMediaPlayback();
     rec.start(500);
     const t0 = performance.now();
     await new Promise(res => {

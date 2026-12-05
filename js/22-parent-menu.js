@@ -91,7 +91,7 @@ function renderParentMenu() {
 if (topParentBtnEl) {
   topParentBtnEl.onclick = e => {
     e.stopPropagation();
-    if (typeof closeLayerMoreMenu === 'function') closeLayerMoreMenu();
+    closeLayerMoreMenu();
     const sel = getSelectedLayer();
     if (!sel) return;
     if (parentMenu.classList.contains('open')) {

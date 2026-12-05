@@ -254,7 +254,7 @@ function renderGuidesMenu() {
   };
   guidesMenu.querySelector('#gmMotionSw').onclick = () => {
     guidesState.motionPath = !guidesState.motionPath;
-    if (typeof updateMotionPathOverlay === 'function') updateMotionPathOverlay();
+    updateMotionPathOverlay();
     renderGuidesMenu();
   };
   guidesMenu.querySelector('#gmOpInp').addEventListener('input', e => {
@@ -345,7 +345,7 @@ if (gridBtnEl) {
   gridBtnEl.onclick = e => {
     e.stopPropagation();
     closeQualityMenu();
-    if (typeof closeLayersMenu === 'function') closeLayersMenu();
+    closeLayersMenu();
     if (guidesMenu.classList.contains('open')) {
       closeGuidesMenu();
     } else {
@@ -361,7 +361,7 @@ if (fullToggleBtnEl) {
   fullToggleBtnEl.onclick = e => {
     e.stopPropagation();
     closeGuidesMenu();
-    if (typeof closeLayersMenu === 'function') closeLayersMenu();
+    closeLayersMenu();
     if (qualityMenu.classList.contains('open')) {
       closeQualityMenu();
     } else {

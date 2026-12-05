@@ -854,7 +854,7 @@ function txHandleRangeKfBtn() {
     kfs.sort((x, y) => x.time - y.time);
     showToast('Keyframe added');
   }
-  if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+  txRefreshAnimTexture(sel);
   saveProjects();
   renderTimeline();
   refreshRangeDials();
@@ -947,7 +947,7 @@ function renderRangeAddPickerView(sel) {
     }
     txState.pickingRangeAdd = false;
     rangePanelState.scrollToProp = def.id;
-    if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+    txRefreshAnimTexture(sel);
     saveProjects();
     openTextPanel();
   });
@@ -955,7 +955,7 @@ function renderRangeAddPickerView(sel) {
   const toggle3D = () => {
     pushHistory();
     a.perChar3D = !a.perChar3D;
-    if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+    txRefreshAnimTexture(sel);
     saveProjects();
     renderRangeAddPickerView(sel);
     showToast(a.perChar3D ? 'Per-char 3D ON' : 'Per-char 3D OFF');
@@ -970,7 +970,7 @@ function renderRangeAddPickerView(sel) {
     a.selectors.push(item);
     if (!a.customName) a.name = txAutoRangeName(a, animIdx);
     txState.pickingRangeAdd = false;
-    if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+    txRefreshAnimTexture(sel);
     saveProjects();
     openTextPanel();
     showToast('Added ' + item.name);
@@ -1026,7 +1026,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
   head.querySelector('#txRgBack').onclick = () => { txState.editingAnimIdx = null; rangePanelState.scrollTop = 0; openTextPanel(); };
   head.querySelector('#txRgEye').onclick = () => {
     pushHistory(); a.enabled = !a.enabled;
-    if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+    txRefreshAnimTexture(sel);
     saveProjects(); rangePanelState.scrollTop = body.scrollTop; openTextPanel();
   };
   head.querySelector('#txRgDel').onclick = () => {
@@ -1047,12 +1047,12 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
         cp.id = 'rg-' + Date.now(); cp.name = a.name + ' (2)';
         sel.animators.splice(animIdx + 1, 0, cp);
         txState.editingAnimIdx = animIdx + 1;
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         saveProjects(); openTextPanel();
       }},
       { label: 'Clear All Properties', sub: 'Reset to empty animator', danger: true, fn: () => {
         pushHistory(); a.props = {}; a.selectors = []; a.propKfs = {};
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         saveProjects(); openTextPanel();
       }}
     ]);
@@ -1089,7 +1089,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
       rangePanelState.focusedKey = kfKey;
       rangePanelState.getFocusedVal = getFn;
       body.querySelectorAll('.tx-fl-row').forEach(r => r.classList.toggle('focused', r === row));
-      if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
+      txSyncKfBtn();
     };
     const d = createSmoothDial(dial, {
       clsPrefix: 'mv', label, min, max, step: 1,
@@ -1118,13 +1118,13 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
           if (ki >= 0) kfs[ki].value = nv;
           else { kfs.push({ time: Number(app.time.toFixed(2)), value: nv }); kfs.sort((x, y) => x.time - y.time); renderTimeline(); }
         }
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         updateRangeViewportOverlay(sel, a);
       },
       onEnd: () => {
         rangePanelState.dragging = false;
         updateRangeViewportOverlay(sel, a);
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         renderTimeline(); refreshRangeDials(); saveProjects();
       }
     });
@@ -1146,7 +1146,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
       rangePanelState.scrollTop = body.scrollTop;
       onRemove();
       if (!a.customName) a.name = txAutoRangeName(a, animIdx);
-      if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+      txRefreshAnimTexture(sel);
       saveProjects(); openTextPanel();
     };
     body.appendChild(g);
@@ -1164,7 +1164,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
         pushHistory();
         rangePanelState.scrollTop = body.scrollTop;
         onPick(val);
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         saveProjects();
         openTextPanel();
       });
@@ -1214,7 +1214,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
         `;
         expWrap.querySelector('textarea').oninput = e => {
           s.amountExpr = e.target.value;
-          if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+          txRefreshAnimTexture(sel);
           saveProjects();
         };
         body.appendChild(expWrap);
@@ -1231,7 +1231,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
           pushHistory();
           s.randomizeOrder = !s.randomizeOrder;
           rangePanelState.scrollTop = body.scrollTop;
-          if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+          txRefreshAnimTexture(sel);
           saveProjects();
           openTextPanel();
         };
@@ -1258,7 +1258,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
         pushHistory();
         s.lockDimensions = !s.lockDimensions;
         rangePanelState.scrollTop = body.scrollTop;
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         saveProjects();
         openTextPanel();
       };
@@ -1278,7 +1278,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
       `;
       expWrap.querySelector('textarea').oninput = e => {
         s.expr = e.target.value;
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         saveProjects();
       };
       body.appendChild(expWrap);
@@ -1314,7 +1314,7 @@ function renderRangeAnimatorEditor(body, sel, animIdx) {
         if (pv.separate) { pv.x = pv.val ?? 100; pv.y = pv.val ?? 100; }
         else { pv.val = Math.round(((pv.x ?? 100) + (pv.y ?? 100)) * 0.5); }
         rangePanelState.scrollTop = body.scrollTop;
-        if (typeof txRefreshAnimTexture === 'function') txRefreshAnimTexture(sel);
+        txRefreshAnimTexture(sel);
         saveProjects();
         openTextPanel();
       };

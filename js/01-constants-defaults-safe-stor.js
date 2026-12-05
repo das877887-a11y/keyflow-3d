@@ -211,6 +211,6 @@
         }));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
       } catch (e) {
-        if (typeof showToast === 'function' && Date.now() - (window._quotaToastAt || 0) > 8000) { window._quotaToastAt = Date.now(); showToast('Storage full - remove unused media/fonts'); }
+        if (Date.now() - (window._quotaToastAt || 0) > 8000) { window._quotaToastAt = Date.now(); showToast('Storage full - remove unused media/fonts'); }
       }
     }

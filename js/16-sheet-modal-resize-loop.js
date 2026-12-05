@@ -63,7 +63,7 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
           const dt = Math.min(0.25, Math.max(0, (now - app.lastTick) / 1000));
           const dur = app.project.duration || 0;
           if (dur <= 0) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); } else {
-          const waitSeek = typeof isAnyActiveMediaSeeking === 'function' && isAnyActiveMediaSeeking(now);
+          const waitSeek = isAnyActiveMediaSeeking(now);
           const endT = window.kfPR ? kfPR.endT(dur) : dur;
           if (!waitSeek) app.time += dt * (window.kfPR ? kfPR.clock() : 1);
           if (app.time >= endT && !(window.kfPR && kfPR.atEnd(endT))) {

@@ -27,8 +27,8 @@
     ];
 
     function renderBottomDock() {
-      if (typeof closeShapeBar === 'function') closeShapeBar();
-      if (typeof close3DMenu === 'function') close3DMenu();
+      closeShapeBar();
+      close3DMenu();
       bottomDock.innerHTML = '';
       const sel = getSelectedLayer();
       dockBackBtn.classList.toggle('visible', Boolean(sel));
@@ -112,7 +112,7 @@
     function deselectLayer() {
       app.selectedId = null;
       app.activeTool = null;
-      if (typeof lmClearSelection === 'function') lmClearSelection();
+      lmClearSelection();
       renderEditor();
       syncHierarchyAndTransforms();
     }
@@ -141,7 +141,7 @@
           if (origTex && sel.type === 'media') runtimeMedia.set(copy.id, { texture: origTex });
           app.project.layers.push(copy);
           buildLayerVisual(copy);
-          if (typeof lmClearSelection === 'function') lmClearSelection();
+          lmClearSelection();
           app.selectedId = null;
           app.activeTool = null;
           saveProjects(); evaluateAll(); renderEditor();

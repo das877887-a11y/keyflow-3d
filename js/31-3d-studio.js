@@ -508,7 +508,7 @@ function close3DMenu() {
 function toggle3DMenu() {
   if (!d3Menu || !app.project) return;
   if (d3Menu.classList.contains('open')) { close3DMenu(); return; }
-  if (typeof closeShapeBar === 'function') closeShapeBar();
+  closeShapeBar();
 
   d3Menu.innerHTML = `
     <button class="d3m-item" data-d3="import">
@@ -807,7 +807,7 @@ function s3dTick(now) {
     if (tc) tc.textContent = formatTimecode(app.time, app.project.fps || 30);
   }
   s3d.renderer.render(s3d.scene, s3d.ortho ? s3d.orthoCam : s3d.perspCam);
-  if (typeof s3dUpdateLightHandles === 'function') s3dUpdateLightHandles();
+  s3dUpdateLightHandles();
 }
 
 function closeStudio3D() {
@@ -905,7 +905,7 @@ function renderStudio3DShell() {
       if (entry && entry.model) {
         if (entry.model.parent) entry.model.parent.remove(entry.model);
         entry.model.traverse(c => { if (c.userData) delete c.userData.sharedAsset; });
-        if (typeof disposeGroup === 'function') disposeGroup(entry.model);
+        disposeGroup(entry.model);
       }
     }
     closeStudio3D();

@@ -57,7 +57,7 @@ const txState = {
 })();
 
 function txSaveImportedFonts() {
-  try { localStorage.setItem(TX_CUSTOM_FONTS_KEY, JSON.stringify(txState.importedFonts)); } catch { if (typeof showToast === 'function') showToast('Storage full - remove unused fonts'); }
+  try { localStorage.setItem(TX_CUSTOM_FONTS_KEY, JSON.stringify(txState.importedFonts)); } catch { showToast('Storage full - remove unused fonts'); }
 }
 function txSaveCustomPresets() {
   try { localStorage.setItem(TX_STYLE_PRESETS_KEY, JSON.stringify(txState.customPresets)); } catch {}
@@ -155,7 +155,7 @@ function buildStyledTextTexture(layer, isBack) {
   const localT = Math.max(0, (app.time || 0) - (layer.start || 0));
   let globalCharIdx = 0;
 
-  if (typeof txDrawFlowText === 'function' && anims.some(a => (a.type === 'flow' || a.type === 'range') && a.enabled !== false)) {
+  if (anims.some(a => (a.type === 'flow' || a.type === 'range') && a.enabled !== false)) {
     txDrawFlowText(ctx, c, layer, isBack, { lines, lh, startY, spacingPx, align, fillStyle, anims, localT, rawText });
     return configureNpotTexture(new THREE.CanvasTexture(c));
   }
@@ -273,8 +273,8 @@ function updateAnimatedTextLayer(group, layer) {
 function txSyncKfBtn() {
   const btn = textPanel.querySelector('#txKfBtn');
   if (!btn) return;
-  if (typeof txSyncFlowKfBtn === 'function' && txSyncFlowKfBtn(btn)) return;
-  if (typeof txSyncRangeKfBtn === 'function' && txSyncRangeKfBtn(btn)) return;
+  if (txSyncFlowKfBtn(btn)) return;
+  if (txSyncRangeKfBtn(btn)) return;
   kfSyncBtn(btn);
 }
 
@@ -285,7 +285,7 @@ function closeTextPanel() {
   txState.pickingRangeAdd = false;
   txState.editingAnimIdx = null;
   txState.colorPick = null;
-  if (typeof closePropMoreMenu === 'function') closePropMoreMenu();
+  closePropMoreMenu();
 }
 
 function txRebuild(sel) {
@@ -359,10 +359,10 @@ function openTextPanel() {
   `;
 
   textPanel.querySelector('#txCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  textPanel.querySelector('#txKfBtn').onclick = () => { if (typeof txHandleFlowKfBtn === 'function' && txHandleFlowKfBtn()) { txSyncKfBtn(); return; } if (typeof txHandleRangeKfBtn === 'function' && txHandleRangeKfBtn()) { txSyncKfBtn(); return; } if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); txSyncKfBtn(); };
-  textPanel.querySelector('#txEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
+  textPanel.querySelector('#txKfBtn').onclick = () => { if (txHandleFlowKfBtn()) { txSyncKfBtn(); return; } if (txHandleRangeKfBtn()) { txSyncKfBtn(); return; } toggleKeyframeAtPlayhead(); txSyncKfBtn(); };
+  textPanel.querySelector('#txEaseBtn').onclick = () => { openGraphEditor(); };
   const txMoreBtn = textPanel.querySelector('#txMoreBtn');
-  txMoreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, txMoreBtn); };
+  txMoreBtn.onclick = e => { togglePropMoreMenu(e, txMoreBtn); };
 
   textPanel.querySelectorAll('[data-tx-tab]').forEach(b => b.onclick = () => {
     txState.tab = b.dataset.txTab;

@@ -47,7 +47,7 @@
       if (activeDrag.mode === 'orbit') {
         activeDrag.x = e.clientX; activeDrag.y = e.clientY;
         app.freeOrbit.yaw -= dx * 0.01;
-        app.freeOrbit.pitch = clamp(app.freeOrbit.pitch + dy * 0.01, -1.35, 1.35); if (typeof cvRefresh === 'function') cvRefresh();
+        app.freeOrbit.pitch = clamp(app.freeOrbit.pitch + dy * 0.01, -1.35, 1.35); cvRefresh();
         syncHierarchyAndTransforms();
         return;
       }
@@ -158,7 +158,7 @@
       }
       renderTimeline();
       evaluateAll();
-      if (typeof refreshGraphEditor === 'function') refreshGraphEditor();
+      refreshGraphEditor();
       saveProjects();
     }
 
@@ -234,7 +234,7 @@
           if (!tlZoomRaf) {
             tlZoomRaf = requestAnimationFrame(() => {
               tlZoomRaf = 0;
-              if (typeof applyTimelineZoom === 'function') applyTimelineZoom();
+              applyTimelineZoom();
             });
           }
         }
@@ -250,7 +250,7 @@
       }
       if (tlPointers.size === 0 && tlPinchDidRun) {
         tlPinchDidRun = false;
-        if (typeof renderTimeline === 'function') renderTimeline();
+        renderTimeline();
       }
     };
     window.addEventListener('pointerup', clearTlPointer, true);

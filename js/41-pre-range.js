@@ -10,7 +10,7 @@
   const S = window.kfPR;
   if (!S) return;
   const $ = id => document.getElementById(id);
-  const toast = m => { if (typeof showToast === 'function') showToast(m); };
+  const toast = m => { showToast(m); };
   const durOf = () => (app.project && app.project.duration) || 0;
   const tc = t => formatTimecode(t, (app.project && app.project.fps) || 30);
   const busy = () => S.state === 'rendering' || S.state === 'finishing';
@@ -43,11 +43,11 @@
   (document.getElementById('editorScreen') || document.body).appendChild(bar);
 
   function goTo(t) {
-    if (app.playing) { app.playing = false; stopAllMediaPlayback(); if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI(); }
+    if (app.playing) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); }
     app.time = Math.max(0, Math.min(durOf(), t));
     evaluateAll();
-    if (typeof updateTimeReadoutAndClips === 'function') updateTimeReadoutAndClips();
-    if (typeof syncDrawerSliders === 'function') syncDrawerSliders();
+    updateTimeReadoutAndClips();
+    syncDrawerSliders();
   }
 
   bar.addEventListener('click', e => {
@@ -66,7 +66,7 @@
     else if (a === 'goout') goTo(effOut());
     else if (a === 'loop') {
       app.loop = !app.loop;
-      if (typeof updateLoopUI === 'function') updateLoopUI();
+      updateLoopUI();
     } else if (a === 'clear') {
       S.discard(); S.state = 'idle'; S.rIn = 0; S.rOut = null; S.bpf = 0;
       toast('Pre-render cleared');
@@ -95,7 +95,7 @@
     const a = effIn(), b = effOut(), open = bar.classList.contains('open');
     const restart = () => {
       app.time = S.t0; evaluateAll();
-      if (typeof updateTimeReadoutAndClips === 'function') updateTimeReadoutAndClips();
+      updateTimeReadoutAndClips();
     };
     if (open) {
       if (S.state === 'ready' && S.canUse() && sameRange(a, b)) {
@@ -159,7 +159,7 @@
       $('kfprLoopB').classList.toggle('on', Boolean(app.loop));
     }
     const k = S.state + '|' + S.cached + '|' + app.playing;
-    if (k !== key) { key = k; if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI(); }
+    if (k !== key) { key = k; updatePlayBtnUI(); }
     const ring = busy() || Boolean(S.cached);
     playPauseBtn.classList.toggle('kfpr-ring', ring);
     if (ring) playPauseBtn.style.setProperty('--pr', (busy() ? Math.round(S.pct || 0) : 100) + '%');
@@ -238,7 +238,7 @@
     const stopped = new Promise(r => { rec.onstop = r; });
 
     app.time = pl.a; app.lastTick = performance.now(); app.playing = true;
-    if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
+    updatePlayBtnUI();
     const w0 = performance.now();
     while (!(S.cached && S.shown) && performance.now() - w0 < 1000 && !st.cancel) await X.wait(16);
     app.time = pl.a; app.lastTick = performance.now();      // first saved frame is on screen: start from the top

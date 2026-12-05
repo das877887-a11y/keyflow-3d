@@ -262,7 +262,7 @@ function createSmoothDial(el, cfg) {
       else {
         const sel = typeof getSelectedLayer === 'function' ? getSelectedLayer() : null;
         if (sel && app.autoKey && sel.keyframes && sel.keyframes.length > 0 && typeof renderTimeline === 'function') renderTimeline();
-        if (typeof saveProjects === 'function') saveProjects();
+        saveProjects();
       }
     }
   }

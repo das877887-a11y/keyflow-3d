@@ -5,8 +5,8 @@
     const _v = new THREE.Vector3();
 
     function updateBoundingBoxOverlay() {
-      if (typeof updateMotionPathOverlay === 'function') updateMotionPathOverlay();
-      if (typeof updateVectorOverlay === 'function') updateVectorOverlay();
+      updateMotionPathOverlay();
+      updateVectorOverlay();
       const sel = getSelectedLayer();
       if (!sel || app.free3DMode || ['cameraNull', 'adjustment', 'audio', 'null', 'light3d', 'scene3d'].includes(sel.type) || (sel.type === 'vector' && app.activeTool === 'edit') || (typeof rangePanelState !== 'undefined' && rangePanelState.dragging)) {
         bboxOverlay.classList.remove('visible');

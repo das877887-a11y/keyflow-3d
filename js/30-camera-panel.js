@@ -89,10 +89,10 @@ function openCameraPanel() {
   `;
 
   cameraPanel.querySelector('#cmCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  cameraPanel.querySelector('#cmKfBtn').onclick = () => { if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); cmSyncKfBtn(); };
-  cameraPanel.querySelector('#cmEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
+  cameraPanel.querySelector('#cmKfBtn').onclick = () => { toggleKeyframeAtPlayhead(); cmSyncKfBtn(); };
+  cameraPanel.querySelector('#cmEaseBtn').onclick = () => { openGraphEditor(); };
   const moreBtn = cameraPanel.querySelector('#cmMoreBtn');
-  moreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, moreBtn); };
+  moreBtn.onclick = e => { togglePropMoreMenu(e, moreBtn); };
 
   cameraPanel.querySelectorAll('[data-cm-tab]').forEach(b => b.onclick = () => {
     cmState.tab = b.dataset.cmTab;

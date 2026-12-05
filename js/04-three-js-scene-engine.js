@@ -118,8 +118,8 @@
       const disposedTex = new Set();
       runtimeMedia.forEach(m => disposeRuntimeEntry(m, disposedTex));
       runtimeMedia.clear();
-    if (typeof updateVidOptPill === 'function') updateVidOptPill(null);
-      if (typeof disposeAllMaskTextures === 'function') disposeAllMaskTextures();
+    updateVidOptPill(null);
+      disposeAllMaskTextures();
     }
 
     function createTextTexture(text, font, fillColor, glowColor, isBack) {
@@ -581,7 +581,7 @@
           m.uniforms.uMaskType.value = layer.maskType || 0;
           m.uniforms.uMaskFeather.value = layer.maskFeather ?? 0.04;
           m.uniforms.uMaskInvert.value = layer.maskInvert ? 1 : 0;
-          if (typeof syncLayerMaskUniforms === 'function') syncLayerMaskUniforms(layer, m);
+          syncLayerMaskUniforms(layer, m);
           m.uniforms.uBendX.value = layer.puppetBendX || 0;
           m.uniforms.uBendY.value = layer.puppetBendY || 0;
           m.uniforms.uTwist.value = layer.puppetTwist || 0;
@@ -785,7 +785,7 @@
       }
 
       app.project.layers.forEach(layer => {
-        const inRange = app.time >= (layer.start || 0) - 0.001 && app.time <= (layer.end ?? app.project.duration) + 0.001;
+        const inRange = app.time >= (layer.start || 0) - 0.001 && app.time <= (layer.end ?? app.project.duration) + 0.011;
         syncMediaTime(layer, inRange);
 
         const obj = objectMap.get(layer.id);
@@ -817,7 +817,7 @@
         );
         const sc = Math.max(0.05, ev('scale', 1)) * (window.kfAR ? kfAR.mul(layer) : 1);
         obj.scale.set(sc * (layer.flipX ? -1 : 1), sc * (layer.flipY ? -1 : 1), sc);
-        if (typeof applyAnchorOffset === 'function') applyAnchorOffset(obj, layer);
+        applyAnchorOffset(obj, layer);
 
         if (layer.type === 'text' && typeof updateAnimatedTextLayer === 'function') updateAnimatedTextLayer(obj, layer);
         if (layer.type === 'vector' && typeof updateAnimatedVectorLayer === 'function') updateAnimatedVectorLayer(obj, layer);
@@ -860,7 +860,7 @@
       );
       orbitCamera.lookAt(0, 0, 0);
 
-      if (typeof syncScene3DEnvironments === "function") syncScene3DEnvironments();
-      if (typeof syncAdjustmentCanvasFilter === "function") syncAdjustmentCanvasFilter();
+      syncScene3DEnvironments();
+      syncAdjustmentCanvasFilter();
       updateBoundingBoxOverlay();
     }

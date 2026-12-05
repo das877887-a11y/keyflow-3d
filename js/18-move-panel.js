@@ -154,8 +154,8 @@ function refreshMovePanel() {
 function closeMovePanel() {
   movePanel.classList.remove('open');
   mvState.sig = '';
-  if (typeof closeGraphEditor === 'function') closeGraphEditor();
-  if (typeof closePropMoreMenu === 'function') closePropMoreMenu();
+  closeGraphEditor();
+  closePropMoreMenu();
 }
 
 function openMovePanel() {
@@ -200,13 +200,13 @@ function openMovePanel() {
   `;
 
   movePanel.querySelector('#mvCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  movePanel.querySelector('#mvKfBtn').onclick = () => { const m = mvFocusedKfMeta(); if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(m.props, m.label); mvSyncKfBtn(); };
+  movePanel.querySelector('#mvKfBtn').onclick = () => { const m = mvFocusedKfMeta(); toggleKeyframeAtPlayhead(m.props, m.label); mvSyncKfBtn(); };
   movePanel.querySelector('#mvEaseBtn').onclick = () => {
-    if (typeof openGraphEditor === 'function') openGraphEditor();
+    openGraphEditor();
   };
   const mvMoreBtn = movePanel.querySelector('#mvMoreBtn');
   mvMoreBtn.onclick = e => {
-    if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, mvMoreBtn);
+    togglePropMoreMenu(e, mvMoreBtn);
   };
   movePanel.querySelectorAll('[data-mv-tab]').forEach(b => b.onclick = () => {
     mvState.tab = b.dataset.mvTab;
@@ -237,7 +237,7 @@ function openMovePanel() {
         mvState.focused = cfg.key;
         movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === row));
         mvSyncKfBtn();
-        if (typeof renderTimeline === 'function') renderTimeline();
+        renderTimeline();
         if (typeof graphPanel !== 'undefined' && graphPanel.classList.contains('open') && typeof openGraphEditor === 'function') openGraphEditor();
       }
     }, { capture: true });
@@ -282,7 +282,7 @@ function openMovePanel() {
         mvState.focused = 'pos';
         movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === posRow));
         refreshMovePanel();
-        if (typeof renderTimeline === 'function') renderTimeline();
+        renderTimeline();
         if (alreadyActive && typeof openDialNumPad === 'function') {
           const lim = k === 'pz' ? 10 : 8;
           const u = mvPxScale();
@@ -328,7 +328,7 @@ function openMovePanel() {
       mvState.focused = 'rot';
       movePanel.querySelectorAll('.mv-row').forEach(r => r.classList.toggle('focused', r === rotRow));
       refreshMovePanel();
-      if (typeof renderTimeline === 'function') renderTimeline();
+      renderTimeline();
       if (alreadyActive && typeof openDialNumPad === 'function') {
         openDialNumPad({
           title: 'Rotation ' + k.slice(1).toUpperCase(),

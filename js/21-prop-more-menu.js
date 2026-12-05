@@ -23,7 +23,7 @@ function pmActivePropInfo(sel) {
         sel.letterSpacing = 0; sel.lineHeight = 1.2; sel.strokeWidth = 0; sel.bgColor = '';
         sel.gradient = false; sel.textPath = 'none';
         buildLayerVisual(sel);
-        if (typeof refreshTextPanel === 'function') refreshTextPanel();
+        refreshTextPanel();
       }
     };
   }
@@ -108,7 +108,7 @@ function pmOpenExpressionModal(sel, info) {
     else info.keys.forEach(k => { sel.expressions[k] = val; });
     evaluateAll();
     saveProjects();
-    if (typeof refreshMovePanel === 'function') refreshMovePanel();
+    refreshMovePanel();
     showToast(val ? `Expression: ${val}` : 'Expression cleared');
   };
 
@@ -165,7 +165,7 @@ function renderPropMoreMenu() {
       closePropMoreMenu();
       if (act === 'sep') {
         pmState.separateDims = !pmState.separateDims;
-        if (typeof openMovePanel === 'function') openMovePanel();
+        openMovePanel();
         showToast(pmState.separateDims ? 'Separate dimensions ON' : 'Separate dimensions OFF');
       } else if (act === 'mode') {
         pmState.moveMode = pmState.moveMode === 'direct' ? 'step' : 'direct';
@@ -176,7 +176,7 @@ function renderPropMoreMenu() {
         if (app.autoKey && sel.keyframes && sel.keyframes.length > 0) upsertKeyframe(sel, app.time);
         syncHierarchyAndTransforms();
         saveProjects();
-        if (typeof refreshMovePanel === 'function') refreshMovePanel();
+        refreshMovePanel();
         showToast(`${info.title} reset to default`);
       } else if (act === 'expr') {
         pmOpenExpressionModal(sel, info);

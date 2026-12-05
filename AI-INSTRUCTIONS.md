@@ -31,8 +31,8 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
-Working on: Phase 1 cleanup done
-Next: Phase 2: shared helpers + saveProjects debounce
+Working on: Phase 2 done
+Next: Phase 3: remove needless typeof guards
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

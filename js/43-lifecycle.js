@@ -1,7 +1,7 @@
 /* 43 - app lifecycle: WebGL context loss, pause when hidden, debounced save */
 (function () {
   'use strict';
-  const toast = m => { if (typeof showToast === 'function') showToast(m); };
+  const toast = m => { showToast(m); };
 
   /* 1) WebGL context lost / restored (main viewport + 3D studio) */
   function guardCanvas(cv, name) {
@@ -12,7 +12,7 @@
       toast('Graphics paused - restoring...');
     }, false);
     cv.addEventListener('webglcontextrestored', () => {
-      try { if (typeof evaluateAll === 'function') evaluateAll(); } catch (err) { console.warn(err); }
+      try { evaluateAll(); } catch (err) { console.warn(err); }
       try { if (name === 'main') renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera); } catch (err) { console.warn(err); }
       toast('Graphics restored');
     }, false);

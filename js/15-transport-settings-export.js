@@ -26,7 +26,7 @@
         if (app.loop && app.project && !app.playing && app.project.duration > 0) {
           if (app.time >= app.project.duration - 0.03) app.time = 0;
           app.playing = true; app.lastTick = performance.now(); updatePlayBtnUI();
-          if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
+          primeActiveMediaPlayback();
           if (typeof guidesState !== 'undefined' && guidesState.quality === 'auto' && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
         }
       }, 500);
@@ -268,8 +268,8 @@
         btn.innerHTML = svg;
       });
       requestAnimationFrame(() => {
-        if (typeof resizeViewport === 'function') resizeViewport();
-        if (typeof s3dResize === 'function') s3dResize();
+        resizeViewport();
+        s3dResize();
       });
     }
 

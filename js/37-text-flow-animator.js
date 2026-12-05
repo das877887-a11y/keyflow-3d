@@ -122,7 +122,7 @@ function txRefreshAnimTexture(sel) {
   const obj = objectMap.get(sel.id);
   if (!obj) { buildLayerVisual(sel); syncHierarchyAndTransforms(); return; }
   obj.userData.lastAnimFrame = -1;
-  if (typeof updateAnimatedTextLayer === 'function') updateAnimatedTextLayer(obj, sel);
+  updateAnimatedTextLayer(obj, sel);
   syncHierarchyAndTransforms();
 }
 
@@ -535,7 +535,7 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
 
   head.querySelector('#txFlName').onclick = e => {
     e.stopPropagation();
-    if (typeof txStartInlineAnimRename === 'function') txStartInlineAnimRename(e.currentTarget, a);
+    txStartInlineAnimRename(e.currentTarget, a);
   };
   head.querySelector('#txFlBack').onclick = () => {
     txState.editingAnimIdx = null;
@@ -615,7 +615,7 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
     const focusRow = () => {
       flowPanelState.focusedKey = key;
       body.querySelectorAll('.tx-fl-row').forEach(r => r.classList.toggle('focused', r === row));
-      if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
+      txSyncKfBtn();
     };
     const d = createSmoothDial(dial, {
       clsPrefix: 'mv',
@@ -646,7 +646,7 @@ function renderFlowAnimatorEditor(body, sel, animIdx) {
             pkfs.sort((x, y) => x.time - y.time);
             renderTimeline();
             syncFlowKfIndicators(a);
-            if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
+            txSyncKfBtn();
           }
         }
         txRefreshAnimTexture(sel);

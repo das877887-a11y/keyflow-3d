@@ -165,7 +165,7 @@ function syncScene3DEnvironments() {
 
   app.project.layers.forEach(layer => {
     if (layer.type !== 'scene3d') return;
-    const inRange = app.time >= (layer.start || 0) - 0.001 && app.time <= (layer.end ?? app.project.duration) + 0.001;
+    const inRange = app.time >= (layer.start || 0) - 0.001 && app.time <= (layer.end ?? app.project.duration) + 0.011;
     const active = layer.visible !== false && inRange;
     const obj = objectMap.get(layer.id);
     if (!obj) return;
@@ -321,9 +321,9 @@ function openLightPanel() {
 
   lightPanel.querySelector('#ltCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
   lightPanel.querySelector('#ltKfBtn').onclick = () => { toggleKeyframeAtPlayhead(); ltSyncKfBtn(); };
-  lightPanel.querySelector('#ltEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
+  lightPanel.querySelector('#ltEaseBtn').onclick = () => { openGraphEditor(); };
   const moreBtn = lightPanel.querySelector('#ltMoreBtn');
-  moreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, moreBtn); };
+  moreBtn.onclick = e => { togglePropMoreMenu(e, moreBtn); };
 
   lightPanel.querySelector('#ltColorInp').addEventListener('input', e => {
     sel.color = e.target.value;
@@ -411,8 +411,7 @@ function exitScene3D() {
   const id = sc3dState.enteredSceneId;
   sc3dState.enteredSceneId = null;
   if (sc3dExitPill) sc3dExitPill.classList.remove('visible');
-  if (typeof setViewMode === 'function') setViewMode('camera');
-  else app.free3DMode = false;
+  setViewMode('camera');
   if (id && app.project && app.project.layers.some(l => l.id === id)) {
     app.selectedId = id;
     app.activeTool = 'scene';

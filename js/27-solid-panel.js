@@ -111,10 +111,10 @@ function openSolidPanel() {
 
   solidPanel.querySelector('#slCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
   if (isAdj) {
-    solidPanel.querySelector('#slKfBtn').onclick = () => { if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); slSyncKfBtn(); };
-    solidPanel.querySelector('#slEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
+    solidPanel.querySelector('#slKfBtn').onclick = () => { toggleKeyframeAtPlayhead(); slSyncKfBtn(); };
+    solidPanel.querySelector('#slEaseBtn').onclick = () => { openGraphEditor(); };
     const moreBtn = solidPanel.querySelector('#slMoreBtn');
-    moreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, moreBtn); };
+    moreBtn.onclick = e => { togglePropMoreMenu(e, moreBtn); };
   }
   solidPanel.querySelectorAll('[data-sl-tab]').forEach(b => b.onclick = () => {
     slState.tab = b.dataset.slTab;

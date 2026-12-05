@@ -25,7 +25,7 @@
   };
 
   /* ---------- helpers ---------- */
-  const toast = m => { if (typeof showToast === 'function') showToast(m); };
+  const toast = m => { showToast(m); };
   const exportOpen = () => { const e = $('exportScreen'); return Boolean(e && e.classList.contains('open')); };
 
   /* signature of everything that changes how a frame looks (animated values are skipped, they change with the playhead) */
@@ -87,7 +87,7 @@
   function restoreAfterRun() {
     app.kfMute = false;
     app.loop = S.prevLoop;
-    if (typeof updateLoopUI === 'function') updateLoopUI();
+    updateLoopUI();
   }
   S.discard = function () {
     S.run++;
@@ -100,7 +100,7 @@
     const failCb = S.onFail; S.onFail = null; S.onDone = null; S.autoplay = false;
     S.discard();
     restoreAfterRun();
-    if (app.playing) { app.playing = false; stopAllMediaPlayback(); if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI(); }
+    if (app.playing) { app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI(); }
     if (!S.px && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
     pillHide(0);
     if (msg) toast(msg);
@@ -132,13 +132,13 @@
     S.n = Math.floor((S.t1 - S.t0) * S.fps) + 1;
     S.blobs = new Array(S.n); S.lastIdx = -1; S.pending = 0; S.bytes = 0; S.cw = 0;
     S.prevLoop = Boolean(app.loop); app.loop = false;
-    if (typeof updateLoopUI === 'function') updateLoopUI();
+    updateLoopUI();
     app.kfMute = true;
     app.playing = false; stopAllMediaPlayback();
     app.time = S.t0; evaluateAll();
     app.playing = true; app.lastTick = performance.now();
-    if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
-    if (typeof primeActiveMediaPlayback === 'function') primeActiveMediaPlayback();
+    updatePlayBtnUI();
+    primeActiveMediaPlayback();
     if (!S.px && typeof applyPreviewQuality === 'function') applyPreviewQuality(true);   // full quality while saving frames
     pillShow(0);
     if (!S.px) toast('Pre-rendering - keep this screen open');
@@ -155,9 +155,9 @@
     restoreAfterRun();
     app.playing = false; stopAllMediaPlayback();
     app.time = S.t0; evaluateAll();
-    if (typeof updateTimeReadoutAndClips === 'function') updateTimeReadoutAndClips();
-    if (typeof syncDrawerSliders === 'function') syncDrawerSliders();
-    if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
+    updateTimeReadoutAndClips();
+    syncDrawerSliders();
+    updatePlayBtnUI();
     if (!S.px && typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
     S.sig = kfSig();
     S.state = 'ready';
@@ -213,7 +213,7 @@
     if (S.state !== 'rendering') return false;
     S.state = 'finishing';
     app.time = dur; app.playing = false; stopAllMediaPlayback();
-    if (typeof updatePlayBtnUI === 'function') updatePlayBtnUI();
+    updatePlayBtnUI();
     return true;
   };
 
@@ -238,7 +238,7 @@
     if (!S.cached) return;
     S.cached = false; S.gen++;
     runtimeMedia.forEach(e => { if (e.aEl) { try { e.aEl.pause(); } catch (x) {} } if (app.playing) e.lastPlaySeek = 0; });
-    if (typeof evaluateAll === 'function') evaluateAll();   // re-seek the real videos to the playhead
+    evaluateAll();   // re-seek the real videos to the playhead
     const t0 = performance.now();
     const wait = () => {
       if (S.cached) return;                                  // a new cached session took over
@@ -348,7 +348,7 @@
       } else if (act === 'loop') {
         if (S.state === 'rendering' || S.state === 'finishing') { toast('Wait for pre-render to finish'); return; }
         app.loop = !app.loop;
-        if (typeof updateLoopUI === 'function') updateLoopUI();
+        updateLoopUI();
         toast(app.loop ? 'Loop ON' : 'Loop OFF');
       }
     });

@@ -46,7 +46,7 @@
       try {
         if (app.project) {
           if (app.project.layers && app.project.layers.length && typeof renderer !== 'undefined' && renderer.domElement) {
-            if (typeof evaluateAll === 'function') evaluateAll();
+            evaluateAll();
             renderer.render(scene, mainCamera);
             const src = renderer.domElement;
             const sc = Math.min(1, 320 / Math.max(src.width || 1, src.height || 1));
@@ -80,7 +80,7 @@
     function renameSelectedLayer() {
       const sel = getSelectedLayer();
       if (!sel) return;
-      if (typeof lmGetSelectedLayers === 'function' && lmGetSelectedLayers().length > 1) return;
+      if (lmGetSelectedLayers().length > 1) return;
       const next = window.prompt('Rename layer:', sel.name || '');
       if (next === null) return;
       const clean = next.trim();
@@ -122,7 +122,7 @@
         const pb = document.getElementById('topParentBtn');
         if (pb) pb.classList.toggle('active', Boolean(activeLayer.parentId));
       } else {
-        if (typeof closeParentMenu === 'function') closeParentMenu();
+        closeParentMenu();
       }
 
       renderRuler();
@@ -162,7 +162,7 @@
         if (isSec && sec % lblStep === 0) m.innerHTML = `<span>${sec}</span>`;
         rulerCanvas.appendChild(m);
       }
-      if (typeof renderRulerMarkers === 'function') renderRulerMarkers();
+      renderRulerMarkers();
     }
 
     function applyTimelineZoom() {
@@ -195,18 +195,18 @@
         el.style.transform = `translate3d(${shiftX + startPx}px, 0, 0)`;
       });
 
-      if (typeof syncQuickTrimBar === 'function') syncQuickTrimBar();
-      if (typeof syncMarkerBtnUI === 'function') syncMarkerBtnUI();
+      syncQuickTrimBar();
+      syncMarkerBtnUI();
       if (!app.playing || editorScreen.classList.contains('panel-open')) {
-        if (typeof mvSyncKfBtn === 'function') mvSyncKfBtn();
-        if (typeof txSyncKfBtn === 'function') txSyncKfBtn();
-        if (typeof vcSyncKfBtn === 'function') vcSyncKfBtn();
-        if (typeof cmSyncKfBtn === 'function') cmSyncKfBtn();
-        if (typeof slSyncKfBtn === 'function') slSyncKfBtn();
-        if (typeof ltSyncKfBtn === 'function') ltSyncKfBtn();
-        if (typeof sc3dSyncKfBtn === 'function') sc3dSyncKfBtn();
-        if (typeof blSyncKfBtn === 'function') blSyncKfBtn();
-        if (typeof refreshGraphEditor === 'function') refreshGraphEditor();
+        mvSyncKfBtn();
+        txSyncKfBtn();
+        vcSyncKfBtn();
+        cmSyncKfBtn();
+        slSyncKfBtn();
+        ltSyncKfBtn();
+        sc3dSyncKfBtn();
+        blSyncKfBtn();
+        refreshGraphEditor();
       }
     }
 
@@ -255,7 +255,7 @@
       const isSel = layer.id === app.selectedId;
       const curFocus = (typeof mvState !== 'undefined' && mvState.focused) || 'pos';
       groups.forEach(g => {
-        const matching = kfs.map((k, i) => ({ k, i })).filter(({ k }) => typeof kfHasProps === 'function' && kfHasProps(k, g.props));
+        const matching = kfs.map((k, i) => ({ k, i })).filter(({ k }) => kfHasProps(k, g.props));
         if (!matching.length) return;
         const lane = document.createElement('div');
         const isActive = isSel && app.activeTool === 'move' && curFocus === g.key;
@@ -355,7 +355,7 @@
         };
 
         const isPrimarySel = layer.id === app.selectedId;
-        const isMultiSel = typeof lmIsLayerSelected === 'function' && lmIsLayerSelected(layer.id);
+        const isMultiSel = lmIsLayerSelected(layer.id);
         const clip = document.createElement('div');
         clip.className = `track-clip type-${layer.type}` + (isPrimarySel ? ' selected' : '') + (isMultiSel && !isPrimarySel ? ' multi-selected' : '');
         clip.style.left = '50%';
@@ -373,7 +373,7 @@
         const showKfs = isPrimarySel || isMultiSel || (typeof lmMenuState !== 'undefined' && lmMenuState.showAllKeyframes);
         const pFilter = (isPrimarySel && typeof getActiveParamFilter === 'function') ? getActiveParamFilter(layer) : null;
         const kfsHtml = showKfs ? (layer.keyframes || []).map((k, i) => {
-          const isDim = Boolean(pFilter && typeof kfHasProps === 'function' && !kfHasProps(k, pFilter));
+          const isDim = Boolean(pFilter && !kfHasProps(k, pFilter));
           const pct = ((k.time - start) / lenSec) * 100;
           return (pct >= 0 && pct <= 100) ? `<div class="kf-diamond${isDim ? ' kf-dim' : ''}" data-kf-idx="${i}" data-layer-id="${escapeHtml(layer.id)}" style="left:${pct}%"></div>` : '';
         }).join('') : '';
@@ -468,7 +468,7 @@
         clip.onclick = e => {
           e.stopPropagation();
           if (timelineMoved) return;
-          if (typeof lmHandleClipTap === 'function' && lmHandleClipTap(layer.id)) return;
+          if (lmHandleClipTap(layer.id)) return;
           if (app.selectedId === layer.id) { deselectLayer(); return; }
           app.selectedId = layer.id;
           renderEditor();

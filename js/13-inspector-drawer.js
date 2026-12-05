@@ -9,11 +9,11 @@
       if (!sel || !app.activeTool) {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
-        if (typeof closeTextPanel === 'function') closeTextPanel();
-        if (typeof closeSolidPanel === 'function') closeSolidPanel();
-      if (typeof closeVectorPanel === 'function') closeVectorPanel();
-      if (typeof closeCameraPanel === 'function') closeCameraPanel();
+        closeMovePanel();
+        closeTextPanel();
+        closeSolidPanel();
+      closeVectorPanel();
+      closeCameraPanel();
         return;
       }
       if (app.activeTool === 'mask' && typeof openMaskPanel === 'function') {
@@ -25,10 +25,10 @@
       if (app.activeTool === 'move' && typeof openMovePanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeTextPanel === 'function') closeTextPanel();
-        if (typeof closeSolidPanel === 'function') closeSolidPanel();
-      if (typeof closeVectorPanel === 'function') closeVectorPanel();
-      if (typeof closeCameraPanel === 'function') closeCameraPanel();
+        closeTextPanel();
+        closeSolidPanel();
+      closeVectorPanel();
+      closeCameraPanel();
         openMovePanel();
         return;
       }
@@ -36,89 +36,89 @@
         if (app.activeTool === 'animate' && typeof txState !== 'undefined') txState.tab = 'animator';
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
-        if (typeof closeSolidPanel === 'function') closeSolidPanel();
-      if (typeof closeVectorPanel === 'function') closeVectorPanel();
-      if (typeof closeCameraPanel === 'function') closeCameraPanel();
+        closeMovePanel();
+        closeSolidPanel();
+      closeVectorPanel();
+      closeCameraPanel();
         openTextPanel();
         return;
       }
       if (app.activeTool === 'edit' && sel.type === 'solid' && typeof openSolidPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
-        if (typeof closeTextPanel === 'function') closeTextPanel();
+        closeMovePanel();
+        closeTextPanel();
         openSolidPanel();
         return;
       }
       if (app.activeTool === 'edit' && sel.type === 'vector' && typeof openVectorPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
-        if (typeof closeTextPanel === 'function') closeTextPanel();
-        if (typeof closeSolidPanel === 'function') closeSolidPanel();
+        closeMovePanel();
+        closeTextPanel();
+        closeSolidPanel();
         openVectorPanel();
         return;
       }
       if (app.activeTool === 'camera' && sel.type === 'cameraNull' && typeof openCameraPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
-        if (typeof closeTextPanel === 'function') closeTextPanel();
-        if (typeof closeSolidPanel === 'function') closeSolidPanel();
-        if (typeof closeVectorPanel === 'function') closeVectorPanel();
+        closeMovePanel();
+        closeTextPanel();
+        closeSolidPanel();
+        closeVectorPanel();
         openCameraPanel();
         return;
       }
       if (app.activeTool === 'edit' && sel.type === '3d' && (sel.modelKind === 'text3d' || sel.modelKind === 'imported') && typeof openStudio3D === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
+        closeMovePanel();
         openStudio3D(sel, false);
         return;
       }
       if (app.activeTool === 'edit' && sel.type === 'light3d' && typeof openLightPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
+        closeMovePanel();
         openLightPanel();
         return;
       }
       if ((app.activeTool === 'scene' || app.activeTool === 'edit') && sel.type === 'scene3d' && typeof openScene3DPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
+        closeMovePanel();
         openScene3DPanel();
         return;
       }
       if (app.activeTool === 'parameters' && typeof openParamsPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
+        closeMovePanel();
         openParamsPanel();
         return;
       }
       if (app.activeTool === 'effects' && typeof openEffectsPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
+        closeMovePanel();
         openEffectsPanel();
         return;
       }
       if (app.activeTool === 'blending' && typeof openBlendingPanel === 'function') {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
-        if (typeof closeMovePanel === 'function') closeMovePanel();
+        closeMovePanel();
         openBlendingPanel();
         return;
       }
-      if (typeof closeMovePanel === 'function') closeMovePanel();
-      if (typeof closeTextPanel === 'function') closeTextPanel();
-      if (typeof closeVectorPanel === 'function') closeVectorPanel();
-      if (typeof closeCameraPanel === 'function') closeCameraPanel();
-      if (typeof closeSolidPanel === 'function') closeSolidPanel();
-      if (typeof closeVectorPanel === 'function') closeVectorPanel();
-      if (typeof closeCameraPanel === 'function') closeCameraPanel();
+      closeMovePanel();
+      closeTextPanel();
+      closeVectorPanel();
+      closeCameraPanel();
+      closeSolidPanel();
+      closeVectorPanel();
+      closeCameraPanel();
 
       inspectorDrawer.classList.add('open');
       inspectorDrawer.innerHTML = '';
@@ -442,14 +442,15 @@
       sel[prop] = value;
 
       if (app.autoKey && sel.keyframes && sel.keyframes.some(k => typeof kfHasProps === 'function' ? kfHasProps(k, [prop]) : true)) {
+        const hadKf = sel.keyframes.some(k => Math.abs(k.time - app.time) < 0.002 && kfHasProps(k, [prop]));
         upsertKeyframe(sel, app.time, [prop]);
-        if (!window._dialDragging) renderTimeline();
+        if (!window._dialDragging || !hadKf) renderTimeline();
       }
       syncHierarchyAndTransforms();
       if (!window._dialDragging) saveProjects();
-      if (typeof refreshMovePanel === 'function') refreshMovePanel();
-      if (typeof refreshFlowDials === 'function') refreshFlowDials();
-      if (typeof refreshRangeDials === 'function') refreshRangeDials();
+      refreshMovePanel();
+      refreshFlowDials();
+      refreshRangeDials();
 
       const unit = (prop.startsWith('r') || prop === 'fov') ? '°' : '';
       const valEl = inspectorDrawer.querySelector(`[data-val="${prop}"]`);
@@ -461,11 +462,11 @@
     }
 
     function syncDrawerSliders() {
-      if (typeof refreshMovePanel === 'function') refreshMovePanel();
-      if (typeof refreshFlowDials === 'function') refreshFlowDials();
-      if (typeof refreshLightPanel === 'function') refreshLightPanel();
-      if (typeof refreshScene3DPanel === 'function') refreshScene3DPanel();
-      if (typeof refreshBlendingPanel === 'function') refreshBlendingPanel();
+      refreshMovePanel();
+      refreshFlowDials();
+      refreshLightPanel();
+      refreshScene3DPanel();
+      refreshBlendingPanel();
       const sel = getSelectedLayer();
       if (!sel || !app.activeTool) return;
       inspectorDrawer.querySelectorAll('input[data-prop]').forEach(inp => {

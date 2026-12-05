@@ -37,7 +37,7 @@
           fontName: 'Default', fontKind: 'System', fontWeight: 400, fontSize: 48, depth: 6
         }), 'edit');
       } else if (kind === '3d') {
-        if (typeof toggle3DMenu === 'function') toggle3DMenu();
+        toggle3DMenu();
       } else if (kind === 'null') {
         const count = app.project.layers.filter(l => l.type === 'null').length + 1;
         const start = Number(app.time.toFixed(2));
@@ -69,7 +69,7 @@
           clippingMask: false, effectsList: [], customParams: [], start, end
         }), null);
       } else if (kind === 'shape') {
-        if (typeof toggleShapeBar === 'function') toggleShapeBar();
+        toggleShapeBar();
       } else if (kind === 'vector') {
         const count = app.project.layers.filter(l => l.type === 'vector').length + 1;
         const id = 'vec-' + app.project.nextLayerId++;
@@ -93,7 +93,7 @@
     }
 
     function deleteSelectedLayer() {
-      const targets = (typeof lmGetSelectedLayers === 'function' && lmGetSelectedLayers().length)
+      const targets = (lmGetSelectedLayers().length)
         ? lmGetSelectedLayers()
         : (getSelectedLayer() ? [getSelectedLayer()] : []);
       if (!targets.length || !app.project) return;
@@ -102,7 +102,7 @@
       app.project.layers.forEach(l => { if (ids.has(l.parentId)) l.parentId = null; if (ids.has(l.dofTargetLayerId)) l.dofTargetLayerId = null; });
       app.project.layers = app.project.layers.filter(l => !ids.has(l.id));
       app.selectedId = null; app.activeTool = null;
-      if (typeof lmClearSelection === 'function') lmClearSelection();
+      lmClearSelection();
       ids.forEach(id => {
         try {
           const obj = objectMap.get(id);

@@ -203,7 +203,7 @@ function geBuildUI() {
     } else if (app.activeTool === 'move' && typeof openMovePanel === 'function') {
       openMovePanel();
     }
-    if (typeof syncPanelLayout === 'function') syncPanelLayout();
+    syncPanelLayout();
   };
 
   graphPanel.querySelector('#geFlipBtn').onclick = () => {
@@ -714,7 +714,7 @@ function openGraphEditor() {
     if (el) el.classList.remove('open');
   });
   graphPanel.classList.add('open');
-  if (typeof syncPanelLayout === 'function') syncPanelLayout();
+  syncPanelLayout();
   requestAnimationFrame(refreshGraphEditor);
 }
 
@@ -723,7 +723,7 @@ function openMaskGraphEditor(maskIdx) {
   const mk = sel && sel.masks && sel.masks[maskIdx];
   if (!mk || !Array.isArray(mk.kf) || mk.kf.length < 2) return;
   mk.kf.forEach(k => { if (!k.interp && !k.bezier && !k.ease) { k.interp = 'bezier'; k.bezier = [0, 0, 1, 1]; } });
-  if (typeof closeMaskPanel === 'function') closeMaskPanel();
+  closeMaskPanel();
   openGraphEditor();
   geState.maskIdx = maskIdx;
   geState.flowAnimIdx = null;
@@ -734,7 +734,7 @@ window.openMaskGraphEditor = openMaskGraphEditor;
 
 function closeGraphEditor() {
   graphPanel.classList.remove('open');
-  if (typeof syncPanelLayout === 'function') syncPanelLayout();
+  syncPanelLayout();
 }
 
 function updateMotionPathOverlay() {

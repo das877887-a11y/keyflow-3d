@@ -75,7 +75,7 @@ function getActiveAdjustmentsAbove(layer) {
   if (idx < 0) return [];
   return app.project.layers.slice(idx + 1).filter(l => {
     if (l.type !== 'adjustment' || l.visible === false) return false;
-    return app.time >= (l.start || 0) - 0.001 && app.time <= (l.end ?? (app.project.duration || 5)) + 0.001;
+    return app.time >= (l.start || 0) - 0.001 && app.time <= (l.end ?? (app.project.duration || 5)) + 0.011;
   });
 }
 
@@ -99,7 +99,7 @@ function syncAdjustmentCanvasFilter() {
   if (!app.project) return;
   const activeAdjs = app.project.layers.filter(l =>
     l.type === 'adjustment' && l.visible !== false &&
-    app.time >= (l.start || 0) - 0.001 && app.time <= (l.end ?? (app.project.duration || 5)) + 0.001
+    app.time >= (l.start || 0) - 0.001 && app.time <= (l.end ?? (app.project.duration || 5)) + 0.011
   );
   if (!activeAdjs.length) return;
   let blur = 0, hue = 0;
@@ -125,7 +125,7 @@ function isClippedLayerVisible(layer, inRange) {
   if (idx <= 0) return false;
   const below = app.project.layers[idx - 1];
   if (!below || below.visible === false) return false;
-  return app.time >= (below.start || 0) - 0.001 && app.time <= (below.end ?? (app.project.duration || 5)) + 0.001;
+  return app.time >= (below.start || 0) - 0.001 && app.time <= (below.end ?? (app.project.duration || 5)) + 0.011;
 }
 
 /* ---------- 2. PARAMETERS PANEL (+ ADD PARAMETER / QUICK FACE RIG) ---------- */
@@ -417,9 +417,9 @@ function openBlendingPanel() {
 
   blendingPanel.querySelector('#blCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
   blendingPanel.querySelector('#blKfBtn').onclick = () => { toggleKeyframeAtPlayhead(); blSyncKfBtn(); };
-  blendingPanel.querySelector('#blEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
+  blendingPanel.querySelector('#blEaseBtn').onclick = () => { openGraphEditor(); };
   const moreBtn = blendingPanel.querySelector('#blMoreBtn');
-  moreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, moreBtn); };
+  moreBtn.onclick = e => { togglePropMoreMenu(e, moreBtn); };
 
   blendingPanel.querySelector('#blClipSw').onclick = () => {
     pushHistory();

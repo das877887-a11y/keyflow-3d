@@ -24,7 +24,7 @@ function lmFitOrFill(mode) {
   if (!sel) return;
   const obj = objectMap.get(sel.id);
   if (!obj) { showToast('Not available for this layer'); return; }
-  if (typeof applyAnchorOffset === 'function') applyAnchorOffset(obj, sel);
+  applyAnchorOffset(obj, sel);
 
   const baseW = obj.userData.baseW || 1;
   const baseH = obj.userData.baseH || 1;
@@ -127,7 +127,7 @@ function renderLayerMoreMenu() {
       e.stopPropagation();
       const act = btn.dataset.lmAct;
       closeLayerMoreMenu();
-      if (act === 'rename') { if (typeof renameSelectedLayer === 'function') renameSelectedLayer(); }
+      if (act === 'rename') { renameSelectedLayer(); }
       else if (act === 'fill') lmFitOrFill('fill');
       else if (act === 'fit') lmFitOrFill('fit');
       else if (act === 'flipX') {
@@ -149,7 +149,7 @@ function renderLayerMoreMenu() {
 
 topLayerMoreBtn.onclick = e => {
   e.stopPropagation();
-  if (typeof closeParentMenu === 'function') closeParentMenu();
+  closeParentMenu();
   if (layerMoreMenu.classList.contains('open')) {
     closeLayerMoreMenu();
   } else {

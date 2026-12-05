@@ -539,10 +539,10 @@ function openVectorPanel() {
   `;
 
   vectorPanel.querySelector('#vcCloseBtn').onclick = () => { app.activeTool = null; renderEditor(); };
-  vectorPanel.querySelector('#vcKfBtn').onclick = () => { if (typeof toggleKeyframeAtPlayhead === 'function') toggleKeyframeAtPlayhead(); vcSyncKfBtn(); };
-  vectorPanel.querySelector('#vcEaseBtn').onclick = () => { if (typeof openGraphEditor === 'function') openGraphEditor(); };
+  vectorPanel.querySelector('#vcKfBtn').onclick = () => { toggleKeyframeAtPlayhead(); vcSyncKfBtn(); };
+  vectorPanel.querySelector('#vcEaseBtn').onclick = () => { openGraphEditor(); };
   const moreBtn = vectorPanel.querySelector('#vcMoreBtn');
-  moreBtn.onclick = e => { if (typeof togglePropMoreMenu === 'function') togglePropMoreMenu(e, moreBtn); };
+  moreBtn.onclick = e => { togglePropMoreMenu(e, moreBtn); };
 
   vectorPanel.querySelector('#vcGuideEyeBtn').onclick = () => {
     vcState.showGuides = !vcState.showGuides;
