@@ -76,6 +76,7 @@ Notes: Waiting for kf_ctx.txt attachment
 
 ### Open
 <!-- OPEN -->
+- [ ] Photo editor back button (<) does nothing
 - [ ] Verify on phone: 3D studio panel scrolls when swiping up/down on a dial; sideways drag still changes value
 - [ ] Verify on phone: custom Clay color wheel UI matches Move panel
 - [ ] Verify on phone: timeline drag-to-reorder (≡ handle, top=front on canvas, vertical + auto-scroll, undo/redo, Clay style)
