@@ -110,6 +110,8 @@
   };
 
   let proj = null, activeId = null, undo = [], redo = [], dirty = false;
+  let syncContextBar = () => {};
+  const primaryFont = f => String(f || "").split(",")[0].replace(/['"]/g, "").trim().toLowerCase();
   let fileInput = null, homeMode = 'video', historyPushed = false;
   let viewZoom = 1, viewX = 0, viewY = 0;
   const imgs = new Map();
@@ -145,8 +147,36 @@
     drawLayersToCtx(ctx, proj.w, proj.h, false, false);
     try { return off.toDataURL('image/jpeg', 0.65); } catch (_) { return ''; }
   }
+  function isBgLayer(l) {
+    return !!l && (l.kind === 'base' || l.kind === 'gradient');
+  }
+  function isCanvasEmpty(p) {
+    if (!p || !p.layers || !p.layers.length) return true;
+    return !p.layers.some(l => {
+      if (l.kind === 'photo') return !!l.dataUrl;
+      if (l.kind === 'text' || l.kind === 'shape' || l.kind === 'sticker' || l.kind === 'list') return true;
+      if (l.kind === 'gradient') return true;
+      if (l.kind === 'base') return (l.color && l.color.toLowerCase() !== '#ffffff');
+      return false;
+    });
+  }
+  function uniqueProjectTitle(baseTitle, excludeId) {
+    const clean = (baseTitle || 'Photo').replace(/\s+\d+$/, '').trim() || 'Photo';
+    const names = new Set(loadSaved().filter(x => x.id !== excludeId).map(x => x.title));
+    if (!names.has(baseTitle)) return baseTitle;
+    let n = 2;
+    while (names.has(clean + ' ' + n)) n++;
+    return clean + ' ' + n;
+  }
   function saveCurrent(silent) {
     if (!proj) return false;
+    if (isCanvasEmpty(proj)) {
+      if (!silent && typeof showToast === 'function') showToast('Add a photo, text, or element before saving');
+      return false;
+    }
+    proj.title = uniqueProjectTitle(proj.title, proj.id);
+    const tEl = document.getElementById('psTitle');
+    if (tEl) tEl.textContent = proj.title + ' (' + proj.w + 'x' + proj.h + ')';
     proj.updatedAt = Date.now();
     proj.thumb = makeThumbDataUrl();
     const list = loadSaved().filter(x => x.id !== proj.id);
@@ -235,10 +265,16 @@
       readyImg.onload = () => {
         imgs.set(dataUrl, readyImg);
         snap();
-        const target = replaceLayerId && proj.layers.find(x => x.id === replaceLayerId);
+        const target = (replaceLayerId && proj.layers.find(x => x.id === replaceLayerId))
+          || proj.layers.find(x => x.kind === 'photo' && x.placeholder && !x.dataUrl);
         replaceLayerId = null;
         if (target && target.kind === 'photo') {
-          target.dataUrl = dataUrl; target.placeholder = false;
+          if (target.placeholder) {
+            target.frameW = proj.w * 0.36;
+            target.frameH = proj.h * 0.82;
+          }
+          target.dataUrl = dataUrl;
+          target.placeholder = false;
           adjCache.delete(target.id);
           activeId = target.id;
         } else {
@@ -474,6 +510,7 @@
 
   function getLayerBox(ctx, l, w, h) {
     if (l.kind === "photo" && l.dataUrl) {
+      if (l.frameW && l.frameH) return { bw: l.frameW, bh: l.frameH };
       const im = ensureImg(l.dataUrl);
       if (im && im.naturalWidth > 0) {
         const fit = Math.min(w / im.naturalWidth, h / im.naturalHeight);
@@ -588,7 +625,7 @@
         const im = ensureImg(l.dataUrl, () => { renderCanvas(); renderLayers(); renderFilterPreviews(); });
         if (im && im.naturalWidth > 0) {
           const fit = Math.min(w / im.naturalWidth, h / im.naturalHeight);
-          const bw = im.naturalWidth * fit, bh = im.naturalHeight * fit;
+          const bw = l.frameW || (im.naturalWidth * fit), bh = l.frameH || (im.naturalHeight * fit);
           const src = getFilteredPhotoCanvas(l, im, (showSelection && isAdjustDragging) ? 512 : 0);
           if (!showBeforeAfter && P4().drawPhotoWithFX) P4().drawPhotoWithFX(ctx, src, bw, bh, l); else ctx.drawImage(src, -bw / 2, -bh / 2, bw, bh);
         }
@@ -903,15 +940,17 @@
           e.stopPropagation(); snap(); l.visible = !l.visible; renderLayers(); renderCanvas();
         }),
         makeIconBtn(ICONS.up, 'Move up', '', e => {
-          e.stopPropagation(); if (i === 0) return; snap();
+          e.stopPropagation(); if (i === 0 || isBgLayer(l)) return; snap();
           [proj.layers[i - 1], proj.layers[i]] = [proj.layers[i], proj.layers[i - 1]];
           renderLayers(); renderCanvas();
-        }, i === 0),
+        }, i === 0 || isBgLayer(l)),
         makeIconBtn(ICONS.down, 'Move down', '', e => {
-          e.stopPropagation(); if (i >= proj.layers.length - 1) return; snap();
+          e.stopPropagation();
+          if (i >= proj.layers.length - 1 || isBgLayer(l) || isBgLayer(proj.layers[i + 1])) return;
+          snap();
           [proj.layers[i + 1], proj.layers[i]] = [proj.layers[i], proj.layers[i + 1]];
           renderLayers(); renderCanvas();
-        }, i === proj.layers.length - 1),
+        }, i >= proj.layers.length - 1 || isBgLayer(l) || isBgLayer(proj.layers[i + 1])),
         makeIconBtn(ICONS.dup, 'Duplicate', '', e => {
           e.stopPropagation(); snap();
           const pfx = l.kind === 'photo' ? 'Photo' : l.kind === 'text' ? 'Text' : 'Base';
@@ -983,7 +1022,7 @@
       setRangeVal('psShadowBBlur', l.shadowBlur || 14);
       document.getElementById('psStrokeToggle').classList.toggle('active', !!l.stroke);
       document.getElementById('psShadowToggle').classList.toggle('active', !!l.shadow);
-      document.querySelectorAll('#psFontRow button').forEach(b => b.classList.toggle('active', b.dataset.font === l.font));
+      document.querySelectorAll('#psFontRow button').forEach(b => b.classList.toggle('active', primaryFont(b.dataset.font) === primaryFont(l.font)));
       document.querySelectorAll('#psTextColorRow .ps-swatch').forEach(b => b.classList.toggle('active', b.dataset.col === l.color));
       document.querySelectorAll('#psStrokeColorRow .ps-swatch').forEach(b => b.classList.toggle('active', b.dataset.col === l.strokeColor));
     }
@@ -1126,9 +1165,12 @@
         const isDouble = lastTap.id === hit.id && (now - lastTap.t) < 340 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 28;
         lastTap = { t: now, id: hit.id, x: e.clientX, y: e.clientY };
 
+        if (typeof window._psClearMainOverride === "function") window._psClearMainOverride();
         if (activeId !== hit.id) {
           activeId = hit.id;
           renderLayers(); renderFilterPreviews();
+        } else if (typeof syncContextBar === "function") {
+          syncContextBar();
         }
         renderCanvas();
         if (isDouble && hit.kind === "text") {
@@ -1272,8 +1314,11 @@
 
   function openStudio(newProj) {
     proj = JSON.parse(JSON.stringify(newProj));
-    activeId = proj.layers[0] ? proj.layers[0].id : null;
+    activeId = null;
     undo = []; redo = []; dirty = false;
+    replaceLayerId = null;
+    cutoutMode = "off"; showBeforeAfter = false; showSafeArea = false;
+    adjCache.clear(); maskCanvases.clear();
     viewZoom = 1; viewX = 0; viewY = 0;
     applyStageTransform();
     syncUndoUi();
@@ -1282,6 +1327,7 @@
     if (!historyPushed) {
       try { history.pushState({ psOpen: true }, ''); historyPushed = true; } catch (_) {}
     }
+    if (typeof window._psResetStudioUi === "function") window._psResetStudioUi();
     renderLayers();
     renderCanvas();
     renderFilterPreviews();
@@ -1457,11 +1503,8 @@
         <div class="ps-ctx-wrap" id="psCtxWrap">
           <div class="ps-ctx-row">
             <button type="button" class="ps-qbtn" id="psQDone">Done</button>
-            <div class="ps-ctx-scroll" id="psCtxTools"></div>
-            <button type="button" class="ps-qbtn danger" id="psQDel" aria-label="Delete">${ICONS.del}<span>Del</span></button>
-          </div>
-          <div class="ps-ctx-row">
-            <div class="ps-ctx-scroll" id="psQuickBar">
+            <div class="ps-ctx-scroll" id="psCtxScroll">
+              <div id="psCtxTools" style="display:contents"></div>
               <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
               <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
               <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
@@ -1469,6 +1512,7 @@
               <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
               <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
             </div>
+            <button type="button" class="ps-qbtn danger" id="psQDel" aria-label="Delete">${ICONS.del}<span>Del</span></button>
           </div>
         </div>
 
@@ -1500,8 +1544,11 @@
             </div>
             <div class="ps-el-pane active" data-elpane="bg">
               <div class="ps-row">
-                <button type="button" class="k-btn" id="psBgColorWheelBtn">BG Colour</button>
+                <button type="button" class="k-btn primary" id="psBgColorWheelBtn">BG Wheel</button>
                 <button type="button" class="k-btn" id="psBgGrad2WheelBtn">Grad 2nd</button>
+              </div>
+              <div class="ps-swatches" id="psBgSwatchRow">
+                ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
               </div>
               <div class="ps-tile-grid" id="psTexRow">
                 <button type="button" class="ps-tile active" data-tex=""><span>None</span></button>
@@ -1624,14 +1671,14 @@
           </div>
 
           <div class="ps-tab-pane" data-pane="tx-font">
-            <div class="ps-row" id="psFontRow">
-              ${FONTS.map(f => `<button type="button" class="k-btn" data-font="${f.id}">${f.label}</button>`).join('')}
-            </div>
+            <div class="ps-font-grid" id="psFontRow"></div>
           </div>
 
           <div class="ps-tab-pane" data-pane="tx-size">
-            <label class="ps-dial-label" for="psTextSizeRange">Size</label>
-            <input id="psTextSizeRange" type="range" min="24" max="240" value="96" />
+            <div class="ps-dial-slot">
+              <label class="ps-dial-label" for="psTextSizeRange">Size</label>
+              <input id="psTextSizeRange" type="range" min="24" max="240" value="96" />
+            </div>
           </div>
 
           <div class="ps-tab-pane" data-pane="tx-colour">
@@ -1761,11 +1808,10 @@
       text: [
         { id: 'tx-edit',   label: 'Edit' },
         { id: 'tx-font',   label: 'Font' },
-        { id: 'tx-size',   label: 'Size' },
         { id: 'tx-colour', label: 'Colour' },
         { id: 'tx-stroke', label: 'Stroke' },
         { id: 'tx-shadow', label: 'Shadow' },
-        { id: 'tx-style',  label: 'Style' }
+        { id: 'tx-size',   label: 'Size' }
       ],
       shape: [
         { id: 'elements',  label: 'Colour' },
@@ -1791,18 +1837,47 @@
       };
     });
 
-    let currentBarMode = '', activeToolTab = 'add';
-    function openToolPane(tabId) {
+    const MAIN_HIDE_CTX = new Set(['templates', 'add', 'elements', 'layers']);
+    let currentBarMode = '', activeToolTab = 'add', mainPanelOverride = false;
+    function updatePanelModes() {
+      const l = getActive();
+      const wrap = document.getElementById('psCtxWrap');
+      const panel = screen.querySelector('.ps-panel');
+      const showCtx = !!l && !mainPanelOverride;
+      if (wrap) wrap.classList.toggle('open', showCtx);
+      if (panel) panel.classList.toggle('ps-layers-open', activeToolTab === 'layers');
+      const isTxOpen = showCtx && !!l && l.kind === 'text' && activeToolTab.startsWith('tx-');
+      screen.classList.toggle('ps-text-tools-open', isTxOpen);
+    }
+    function openToolPane(tabId, fromMain) {
+      const l = getActive();
+      if (tabId.startsWith('tx-') && (!l || (l.kind !== 'text' && l.kind !== 'list'))) tabId = 'add';
+      if (fromMain && MAIN_HIDE_CTX.has(tabId)) mainPanelOverride = true;
+      else if (!fromMain) mainPanelOverride = false;
       activeToolTab = tabId;
       mainBarEl.querySelectorAll('.ps-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       document.querySelectorAll('#psCtxTools .ps-qbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       screen.querySelectorAll('.ps-tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tabId));
+      updatePanelModes();
+      if (tabId === 'tx-size' && l && l.kind === 'text') {
+        syncingUi = true; setRangeVal('psTextSizeRange', l.fontSize || 96); syncingUi = false;
+      }
       if (tabId === 'ph-filters') renderFilterPreviews();
       if (tabId === 'layers') renderLayers();
     }
-    window._psOpenToolPane = openToolPane;
+    window._psOpenToolPane = tabId => openToolPane(tabId, false);
+    window._psClearMainOverride = () => { mainPanelOverride = false; };
+    window._psResetStudioUi = () => {
+      currentBarMode = '';
+      mainPanelOverride = false;
+      ['psBeforeAfterBtn', 'psSafeBtn', 'psCutEraseBtn', 'psCutRestoreBtn', 'psCutDoneBtn'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.classList.remove('active');
+      });
+      openToolPane('add', true);
+      syncContextBar();
+    };
 
-    function syncContextBar() {
+    syncContextBar = function () {
       const l = getActive();
       const wrap = document.getElementById('psCtxWrap');
       const toolsEl = document.getElementById('psCtxTools');
@@ -1812,18 +1887,23 @@
         : (l.kind === 'text' || l.kind === 'list') ? 'text'
         : (l.kind === 'shape' || l.kind === 'sticker') ? 'shape'
         : 'bg';
-      wrap.classList.toggle('open', !!l);
       if (l) {
         const lk = document.getElementById('psQLock');
         if (lk) {
           lk.classList.toggle('active', !!l.locked);
           lk.innerHTML = (l.locked ? ICONS.lock : ICONS.unlock) + '<span>' + (l.locked ? 'Locked' : 'Lock') + '</span>';
         }
+        const i = proj ? proj.layers.indexOf(l) : -1;
+        const upBtn = document.getElementById('psQUp');
+        const dnBtn = document.getElementById('psQDown');
+        if (upBtn) upBtn.disabled = isBgLayer(l) || i <= 0;
+        if (dnBtn) dnBtn.disabled = isBgLayer(l) || i < 0 || i >= proj.layers.length - 1 || isBgLayer(proj.layers[i + 1]);
       }
       if (mode !== currentBarMode) {
         currentBarMode = mode;
         if (mode === 'main') {
           toolsEl.innerHTML = '';
+          mainPanelOverride = false;
           if (!MAIN_BAR.some(m => m.id === activeToolTab)) openToolPane('add', true);
         } else {
           const items = CTX_BARS[mode] || [];
@@ -1841,14 +1921,26 @@
                 const bgTab = document.querySelector('#psElTabs .ps-el-tab[data-el="bg"]');
                 if (bgTab) bgTab.click();
               }
-              openToolPane(btn.dataset.tab, true);
+              openToolPane(btn.dataset.tab, false);
             };
           });
+          if (!mainPanelOverride) {
+            const defTab = mode === 'photo' ? 'ph-filters' : mode === 'text' ? 'tx-edit' : 'elements';
+            openToolPane(defTab, false);
+          }
+        }
+      } else if (mode !== 'main' && !mainPanelOverride) {
+        const valid = (CTX_BARS[mode] || []).map(x => x.id);
+        if (!valid.includes(activeToolTab)) {
           const defTab = mode === 'photo' ? 'ph-filters' : mode === 'text' ? 'tx-edit' : 'elements';
-          openToolPane(defTab, true);
+          openToolPane(defTab, false);
         }
       }
-    }
+      const g2 = document.getElementById('psBgGrad2WheelBtn');
+      const curBg = proj && proj.layers.find(isBgLayer);
+      if (g2) g2.style.display = (curBg && curBg.kind === 'gradient') ? '' : 'none';
+      updatePanelModes();
+    };
     openToolPane('add', true);
     syncContextBar();
     /* Shared quick-action strip (All layers: duplicate, delete, order, align, lock) */
@@ -1867,20 +1959,20 @@
       renderLayers(); renderCanvas(); syncLayerProps();
     };
     document.getElementById('psQUp').onclick = () => {
-      const l = getActive(); if (!l) return;
+      const l = getActive(); if (!l || isBgLayer(l)) return;
       const i = proj.layers.indexOf(l);
       if (i <= 0) return;
       snap();
       [proj.layers[i - 1], proj.layers[i]] = [proj.layers[i], proj.layers[i - 1]];
-      renderLayers(); renderCanvas();
+      renderLayers(); renderCanvas(); syncContextBar();
     };
     document.getElementById('psQDown').onclick = () => {
-      const l = getActive(); if (!l) return;
+      const l = getActive(); if (!l || isBgLayer(l)) return;
       const i = proj.layers.indexOf(l);
-      if (i < 0 || i >= proj.layers.length - 1) return;
+      if (i < 0 || i >= proj.layers.length - 1 || isBgLayer(proj.layers[i + 1])) return;
       snap();
       [proj.layers[i + 1], proj.layers[i]] = [proj.layers[i], proj.layers[i + 1]];
-      renderLayers(); renderCanvas();
+      renderLayers(); renderCanvas(); syncContextBar();
     };
     document.getElementById('psQAlignH').onclick = () => {
       const l = getActive(); if (!l) return;
@@ -1990,20 +2082,34 @@
       const l = getActive();
       if (l && l.kind === 'photo') { replaceLayerId = l.id; fileInput.click(); }
     };
-    document.getElementById('psAddBaseBtn').onclick = () => {
+    function setBackgroundLayer(newBg) {
       snap();
-      const l = makeLayer({ name: nextLayerName('Base'), kind: 'base', color: '#ffffff' });
-      proj.layers.push(l);
-      activeId = l.id;
+      proj.layers = proj.layers.filter(x => !isBgLayer(x));
+      proj.layers.push(newBg);
+      activeId = newBg.id;
+      mainPanelOverride = false;
       renderLayers(); renderCanvas(); syncContextBar();
+      const bgTab = document.querySelector('#psElTabs .ps-el-tab[data-el="bg"]');
+      if (bgTab) bgTab.click();
+      openToolPane('elements', false);
+    }
+    document.getElementById('psAddBaseBtn').onclick = () => {
+      const prev = proj && proj.layers.find(isBgLayer);
+      const nextCol = (prev && prev.kind === 'base' && (prev.color || '').toLowerCase() === '#ffffff') ? '#1e293b' : '#0f172a';
+      setBackgroundLayer(makeLayer({ name: 'Background', kind: 'base', color: nextCol }));
     };
     document.getElementById('psAddGradBtn').onclick = () => {
-      snap();
-      const l = makeLayer({ name: nextLayerName('Gradient'), kind: 'gradient', c1: '#0f172a', c2: '#38bdf8' });
-      proj.layers.push(l);
-      activeId = l.id;
-      renderLayers(); renderCanvas(); syncContextBar();
+      setBackgroundLayer(makeLayer({ name: 'Gradient BG', kind: 'gradient', c1: '#0f172a', c2: '#38bdf8' }));
     };
+    document.getElementById('psBgSwatchRow').querySelectorAll('.ps-swatch').forEach(b => {
+      b.onclick = () => {
+        const bg = proj && proj.layers.find(isBgLayer);
+        if (!bg) return;
+        snap();
+        if (bg.kind === 'gradient') bg.c1 = b.dataset.col; else bg.color = b.dataset.col;
+        dirty = true; renderCanvas(); renderLayers();
+      };
+    });
     document.getElementById('psResetAdjBtn').onclick = () => {
       const l = getAdjustTarget(); if (!l) return;
       snap(); l.adj = defaultAdj(); l.blend = 'source-over'; l.opacity = 1;
@@ -2022,6 +2128,7 @@
       });
       proj.layers.unshift(l);
       activeId = l.id;
+      mainPanelOverride = false;
       renderLayers(); renderCanvas(); syncLayerProps();
     };
     document.getElementById('psAddTextBtn').onclick = addTextLayer;
@@ -2032,11 +2139,17 @@
       if (l.kind === 'text') { l.text = e.target.value; dirty = true; renderCanvas(); }
       else if (l.kind === 'list') { l.items = e.target.value.split('|').map(x => x.trim()).filter(Boolean); dirty = true; renderCanvas(); }
     };
-    document.getElementById('psFontRow').querySelectorAll('button').forEach(b => {
+    const frowEl = document.getElementById('psFontRow');
+    const allFonts = FONTS.concat(P4().EXTRA_FONTS || []);
+    allFonts.forEach(f => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ps-font-tile'; b.dataset.font = f.id;
+      b.innerHTML = `<span class="ps-font-aa" style="font-family:${f.id}">Aa</span><span class="ps-font-nm">${f.label}</span>`;
       b.onclick = () => {
         const l = getActive(); if (!l || l.kind !== 'text') return;
-        snap(); l.font = b.dataset.font; syncLayerProps(); renderCanvas();
+        snap(); l.font = f.id; syncLayerProps(); renderCanvas();
       };
+      frowEl.appendChild(b);
     });
     document.getElementById('psTextColorRow').querySelectorAll('.ps-swatch').forEach(b => {
       b.onclick = () => {
@@ -2104,15 +2217,7 @@
     });
 
     /* Phase 4 wiring: extra fonts, LUTs, shapes, stickers, cutout, crop, subject FX, curved/grad text, B/A, Safe */
-    if (P4().EXTRA_FONTS) {
-      const frow = document.getElementById("psFontRow");
-      P4().EXTRA_FONTS.forEach(f => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "k-btn"; b.dataset.font = f.id; b.textContent = f.label;
-        b.onclick = () => { const l = getActive(); if (!l || l.kind !== "text") return; snap(); l.font = f.id; syncLayerProps(); renderCanvas(); };
-        frow.appendChild(b);
-      });
-    }
+
     if (P4().LUT_FILTERS) {
       const fstrip = document.getElementById("psFilterStrip");
       P4().LUT_FILTERS.forEach(f => {
@@ -2297,7 +2402,6 @@
       if (!Number.isFinite(w) || !Number.isFinite(h) || w < 320 || w > 4096 || h < 320 || h > 4096) {
         const msg = 'Canvas width and height must be between 320 and 4096 px.';
         if (dimMsg) { dimMsg.textContent = msg; dimMsg.style.display = 'block'; }
-        if (typeof showToast === 'function') showToast(msg);
         return;
       }
       clearDimMsg();

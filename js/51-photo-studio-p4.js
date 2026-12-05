@@ -141,7 +141,16 @@
   }
 
   function drawPhotoWithFX(ctx, src, bw, bh, l) {
-    const cr = getCropRect(src.width || src.naturalWidth, src.height || src.naturalHeight, l.crop);
+    const sw0 = src.width || src.naturalWidth, sh0 = src.height || src.naturalHeight;
+    let cr = getCropRect(sw0, sh0, l.crop);
+    if (l.frameW && l.frameH && (!l.crop || !l.crop.ratio || l.crop.ratio === 'free')) {
+      const tr = l.frameW / l.frameH;
+      let cw = sw0, ch = sh0;
+      if (sw0 / sh0 > tr) cw = sh0 * tr; else ch = sw0 / tr;
+      const z = Math.max(1, (l.crop && l.crop.zoom) || 1);
+      cw /= z; ch /= z;
+      cr = { sx: (sw0 - cw) / 2, sy: (sh0 - ch) / 2, sw: cw, sh: ch };
+    }
     const fx = l.fx || {};
     ctx.save();
     // Subject outline via 8-dir alpha stamp

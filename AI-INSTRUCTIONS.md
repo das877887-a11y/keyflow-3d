@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio Polish Step 4: custom canvas 320-4096 validation + clear layer thumbnails
-Next: Photo Studio Polish Step 5: real-photo verification (filters, Adjust, cutout, export, save/reopen)
-Notes: Updated js/50-photo-studio.js; video editor untouched
+Working on: Photo Studio fixes 1-2: hoisted syncContextBar, font preview tiles, single-BG replace + colour controls
+Next: Photo Studio fixes 3-6: free-space placement, selection toolbar + More, typing canvas focus, checkerboard thumb
+Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,10 @@ Notes: Updated js/50-photo-studio.js; video editor untouched
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Photo Studio 1-2 (Text tabs + working Size dial + bundled font preview tiles; Solid/Gradient BG replaces Base 1 immediately & opens colour controls)
+- [ ] Photo editor 1-2: text tabs/Size dial/font previews + Solid/Gradient BG replace & open colour controls
+- [ ] Photo editor 1-3: reset selection/panels on open, Size dial leak, Text tabs (Edit/Font/Colour/Stroke/Shadow/Size)
+- [ ] Photo editor: 7 polish bugs (Home tpl collapse, BG order, placeholder fill, Size dial leak, one panel at a time, taller Layers, size error/empty save/dup names)
 - [ ] Verify on phone: Photo Studio Step 5 (own photo: filters, Adjust, cutout, PNG/JPG export, save & reopen)
 - [ ] Verify on phone: Photo Studio Step 4 (custom canvas 320-4096 message + clear thumbnails for all layer types)
 - [ ] Verify on phone: Photo Studio Step 2 UI matches Move panel (fixed bottom bar, contextual panel above with pinned Delete, Elements tabs/tiles, no canvas jump)

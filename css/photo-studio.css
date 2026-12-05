@@ -349,3 +349,38 @@
   padding: 4px 8px; border-radius: 999px; font: 800 11px/1 'Plus Jakarta Sans', sans-serif;
   box-shadow: var(--raise);
 }
+
+/* 7-bug polish fixes */
+#psHomeView { min-height: 0; -webkit-overflow-scrolling: touch; }
+#psHomeView > * { flex-shrink: 0; }
+#psHomeView .ps-tpl-strip { min-height: 138px; }
+#psHomeView .ps-cat-row { min-height: 36px; }
+
+/* Single-row contextual bar with pinned Delete */
+.ps-ctx-wrap { padding: 6px 10px; gap: 0; }
+.ps-ctx-wrap .ps-qbtn:disabled { opacity: .38; pointer-events: none; }
+
+/* Size dial strictly gated to active text layer + open text tools */
+#psScreen:not(.ps-text-tools-open) [data-pane="tx-size"] { display: none !important; }
+
+/* Taller scrollable Layers panel (at least 4 rows) */
+.ps-panel.ps-layers-open { height: 50dvh; min-height: 310px; max-height: 440px; }
+.ps-panel.ps-layers-open .ps-tab-body { -webkit-overflow-scrolling: touch; }
+
+/* Fix 1: Bundled font preview tiles */
+.ps-font-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+}
+.ps-font-tile {
+  border: 0; border-radius: 16px; padding: 8px 6px;
+  background: var(--bg); box-shadow: var(--press); color: var(--text);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  cursor: pointer; transition: transform .12s ease;
+}
+.ps-font-tile:active { transform: scale(.95); }
+.ps-font-tile.active { background: var(--green); color: var(--mint-ink); box-shadow: var(--glow); }
+.ps-font-aa { font-size: 22px; line-height: 1.05; }
+.ps-font-nm {
+  font: 600 10.5px/1.1 'Plus Jakarta Sans', sans-serif;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
