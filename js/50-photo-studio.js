@@ -19,6 +19,21 @@
     { id: 'Georgia, serif', label: 'Serif' },
     { id: 'monospace', label: 'Mono' }
   ];
+  const P4 = () => window.kfPSP4 || {};
+  let showSafeArea = false, showBeforeAfter = false, pendingConfirmAction = null;
+  function findFreeSpot() {
+    const used = (proj ? proj.layers : []).filter(l => l.visible && l.kind !== "base" && l.kind !== "gradient");
+    const mx = proj ? proj.w * 0.28 : 260, my = proj ? proj.h * 0.26 : 160;
+    for (let k = 0; k < 24; k++) {
+      const ang = k * 2.39996, rad = k === 0 ? 0 : Math.min(Math.min(mx, my), 42 + k * 24);
+      const x = Math.round(Math.max(-mx, Math.min(mx, Math.cos(ang) * rad)));
+      const y = Math.round(Math.max(-my, Math.min(my, Math.sin(ang) * rad)));
+      if (!used.some(u => Math.hypot((u.x || 0) - x, (u.y || 0) - y) < 34)) return { x, y };
+    }
+    return { x: ((used.length * 42) % 240) - 120, y: ((used.length * 36) % 180) - 90 };
+  }
+  let cutoutMode = "off", cutoutSize = 34, cutoutFeather = 30, autoSaveTimer = null;
+  const maskCanvases = new Map();
   const SWATCHES = ['#ffffff', '#111111', '#ffdf3b', '#ff4d4f', '#8FE3C6', '#38bdf8', '#a855f7', '#fb923c'];
   const FILTERS = [
     { id: 'none',     label: 'Normal',   css: '' },
@@ -100,7 +115,7 @@
   const imgs = new Map();
 
   function defaultAdj() {
-    return { brightness: 100, contrast: 100, saturation: 100, blur: 0, filter: 'none' };
+    return { brightness: 100, contrast: 100, saturation: 100, blur: 0, filter: 'none', strength: 100, temp: 0, highlights: 0, shadows: 0, sharpen: 0, vignette: 0, grain: 0 };
   }
   function makeLayer(overrides) {
     return Object.assign({
@@ -130,7 +145,7 @@
     drawLayersToCtx(ctx, proj.w, proj.h, false, false);
     try { return off.toDataURL('image/jpeg', 0.65); } catch (_) { return ''; }
   }
-  function saveCurrent() {
+  function saveCurrent(silent) {
     if (!proj) return false;
     proj.updatedAt = Date.now();
     proj.thumb = makeThumbDataUrl();
@@ -140,7 +155,7 @@
     if (ok) {
       dirty = false;
       renderPhotoHome();
-      if (typeof showToast === 'function') showToast('Photo project saved');
+      if (!silent && typeof showToast === 'function') showToast('Photo project saved');
     }
     return ok;
   }
@@ -152,6 +167,8 @@
     redo = [];
     dirty = true;
     syncUndoUi();
+    clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => { if (proj && dirty) saveCurrent(true); }, 4000);
   }
   function applySnap(raw) {
     const d = JSON.parse(raw);
@@ -261,7 +278,9 @@
            (adj.contrast ?? 100) === 100 &&
            (adj.saturation ?? 100) === 100 &&
            !(adj.blur > 0) &&
-           (!adj.filter || adj.filter === "none");
+           !(adj.temp) && !(adj.highlights) && !(adj.shadows) &&
+           !(adj.sharpen > 0) && !(adj.vignette > 0) && !(adj.grain > 0) &&
+           (!adj.filter || adj.filter === "none" || (adj.strength ?? 100) === 0);
   }
 
   function boxBlurRGBA(data, w, h, radius) {
@@ -310,7 +329,19 @@
   function applyPixelFilters(ctx, w, h, adj) {
     if (adjIsIdentity(adj)) return;
     const a = adj || defaultAdj();
-    const fp = FILTER_PARAMS[a.filter || "none"] || {};
+    const lutMap = Object.assign({}, FILTER_PARAMS, P4().LUT_PARAMS || {});
+    const rawFp = lutMap[a.filter || "none"] || {};
+    const str = Math.max(0, Math.min(1, (a.strength ?? 100) / 100));
+    const lerp1 = v => 1 + ((v ?? 1) - 1) * str;
+    const fp = {
+      brightness: lerp1(rawFp.brightness),
+      contrast: lerp1(rawFp.contrast),
+      saturate: lerp1(rawFp.saturate),
+      sepia: (rawFp.sepia || 0) * str,
+      grayscale: (rawFp.grayscale || 0) * str,
+      tint: rawFp.tint ? rawFp.tint.map(lerp1) : null,
+      lift: rawFp.lift, split: rawFp.split
+    };
     const bright = ((a.brightness ?? 100) / 100) * (fp.brightness || 1);
     const cont = ((a.contrast ?? 100) / 100) * (fp.contrast || 1);
     const sat = ((a.saturation ?? 100) / 100) * (fp.saturate || 1);
@@ -358,18 +389,42 @@
       const rad = Math.max(1, Math.round(a.blur * (Math.max(w, h) / 600)));
       boxBlurRGBA(d, w, h, rad);
     }
+    if (P4().applyExtendedPixels) P4().applyExtendedPixels(d, w, h, a, fp);
     ctx.putImageData(imgData, 0, 0);
+  }
+
+  function getMaskCanvas(l, w, h) {
+    let mc = maskCanvases.get(l.id);
+    if (!mc) {
+      mc = document.createElement("canvas");
+      mc.width = w; mc.height = h;
+      const mctx = mc.getContext("2d");
+      mctx.fillStyle = "#ffffff";
+      mctx.fillRect(0, 0, w, h);
+      if (l.maskDataUrl) {
+        const mi = ensureImg(l.maskDataUrl, () => {
+          mctx.clearRect(0, 0, w, h);
+          mctx.drawImage(mi, 0, 0, w, h);
+          adjCache.delete(l.id);
+          renderCanvas();
+        });
+        if (mi && mi.naturalWidth > 0) { mctx.clearRect(0, 0, w, h); mctx.drawImage(mi, 0, 0, w, h); }
+      }
+      maskCanvases.set(l.id, mc);
+    }
+    return mc;
   }
 
   function getFilteredPhotoCanvas(l, im, maxDim) {
     if (!im || !im.naturalWidth) return im;
-    if (adjIsIdentity(l.adj)) return im;
-    const a = l.adj;
+    const hasMask = !!(l.maskDataUrl || maskCanvases.has(l.id));
+    if (showBeforeAfter || (adjIsIdentity(l.adj) && !hasMask)) return im;
+    const a = l.adj || defaultAdj();
     const nw = im.naturalWidth, nh = im.naturalHeight;
     const scale = maxDim > 0 ? Math.min(1, maxDim / Math.max(nw, nh)) : 1;
     const cw = Math.max(1, Math.round(nw * scale));
     const ch = Math.max(1, Math.round(nh * scale));
-    const key = [l.id, cw, ch, a.brightness, a.contrast, a.saturation, a.blur, a.filter || "none"].join("|");
+    const key = [l.id, cw, ch, a.brightness, a.contrast, a.saturation, a.blur, a.filter || "none", a.strength ?? 100, a.temp || 0, a.highlights || 0, a.shadows || 0, a.sharpen || 0, a.vignette || 0, a.grain || 0, l.maskRev || 0].join("|");
     const cached = adjCache.get(l.id);
     if (cached && cached.key === key) return cached.canvas;
     const off = (cached && cached.canvas) || document.createElement("canvas");
@@ -377,7 +432,14 @@
     const octx = off.getContext("2d", { willReadFrequently: true });
     octx.clearRect(0, 0, cw, ch);
     octx.drawImage(im, 0, 0, cw, ch);
-    applyPixelFilters(octx, cw, ch, a);
+    if (!adjIsIdentity(a)) applyPixelFilters(octx, cw, ch, a);
+    if (hasMask) {
+      const mc = getMaskCanvas(l, nw, nh);
+      octx.save();
+      octx.globalCompositeOperation = "destination-in";
+      octx.drawImage(mc, 0, 0, cw, ch);
+      octx.restore();
+    }
     adjCache.set(l.id, { key, canvas: off });
     return off;
   }
@@ -430,6 +492,9 @@
     }
     if (l.kind === "list") {
       return { bw: 260, bh: ((l.items && l.items.length) || 3) * 52 + 24 };
+    }
+    if (l.kind === "shape" || l.kind === "sticker") {
+      return { bw: l.w || 220, bh: l.h || 220 };
     }
     if (l.kind === "photo" && l.placeholder && !l.dataUrl) {
       return { bw: w * 0.36, bh: h * 0.82 };
@@ -525,7 +590,7 @@
           const fit = Math.min(w / im.naturalWidth, h / im.naturalHeight);
           const bw = im.naturalWidth * fit, bh = im.naturalHeight * fit;
           const src = getFilteredPhotoCanvas(l, im, (showSelection && isAdjustDragging) ? 512 : 0);
-          ctx.drawImage(src, -bw / 2, -bh / 2, bw, bh);
+          if (!showBeforeAfter && P4().drawPhotoWithFX) P4().drawPhotoWithFX(ctx, src, bw, bh, l); else ctx.drawImage(src, -bw / 2, -bh / 2, bw, bh);
         }
       } else if (l.kind === "photo" && l.placeholder) {
         const pw = w * 0.36, ph = h * 0.82;
@@ -636,14 +701,25 @@
           ctx.shadowBlur = l.shadowBlur || 14;
           ctx.shadowOffsetY = 4;
         }
-        if (l.stroke) {
-          ctx.lineWidth = l.strokeWidth || 8;
-          ctx.strokeStyle = l.strokeColor || "#111111";
-          ctx.lineJoin = "round";
-          ctx.strokeText(txt, 0, 0);
+        let fillStyle = l.color || "#ffffff";
+        if (l.gradText) {
+          const tg = ctx.createLinearGradient(-220, -fs / 2, 220, fs / 2);
+          tg.addColorStop(0, l.color || "#ffffff");
+          tg.addColorStop(1, l.color2 || "#8FE3C6");
+          fillStyle = tg;
         }
-        ctx.fillStyle = l.color || "#ffffff";
-        ctx.fillText(txt, 0, 0);
+        if (l.curve && Math.abs(l.curve) >= 5 && P4().drawCurvedText) {
+          P4().drawCurvedText(ctx, l, fillStyle);
+        } else {
+          if (l.stroke) {
+            ctx.lineWidth = l.strokeWidth || 8;
+            ctx.strokeStyle = l.strokeColor || "#111111";
+            ctx.lineJoin = "round";
+            ctx.strokeText(txt, 0, 0);
+          }
+          ctx.fillStyle = fillStyle;
+          ctx.fillText(txt, 0, 0);
+        }
       } else if (l.kind === "list") {
         const items = l.items || ["ITEM 1", "ITEM 2", "ITEM 3"];
         const lw = 250, rowH = 48, lh = items.length * rowH + 18;
@@ -661,6 +737,8 @@
           ctx.fillStyle = active ? "#090d16" : "#e2e8f0";
           ctx.fillText(it, -lw / 2 + 20, ry + rowH / 2);
         });
+      } else if ((l.kind === "shape" || l.kind === "sticker") && P4().drawShapeOrSticker) {
+        P4().drawShapeOrSticker(ctx, l);
       } else {
         ctx.fillStyle = l.color || "#ffffff";
         ctx.fillRect(-w / 2, -h / 2, w, h);
@@ -668,6 +746,7 @@
       ctx.restore();
     }
 
+    if (showSelection && showSafeArea && P4().drawSafeAreaOverlay) P4().drawSafeAreaOverlay(ctx, w, h);
     if (showSelection) drawSelectionOverlay(ctx, w, h);
   }
   function renderCanvas() {
@@ -929,6 +1008,26 @@
 
       const pt = clientToCanvas(e.clientX, e.clientY);
       const ctx = canvas.getContext("2d");
+      const curCut = getActive();
+      if (cutoutMode !== "off" && curCut && curCut.kind === "photo" && curCut.dataUrl) {
+        const im = ensureImg(curCut.dataUrl);
+        if (im && im.naturalWidth > 0) {
+          const fit = Math.min(proj.w / im.naturalWidth, proj.h / im.naturalHeight);
+          const bw = im.naturalWidth * fit, bh = im.naturalHeight * fit;
+          const loc = toLayerSpace(curCut, pt.x, pt.y);
+          const mx = (loc.x / (curCut.scale || 1) + bw / 2) * (im.naturalWidth / bw);
+          const my = (loc.y / (curCut.scale || 1) + bh / 2) * (im.naturalHeight / bh);
+          const mc = getMaskCanvas(curCut, im.naturalWidth, im.naturalHeight);
+          snap();
+          const bRad = cutoutSize * (im.naturalWidth / bw) / (curCut.scale || 1);
+          if (P4().paintCutoutStroke) P4().paintCutoutStroke(mc, mx, my, mx, my, bRad, cutoutFeather, cutoutMode);
+          curCut.maskRev = (curCut.maskRev || 0) + 1;
+          adjCache.delete(curCut.id);
+          renderCanvas();
+          st = { mode: "cutout", lx: mx, ly: my, bw, bh, nw: im.naturalWidth, nh: im.naturalHeight, moved: true };
+          return;
+        }
+      }
       const hitR = 26 * pt.s;
 
       // 1. Check active layer handles first (rotate & 4 corners)
@@ -1006,6 +1105,19 @@
       if (!l || ptrs.size !== 1) return;
       const pt = clientToCanvas(e.clientX, e.clientY);
 
+      if (st.mode === "cutout") {
+        const loc = toLayerSpace(l, pt.x, pt.y);
+        const mx = (loc.x / (l.scale || 1) + st.bw / 2) * (st.nw / st.bw);
+        const my = (loc.y / (l.scale || 1) + st.bh / 2) * (st.nh / st.bh);
+        const mc = getMaskCanvas(l, st.nw, st.nh);
+        const bRad = cutoutSize * (st.nw / st.bw) / (l.scale || 1);
+        if (P4().paintCutoutStroke) P4().paintCutoutStroke(mc, st.lx, st.ly, mx, my, bRad, cutoutFeather, cutoutMode);
+        st.lx = mx; st.ly = my;
+        l.maskRev = (l.maskRev || 0) + 1;
+        adjCache.delete(l.id);
+        renderCanvas();
+        return;
+      }
       if (st.mode === "move") {
         const dx = (e.clientX - st.x0) * pt.s;
         const dy = (e.clientY - st.y0) * pt.s;
@@ -1041,6 +1153,13 @@
       ptrs.delete(e.pointerId);
       if (ptrs.size === 0) {
         if (snapGuide.x || snapGuide.y) { snapGuide.x = false; snapGuide.y = false; renderCanvas(); }
+        if (st && st.mode === "cutout") {
+          const l = getActive();
+          if (l && maskCanvases.has(l.id)) {
+            l.maskDataUrl = maskCanvases.get(l.id).toDataURL("image/png");
+            renderLayers();
+          }
+        }
         if (st && st.moved) syncLayerProps();
         st = null;
       }
@@ -1069,11 +1188,19 @@
     renderPhotoHome();
   }
 
+  function askUnsaved(msg, onProceed) {
+    const m = document.getElementById('psConfirmModal');
+    const sub = m && m.querySelector('.ps-modal-sub');
+    if (sub) sub.textContent = msg;
+    pendingConfirmAction = onProceed;
+    if (m) m.classList.add('open');
+  }
+
   function requestCloseStudio() {
     const screen = document.getElementById('psScreen');
     if (!screen || !screen.classList.contains('open')) return;
     if (dirty) {
-      document.getElementById('psConfirmModal').classList.add('open');
+      askUnsaved('Save this photo project before returning to the Photo tab?', closeStudioToPhotoTab);
     } else {
       closeStudioToPhotoTab();
     }
@@ -1096,7 +1223,7 @@
     renderFilterPreviews();
   }
 
-  function openTemplate(tpl) {
+  function loadTemplateNow(tpl) {
     const layers = tpl.layers.map((def, idx) => makeLayer(Object.assign({ id: 'pl_t_' + idx + '_' + Date.now() }, def))).reverse();
     openStudio({
       id: 'pp_' + Date.now(),
@@ -1105,6 +1232,15 @@
       layers
     });
     dirty = true;
+  }
+
+  function openTemplate(tpl) {
+    const sc = document.getElementById('psScreen');
+    if (sc && sc.classList.contains('open') && proj && dirty) {
+      askUnsaved('Save your current design before replacing it with this template?', () => loadTemplateNow(tpl));
+    } else {
+      loadTemplateNow(tpl);
+    }
   }
 
   function renderPhotoHome() {
@@ -1241,6 +1377,8 @@
       <div class="ps-bar">
         <button type="button" class="ps-icon-btn" id="psStudioBackBtn" aria-label="Back">${ICONS.back}</button>
         <div class="ps-title" id="psTitle">Photo Studio</div>
+        <button type="button" class="ps-zoom-pill" id="psBeforeAfterBtn">B/A</button>
+        <button type="button" class="ps-zoom-pill" id="psSafeBtn">Safe</button>
         <button type="button" class="ps-zoom-pill" id="psZoomPill">100%</button>
         <button type="button" class="ps-icon-btn" id="psUndoBtn" aria-label="Undo" disabled>${ICONS.undo}</button>
         <button type="button" class="ps-icon-btn" id="psRedoBtn" aria-label="Redo" disabled>${ICONS.redo}</button>
@@ -1284,10 +1422,19 @@
 
           <div class="ps-tab-pane" data-pane="elements">
             <div class="ps-row">
-              <button type="button" class="k-btn" id="psBgColorWheelBtn">BG Colour Wheel</button>
-              <button type="button" class="k-btn" id="psBgGrad2WheelBtn">Gradient 2nd Colour</button>
+              <button type="button" class="k-btn" id="psBgColorWheelBtn">BG Colour</button>
+              <button type="button" class="k-btn" id="psBgGrad2WheelBtn">Grad 2nd</button>
+              <button type="button" class="k-btn" id="psShapeColorWheelBtn">Shape Colour</button>
             </div>
-            <div class="ps-note">Shapes, arrows &amp; stickers unlock in Phase 4.</div>
+            <div class="ps-row" id="psTexRow">
+              <button type="button" class="k-btn" data-tex="">No Tex</button>
+              <button type="button" class="k-btn" data-tex="grid">Grid</button>
+              <button type="button" class="k-btn" data-tex="dots">Dots</button>
+              <button type="button" class="k-btn" data-tex="rays">Rays</button>
+              <button type="button" class="k-btn" data-tex="noise">Noise</button>
+            </div>
+            <div class="ps-row" id="psShapesRow"></div>
+            <div class="ps-row" id="psStickersRow"></div>
           </div>
 
           <div class="ps-tab-pane" data-pane="layers">
@@ -1302,14 +1449,33 @@
           </div>
 
           <div class="ps-tab-pane" data-pane="ph-crop">
-            <div class="ps-note">Interactive Crop unlocks in Phase 4. Use Scale/Rotate in Adjust or pinch handles now.</div>
+            <div class="ps-row" id="psCropRatioRow">
+              <button type="button" class="k-btn active" data-cr="free">Full</button>
+              <button type="button" class="k-btn" data-cr="16:9">16:9</button>
+              <button type="button" class="k-btn" data-cr="1:1">1:1</button>
+              <button type="button" class="k-btn" data-cr="4:5">4:5</button>
+              <button type="button" class="k-btn" data-cr="9:16">9:16</button>
+            </div>
+            <label class="ps-dial-label" for="psCropZoomRange">Crop Zoom</label>
+            <input id="psCropZoomRange" type="range" min="100" max="250" value="100" />
           </div>
 
           <div class="ps-tab-pane" data-pane="ph-cutout">
-            <div class="ps-note">Manual Cutout (erase/restore + feather) unlocks in Phase 4.</div>
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psCutEraseBtn">Erase</button>
+              <button type="button" class="k-btn" id="psCutRestoreBtn">Restore</button>
+              <button type="button" class="k-btn" id="psCutDoneBtn">Move Mode</button>
+              <button type="button" class="k-btn danger" id="psCutResetBtn">Reset</button>
+            </div>
+            <label class="ps-dial-label" for="psCutSizeRange">Brush Size</label>
+            <input id="psCutSizeRange" type="range" min="8" max="120" value="34" />
+            <label class="ps-dial-label" for="psCutFeatherRange">Feather</label>
+            <input id="psCutFeatherRange" type="range" min="0" max="90" value="30" />
           </div>
 
           <div class="ps-tab-pane" data-pane="ph-filters">
+            <label class="ps-dial-label" for="psFilterStrRange">Strength</label>
+            <input id="psFilterStrRange" type="range" min="0" max="100" value="100" />
             <div class="ps-filter-strip" id="psFilterStrip">
               ${FILTERS.map(f => `<button type="button" class="ps-filter-card" data-filter="${f.id}"><canvas width="58" height="42"></canvas><span>${f.label}</span></button>`).join('')}
             </div>
@@ -1330,12 +1496,35 @@
             <input id="psScaleRange" type="range" min="20" max="300" value="100" />
             <label class="ps-dial-label" for="psRotRange">Rotate</label>
             <input id="psRotRange" type="range" min="-180" max="180" value="0" />
+            <label class="ps-dial-label" for="psTempRange">Temp</label>
+            <input id="psTempRange" type="range" min="-100" max="100" value="0" />
+            <label class="ps-dial-label" for="psHiRange">Highlights</label>
+            <input id="psHiRange" type="range" min="-100" max="100" value="0" />
+            <label class="ps-dial-label" for="psShRange">Shadows</label>
+            <input id="psShRange" type="range" min="-100" max="100" value="0" />
+            <label class="ps-dial-label" for="psSharpRange">Sharpen</label>
+            <input id="psSharpRange" type="range" min="0" max="100" value="0" />
+            <label class="ps-dial-label" for="psVigRange">Vignette</label>
+            <input id="psVigRange" type="range" min="0" max="100" value="0" />
+            <label class="ps-dial-label" for="psGrainRange">Grain</label>
+            <input id="psGrainRange" type="range" min="0" max="100" value="0" />
           </div>
 
           <div class="ps-tab-pane" data-pane="ph-effects">
             <div class="ps-row" id="psBlendRow">
               ${BLENDS.map(b => `<button type="button" class="k-btn" data-blend="${b.id}">${b.label}</button>`).join('')}
             </div>
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psSubOutToggle">Outline</button>
+              <button type="button" class="k-btn" id="psSubOutColBtn">Out Colour</button>
+              <button type="button" class="k-btn" id="psSubGlowToggle">Glow</button>
+              <button type="button" class="k-btn" id="psSubGlowColBtn">Glow Colour</button>
+              <button type="button" class="k-btn" id="psSubShadToggle">Shadow</button>
+            </div>
+            <label class="ps-dial-label" for="psSubOutWRange">Outline Width</label>
+            <input id="psSubOutWRange" type="range" min="2" max="28" value="10" />
+            <label class="ps-dial-label" for="psSubGlowRange">Glow / Shadow</label>
+            <input id="psSubGlowRange" type="range" min="4" max="48" value="20" />
             <div class="ps-row">
               <button type="button" class="k-btn" id="psResetAdjBtn">Reset Filters &amp; Adjust</button>
             </div>
@@ -1355,7 +1544,7 @@
             </div>
           </div>
 
-          <div class="ps-tab-pane" data-pane="tx-style">
+          <div class="ps-tab-pane" data-pane="tx-size">
             <label class="ps-dial-label" for="psTextSizeRange">Size</label>
             <input id="psTextSizeRange" type="range" min="24" max="240" value="96" />
           </div>
@@ -1363,24 +1552,40 @@
           <div class="ps-tab-pane" data-pane="tx-colour">
             <div class="ps-swatches" id="psTextColorRow">
               <button type="button" class="k-btn primary" id="psTextWheelBtn">Wheel</button>
+              <button type="button" class="k-btn" id="psGradTextToggle">Gradient</button>
+              <button type="button" class="k-btn" id="psGradTextCol2Btn">Grad 2nd</button>
               ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
             </div>
           </div>
 
-          <div class="ps-tab-pane" data-pane="tx-effects">
+          <div class="ps-tab-pane" data-pane="tx-stroke">
             <div class="ps-row">
               <button type="button" class="k-btn" id="psStrokeToggle">Stroke</button>
               <button type="button" class="k-btn" id="psStrokeWheelBtn">Stroke Colour</button>
-              <button type="button" class="k-btn" id="psShadowToggle">Shadow</button>
-              <button type="button" class="k-btn" id="psShadowWheelBtn">Shadow Colour</button>
             </div>
             <label class="ps-dial-label" for="psStrokeWRange">Stroke Width</label>
             <input id="psStrokeWRange" type="range" min="1" max="28" value="8" />
             <div class="ps-swatches" id="psStrokeColorRow">
               ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
             </div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="tx-shadow">
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psShadowToggle">Shadow</button>
+              <button type="button" class="k-btn" id="psShadowWheelBtn">Shadow Colour</button>
+            </div>
             <label class="ps-dial-label" for="psShadowBBlur">Shadow Blur</label>
             <input id="psShadowBBlur" type="range" min="0" max="40" value="14" />
+          </div>
+
+          <div class="ps-tab-pane" data-pane="tx-style">
+            <label class="ps-dial-label" for="psTextCurveRange">Curve</label>
+            <input id="psTextCurveRange" type="range" min="-100" max="100" value="0" />
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psTxBoxToggle">Highlight Box</button>
+              <button type="button" class="k-btn" id="psTxBoxColBtn">Box Colour</button>
+            </div>
           </div>
         </div>
 
@@ -1469,12 +1674,14 @@
         { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
       ],
       text: [
-        { id: 'tx-edit',    label: 'Edit',    icon: ICONS.text },
-        { id: 'tx-font',    label: 'Font',    icon: ICONS.tpl },
-        { id: 'tx-style',   label: 'Style',   icon: ICONS.adjust },
-        { id: 'tx-colour',  label: 'Colour',  icon: ICONS.color },
-        { id: 'tx-effects', label: 'Effects', icon: ICONS.fx },
-        { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
+        { id: 'tx-edit',   label: 'Edit',   icon: ICONS.text },
+        { id: 'tx-font',   label: 'Font',   icon: ICONS.tpl },
+        { id: 'tx-size',   label: 'Size',   icon: ICONS.adjust },
+        { id: 'tx-colour', label: 'Colour', icon: ICONS.color },
+        { id: 'tx-stroke', label: 'Stroke', icon: ICONS.fx },
+        { id: 'tx-shadow', label: 'Shadow', icon: ICONS.filters },
+        { id: 'tx-style',  label: 'Style',  icon: ICONS.elem },
+        { id: 'layers',    label: 'Layers', icon: ICONS.layers }
       ],
       bg: [
         { id: 'elements',   label: 'Colour',  icon: ICONS.color },
@@ -1637,10 +1844,25 @@
     });
     document.getElementById('psConfirmCancel').onclick = () => {
       confirmModal.classList.remove('open');
+      pendingConfirmAction = null;
       if (!historyPushed) { try { history.pushState({ psOpen: true }, ''); historyPushed = true; } catch (_) {} }
     };
-    document.getElementById('psConfirmDiscard').onclick = closeStudioToPhotoTab;
-    document.getElementById('psConfirmSave').onclick = () => { saveCurrent(); closeStudioToPhotoTab(); };
+    document.getElementById('psConfirmDiscard').onclick = () => {
+      confirmModal.classList.remove('open');
+      const fn = pendingConfirmAction || closeStudioToPhotoTab;
+      pendingConfirmAction = null;
+      fn();
+    };
+    document.getElementById('psConfirmSave').onclick = () => {
+      confirmModal.classList.remove('open');
+      saveCurrent();
+      const fn = pendingConfirmAction || closeStudioToPhotoTab;
+      pendingConfirmAction = null;
+      fn();
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && proj && dirty) saveCurrent(true);
+    });
 
     /* Top bar Export modal */
     document.getElementById('psExportOpenBtn').onclick = () => exportModal.classList.add('open');
@@ -1680,8 +1902,9 @@
 
     const addTextLayer = () => {
       snap();
+      const pos = findFreeSpot();
       const l = makeLayer({
-        name: nextLayerName('Text'), kind: 'text', text: 'YOUR TITLE',
+        name: nextLayerName('Text'), kind: 'text', text: 'YOUR TITLE', x: pos.x, y: pos.y,
         fontSize: 108, font: 'Plus Jakarta Sans', color: '#ffffff',
         stroke: true, strokeColor: '#111111', strokeWidth: 10,
         shadow: true, shadowColor: '#000000', shadowBlur: 14
@@ -1768,6 +1991,166 @@
         snap(); l.blend = btn.dataset.blend; syncLayerProps(); renderCanvas();
       };
     });
+
+    /* Phase 4 wiring: extra fonts, LUTs, shapes, stickers, cutout, crop, subject FX, curved/grad text, B/A, Safe */
+    if (P4().EXTRA_FONTS) {
+      const frow = document.getElementById("psFontRow");
+      P4().EXTRA_FONTS.forEach(f => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "k-btn"; b.dataset.font = f.id; b.textContent = f.label;
+        b.onclick = () => { const l = getActive(); if (!l || l.kind !== "text") return; snap(); l.font = f.id; syncLayerProps(); renderCanvas(); };
+        frow.appendChild(b);
+      });
+    }
+    if (P4().LUT_FILTERS) {
+      const fstrip = document.getElementById("psFilterStrip");
+      P4().LUT_FILTERS.forEach(f => {
+        FILTERS.push(f);
+        const card = document.createElement("button");
+        card.type = "button"; card.className = "ps-filter-card"; card.dataset.filter = f.id;
+        card.innerHTML = `<canvas width="58" height="42"></canvas><span>${f.label}</span>`;
+        card.onclick = () => { const l = getAdjustTarget(); if (!l) return; snap(); (l.adj || (l.adj = defaultAdj())).filter = f.id; renderCanvas(); renderLayers(); syncLayerProps(); };
+        fstrip.appendChild(card);
+      });
+    }
+    if (P4().SHAPES) {
+      const srow = document.getElementById("psShapesRow");
+      P4().SHAPES.forEach(sh => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "k-btn"; b.textContent = "+ " + sh.label;
+        b.onclick = () => {
+          snap();
+          const pos = findFreeSpot();
+          const l = makeLayer({ name: nextLayerName(sh.label), kind: "shape", shape: sh.id, x: pos.x, y: pos.y, w: sh.id === "pill" ? 300 : 220, h: sh.id === "pill" ? 110 : 220, color: "#8FE3C6" });
+          proj.layers.unshift(l); activeId = l.id; renderLayers(); renderCanvas(); syncLayerProps();
+        };
+        srow.appendChild(b);
+      });
+    }
+    if (P4().STICKERS) {
+      const strow = document.getElementById("psStickersRow");
+      P4().STICKERS.forEach(st => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "k-btn"; b.textContent = st.id;
+        b.onclick = () => {
+          snap();
+          const pos = findFreeSpot();
+          const l = makeLayer({ name: "Sticker " + st.id, kind: "sticker", text: st.id, x: pos.x, y: pos.y, w: 220, h: 100, color: st.bg, fg: st.fg });
+          proj.layers.unshift(l); activeId = l.id; renderLayers(); renderCanvas(); syncLayerProps();
+        };
+        strow.appendChild(b);
+      });
+    }
+    document.getElementById("psShapeColorWheelBtn").onclick = () => {
+      const l = getActive(); if (!l || (l.kind !== "shape" && l.kind !== "sticker")) return;
+      openWheel("Shape Colour", l.color, (hex, done) => { if (done) snap(); l.color = hex; dirty = true; renderCanvas(); if (done) renderLayers(); });
+    };
+    document.getElementById("psTexRow").querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        const bg = proj && proj.layers.find(x => x.kind === "gradient" || x.kind === "base");
+        if (!bg) return;
+        snap();
+        if (bg.kind === "base") { bg.kind = "gradient"; bg.c1 = bg.color || "#0f172a"; bg.c2 = "#1e293b"; }
+        bg.tex = b.dataset.tex;
+        renderCanvas();
+      };
+    });
+
+    // Top bar B/A & Safe-area toggles
+    document.getElementById("psBeforeAfterBtn").onclick = e => {
+      showBeforeAfter = !showBeforeAfter;
+      e.currentTarget.classList.toggle("active", showBeforeAfter);
+      renderCanvas();
+    };
+    document.getElementById("psSafeBtn").onclick = e => {
+      showSafeArea = !showSafeArea;
+      e.currentTarget.classList.toggle("active", showSafeArea);
+      renderCanvas();
+    };
+
+    // Cutout mode buttons & dials
+    const setCutMode = m => {
+      cutoutMode = m;
+      document.getElementById("psCutEraseBtn").classList.toggle("active", m === "erase");
+      document.getElementById("psCutRestoreBtn").classList.toggle("active", m === "restore");
+      document.getElementById("psCutDoneBtn").classList.toggle("active", m === "off");
+    };
+    document.getElementById("psCutEraseBtn").onclick = () => setCutMode("erase");
+    document.getElementById("psCutRestoreBtn").onclick = () => setCutMode("restore");
+    document.getElementById("psCutDoneBtn").onclick = () => setCutMode("off");
+    document.getElementById("psCutResetBtn").onclick = () => {
+      const l = getActive(); if (!l || l.kind !== "photo") return;
+      snap(); delete l.maskDataUrl; maskCanvases.delete(l.id); l.maskRev = (l.maskRev || 0) + 1;
+      adjCache.delete(l.id); renderCanvas(); renderLayers();
+    };
+    document.getElementById("psCutSizeRange").oninput = e => { cutoutSize = parseFloat(e.target.value) || 34; };
+    document.getElementById("psCutFeatherRange").oninput = e => { cutoutFeather = parseFloat(e.target.value) || 0; };
+
+    // Crop ratio + zoom
+    document.getElementById("psCropRatioRow").querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        const l = getActive(); if (!l || l.kind !== "photo") return;
+        snap(); l.crop = Object.assign({ ratio: "free", zoom: 1, ox: 0, oy: 0 }, l.crop || {}, { ratio: b.dataset.cr });
+        document.getElementById("psCropRatioRow").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+        renderCanvas();
+      };
+    });
+    bindRange("psCropZoomRange", (l, v) => { if (l.kind === "photo") l.crop = Object.assign({ ratio: "free", zoom: 1, ox: 0, oy: 0 }, l.crop || {}, { zoom: v / 100 }); });
+
+    // Extended Adjust & Filter Strength dials
+    bindRange("psFilterStrRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).strength = v; });
+    bindRange("psTempRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).temp = v; });
+    bindRange("psHiRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).highlights = v; });
+    bindRange("psShRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).shadows = v; });
+    bindRange("psSharpRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).sharpen = v; });
+    bindRange("psVigRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).vignette = v; });
+    bindRange("psGrainRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).grain = v; });
+
+    // Subject Outline / Glow / Shadow
+    const ensureFx = l => (l.fx || (l.fx = { outline: false, outlineW: 10, outlineColor: "#ffffff", glow: false, glowBlur: 20, glowColor: "#8FE3C6", shadow: false, shadowBlur: 20 }));
+    document.getElementById("psSubOutToggle").onclick = e => {
+      const l = getActive(); if (!l || l.kind !== "photo") return;
+      snap(); const fx = ensureFx(l); fx.outline = !fx.outline; e.currentTarget.classList.toggle("active", fx.outline); renderCanvas();
+    };
+    document.getElementById("psSubOutColBtn").onclick = () => {
+      const l = getActive(); if (!l || l.kind !== "photo") return;
+      const fx = ensureFx(l);
+      openWheel("Outline Colour", fx.outlineColor, (hex, done) => { if (done) snap(); fx.outline = true; fx.outlineColor = hex; dirty = true; renderCanvas(); });
+    };
+    document.getElementById("psSubGlowToggle").onclick = e => {
+      const l = getActive(); if (!l || l.kind !== "photo") return;
+      snap(); const fx = ensureFx(l); fx.glow = !fx.glow; e.currentTarget.classList.toggle("active", fx.glow); renderCanvas();
+    };
+    document.getElementById("psSubGlowColBtn").onclick = () => {
+      const l = getActive(); if (!l || l.kind !== "photo") return;
+      const fx = ensureFx(l);
+      openWheel("Glow Colour", fx.glowColor, (hex, done) => { if (done) snap(); fx.glow = true; fx.glowColor = hex; dirty = true; renderCanvas(); });
+    };
+    document.getElementById("psSubShadToggle").onclick = e => {
+      const l = getActive(); if (!l || l.kind !== "photo") return;
+      snap(); const fx = ensureFx(l); fx.shadow = !fx.shadow; e.currentTarget.classList.toggle("active", fx.shadow); renderCanvas();
+    };
+    bindRange("psSubOutWRange", (l, v) => { if (l.kind === "photo") ensureFx(l).outlineW = v; });
+    bindRange("psSubGlowRange", (l, v) => { if (l.kind === "photo") { const fx = ensureFx(l); fx.glowBlur = v; fx.shadowBlur = v; } });
+
+    // Curved text, Highlight Box, Gradient Text
+    bindRange("psTextCurveRange", (l, v) => { if (l.kind === "text") l.curve = v; });
+    document.getElementById("psTxBoxToggle").onclick = e => {
+      const l = getActive(); if (!l || l.kind !== "text") return;
+      snap(); l.box = !l.box; if (!l.boxColor) l.boxColor = "#facc15"; e.currentTarget.classList.toggle("active", !!l.box); renderCanvas();
+    };
+    document.getElementById("psTxBoxColBtn").onclick = () => {
+      const l = getActive(); if (!l || l.kind !== "text") return;
+      openWheel("Highlight Box Colour", l.boxColor || "#facc15", (hex, done) => { if (done) snap(); l.box = true; l.boxColor = hex; dirty = true; renderCanvas(); });
+    };
+    document.getElementById("psGradTextToggle").onclick = e => {
+      const l = getActive(); if (!l || l.kind !== "text") return;
+      snap(); l.gradText = !l.gradText; if (!l.color2) l.color2 = "#8FE3C6"; e.currentTarget.classList.toggle("active", !!l.gradText); renderCanvas();
+    };
+    document.getElementById("psGradTextCol2Btn").onclick = () => {
+      const l = getActive(); if (!l || l.kind !== "text") return;
+      openWheel("Gradient 2nd Colour", l.color2 || "#8FE3C6", (hex, done) => { if (done) snap(); l.gradText = true; l.color2 = hex; dirty = true; renderCanvas(); });
+    };
     /* New Canvas Modal */
     let selPreset = '16:9';
     modal.querySelectorAll('#psPresetChips button').forEach(btn => {
