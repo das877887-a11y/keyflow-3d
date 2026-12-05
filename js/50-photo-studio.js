@@ -1522,33 +1522,41 @@
       <div class="ps-bar">
         <button type="button" class="ps-icon-btn" id="psStudioBackBtn" aria-label="Back">${ICONS.back}</button>
         <div class="ps-title" id="psTitle">Photo Studio</div>
-        <button type="button" class="ps-zoom-pill" id="psBeforeAfterBtn">B/A</button>
-        <button type="button" class="ps-zoom-pill" id="psSafeBtn">Safe</button>
-        <button type="button" class="ps-zoom-pill" id="psZoomPill">100%</button>
         <button type="button" class="ps-icon-btn" id="psUndoBtn" aria-label="Undo" disabled>${ICONS.undo}</button>
         <button type="button" class="ps-icon-btn" id="psRedoBtn" aria-label="Redo" disabled>${ICONS.redo}</button>
-        <button type="button" class="ps-icon-btn" id="psSaveBtn" aria-label="Save">${ICONS.save}</button>
-        <button type="button" class="ps-icon-btn primary" id="psExportOpenBtn" aria-label="Export">${ICONS.exp}</button>
+        <button type="button" class="ps-icon-btn" id="psHeaderMoreBtn" aria-label="View options">&#8943;</button>
+        <button type="button" class="ps-export-btn" id="psExportOpenBtn">Export</button>
+        <div class="ps-hdr-menu" id="psHeaderMenu">
+          <button type="button" class="ps-menu-item" id="psSaveBtn"><span>Save Project</span></button>
+          <button type="button" class="ps-menu-item" id="psBeforeAfterBtn"><span>Before / After</span></button>
+          <button type="button" class="ps-menu-item" id="psSafeBtn"><span>Safe Area</span></button>
+          <button type="button" class="ps-menu-item" id="psZoomPill">100%</button>
+        </div>
       </div>
       <div class="ps-stage-wrap" id="psStageWrap">
         <div id="psStageInner"><canvas id="psCanvas"></canvas></div>
       </div>
       <div class="ps-panel" id="psPanel">
-        <div class="ps-drag-handle" id="psPanelHandle" role="separator" aria-label="Resize panel"><span></span></div>
+        <div class="ps-sheet-head">
+          <div class="ps-drag-handle" id="psPanelHandle" role="separator" aria-label="Resize panel"><span></span></div>
+          <div class="ps-sheet-title-row">
+            <div class="ps-sheet-title" id="psSheetTitle">Add</div>
+            <div class="ps-sheet-actions" id="psSheetActions">
+              <button type="button" class="ps-qbtn" id="psQMore" aria-label="Layer actions">&#8943;</button>
+              <button type="button" class="ps-qbtn danger" id="psQDel" aria-label="Delete">${ICONS.del}</button>
+              <button type="button" class="ps-qbtn" id="psQDone">Done</button>
+            </div>
+          </div>
+        </div>
+        <div class="ps-ctx-more" id="psMoreMenu">
+          <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Duplicate</span></button>
+          <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Bring Forward</span></button>
+          <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Send Backward</span></button>
+          <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
+          <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
+          <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
+        </div>
         <div class="ps-ctx-wrap" id="psCtxWrap">
-          <div class="ps-ctx-actions">
-            <button type="button" class="ps-qbtn" id="psQDone">Done</button>
-            <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
-            <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
-            <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
-            <button type="button" class="ps-qbtn" id="psQMore">More</button>
-            <button type="button" class="ps-qbtn danger" id="psQDel" aria-label="Delete">${ICONS.del}<span>Del</span></button>
-          </div>
-          <div class="ps-ctx-more" id="psMoreMenu">
-            <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
-            <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
-            <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
-          </div>
           <div class="ps-ctx-row ps-ctx-tabs-row">
             <div class="ps-ctx-scroll" id="psCtxTools"></div>
           </div>
@@ -1886,6 +1894,13 @@
       const panel = screen.querySelector('.ps-panel');
       const showCtx = !!l && !mainPanelOverride;
       if (wrap) wrap.classList.toggle('open', showCtx);
+      const actEl = document.getElementById('psSheetActions');
+      if (actEl) actEl.classList.toggle('open', showCtx);
+      const stEl = document.getElementById('psSheetTitle');
+      if (stEl) {
+        const tabMeta = MAIN_BAR.find(m => m.id === activeToolTab);
+        stEl.textContent = showCtx && l ? (l.name || 'Layer') : (tabMeta ? tabMeta.label : 'Photo Studio');
+      }
       if (!showCtx) { const mm = document.getElementById('psMoreMenu'); const mb = document.getElementById('psQMore'); if (mm) mm.classList.remove('open'); if (mb) mb.classList.remove('active'); }
       if (panel) panel.classList.toggle('ps-layers-open', activeToolTab === 'layers');
       const isTxOpen = showCtx && !!l && l.kind === 'text' && activeToolTab.startsWith('tx-');
@@ -1909,8 +1924,31 @@
     }
     window._psOpenToolPane = tabId => openToolPane(tabId, false);
     window._psClearMainOverride = () => { mainPanelOverride = false; };
+    const hdrMoreBtn = document.getElementById('psHeaderMoreBtn');
+    const hdrMenu = document.getElementById('psHeaderMenu');
+    const closeHdrMenu = () => { if (hdrMenu) hdrMenu.classList.remove('open'); if (hdrMoreBtn) hdrMoreBtn.classList.remove('active'); };
+    if (hdrMoreBtn && hdrMenu) {
+      hdrMoreBtn.onclick = e => {
+        e.stopPropagation();
+        const open = hdrMenu.classList.toggle('open');
+        hdrMoreBtn.classList.toggle('active', open);
+      };
+      hdrMenu.addEventListener('click', () => setTimeout(closeHdrMenu, 60));
+      screen.addEventListener('pointerdown', e => {
+        if (!hdrMenu.contains(e.target) && e.target !== hdrMoreBtn) closeHdrMenu();
+      });
+    }
+
     const panelEl = document.getElementById('psPanel');
     const handleEl = document.getElementById('psPanelHandle');
+    const SNAPS = [0.30, 0.45, 0.65];
+    const applySnap = frac => {
+      if (!panelEl) return;
+      const scH = screen.getBoundingClientRect().height || window.innerHeight;
+      const px = Math.round(scH * frac);
+      panelEl.style.height = px + 'px';
+      panelEl.style.maxHeight = Math.round(scH * 0.68) + 'px';
+    };
     if (panelEl && handleEl) {
       let drag = null;
       handleEl.addEventListener('pointerdown', e => {
@@ -1924,7 +1962,7 @@
         const dy = drag.y0 - e.clientY;
         if (Math.abs(dy) > 4) drag.moved = true;
         const scH = screen.getBoundingClientRect().height || window.innerHeight;
-        const minH = 128, maxH = Math.round(scH * 0.6);
+        const minH = Math.round(scH * 0.26), maxH = Math.round(scH * 0.68);
         const nextH = Math.max(minH, Math.min(maxH, Math.round(drag.h0 + dy)));
         panelEl.style.height = nextH + 'px';
         panelEl.style.maxHeight = maxH + 'px';
@@ -1934,12 +1972,15 @@
         const wasMoved = drag.moved;
         drag = null;
         panelEl.classList.remove('ps-resizing');
+        const scH = screen.getBoundingClientRect().height || window.innerHeight;
+        const curFrac = panelEl.getBoundingClientRect().height / scH;
         if (!wasMoved) {
-          const scH = screen.getBoundingClientRect().height || window.innerHeight;
-          const expH = Math.round(scH * 0.6);
-          const isExp = panelEl.getBoundingClientRect().height > scH * 0.5;
-          panelEl.style.height = isExp ? '' : (expH + 'px');
-          panelEl.style.maxHeight = isExp ? '' : (expH + 'px');
+          const next = SNAPS.find(f => f > curFrac + 0.05) || SNAPS[0];
+          applySnap(next);
+        } else {
+          let best = SNAPS[0], bestD = Infinity;
+          SNAPS.forEach(f => { const d = Math.abs(f - curFrac); if (d < bestD) { bestD = d; best = f; } });
+          applySnap(best);
         }
       };
       handleEl.addEventListener('pointerup', endDrag);

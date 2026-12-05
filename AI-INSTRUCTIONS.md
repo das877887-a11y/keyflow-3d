@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio: vertical dial scrolling + resizable panel drag handle (up to 60%)
-Next: Verify on phone and confirm all Photo Studio tests pass
-Notes: Reused 3D studio allowVerticalScroll + pan-y in js/46 & css/ui-kit.css; added drag handle in js/50 & css/photo-studio.css
+Working on: Photo Studio Redesign Step 1: header, single bottom sheet, 30/45/65% snap detents, 44px Clay hygiene
+Next: Photo Studio Redesign Step 2: Add 3 icon cards, Elements cleanup + renames, real font names
+Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,8 @@ Notes: Reused 3D studio allowVerticalScroll + pan-y in js/46 & css/ui-kit.css; a
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Photo Studio Redesign Step 1 (header + ⋯ menu, single bottom sheet with title/⋯/Delete/Done, 30/45/65% snaps, 44px targets & Clay rules)
+- [ ] Photo editor UI layout redesign (header, single bottom sheet 30/45/65%, Add cards, Elements/Fonts polish)
 - [ ] Verify on phone: Photo Studio dial vertical scroll (no accidental value change), panel drag handle up to 60% / collapse, bottom dial reachable in Adjust/Text/Elements/Layers
 - [ ] Verify on phone: Photo Studio 1-2 (Text tabs + working Size dial + bundled font preview tiles; Solid/Gradient BG replaces Base 1 immediately & opens colour controls)
 - [ ] Photo editor 1-3: reset selection/panels on open, Size dial leak, Text tabs (Edit/Font/Colour/Stroke/Shadow/Size)
