@@ -41,6 +41,9 @@
 
     const LAYER_FRAG = `
       uniform sampler2D uMap;
+      uniform sampler2D uMap2;
+      uniform int uSmoothOn;
+      uniform float uBlend;
       uniform int uHasMap;
       uniform vec3 uColor;
       uniform float uOpacity;
@@ -60,7 +63,7 @@
 
       vec4 sampleTex(vec2 uv) {
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
-        if (uHasMap == 1) return texture2D(uMap, uv);
+        if (uHasMap == 1) { vec4 c = texture2D(uMap, uv); if (uSmoothOn == 1) c = mix(texture2D(uMap2, uv), c, uBlend); return c; }
         return vec4(uColor, 1.0);
       }
 
@@ -138,6 +141,7 @@
         uniforms: {
           uMap: { value: tex || null },
           uHasMap: { value: tex ? 1 : 0 },
+          uMap2: { value: null }, uSmoothOn: { value: 0 }, uBlend: { value: 1 },
           uColor: { value: new THREE.Color(colorHex || '#ffffff') },
           uTime: { value: 0 },
           uOpacity: { value: 1 },

@@ -338,10 +338,29 @@
 
       } else if (t === 'speed') {
         inspectorDrawer.append(
-          makeCustomSlider('Speed', sel.speed ?? 1, 0.25, 3, 0.05, v => {
+          makeCustomSlider('Speed', sel.speed ?? 1, 0.1, 3, 0.05, v => {
+            const oldSp = sel.speed || 1;
+            if (v > 0 && sel.end != null) {
+              const st0 = sel.start || 0;
+              sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3));
+              if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end);
+            }
             sel.speed = v; syncHierarchyAndTransforms(); saveProjects();
+            if (typeof renderTimeline === 'function') renderTimeline();
           }, 'x')
         );
+        if (sel.type === 'video') {
+          const smRow = document.createElement('div');
+          smRow.className = 'audio-mix-row';
+          ['Smooth: Off', 'Smooth: Blend'].forEach((n, i) => {
+            const b = document.createElement('button');
+            b.className = 'chip-opt' + ((Boolean(sel.smoothSlow) === (i === 1)) ? ' active' : '');
+            b.textContent = n;
+            b.onclick = () => { sel.smoothSlow = (i === 1); saveProjects(); renderInspectorDrawer(); };
+            smRow.appendChild(b);
+          });
+          inspectorDrawer.append(smRow);
+        }
 
       } else if (t === 'volume') {
         const muteBtn = document.createElement('button');

@@ -615,7 +615,7 @@
           const localT = Math.max(0, (app.time - start) * (layer.speed || 1) + (layer.mediaOffset || 0));
           el.muted = false;
           el.volume = (layer.muted || app.kfMute) ? 0 : clamp(layer.volume ?? 1, 0, 1);
-          el.playbackRate = clamp(layer.speed || 1, 0.25, 3);
+          el.playbackRate = clamp(layer.speed || 1, 0.1, 3);
           if (el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - localT) > 0.06) {
             try { el.currentTime = Math.min(localT, Math.max(0, (el.duration || localT) - 0.05)); } catch {}
           }
@@ -677,7 +677,7 @@
       const entry = runtimeMedia.get(layer.id);
       if (!entry || !entry.el) return;
       const el = entry.el;
-      const baseRate = clamp(layer.speed || 1, 0.25, 3);
+      const baseRate = clamp(layer.speed || 1, 0.1, 3);
       el.muted = false;
       el.volume = (layer.muted || app.kfMute) ? 0 : clamp(layer.volume ?? 1, 0, 1);
 
@@ -714,7 +714,7 @@
         } else if (Math.abs(drift) > 0.07) {
           // Proportional catch-up closes startup/loop delay quickly without seeking
           const adj = clamp(1 + drift * 0.45, 0.8, 1.25);
-          el.playbackRate = clamp(baseRate * adj, 0.25, 3);
+          el.playbackRate = clamp(baseRate * adj, 0.1, 3);
         } else {
           el.playbackRate = baseRate;
         }

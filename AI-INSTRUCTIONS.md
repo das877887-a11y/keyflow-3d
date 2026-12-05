@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
-Working on: Phase 4: unified Clay UI + ruler-dial sliders
-Next: dedupe ANIM_PRESETS (26) + verify on phone
-Notes: css/ui-kit.css, js/46-kit-dials.js, style rules in AI-INSTRUCTIONS
+Working on: Phase 4: speed stretches clip, scrub settle, chip style
+Next: Flow mode, dedupe ANIM_PRESETS
+Notes: js/13 speed stretch, js/47b scrub settle, ui-kit chip-opt
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: css/ui-kit.css, js/46-kit-dials.js, style rules in AI-INSTRUCTIONS
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: speed stretches/shrinks the clip; scrub then stop shows sharp frame; Smooth Blend plays glide
 - [ ] Verify on phone: all sliders are ruler dials (Text size/spacing/line, Vector, Guides, 3D Scene, Parameters)
 - [ ] Verify on phone: unified style on Text, Move, Camera, Presets, Export, shape bar, menus
 - [ ] Verify on phone: audio react (scale)

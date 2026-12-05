@@ -43,3 +43,8 @@
 :not(#_) .d3-menu,:not(#_) .guides-menu,:not(#_) .layer-more-menu,:not(#_) .layers-menu,:not(#_) .parent-menu,:not(#_) .prop-more-menu,:not(#_) .lt-type-menu,:not(#_) .ge-mode-menu,:not(#_) .view-menu{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-lg)!important;box-shadow:var(--raise)!important}
 :not(#_) .d3m-item,:not(#_) .lm-item,:not(#_) .lym-item,:not(#_) .par-item,:not(#_) .pm-item,:not(#_) .ge-mm-item{color:var(--text)!important}
 :not(#_) .d3m-item:active,:not(#_) .lm-item:active,:not(#_) .lym-item:active,:not(#_) .par-item:active,:not(#_) .pm-item:active,:not(#_) .ge-mm-item:active{background:var(--bg)!important;box-shadow:var(--press)!important}
+
+/* chips used in drawers (Speed smooth, Volume mute, etc) */
+:not(#_) .chip-opt{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--raise)!important;font-weight:600}
+:not(#_) .chip-opt.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_) .chip-opt:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
