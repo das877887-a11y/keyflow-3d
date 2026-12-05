@@ -222,18 +222,147 @@
     im.src = url;
   }
 
-  function buildFilterCss(adj) {
-    const a = adj || defaultAdj();
-    const parts = [];
-    if (a.brightness !== 100) parts.push(`brightness(${a.brightness}%)`);
-    if (a.contrast !== 100) parts.push(`contrast(${a.contrast}%)`);
-    if (a.saturation !== 100) parts.push(`saturate(${a.saturation}%)`);
-    if (a.blur > 0) parts.push(`blur(${a.blur}px)`);
-    const preset = FILTERS.find(f => f.id === a.filter);
-    if (preset && preset.css) parts.push(preset.css);
-    return parts.join(' ') || 'none';
+  const FILTER_PARAMS = {
+    none:     {},
+    vivid:    { contrast: 1.18, saturate: 1.4 },
+    warm:     { sepia: 0.26, saturate: 1.22, brightness: 1.04, tint: [1.05, 1.01, 0.93] },
+    cool:     { saturate: 0.92, brightness: 1.04, tint: [0.91, 0.99, 1.12] },
+    bw:       { grayscale: 1, contrast: 1.2 },
+    dramatic: { contrast: 1.35, brightness: 0.92, saturate: 1.15 },
+    vintage:  { sepia: 0.45, contrast: 0.95, brightness: 1.05 },
+    fade:     { contrast: 0.85, brightness: 1.1, saturate: 0.85 }
+  };
+  let isAdjustDragging = false, syncingUi = false;
+  const adjCache = new Map();
+
+  function adjIsIdentity(adj) {
+    if (!adj) return true;
+    return (adj.brightness ?? 100) === 100 &&
+           (adj.contrast ?? 100) === 100 &&
+           (adj.saturation ?? 100) === 100 &&
+           !(adj.blur > 0) &&
+           (!adj.filter || adj.filter === "none");
   }
 
+  function boxBlurRGBA(data, w, h, radius) {
+    const r = Math.min(36, Math.max(1, radius | 0));
+    const tmp = new Uint8ClampedArray(data.length);
+    const win = r * 2 + 1;
+    for (let pass = 0; pass < 2; pass++) {
+      // Horizontal
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let sr = 0, sg = 0, sb = 0, sa = 0;
+        for (let k = -r; k <= r; k++) {
+          const x = Math.max(0, Math.min(w - 1, k));
+          const idx = (row + x) * 4;
+          sr += data[idx]; sg += data[idx + 1]; sb += data[idx + 2]; sa += data[idx + 3];
+        }
+        for (let x = 0; x < w; x++) {
+          const o = (row + x) * 4;
+          tmp[o] = sr / win; tmp[o + 1] = sg / win; tmp[o + 2] = sb / win; tmp[o + 3] = sa / win;
+          const xOut = Math.max(0, x - r), xIn = Math.min(w - 1, x + r + 1);
+          const iOut = (row + xOut) * 4, iIn = (row + xIn) * 4;
+          sr += data[iIn] - data[iOut]; sg += data[iIn + 1] - data[iOut + 1];
+          sb += data[iIn + 2] - data[iOut + 2]; sa += data[iIn + 3] - data[iOut + 3];
+        }
+      }
+      // Vertical
+      for (let x = 0; x < w; x++) {
+        let sr = 0, sg = 0, sb = 0, sa = 0;
+        for (let k = -r; k <= r; k++) {
+          const y = Math.max(0, Math.min(h - 1, k));
+          const idx = (y * w + x) * 4;
+          sr += tmp[idx]; sg += tmp[idx + 1]; sb += tmp[idx + 2]; sa += tmp[idx + 3];
+        }
+        for (let y = 0; y < h; y++) {
+          const o = (y * w + x) * 4;
+          data[o] = sr / win; data[o + 1] = sg / win; data[o + 2] = sb / win; data[o + 3] = sa / win;
+          const yOut = Math.max(0, y - r), yIn = Math.min(h - 1, y + r + 1);
+          const iOut = (yOut * w + x) * 4, iIn = (yIn * w + x) * 4;
+          sr += tmp[iIn] - tmp[iOut]; sg += tmp[iIn + 1] - tmp[iOut + 1];
+          sb += tmp[iIn + 2] - tmp[iOut + 2]; sa += tmp[iIn + 3] - tmp[iOut + 3];
+        }
+      }
+    }
+  }
+
+  function applyPixelFilters(ctx, w, h, adj) {
+    if (adjIsIdentity(adj)) return;
+    const a = adj || defaultAdj();
+    const fp = FILTER_PARAMS[a.filter || "none"] || {};
+    const bright = ((a.brightness ?? 100) / 100) * (fp.brightness || 1);
+    const cont = ((a.contrast ?? 100) / 100) * (fp.contrast || 1);
+    const sat = ((a.saturation ?? 100) / 100) * (fp.saturate || 1);
+    const sepia = fp.sepia || 0;
+    const gray = fp.grayscale || 0;
+    const tint = fp.tint || null;
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    const doColor = bright !== 1 || cont !== 1 || sat !== 1 || sepia > 0 || gray > 0 || tint;
+    if (doColor) {
+      for (let i = 0; i < d.length; i += 4) {
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+        if (bright !== 1) { r *= bright; g *= bright; b *= bright; }
+        if (cont !== 1) {
+          r = (r - 128) * cont + 128;
+          g = (g - 128) * cont + 128;
+          b = (b - 128) * cont + 128;
+        }
+        if (sat !== 1) {
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          r = lum + (r - lum) * sat;
+          g = lum + (g - lum) * sat;
+          b = lum + (b - lum) * sat;
+        }
+        if (sepia > 0) {
+          const sr = 0.393 * r + 0.769 * g + 0.189 * b;
+          const sg = 0.349 * r + 0.686 * g + 0.168 * b;
+          const sb = 0.272 * r + 0.534 * g + 0.131 * b;
+          r = r + (sr - r) * sepia;
+          g = g + (sg - g) * sepia;
+          b = b + (sb - b) * sepia;
+        }
+        if (gray > 0) {
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          r = r + (lum - r) * gray;
+          g = g + (lum - g) * gray;
+          b = b + (lum - b) * gray;
+        }
+        if (tint) { r *= tint[0]; g *= tint[1]; b *= tint[2]; }
+        d[i] = r; d[i + 1] = g; d[i + 2] = b;
+      }
+    }
+    if ((a.blur || 0) > 0) {
+      const rad = Math.max(1, Math.round(a.blur * (Math.max(w, h) / 600)));
+      boxBlurRGBA(d, w, h, rad);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function getFilteredPhotoCanvas(l, im, maxDim) {
+    if (!im || !im.naturalWidth) return im;
+    if (adjIsIdentity(l.adj)) return im;
+    const a = l.adj;
+    const nw = im.naturalWidth, nh = im.naturalHeight;
+    const scale = maxDim > 0 ? Math.min(1, maxDim / Math.max(nw, nh)) : 1;
+    const cw = Math.max(1, Math.round(nw * scale));
+    const ch = Math.max(1, Math.round(nh * scale));
+    const key = [l.id, cw, ch, a.brightness, a.contrast, a.saturation, a.blur, a.filter || "none"].join("|");
+    const cached = adjCache.get(l.id);
+    if (cached && cached.key === key) return cached.canvas;
+    const off = (cached && cached.canvas) || document.createElement("canvas");
+    off.width = cw; off.height = ch;
+    const octx = off.getContext("2d", { willReadFrequently: true });
+    octx.clearRect(0, 0, cw, ch);
+    octx.drawImage(im, 0, 0, cw, ch);
+    applyPixelFilters(octx, cw, ch, a);
+    adjCache.set(l.id, { key, canvas: off });
+    return off;
+  }
+
+  function buildFilterCss(adj) { return "none"; }
   function drawCheckerboard(ctx, w, h) {
     const sz = Math.max(16, Math.round(Math.min(w, h) / 28));
     const c1 = '#e8ece9', c2 = '#cfd6d2';
@@ -358,7 +487,6 @@
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, l.opacity));
       ctx.globalCompositeOperation = l.blend || "source-over";
-      ctx.filter = buildFilterCss(l.adj);
       ctx.translate(w / 2 + (l.x || 0), h / 2 + (l.y || 0));
       ctx.rotate(l.rot || 0);
       ctx.scale(l.scale || 1, l.scale || 1);
@@ -368,7 +496,8 @@
         if (im && im.naturalWidth > 0) {
           const fit = Math.min(w / im.naturalWidth, h / im.naturalHeight);
           const bw = im.naturalWidth * fit, bh = im.naturalHeight * fit;
-          ctx.drawImage(im, -bw / 2, -bh / 2, bw, bh);
+          const src = getFilteredPhotoCanvas(l, im, (showSelection && isAdjustDragging) ? 512 : 0);
+          ctx.drawImage(src, -bw / 2, -bh / 2, bw, bh);
         }
       } else if (l.kind === "gradient") {
         const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
@@ -464,9 +593,10 @@
       if (l.kind === 'photo' && l.dataUrl) {
         const im = ensureImg(l.dataUrl, renderLayers);
         if (im && im.naturalWidth > 0) {
-          const s = Math.max(48 / im.naturalWidth, 48 / im.naturalHeight);
-          const dw = im.naturalWidth * s, dh = im.naturalHeight * s;
-          tctx.drawImage(im, (48 - dw) / 2, (48 - dh) / 2, dw, dh);
+          const sc = Math.max(48 / im.naturalWidth, 48 / im.naturalHeight);
+          const dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+          const src = getFilteredPhotoCanvas(l, im, 96);
+          tctx.drawImage(src, (48 - dw) / 2, (48 - dh) / 2, dw, dh);
         }
       } else if (l.kind === 'gradient') {
         const g = tctx.createLinearGradient(0, 0, 48, 48);
@@ -537,10 +667,20 @@
     el.dispatchEvent(new Event('change'));
   }
 
+  function getAdjustTarget() {
+    let l = getActive();
+    if (!l && proj) {
+      l = proj.layers.find(x => x.visible && x.kind === "photo") || proj.layers[0] || null;
+      if (l) activeId = l.id;
+    }
+    return l;
+  }
+
   function syncLayerProps() {
     const l = getActive();
     if (!l) return;
     if (!l.adj) l.adj = defaultAdj();
+    syncingUi = true;
     setRangeVal('psOpacityRange', Math.round((l.opacity ?? 1) * 100));
     setRangeVal('psBrightRange', l.adj.brightness);
     setRangeVal('psContrastRange', l.adj.contrast);
@@ -570,6 +710,7 @@
       document.querySelectorAll('#psTextColorRow .ps-swatch').forEach(b => b.classList.toggle('active', b.dataset.col === l.color));
       document.querySelectorAll('#psStrokeColorRow .ps-swatch').forEach(b => b.classList.toggle('active', b.dataset.col === l.strokeColor));
     }
+    syncingUi = false;
   }
 
   function renderFilterPreviews() {
@@ -584,10 +725,9 @@
       const ctx = cv.getContext('2d');
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.save();
-      ctx.filter = f.css || 'none';
       if (srcImg && srcImg.naturalWidth > 0) {
-        const s = Math.max(cv.width / srcImg.naturalWidth, cv.height / srcImg.naturalHeight);
-        const dw = srcImg.naturalWidth * s, dh = srcImg.naturalHeight * s;
+        const sc = Math.max(cv.width / srcImg.naturalWidth, cv.height / srcImg.naturalHeight);
+        const dw = srcImg.naturalWidth * sc, dh = srcImg.naturalHeight * sc;
         ctx.drawImage(srcImg, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
       } else {
         const g = ctx.createLinearGradient(0, 0, cv.width, cv.height);
@@ -595,6 +735,7 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, cv.width, cv.height);
       }
+      applyPixelFilters(ctx, cv.width, cv.height, { brightness: 100, contrast: 100, saturation: 100, blur: 0, filter: f.id });
       ctx.restore();
     });
   }
@@ -1121,8 +1262,21 @@
     const bindRange = (id, fn) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.oninput = e => { const l = getActive(); if (!l) return; fn(l, parseFloat(e.target.value)); dirty = true; renderCanvas(); };
-      el.onchange = snap;
+      el.oninput = e => {
+        if (syncingUi) return;
+        const l = getAdjustTarget(); if (!l) return;
+        isAdjustDragging = true;
+        fn(l, parseFloat(e.target.value));
+        dirty = true;
+        renderCanvas();
+      };
+      el.onchange = () => {
+        if (syncingUi) return;
+        isAdjustDragging = false;
+        snap();
+        renderCanvas();
+        renderLayers();
+      };
     };
     bindRange('psTextSizeRange', (l, v) => { if (l.kind === 'text') l.fontSize = v; });
     bindRange('psStrokeWRange', (l, v) => { if (l.kind === 'text') l.strokeWidth = v; });
@@ -1137,10 +1291,10 @@
 
     document.getElementById('psFilterStrip').querySelectorAll('.ps-filter-card').forEach(card => {
       card.onclick = () => {
-        const l = getActive(); if (!l) return;
+        const l = getAdjustTarget(); if (!l) return;
         snap();
         (l.adj || (l.adj = defaultAdj())).filter = card.dataset.filter;
-        syncLayerProps(); renderCanvas();
+        renderCanvas(); renderLayers(); syncLayerProps();
       };
     });
     document.getElementById('psBlendRow').querySelectorAll('button').forEach(btn => {

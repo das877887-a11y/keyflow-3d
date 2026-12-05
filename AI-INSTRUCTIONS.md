@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: AI-INSTRUCTIONS: encode .txt download rule in GEMINI-ONLY tag
-Next: Phase 1: Photo tab, canvas presets, layers, PNG/JPG export
-Notes: Waiting for kf_ctx.txt attachment
+Working on: Photo Studio Upgrade P1: pixel filter & adjust engine (live, thumbs, save, export)
+Next: Photo Studio Upgrade P2: contextual toolbars (Templates, Add, Text, Elements, Layers)
+Notes: Replaced ctx.filter with ImageData + separable box blur in js/50-photo-studio.js
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: Waiting for kf_ctx.txt attachment
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Photo Studio Phase 1 filters & Adjust dials update live, thumbnails, saves, and PNG/JPG export
 - [ ] Photo editor back button (<) does nothing
 - [ ] Verify on phone: 3D studio panel scrolls when swiping up/down on a dial; sideways drag still changes value
 - [ ] Verify on phone: custom Clay color wheel UI matches Move panel
@@ -104,6 +105,7 @@ Notes: Waiting for kf_ctx.txt attachment
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Photo editor: filters and Brightness/Contrast/Saturation/Blur don't affect photo -> Replaced ctx.filter with pixel ImageData + box blur pipeline cached per layer (js/50-photo-studio.js)
 - [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
 - [x] 2026-12-04: Verify on phone: airplane mode, app loads with no CDN, font + 3D text + GLB import work (vendor/) -> verified on phone, works
 - [x] 2026-12-04: Verify on phone: Export Project File on a project with a photo + video, delete the project, Import the .json - media shows and plays, even after Chrome restart -> verified on phone, works
