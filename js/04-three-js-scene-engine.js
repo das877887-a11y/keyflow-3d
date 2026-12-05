@@ -430,6 +430,7 @@
         const front = new THREE.Mesh(geo, frontMat);
         front.position.z = startZ;
         group.add(front);
+        group.userData.textBounds = frontTex && frontTex.userData ? (frontTex.userData.textBounds || null) : null;
 
       } else if (layer.type === 'media') {
         const aspect = layer.mediaAspect || 1;
@@ -612,10 +613,11 @@
         const end = layer.end != null ? layer.end : (start + (layer.duration || app.project.duration || 5));
         const active = layer.visible !== false && app.time >= start && app.time < end;
         if (active) {
-          const localT = Math.max(0, (app.time - start) * (layer.speed || 1) + (layer.mediaOffset || 0));
+          const localT = typeof evalVideoSourceTime === 'function' ? evalVideoSourceTime(layer, app.time) : Math.max(0, (app.time - start) * (layer.speed || 1) + (layer.mediaOffset || 0));
+          const instR = typeof evalVideoInstantRate === 'function' ? evalVideoInstantRate(layer, app.time) : (layer.speed || 1);
           el.muted = false;
           el.volume = (layer.muted || app.kfMute) ? 0 : clamp(layer.volume ?? 1, 0, 1);
-          el.playbackRate = clamp(layer.speed || 1, 0.1, 3);
+          el.playbackRate = clamp(instR, 0.0625, 4);
           if (el.readyState >= 1 && !el.seeking && Math.abs(el.currentTime - localT) > 0.06) {
             try { el.currentTime = Math.min(localT, Math.max(0, (el.duration || localT) - 0.05)); } catch {}
           }
@@ -677,11 +679,14 @@
       const entry = runtimeMedia.get(layer.id);
       if (!entry || !entry.el) return;
       const el = entry.el;
-      const baseRate = clamp(layer.speed || 1, 0.1, 3);
+      const rawRate = typeof evalVideoInstantRate === 'function' ? evalVideoInstantRate(layer, app.time) : (layer.speed || 1);
+      const baseRate = clamp(rawRate, 0.0625, 4);
       el.muted = false;
       el.volume = (layer.muted || app.kfMute) ? 0 : clamp(layer.volume ?? 1, 0, 1);
 
-      const localT = Math.max(0, (app.time - (layer.start || 0)) * baseRate + (layer.mediaOffset || 0));
+      const localT = typeof evalVideoSourceTime === 'function'
+        ? evalVideoSourceTime(layer, app.time)
+        : Math.max(0, (app.time - (layer.start || 0)) * baseRate + (layer.mediaOffset || 0));
       if (!isActiveInTimeline || layer.visible === false) {
         if (entry.aEl && !entry.aEl.paused) entry.aEl.pause();
         if (!el.paused) el.pause();
@@ -714,7 +719,7 @@
         } else if (Math.abs(drift) > 0.07) {
           // Proportional catch-up closes startup/loop delay quickly without seeking
           const adj = clamp(1 + drift * 0.45, 0.8, 1.25);
-          el.playbackRate = clamp(baseRate * adj, 0.1, 3);
+          el.playbackRate = clamp(baseRate * adj, 0.0625, 4);
         } else {
           el.playbackRate = baseRate;
         }

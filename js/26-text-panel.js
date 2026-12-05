@@ -124,6 +124,7 @@ function buildStyledTextTexture(layer, isBack) {
   const totalH = lines.length * lh;
   const startY = c.height / 2 - ((lines.length - 1) * lh) / 2;
 
+  let bgRect = null;
   if (!isBack && layer.bgColor) {
     const maxLineW = Math.max(80, ...lines.map(l => txMeasureSpaced(ctx, l, spacingPx)));
     const padX = 34, padY = 18, rad = 22;
@@ -131,6 +132,7 @@ function buildStyledTextTexture(layer, isBack) {
     const bh = Math.min(c.height - 30, totalH + padY * 2);
     const bx = align === 'left' ? 70 : (align === 'right' ? c.width - 70 - bw : (c.width - bw) / 2);
     const by = (c.height - bh) / 2;
+    bgRect = [bx, by, bx + bw, by + bh];
     ctx.save();
     ctx.fillStyle = layer.bgColor;
     ctx.beginPath();
@@ -138,6 +140,60 @@ function buildStyledTextTexture(layer, isBack) {
     else ctx.rect(bx, by, bw, bh);
     ctx.fill();
     ctx.restore();
+  }
+
+  let textBounds = null;
+  if (!isBack) {
+    let bMinX = Infinity, bMaxX = -Infinity, bMinY = Infinity, bMaxY = -Infinity;
+    const pathMode = layer.textPath || 'none';
+    lines.forEach((line, lIdx) => {
+      const yBase = startY + lIdx * lh;
+      const lineW = txMeasureSpaced(ctx, line, spacingPx);
+      let xCur = align === 'left' ? 96 : (align === 'right' ? c.width - 96 - lineW : (c.width - lineW) / 2);
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const m = ctx.measureText(ch);
+        const cw = m.width;
+        if (/\S/.test(ch)) {
+          const normX = (xCur + cw * 0.5 - c.width * 0.5) / (c.width * 0.42);
+          let pathY = 0;
+          if (pathMode === 'arcUp') pathY = -(1 - normX * normX) * 65 + 32;
+          else if (pathMode === 'arcDown') pathY = (1 - normX * normX) * 65 - 32;
+          else if (pathMode === 'wave') pathY = Math.sin(normX * Math.PI * 1.4) * 34;
+          const hasX = Number.isFinite(m.actualBoundingBoxLeft) && Number.isFinite(m.actualBoundingBoxRight) && (m.actualBoundingBoxLeft !== 0 || m.actualBoundingBoxRight !== 0);
+          const hasY = Number.isFinite(m.actualBoundingBoxAscent) && Number.isFinite(m.actualBoundingBoxDescent);
+          const gl = hasX ? xCur - m.actualBoundingBoxLeft : xCur;
+          const gr = hasX ? xCur + m.actualBoundingBoxRight : xCur + cw;
+          const gt = yBase + pathY - (hasY ? m.actualBoundingBoxAscent : baseFontSize * 0.45);
+          const gb = yBase + pathY + (hasY ? m.actualBoundingBoxDescent : baseFontSize * 0.45);
+          if (gl < bMinX) bMinX = gl;
+          if (gr > bMaxX) bMaxX = gr;
+          if (gt < bMinY) bMinY = gt;
+          if (gb > bMaxY) bMaxY = gb;
+        }
+        xCur += cw + spacingPx;
+      }
+    });
+    if (!Number.isFinite(bMinX)) {
+      bMinX = c.width * 0.5 - baseFontSize * 0.5;
+      bMaxX = c.width * 0.5 + baseFontSize * 0.5;
+      bMinY = startY - baseFontSize * 0.45;
+      bMaxY = startY + (lines.length - 1) * lh + baseFontSize * 0.45;
+    }
+    const sPad = (layer.strokeColor && (layer.strokeWidth || 0) > 0) ? layer.strokeWidth * 0.5 : 0;
+    bMinX -= sPad; bMaxX += sPad; bMinY -= sPad; bMaxY += sPad;
+    if (bgRect) {
+      bMinX = Math.min(bMinX, bgRect[0]); bMinY = Math.min(bMinY, bgRect[1]);
+      bMaxX = Math.max(bMaxX, bgRect[2]); bMaxY = Math.max(bMaxY, bgRect[3]);
+    }
+    bMinX = clamp(bMinX, 0, c.width); bMaxX = clamp(bMaxX, 0, c.width);
+    bMinY = clamp(bMinY, 0, c.height); bMaxY = clamp(bMaxY, 0, c.height);
+    textBounds = {
+      minX: (bMinX / c.width - 0.5) * 5.0,
+      maxX: (bMaxX / c.width - 0.5) * 5.0,
+      minY: (0.5 - bMaxY / c.height) * 2.5,
+      maxY: (0.5 - bMinY / c.height) * 2.5
+    };
   }
 
   let fillStyle = layer.color || '#ffffff';
@@ -157,7 +213,7 @@ function buildStyledTextTexture(layer, isBack) {
 
   if (anims.some(a => (a.type === 'flow' || a.type === 'range') && a.enabled !== false)) {
     txDrawFlowText(ctx, c, layer, isBack, { lines, lh, startY, spacingPx, align, fillStyle, anims, localT, rawText });
-    return configureNpotTexture(new THREE.CanvasTexture(c));
+    const tex = configureNpotTexture(new THREE.CanvasTexture(c)); if (textBounds) { if (!tex.userData) tex.userData = {}; tex.userData.textBounds = textBounds; } return tex;
   }
 
   lines.forEach((line, lIdx) => {
@@ -247,7 +303,7 @@ function buildStyledTextTexture(layer, isBack) {
     }
   });
 
-  return configureNpotTexture(new THREE.CanvasTexture(c));
+  const tex = configureNpotTexture(new THREE.CanvasTexture(c)); if (textBounds) { if (!tex.userData) tex.userData = {}; tex.userData.textBounds = textBounds; } return tex;
 }
 
 function updateAnimatedTextLayer(group, layer) {
@@ -291,6 +347,7 @@ function closeTextPanel() {
 function txRebuild(sel) {
   buildLayerVisual(sel);
   syncHierarchyAndTransforms();
+  if (typeof updateBoundingBoxOverlay === 'function') updateBoundingBoxOverlay();
   saveProjects();
 }
 

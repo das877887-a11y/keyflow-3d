@@ -47,6 +47,10 @@
       uniform sampler2D uMap3;
       uniform sampler2D uFlow;
       uniform vec2 uFlowSize;
+      uniform float uFlowStr;
+      uniform float uEdgeSafe;
+      uniform int uWarpMode;
+      uniform float uMotionBlur;
       uniform int uHasMap;
       uniform vec3 uColor;
       uniform float uOpacity;
@@ -80,13 +84,29 @@
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
         if (uHasMap == 1) { vec4 c = texture2D(uMap, uv); if (uSmoothOn == 1) c = mix(texture2D(uMap2, uv), c, uBlend);
           if (uSmoothOn == 2) {
-            vec2 F = kfFlow(uv);
-            vec4 wa = texture2D(uMap2, uv - F * uBlend);
-            vec4 wb = texture2D(uMap3, uv + F * (1.0 - uBlend));
+            vec2 F = kfFlow(uv) * uFlowStr;
+            vec2 uva = clamp(uv - F * uBlend, 0.0, 1.0);
+            vec2 uvb = clamp(uv + F * (1.0 - uBlend), 0.0, 1.0);
+            vec4 wa = texture2D(uMap2, uva);
+            vec4 wb = texture2D(uMap3, uvb);
             vec4 pl = mix(texture2D(uMap2, uv), texture2D(uMap3, uv), uBlend);
             vec3 df = abs(wa.rgb - wb.rgb);
             float er = max(df.r, max(df.g, df.b));
-            c = mix(pl, mix(wa, wb, uBlend), 1.0 - smoothstep(0.12, 0.32, er));
+            float lo = max(0.02, uEdgeSafe * 0.55);
+            float hi = max(lo + 0.05, uEdgeSafe * 1.45);
+            float conf = 1.0 - smoothstep(lo, hi, er);
+            vec4 wrp = (uWarpMode == 2) ? wa : mix(wa, wb, uBlend);
+            if (uWarpMode == 1) conf *= conf;
+            c = mix(pl, wrp, conf);
+            if (uMotionBlur > 0.005) {
+              vec2 mb = F * uMotionBlur * 0.55;
+              vec4 acc = c * 0.34;
+              acc += mix(texture2D(uMap2, clamp(uva + mb * 0.5, 0.0, 1.0)), texture2D(uMap3, clamp(uvb + mb * 0.5, 0.0, 1.0)), uBlend) * 0.22;
+              acc += mix(texture2D(uMap2, clamp(uva - mb * 0.5, 0.0, 1.0)), texture2D(uMap3, clamp(uvb - mb * 0.5, 0.0, 1.0)), uBlend) * 0.22;
+              acc += mix(texture2D(uMap2, clamp(uva + mb, 0.0, 1.0)), texture2D(uMap3, clamp(uvb + mb, 0.0, 1.0)), uBlend) * 0.11;
+              acc += mix(texture2D(uMap2, clamp(uva - mb, 0.0, 1.0)), texture2D(uMap3, clamp(uvb - mb, 0.0, 1.0)), uBlend) * 0.11;
+              c = mix(c, acc, conf);
+            }
           }
           return c; }
         return vec4(uColor, 1.0);
@@ -168,6 +188,7 @@
           uHasMap: { value: tex ? 1 : 0 },
           uMap2: { value: null }, uSmoothOn: { value: 0 }, uBlend: { value: 1 },
           uMap3: { value: null }, uFlow: { value: null }, uFlowSize: { value: new THREE.Vector2(1, 1) },
+          uFlowStr: { value: 1.0 }, uEdgeSafe: { value: 0.22 }, uWarpMode: { value: 0 }, uMotionBlur: { value: 0.0 },
           uColor: { value: new THREE.Color(colorHex || '#ffffff') },
           uTime: { value: 0 },
           uOpacity: { value: 1 },

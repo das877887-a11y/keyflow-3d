@@ -32,6 +32,26 @@
         openMovePanel();
         return;
       }
+      if (app.activeTool === 'speed' && typeof openSpeedPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        closeTextPanel();
+        closeSolidPanel();
+        closeVectorPanel();
+        closeCameraPanel();
+        openSpeedPanel();
+        return;
+      }
+      if (app.activeTool === 'volume' && typeof openAudioPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        closeTextPanel();
+        closeSolidPanel();
+        closeVectorPanel();
+        closeCameraPanel();
+        openAudioPanel();
+        return;
+      }
       if ((app.activeTool === 'edit' || app.activeTool === 'animate') && sel.type === 'text' && typeof openTextPanel === 'function') {
         if (app.activeTool === 'animate' && typeof txState !== 'undefined') txState.tab = 'animator';
         inspectorDrawer.classList.remove('open');
@@ -337,30 +357,212 @@
         inspectorDrawer.appendChild(chips);
 
       } else if (t === 'speed') {
-        inspectorDrawer.append(
-          makeCustomSlider('Speed', sel.speed ?? 1, 0.1, 3, 0.05, v => {
-            const oldSp = sel.speed || 1;
-            if (v > 0 && sel.end != null) {
-              const st0 = sel.start || 0;
-              sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3));
-              if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end);
-            }
-            sel.speed = v; syncHierarchyAndTransforms(); saveProjects();
-            if (typeof renderTimeline === 'function') renderTimeline();
-          }, 'x')
-        );
-        if (sel.type === 'video') {
-          const smRow = document.createElement('div');
-          smRow.className = 'audio-mix-row';
-          ['Smooth: Off', 'Smooth: Blend', 'Smooth: Motion'].forEach((n, i) => {
+        const mkChips = (items, cur, onPick) => {
+          const r = document.createElement('div'); r.className = 'chip-row';
+          items.forEach(([lbl, val]) => {
             const b = document.createElement('button');
-            b.className = 'chip-opt' + ((i === 2 ? Boolean(sel.smoothMotion) : (!sel.smoothMotion && Boolean(sel.smoothSlow) === (i === 1))) ? ' active' : '');
-            b.textContent = n;
-            b.onclick = () => { sel.smoothSlow = (i === 1); sel.smoothMotion = (i === 2); saveProjects(); renderInspectorDrawer(); };
-            smRow.appendChild(b);
+            b.className = 'chip-opt' + (cur === val ? ' active' : '');
+            b.textContent = lbl;
+            b.onclick = () => { onPick(val); saveProjects(); renderInspectorDrawer(); };
+            r.appendChild(b);
           });
-          inspectorDrawer.append(smRow);
+          return r;
+        };
+        const mkHead = txt => { const d = document.createElement('div'); d.className = 'audio-mix-head'; d.textContent = txt; return d; };
+        const projFps = (app.project && app.project.fps) || 30;
+        if (projFps < 60 && sel.type === 'video') {
+          const fBtn = document.createElement('button');
+          fBtn.className = 'chip-opt';
+          fBtn.textContent = `Project ${projFps} FPS · Tap for 60 FPS`;
+          fBtn.onclick = () => { app.project.fps = 60; saveProjects(); if (typeof renderEditor === 'function') renderEditor(); else renderInspectorDrawer(); showToast('Switched to 60 FPS'); };
+          inspectorDrawer.append(fBtn);
         }
+
+        const remapMode = sel.twixRemapMode || 'speed';
+        inspectorDrawer.append(mkChips([['Speed %', 'speed'], ['Time Remap', 'frame']], remapMode, v => {
+          sel.twixRemapMode = v;
+          if (v === 'frame' && sel.timeRemap === undefined) sel.timeRemap = Math.max(0, app.time - (sel.start || 0));
+          syncHierarchyAndTransforms();
+        }));
+
+        const propKey = remapMode === 'frame' ? 'timeRemap' : 'speed';
+        const propKfs = (sel.keyframes || []).filter(k => kfHasProps(k, [propKey]));
+        const onKf = findKfIndex(sel, app.time, [propKey]) >= 0;
+
+        if (remapMode === 'speed') {
+          const spPct = Math.round((sel.speed ?? 1) * 100);
+          const spRow = makeCustomSlider('Speed %', spPct, 5, 400, 1, pct => {
+            const v = pct / 100, oldSp = sel.speed || 1;
+            const hasKfs = (sel.keyframes || []).some(k => kfHasProps(k, ['speed']));
+            if (hasKfs) {
+              sel.speed = v;
+              upsertKeyframe(sel, app.time, ['speed']);
+            } else {
+              if (v > 0 && sel.end != null) {
+                const st0 = sel.start || 0;
+                sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3));
+                if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end);
+              }
+              sel.speed = v;
+            }
+            syncHierarchyAndTransforms(); saveProjects();
+            if (typeof renderTimeline === 'function') renderTimeline();
+          }, '%');
+          spRow.querySelector('input').dataset.speedLive = '1';
+          spRow.querySelector('.slider-val').dataset.speedLiveVal = '1';
+          inspectorDrawer.append(spRow);
+
+          const preRow = document.createElement('div'); preRow.className = 'chip-row';
+          [7, 30, 50, 100, 200, 400].forEach(pct => {
+            const b = document.createElement('button');
+            b.className = 'chip-opt' + (Math.abs(spPct - pct) <= 1 ? ' active' : '');
+            b.textContent = pct + '%';
+            b.onclick = () => {
+              pushHistory();
+              const v = pct / 100, oldSp = sel.speed || 1;
+              if ((sel.keyframes || []).some(k => kfHasProps(k, ['speed']))) { sel.speed = v; upsertKeyframe(sel, app.time, ['speed']); }
+              else {
+                if (sel.end != null) { const st0 = sel.start || 0; sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3)); if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end); }
+                sel.speed = v;
+              }
+              syncHierarchyAndTransforms(); saveProjects(); if (typeof renderTimeline === 'function') renderTimeline(); renderInspectorDrawer();
+            };
+            preRow.appendChild(b);
+          });
+          inspectorDrawer.append(preRow);
+        } else {
+          const entry = runtimeMedia.get(sel.id);
+          const maxDur = (entry && entry.el && isFinite(entry.el.duration) && entry.el.duration > 0) ? entry.el.duration : (sel.duration || 10);
+          const inFps = sel.twixInputFps || 30;
+          const trRow = makeCustomSlider('Src Time', sel.timeRemap ?? Math.max(0, app.time - (sel.start || 0)), 0, Number(maxDur.toFixed(2)), 0.01, v => {
+            sel.timeRemap = v;
+            if ((sel.keyframes || []).some(k => kfHasProps(k, ['timeRemap']))) upsertKeyframe(sel, app.time, ['timeRemap']);
+            syncHierarchyAndTransforms(); saveProjects(); if (typeof renderTimeline === 'function') renderTimeline();
+          }, 's');
+          trRow.querySelector('input').dataset.remapLive = '1';
+          trRow.querySelector('.slider-val').dataset.remapLiveVal = '1';
+          inspectorDrawer.append(trRow);
+
+          const stepRow = document.createElement('div'); stepRow.className = 'chip-row';
+          [['-1f', -1], ['+1f', 1]].forEach(([lbl, dir]) => {
+            const b = document.createElement('button'); b.className = 'chip-opt'; b.textContent = lbl;
+            b.onclick = () => {
+              app.time = Math.max(0, Number((app.time + dir / projFps).toFixed(3)));
+              sel.timeRemap = Math.max(0, Math.min(maxDur, Number(((sel.timeRemap ?? 0) + dir / inFps).toFixed(3))));
+              evaluateAll(); renderTimeline(); renderInspectorDrawer();
+            };
+            stepRow.appendChild(b);
+          });
+          const packBtn = document.createElement('button'); packBtn.className = 'chip-opt'; packBtn.textContent = 'Pack Keys (Anime)';
+          packBtn.onclick = () => {
+            const rkfs = (sel.keyframes || []).filter(k => kfHasProps(k, ['timeRemap'])).sort((a, b) => a.time - b.time);
+            if (rkfs.length < 2) { showToast('Add at least 2 Time Remap keys first'); return; }
+            pushHistory();
+            const st0 = sel.start || 0;
+            rkfs.forEach((k, i) => { k.time = Number((st0 + i / projFps).toFixed(3)); });
+            sel.keyframes.sort((a, b) => a.time - b.time);
+            evaluateAll(); renderTimeline(); saveProjects(); showToast(`Packed ${rkfs.length} keys`);
+          };
+          stepRow.appendChild(packBtn);
+          inspectorDrawer.append(stepRow, mkHead('Input Frame Rate'), mkChips([['23.98', 23.976], ['24', 24], ['29.97', 29.97], ['30', 30], ['60', 60]], inFps, v => { sel.twixInputFps = v; }));
+        }
+
+        const kfRow = document.createElement('div'); kfRow.className = 'chip-row';
+        const kfBtn = document.createElement('button');
+        kfBtn.className = 'chip-opt' + (onKf ? ' active' : '');
+        kfBtn.textContent = onKf ? '◆ Remove Key' : '+◆ Keyframe';
+        kfBtn.onclick = () => {
+          pushHistory();
+          const idx = findKfIndex(sel, app.time, [propKey]);
+          if (idx >= 0) {
+            const k = sel.keyframes[idx];
+            if (Array.isArray(k.keys) && k.keys.length > 1) { k.keys = k.keys.filter(x => x !== propKey); delete k[propKey]; }
+            else sel.keyframes.splice(idx, 1);
+          } else {
+            upsertKeyframe(sel, app.time, [propKey]);
+          }
+          evaluateAll(); renderTimeline(); saveProjects(); renderInspectorDrawer();
+        };
+        const cvBtn = document.createElement('button');
+        cvBtn.className = 'chip-opt' + (propKfs.length >= 2 ? ' active' : '');
+        cvBtn.textContent = `Graph Curve (${propKfs.length})`;
+        cvBtn.onclick = () => { if (typeof openSpeedGraphEditor === 'function') openSpeedGraphEditor(); };
+        kfRow.append(kfBtn, cvBtn);
+
+        if (remapMode === 'speed') {
+          const aeBtn = document.createElement('button'); aeBtn.className = 'chip-opt'; aeBtn.textContent = 'AE 100→30→100';
+          aeBtn.onclick = () => {
+            pushHistory();
+            const st0 = sel.start || 0, en0 = sel.end ?? (st0 + (sel.duration || app.project.duration || 5));
+            const mid = Number(((st0 + en0) * 0.5).toFixed(3));
+            sel.keyframes = (sel.keyframes || []).filter(k => !(Array.isArray(k.keys) && k.keys.length === 1 && k.keys[0] === 'speed'));
+            sel.keyframes.push(
+              { time: Number(st0.toFixed(3)), speed: 1.0, keys: ['speed'], interp: 'bezier', bezier: [0.65, 0, 0.35, 1], ease: 'easeInOut' },
+              { time: mid, speed: 0.3, keys: ['speed'], interp: 'bezier', bezier: [0.85, 0, 0.15, 1], ease: 'easeInOut' },
+              { time: Number(en0.toFixed(3)), speed: 1.0, keys: ['speed'], interp: 'bezier', bezier: [0.42, 0, 0.58, 1], ease: 'easeInOut' }
+            );
+            sel.keyframes.sort((a, b) => a.time - b.time);
+            if (sel.type === 'video') { sel.smoothSlow = false; sel.smoothMotion = true; sel.twixMotionVec = 'best'; sel.twixImagePrep = 'contrast'; sel.twixWarp = 'inverse'; }
+            evaluateAll(); renderTimeline(); saveProjects(); renderInspectorDrawer(); showToast('AE Twixtor ramp applied');
+          };
+          const anBtn = document.createElement('button'); anBtn.className = 'chip-opt'; anBtn.textContent = 'Anime 7%';
+          anBtn.onclick = () => {
+            pushHistory();
+            const st0 = sel.start || 0;
+            sel.keyframes = (sel.keyframes || []).filter(k => !(Array.isArray(k.keys) && k.keys.length === 1 && k.keys[0] === 'speed'));
+            sel.keyframes.push(
+              { time: Number(st0.toFixed(3)), speed: 1.0, keys: ['speed'], interp: 'linear', ease: 'linear' },
+              { time: Number((st0 + 1 / projFps).toFixed(3)), speed: 0.07, keys: ['speed'], interp: 'linear', ease: 'linear' }
+            );
+            sel.keyframes.sort((a, b) => a.time - b.time);
+            if (sel.type === 'video') { sel.smoothSlow = false; sel.smoothMotion = true; sel.twixMotionVec = 'best'; sel.twixImagePrep = 'contrast'; sel.twixDeadFrames = 'normal'; sel.twixWarp = 'inverse'; }
+            evaluateAll(); renderTimeline(); saveProjects(); renderInspectorDrawer(); showToast('Anime Twixtor 7% applied');
+          };
+          kfRow.append(aeBtn, anBtn);
+        }
+        if (propKfs.length) {
+          const clr = document.createElement('button'); clr.className = 'chip-opt'; clr.textContent = 'Clear Keys';
+          clr.onclick = () => {
+            pushHistory();
+            sel.keyframes = (sel.keyframes || []).filter(k => !(Array.isArray(k.keys) && k.keys.length === 1 && k.keys[0] === propKey));
+            evaluateAll(); renderTimeline(); saveProjects(); renderInspectorDrawer();
+          };
+          kfRow.append(clr);
+        }
+        inspectorDrawer.append(kfRow);
+
+        if (sel.type === 'video') {
+          const interpVal = sel.smoothMotion ? 'motion' : (sel.smoothSlow ? 'blend' : 'off');
+          inspectorDrawer.append(
+            mkHead('Frame Interp'),
+            mkChips([['Off', 'off'], ['Blend', 'blend'], ['Motion Weighted', 'motion']], interpVal, v => {
+              sel.smoothSlow = (v === 'blend'); sel.smoothMotion = (v === 'motion');
+              if (v === 'motion') { sel.twixMotionVec = sel.twixMotionVec || 'best'; sel.twixImagePrep = sel.twixImagePrep || 'contrast'; }
+            })
+          );
+          if (sel.smoothMotion) {
+            inspectorDrawer.append(
+              mkHead('Track Control · Motion Vectors'),
+              mkChips([['Sloppy', 'sloppy'], ['Medium', 'medium'], ['High', 'high'], ['Best', 'best']], sel.twixMotionVec || 'best', v => { sel.twixMotionVec = v; }),
+              mkHead('Image Prep'),
+              mkChips([['None', 'none'], ['Contrast/Edge Enhance', 'contrast']], sel.twixImagePrep || 'contrast', v => { sel.twixImagePrep = v; }),
+              mkHead('Warping'),
+              mkChips([['Inverse', 'inverse'], ['Smart Blend', 'smart'], ['Forward', 'forward']], sel.twixWarp || 'inverse', v => { sel.twixWarp = v; }),
+              makeCustomSlider('Flow Strength', Math.round((sel.twixFlowStr ?? 1) * 100), 0, 150, 5, v => { sel.twixFlowStr = v / 100; saveProjects(); }, '%'),
+              makeCustomSlider('Edge Safety', Math.round((sel.twixEdgeSafe ?? 0.5) * 100), 0, 100, 5, v => { sel.twixEdgeSafe = v / 100; saveProjects(); }, '%'),
+              makeCustomSlider('Motion Blur', sel.twixMotionBlur ?? 0, 0, 1, 0.05, v => { sel.twixMotionBlur = v; saveProjects(); }),
+              mkHead('Detect Dead Frames (Anime)'),
+              mkChips([['Off', 'off'], ['Strict', 'strict'], ['Normal', 'normal'], ['Sensitive', 'sensitive']], sel.twixDeadFrames || 'off', v => { sel.twixDeadFrames = v; })
+            );
+          }
+        }
+        const muteRow = document.createElement('div'); muteRow.className = 'audio-mix-row';
+        const mBtn = document.createElement('button');
+        mBtn.className = 'chip-opt' + (sel.muted ? ' active' : '');
+        mBtn.textContent = sel.muted ? 'Audio: Muted' : 'Audio: On';
+        mBtn.onclick = () => { sel.muted = !sel.muted; syncHierarchyAndTransforms(); saveProjects(); renderInspectorDrawer(); };
+        muteRow.appendChild(mBtn);
+        inspectorDrawer.append(muteRow);
 
       } else if (t === 'volume') {
         const muteBtn = document.createElement('button');
@@ -488,6 +690,16 @@
       refreshBlendingPanel();
       const sel = getSelectedLayer();
       if (!sel || !app.activeTool) return;
+      const spIn = inspectorDrawer.querySelector('input[data-speed-live]');
+      if (spIn && sel.speed !== undefined) {
+        const pct = Math.round(sel.speed * 100); spIn.value = pct;
+        const sv = inspectorDrawer.querySelector('[data-speed-live-val]'); if (sv) sv.textContent = pct + '%';
+      }
+      const rmIn = inspectorDrawer.querySelector('input[data-remap-live]');
+      if (rmIn && sel.timeRemap !== undefined) {
+        rmIn.value = sel.timeRemap;
+        const rv = inspectorDrawer.querySelector('[data-remap-live-val]'); if (rv) rv.textContent = Number(sel.timeRemap).toFixed(2) + 's';
+      }
       inspectorDrawer.querySelectorAll('input[data-prop]').forEach(inp => {
         const p = inp.dataset.prop;
         if (sel[p] !== undefined) {

@@ -8,7 +8,7 @@
       easeOut: t => 1 - Math.pow(1 - t, 3.5),
       backOut: t => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2)
     };
-    const ANIM_PROPS = ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'scale', 'opacity', 'blendStrength', 'camDist', 'fov', 'intensity', 'fogDensity', 'bloomStrength', 'flareIntensity'];
+    const ANIM_PROPS = ['px', 'py', 'pz', 'rx', 'ry', 'rz', 'scale', 'opacity', 'blendStrength', 'camDist', 'fov', 'intensity', 'fogDensity', 'bloomStrength', 'flareIntensity', 'speed', 'timeRemap', 'volume'];
     const EASE_BEZIER_MAP = {
       linear: [0, 0, 1, 1],
       easeInOut: [0.42, 0, 0.58, 1],
@@ -102,6 +102,10 @@
       if (app.activeTool === 'move' && typeof mvFocusedKfMeta === 'function') {
         return mvFocusedKfMeta().props;
       }
+      if (app.activeTool === 'speed') {
+        return layer.twixRemapMode === 'frame' ? ['timeRemap'] : ['speed'];
+      }
+      if (app.activeTool === 'volume') return ['volume'];
       return null;
     }
 
@@ -184,6 +188,9 @@
       if (layer.type === 'light3d') { snap.intensity = layer.intensity; }
       if (layer.type === 'scene3d') { snap.fogDensity = layer.fogDensity; snap.bloomStrength = layer.bloomStrength; snap.flareIntensity = layer.flareIntensity; }
       if (layer.type === 'vector' && Array.isArray(layer.points)) { snap.points = JSON.parse(JSON.stringify(layer.points)); }
+      if (pList && pList.includes('speed')) snap.speed = layer.speed ?? 1;
+      if (pList && pList.includes('timeRemap')) snap.timeRemap = layer.timeRemap ?? 0;
+      if (pList && pList.includes('volume')) snap.volume = layer.volume ?? 1;
       const idx = findKfIndex(layer, t, pList);
       if (idx >= 0) {
         const prev = layer.keyframes[idx];
@@ -194,6 +201,9 @@
           snap.time = prev.time;
           if (prev.bezier) snap.bezier = prev.bezier.slice();
           if (prev.interp) snap.interp = prev.interp;
+          if (prev.speed !== undefined) snap.speed = prev.speed;
+          if (prev.timeRemap !== undefined) snap.timeRemap = prev.timeRemap;
+          if (prev.volume !== undefined) snap.volume = prev.volume;
           layer.keyframes[idx] = snap;
         }
       } else {
@@ -201,6 +211,56 @@
         layer.keyframes.push(snap);
         layer.keyframes.sort((a, b) => a.time - b.time);
       }
+    }
+
+    function evalScalarKfs(pkfs, time, fallback) {
+      if (!pkfs.length) return fallback;
+      if (time <= pkfs[0].time) return pkfs[0].v;
+      if (time >= pkfs[pkfs.length - 1].time) return pkfs[pkfs.length - 1].v;
+      for (let i = 0; i < pkfs.length - 1; i++) {
+        const a = pkfs[i], b = pkfs[i + 1];
+        if (time >= a.time && time <= b.time) {
+          const raw = (time - a.time) / Math.max(0.0001, b.time - a.time);
+          return a.v + (b.v - a.v) * evalSegmentEase(a.kf, raw);
+        }
+      }
+      return fallback;
+    }
+
+    // Integrates keyframed speed curves monotonically so speed ramps never jump backwards
+    function evalVideoSourceTime(layer, time) {
+      const start = layer.start || 0, off = layer.mediaOffset || 0;
+      const kfs = layer.keyframes || [];
+      if (layer.twixRemapMode === 'frame') {
+        const rkfs = kfs.filter(k => (!Array.isArray(k.keys) || k.keys.includes('timeRemap')) && k.timeRemap !== undefined)
+          .sort((a, b) => a.time - b.time).map(k => ({ time: k.time, v: k.timeRemap, kf: k }));
+        if (rkfs.length) return Math.max(0, evalScalarKfs(rkfs, time, 0) + off);
+        return Math.max(0, (layer.timeRemap ?? Math.max(0, time - start)) + off);
+      }
+      const skfs = kfs.filter(k => (!Array.isArray(k.keys) || k.keys.includes('speed')) && k.speed !== undefined)
+        .sort((a, b) => a.time - b.time).map(k => ({ time: k.time, v: Math.max(0.01, k.speed), kf: k }));
+      if (!skfs.length) return Math.max(0, (time - start) * (layer.speed || 1) + off);
+      if (time <= start) return Math.max(0, off);
+      const span = time - start;
+      const steps = Math.min(180, Math.max(12, Math.ceil(span * 30)));
+      const dt = span / steps;
+      let acc = 0, prevV = evalScalarKfs(skfs, start, layer.speed || 1);
+      for (let i = 1; i <= steps; i++) {
+        const curV = evalScalarKfs(skfs, start + i * dt, layer.speed || 1);
+        acc += (prevV + curV) * 0.5 * dt;
+        prevV = curV;
+      }
+      return Math.max(0, acc + off);
+    }
+
+    function evalVideoInstantRate(layer, time) {
+      if (layer.twixRemapMode === 'frame') {
+        const eps = 1 / 60;
+        const t0 = evalVideoSourceTime(layer, Math.max(layer.start || 0, time - eps));
+        const t1 = evalVideoSourceTime(layer, time + eps);
+        return Math.max(0, (t1 - t0) / (2 * eps));
+      }
+      return Math.max(0.01, layer.speed || 1);
     }
 
     function evaluateAll() {

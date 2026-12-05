@@ -200,6 +200,10 @@ function geBuildUI() {
       openTextPanel();
     } else if (geState.returnPanel === 'mask' && typeof openMaskPanel === 'function') {
       openMaskPanel();
+    } else if (geState.returnPanel === 'speed' && typeof openSpeedPanel === 'function') {
+      openSpeedPanel();
+    } else if (geState.returnPanel === 'volume' && typeof openAudioPanel === 'function') {
+      openAudioPanel();
     } else if (app.activeTool === 'move' && typeof openMovePanel === 'function') {
       openMovePanel();
     }
@@ -731,6 +735,33 @@ function openMaskGraphEditor(maskIdx) {
   requestAnimationFrame(refreshGraphEditor);
 }
 window.openMaskGraphEditor = openMaskGraphEditor;
+
+function openSpeedGraphEditor() {
+  const sel = getSelectedLayer();
+  if (!sel) return;
+  const prop = sel.twixRemapMode === 'frame' ? 'timeRemap' : 'speed';
+  const kfs = (sel.keyframes || []).filter(k => kfHasProps(k, [prop]));
+  if (kfs.length < 2) { showToast('Add at least 2 keyframes first'); return; }
+  inspectorDrawer.classList.remove('open');
+  openGraphEditor();
+  geState.returnPanel = 'speed';
+  geState.tab = 'ease';
+  requestAnimationFrame(refreshGraphEditor);
+}
+window.openSpeedGraphEditor = openSpeedGraphEditor;
+
+function openVolumeGraphEditor() {
+  const sel = getSelectedLayer();
+  if (!sel) return;
+  const kfs = (sel.keyframes || []).filter(k => kfHasProps(k, ['volume']));
+  if (kfs.length < 2) { showToast('Add at least 2 volume keyframes first'); return; }
+  inspectorDrawer.classList.remove('open');
+  openGraphEditor();
+  geState.returnPanel = 'volume';
+  geState.tab = 'ease';
+  requestAnimationFrame(refreshGraphEditor);
+}
+window.openVolumeGraphEditor = openVolumeGraphEditor;
 
 function closeGraphEditor() {
   graphPanel.classList.remove('open');

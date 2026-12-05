@@ -40,7 +40,7 @@
     const now = performance.now();
     if (st.arr) {
       const d = now - st.arr;
-      if (d > 12 && d < 700) st.ivl = st.ivl ? st.ivl * 0.6 + d * 0.4 : d;
+      if (d > 12 && d < 1500) st.ivl = st.ivl ? st.ivl * 0.6 + d * 0.4 : d;
     }
     st.arr = now;
     const mat = findMat(layer);
@@ -85,7 +85,7 @@
       if (!st) { st = { rt: null, have: false, arr: 0, ivl: 0 }; ST.set(layer.id, st); }
       ensureRT(st, el);
       hook(st, el, layer);
-      const slow = (layer.speed || 1) < 0.95;
+      const slow = (layer.twixRemapMode === 'frame') || (layer.speed || 1) < 0.98;
       const on = slow && app.playing && !el.paused && st.have && st.ivl > 0;
       if (!on) { mat.uniforms.uSmoothOn.value = 0; return; }
       const t = Math.min(1, Math.max(0, (performance.now() - st.arr) / st.ivl));

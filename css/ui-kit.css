@@ -48,3 +48,19 @@
 :not(#_) .chip-opt{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--raise)!important;font-weight:600}
 :not(#_) .chip-opt.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
 :not(#_) .chip-opt:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+
+/* Tight text bbox: 4 corner handles only + 32px touch hit target */
+.bbox-overlay.bbox-text .bbox-handle[data-handle="tm"],
+.bbox-overlay.bbox-text .bbox-handle[data-handle="ml"],
+.bbox-overlay.bbox-text .bbox-handle[data-handle="mr"],
+.bbox-overlay.bbox-text .bbox-handle[data-handle="bm"] { display: none; }
+.bbox-handle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 32px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+}
+.bbox-rot-knob { z-index: 2; }
