@@ -83,8 +83,6 @@
       }
       saveProjects(); renderTimeline();
     }
-    if (keyframeBtn) keyframeBtn.onclick = toggleKeyframeAtPlayhead;
-
     function getAllSelectedKfTimes(sel) {
       if (!sel) return [];
       const pFilter = typeof getActiveParamFilter === 'function' ? getActiveParamFilter(sel) : null;
@@ -254,51 +252,6 @@
       edTimeTotal.textContent = formatTimecode(sec, app.project.fps || 30);
       if (app.time > sec) app.time = sec;
       saveProjects(); renderRuler(); renderTimeline();
-    }
-
-    document.getElementById('exportBtn').onclick = () => {
-      if (!app.project) return;
-      openSheetModal('Export Project', [
-        { label: 'Export Video (.webm)', sub: 'Records full timeline', fn: recordVideoExport },
-        { label: 'Save Project File (.json)', sub: 'Re-import on Workbench', fn: () => downloadProjectJson(app.project) }
-      ]);
-    };
-
-    function recordVideoExport() {
-      if (typeof MediaRecorder === 'undefined' || !renderer.domElement.captureStream) {
-        showToast('Video export unsupported in this WebView — open in Chrome');
-        return;
-      }
-      if (!app.project || !(app.project.duration > 0)) { showToast('Add a layer before exporting'); return; }
-      const prevGrid = app.showGrid, prevFree = app.free3DMode, prevSel = app.selectedId;
-      if (typeof applyPreviewQuality === 'function') applyPreviewQuality(true);
-      app.showGrid = false; app.free3DMode = false; app.selectedId = null;
-      app.loop = false; updateLoopUI();
-      app.time = 0; app.playing = true; app.lastTick = performance.now();
-      renderEditor(); syncHierarchyAndTransforms(); updatePlayBtnUI();
-
-      const stream = renderer.domElement.captureStream(app.project.fps || 30);
-      const chunks = [];
-      let rec;
-      try { rec = new MediaRecorder(stream, { mimeType: 'video/webm' }); } catch { rec = new MediaRecorder(stream); }
-      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      rec.onstop = () => {
-        stream.getTracks().forEach(t => t.stop());
-        app.playing = false; stopAllMediaPlayback();
-        app.showGrid = prevGrid; app.free3DMode = prevFree; app.selectedId = prevSel;
-        if (typeof applyPreviewQuality === 'function') applyPreviewQuality(false);
-        renderEditor(); syncHierarchyAndTransforms(); updatePlayBtnUI();
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `${app.project.name.replace(/\s+/g, '_')}.webm`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-        showToast('Video exported!');
-      };
-      rec.start();
-      showToast(`Recording ${app.project.duration}s...`);
-      setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, app.project.duration * 1000);
     }
 
     function isAppFullscreen() {

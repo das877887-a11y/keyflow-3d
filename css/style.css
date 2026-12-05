@@ -1403,8 +1403,6 @@
 .pbg-right{display:flex;align-items:center;gap:8px}
 .pbg-chip{width:30px;height:30px;border-radius:50%;border:2px solid #3a3f48}
 .pbg-chip.active{border-color:var(--green)}
-.pbg-pick{width:38px;height:30px;border-radius:8px;border:1px solid var(--border-strong);padding:2px;display:block;background:#111}
-.pbg-pick input{width:100%;height:100%;border:none;background:none;padding:0}
 
 /* ===== 3D view menu + Custom View panel ===== */
 .view-menu{position:absolute;top:56px;right:10px;width:230px;background:#232427;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);z-index:60;display:none;padding:6px 0}
@@ -1486,8 +1484,8 @@
 
 
 /* ===== Graph Editor & Keyframe Feedback ===== */
-.mv-rail-btn.kf-add, #keyframeBtn.kf-add{color:var(--green)}
-.mv-rail-btn.kf-remove, #keyframeBtn.kf-remove{color:#ef4444;background:rgba(239,68,68,.18);box-shadow:0 0 12px rgba(239,68,68,.55)}
+.mv-rail-btn.kf-add{color:var(--green)}
+.mv-rail-btn.kf-remove{color:#ef4444;background:rgba(239,68,68,.18);box-shadow:0 0 12px rgba(239,68,68,.55)}
 .kf-diamond{pointer-events:auto;touch-action:none;z-index:2}
 .kf-diamond.kf-dim{opacity:.3;pointer-events:none;z-index:1}
 .kf-diamond::after{content:"";position:absolute;inset:-10px}
@@ -2143,10 +2141,6 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 .tx-fl-row.focused .mv-dial-label{color:var(--green);font-weight:700}
 .tx-fl-body .mv-dial-badge{top:3px;min-width:44px;padding:2px 10px;border-radius:7px;font-size:12.5px;z-index:4}
 .tx-fl-body .mv-dial-line{top:20px;z-index:3}
-.tx-fl-kfd{position:absolute;left:10px;top:27px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#cfd4dc;z-index:5;padding:0}
-.tx-fl-kfd svg{stroke:currentColor;fill:none;stroke-width:1.8}
-.tx-fl-kfd.on{color:var(--green)}
-.tx-fl-kfd.on svg{fill:var(--green)}
 .tx-fl-units{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-shrink:0}
 .tx-fl-unit{height:36px;padding:0 4px;border-radius:10px;background:#1a1c20;border:1px solid rgba(255,255,255,.08);color:#cfd4dc;font-size:11.5px;font-weight:700;white-space:nowrap}
 .tx-fl-unit.active{background:var(--green);border-color:var(--green);color:#04140a;font-weight:800}
@@ -2178,10 +2172,6 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 
 /* ===== Graph Param Bar & Flow Sub-Tracks ===== */
 .kf-diamond.kf-flow{background:var(--green);border-color:#041208}
-.ge-param-bar{display:flex;align-items:center;gap:10px;padding:6px 10px 2px;flex-shrink:0}
-.ge-plbl{font-size:11.5px;font-weight:700;color:#cfd4dc;white-space:nowrap}
-.ge-prange{flex:1}
-.ge-pval{font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;color:var(--green);min-width:34px;text-align:right}
 .track-sublane{height:26px;position:relative;margin-bottom:3px}
 .sub-lbl{position:sticky;left:0;top:0;width:96px;height:26px;padding-left:14px;display:flex;align-items:center;font-size:10.5px;font-weight:700;color:#9ba1ac;background:linear-gradient(to right,#050506 78%,transparent);z-index:10;pointer-events:none;white-space:nowrap}
 .track-clip.sub-clip{top:2px;bottom:2px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}

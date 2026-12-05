@@ -18,7 +18,6 @@
     const bottomDock = document.getElementById('bottomDock');
     const dockBackBtn = document.getElementById('dockBackBtn');
     const viewChip = document.getElementById('viewChip');
-    const keyframeBtn = document.getElementById('keyframeBtn');
 
     async function openProject(id) {
       const p = app.projects.find(x => x.id === id);
@@ -110,7 +109,6 @@
     function renderEditor() {
       const sel = getSelectedLayer();
       const multiList = (typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect) ? lmGetSelectedLayers() : [];
-      const isMulti = multiList.length > 0;
       const activeLayer = sel || multiList[0] || null;
       editorScreen.classList.toggle('multi-mode', multiList.length > 1);
       edHeaderProject.style.display = activeLayer ? 'none' : 'flex';
@@ -197,15 +195,6 @@
         el.style.transform = `translate3d(${shiftX + startPx}px, 0, 0)`;
       });
 
-      const sel = getSelectedLayer();
-      if (keyframeBtn) {
-        keyframeBtn.disabled = !sel || sel.type === 'audio';
-        const pFiltBtn = sel && typeof getActiveParamFilter === 'function' ? getActiveParamFilter(sel) : null;
-        const onKf = sel && findKfIndex(sel, app.time, pFiltBtn) >= 0;
-        keyframeBtn.classList.toggle('active', Boolean(onKf));
-        keyframeBtn.classList.toggle('kf-remove', Boolean(onKf));
-        keyframeBtn.classList.toggle('kf-add', Boolean(sel && !keyframeBtn.disabled && !onKf));
-      }
       if (typeof syncQuickTrimBar === 'function') syncQuickTrimBar();
       if (typeof syncMarkerBtnUI === 'function') syncMarkerBtnUI();
       if (!app.playing || editorScreen.classList.contains('panel-open')) {

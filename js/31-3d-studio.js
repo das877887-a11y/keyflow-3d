@@ -727,7 +727,6 @@ function s3dRebuildMesh() {
 
 function s3dSyncTransformAndCam() {
   if (!s3d.modelGroup || !s3d.draft) return;
-  const u = typeof mvPxScale === 'function' ? mvPxScale() : 140;
   s3d.modelGroup.position.set(s3d.draft.px || 0, s3d.draft.py || 0, s3d.draft.pz || 0);
 
   const yaw = s3d.orbit.rot * DEG;

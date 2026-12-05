@@ -36,7 +36,6 @@
     clearTimeout(timer);
     timer = setTimeout(flush, now - firstAt > 1600 ? 0 : 400);
   };
-  window.kfFlushSave = flush;
 
   /* 3) pause plain playback + flush save when app goes to background */
   function onHide() {
