@@ -384,3 +384,37 @@
   font: 600 10.5px/1.1 'Plus Jakarta Sans', sans-serif;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+
+/* Fixes 4 & 5: Non-scrolling selection action row + More tray + large canvas while typing */
+.ps-ctx-wrap { gap: 5px; padding: 6px 8px; }
+.ps-ctx-actions { display: flex; align-items: center; gap: 4px; width: 100%; }
+.ps-ctx-actions .ps-qbtn {
+  flex: 1 1 0; min-width: 0; justify-content: center;
+  padding: 6px 4px; gap: 3px; font-size: 11px; white-space: nowrap;
+}
+.ps-ctx-actions .ps-qbtn svg { width: 13px; height: 13px; flex-shrink: 0; }
+.ps-ctx-more {
+  display: none; align-items: center; gap: 6px; padding: 4px 2px 2px;
+}
+.ps-ctx-more.open { display: flex; }
+.ps-ctx-tabs-row { width: 100%; }
+.ps-tx-input-row { display: flex; align-items: center; gap: 8px; }
+.ps-tx-input-row .ps-text-input { flex: 1; min-width: 0; }
+#psTextDoneBtn { display: none; flex-shrink: 0; padding: 10px 14px; }
+
+#psScreen.ps-typing #psTextDoneBtn { display: inline-flex; }
+#psScreen.ps-typing .ps-bar,
+#psScreen.ps-typing .ps-ctx-wrap,
+#psScreen.ps-typing .ps-toolbar,
+#psScreen.ps-typing #psAddTextBtn2,
+#psScreen.ps-kb-open .ps-ctx-wrap,
+#psScreen.ps-kb-open .ps-toolbar { display: none !important; }
+#psScreen.ps-typing .ps-panel,
+#psScreen.ps-kb-open .ps-panel {
+  height: auto !important; min-height: 0 !important; max-height: 76px !important;
+  border-radius: 16px 16px 0 0;
+}
+#psScreen.ps-typing .ps-tab-body,
+#psScreen.ps-kb-open .ps-tab-body { padding: 8px 10px; overflow: hidden; }
+#psScreen.ps-typing .ps-stage-wrap,
+#psScreen.ps-kb-open .ps-stage-wrap { min-height: 0; padding: 6px; }

@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio fixes 1-2: hoisted syncContextBar, font preview tiles, single-BG replace + colour controls
-Next: Photo Studio fixes 3-6: free-space placement, selection toolbar + More, typing canvas focus, checkerboard thumb
-Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
+Working on: Photo Studio: fixed items 1-6 (text tabs/Size/fonts, BG replace, free-space placement, action bar+More, typing focus, transparent checkerboard thumbs)
+Next: Final phone check on transparent export, cutout, and save/reopen
+Notes: Patched css/photo-studio.css + js/50-photo-studio.js; video editor untouched
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -77,7 +77,6 @@ Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
 ### Open
 <!-- OPEN -->
 - [ ] Verify on phone: Photo Studio 1-2 (Text tabs + working Size dial + bundled font preview tiles; Solid/Gradient BG replaces Base 1 immediately & opens colour controls)
-- [ ] Photo editor 1-2: text tabs/Size dial/font previews + Solid/Gradient BG replace & open colour controls
 - [ ] Photo editor 1-3: reset selection/panels on open, Size dial leak, Text tabs (Edit/Font/Colour/Stroke/Shadow/Size)
 - [ ] Photo editor: 7 polish bugs (Home tpl collapse, BG order, placeholder fill, Size dial leak, one panel at a time, taller Layers, size error/empty save/dup names)
 - [ ] Verify on phone: Photo Studio Step 5 (own photo: filters, Adjust, cutout, PNG/JPG export, save & reopen)
@@ -115,6 +114,8 @@ Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Photo editor 3-6: free-space placement, selection bar + More, typing canvas focus, checkerboard project thumb -> BBox free-space placement avoiding text, 6-button non-scrolling action row + More tray, ps-typing compact input bar, checkerboard thumbnails for transparent designs (css/photo-studio.css, js/50-photo-studio.js)
+- [x] 2026-12-06: Photo editor 1-2: text tabs/Size dial/font previews + Solid/Gradient BG replace & open colour controls -> Hoisted syncContextBar, added bundled font preview tiles, replaced single BG layer & opened colour controls (css/photo-studio.css, js/50-photo-studio.js)
 - [x] 2026-12-06: Photo editor: filters and Brightness/Contrast/Saturation/Blur don't affect photo -> Replaced ctx.filter with pixel ImageData + box blur pipeline cached per layer (js/50-photo-studio.js)
 - [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
 - [x] 2026-12-04: Verify on phone: airplane mode, app loads with no CDN, font + 3D text + GLB import work (vendor/) -> verified on phone, works

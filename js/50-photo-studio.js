@@ -21,16 +21,48 @@
   ];
   const P4 = () => window.kfPSP4 || {};
   let showSafeArea = false, showBeforeAfter = false, pendingConfirmAction = null;
-  function findFreeSpot() {
-    const used = (proj ? proj.layers : []).filter(l => l.visible && l.kind !== "base" && l.kind !== "gradient");
-    const mx = proj ? proj.w * 0.28 : 260, my = proj ? proj.h * 0.26 : 160;
-    for (let k = 0; k < 24; k++) {
-      const ang = k * 2.39996, rad = k === 0 ? 0 : Math.min(Math.min(mx, my), 42 + k * 24);
-      const x = Math.round(Math.max(-mx, Math.min(mx, Math.cos(ang) * rad)));
-      const y = Math.round(Math.max(-my, Math.min(my, Math.sin(ang) * rad)));
-      if (!used.some(u => Math.hypot((u.x || 0) - x, (u.y || 0) - y) < 34)) return { x, y };
+  function findFreeSpot(nw = 320, nh = 120) {
+    if (!proj) return { x: 0, y: 0 };
+    const cv = document.getElementById("psCanvas") || document.createElement("canvas");
+    const ctx = cv.getContext("2d");
+    const pad = 18;
+    const boxes = proj.layers
+      .filter(l => l.visible && l.kind !== "base" && l.kind !== "gradient")
+      .map(l => {
+        const b = getLayerBox(ctx, l, proj.w, proj.h);
+        const hw = (b.bw * (l.scale || 1)) / 2 + pad;
+        const hh = (b.bh * (l.scale || 1)) / 2 + pad;
+        const cx = l.x || 0, cy = l.y || 0;
+        return { x1: cx - hw, y1: cy - hh, x2: cx + hw, y2: cy + hh, isText: l.kind === "text" || l.kind === "list" };
+      });
+    const hw = nw / 2, hh = nh / 2;
+    const maxX = Math.max(40, proj.w / 2 - hw - 24);
+    const maxY = Math.max(40, proj.h / 2 - hh - 24);
+    const cands = [];
+    for (let gy = -3; gy <= 3; gy++) {
+      for (let gx = -3; gx <= 3; gx++) {
+        const x = Math.round((gx / 3) * maxX), y = Math.round((gy / 3) * maxY);
+        cands.push({ x, y, d: Math.hypot(x, y) });
+      }
     }
-    return { x: ((used.length * 42) % 240) - 120, y: ((used.length * 36) % 180) - 90 };
+    cands.sort((a, b) => a.d - b.d);
+    const overlap = (x, y, b) => {
+      const ox = Math.max(0, Math.min(x + hw, b.x2) - Math.max(x - hw, b.x1));
+      const oy = Math.max(0, Math.min(y + hh, b.y2) - Math.max(y - hh, b.y1));
+      return ox * oy;
+    };
+    let best = null, bestScore = Infinity;
+    for (const c of cands) {
+      let textOv = 0, otherOv = 0;
+      for (const b of boxes) {
+        const a = overlap(c.x, c.y, b);
+        if (b.isText) textOv += a; else otherOv += a;
+      }
+      if (textOv === 0 && otherOv === 0) return { x: c.x, y: c.y };
+      const score = textOv * 100 + otherOv + c.d * 0.01;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+    return best ? { x: best.x, y: best.y } : { x: 0, y: 0 };
   }
   let cutoutMode = "off", cutoutSize = 34, cutoutFeather = 30, autoSaveTimer = null;
   const maskCanvases = new Map();
@@ -144,7 +176,8 @@
     off.width = tw; off.height = th;
     const ctx = off.getContext('2d');
     ctx.scale(tw / proj.w, th / proj.h);
-    drawLayersToCtx(ctx, proj.w, proj.h, false, false);
+    const hasOpaqueBg = proj.layers.some(l => l.visible && isBgLayer(l) && (l.opacity ?? 1) >= 0.99);
+    drawLayersToCtx(ctx, proj.w, proj.h, false, !hasOpaqueBg);
     try { return off.toDataURL('image/jpeg', 0.65); } catch (_) { return ''; }
   }
   function isBgLayer(l) {
@@ -1091,6 +1124,7 @@
 
     wrap.addEventListener("pointerdown", e => {
       if (!proj) return;
+      if (document.activeElement && document.activeElement.id === "psTextInput") document.activeElement.blur();
       wrap.setPointerCapture(e.pointerId);
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -1501,18 +1535,21 @@
       </div>
       <div class="ps-panel">
         <div class="ps-ctx-wrap" id="psCtxWrap">
-          <div class="ps-ctx-row">
+          <div class="ps-ctx-actions">
             <button type="button" class="ps-qbtn" id="psQDone">Done</button>
-            <div class="ps-ctx-scroll" id="psCtxScroll">
-              <div id="psCtxTools" style="display:contents"></div>
-              <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
-              <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
-              <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
-              <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
-              <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
-              <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
-            </div>
+            <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
+            <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
+            <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
+            <button type="button" class="ps-qbtn" id="psQMore">More</button>
             <button type="button" class="ps-qbtn danger" id="psQDel" aria-label="Delete">${ICONS.del}<span>Del</span></button>
+          </div>
+          <div class="ps-ctx-more" id="psMoreMenu">
+            <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
+            <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
+            <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
+          </div>
+          <div class="ps-ctx-row ps-ctx-tabs-row">
+            <div class="ps-ctx-scroll" id="psCtxTools"></div>
           </div>
         </div>
 
@@ -1664,7 +1701,10 @@
 
           <!-- Text contextual panes -->
           <div class="ps-tab-pane" data-pane="tx-edit">
-            <input id="psTextInput" class="ps-text-input" type="text" placeholder="Enter text..." />
+            <div class="ps-tx-input-row">
+              <input id="psTextInput" class="ps-text-input" type="text" placeholder="Enter text..." />
+              <button type="button" class="k-btn primary" id="psTextDoneBtn">Done</button>
+            </div>
             <div class="ps-row">
               <button type="button" class="k-btn" id="psAddTextBtn2">+ New Text Layer</button>
             </div>
@@ -1845,6 +1885,7 @@
       const panel = screen.querySelector('.ps-panel');
       const showCtx = !!l && !mainPanelOverride;
       if (wrap) wrap.classList.toggle('open', showCtx);
+      if (!showCtx) { const mm = document.getElementById('psMoreMenu'); const mb = document.getElementById('psQMore'); if (mm) mm.classList.remove('open'); if (mb) mb.classList.remove('active'); }
       if (panel) panel.classList.toggle('ps-layers-open', activeToolTab === 'layers');
       const isTxOpen = showCtx && !!l && l.kind === 'text' && activeToolTab.startsWith('tx-');
       screen.classList.toggle('ps-text-tools-open', isTxOpen);
@@ -1944,7 +1985,19 @@
     openToolPane('add', true);
     syncContextBar();
     /* Shared quick-action strip (All layers: duplicate, delete, order, align, lock) */
-    document.getElementById('psQDone').onclick = () => { activeId = null; renderLayers(); renderCanvas(); syncContextBar(); };
+    const closeMore = () => {
+      const m = document.getElementById('psMoreMenu');
+      const b = document.getElementById('psQMore');
+      if (m) m.classList.remove('open');
+      if (b) b.classList.remove('active');
+    };
+    document.getElementById('psQMore').onclick = e => {
+      const m = document.getElementById('psMoreMenu');
+      if (!m) return;
+      const open = m.classList.toggle('open');
+      e.currentTarget.classList.toggle('active', open);
+    };
+    document.getElementById('psQDone').onclick = () => { closeMore(); activeId = null; renderLayers(); renderCanvas(); syncContextBar(); };
     document.getElementById('psQDup').onclick = () => {
       const l = getActive(); if (!l) return;
       const idx = proj.layers.indexOf(l);
@@ -2119,7 +2172,7 @@
 
     const addTextLayer = () => {
       snap();
-      const pos = findFreeSpot();
+      const pos = findFreeSpot(480, 140);
       const l = makeLayer({
         name: nextLayerName('Text'), kind: 'text', text: 'YOUR TITLE', x: pos.x, y: pos.y,
         fontSize: 108, font: 'Plus Jakarta Sans', color: '#ffffff',
@@ -2134,7 +2187,12 @@
     document.getElementById('psAddTextBtn').onclick = addTextLayer;
     document.getElementById('psAddTextBtn2').onclick = addTextLayer;
 
-    document.getElementById('psTextInput').oninput = e => {
+    const txInpEl = document.getElementById('psTextInput');
+    txInpEl.addEventListener('focus', () => { closeMore(); screen.classList.add('ps-typing'); });
+    txInpEl.addEventListener('blur', () => { screen.classList.remove('ps-typing'); });
+    txInpEl.addEventListener('keydown', e => { if (e.key === 'Enter') txInpEl.blur(); });
+    document.getElementById('psTextDoneBtn').onclick = () => txInpEl.blur();
+    txInpEl.oninput = e => {
       const l = getActive(); if (!l) return;
       if (l.kind === 'text') { l.text = e.target.value; dirty = true; renderCanvas(); }
       else if (l.kind === 'list') { l.items = e.target.value.split('|').map(x => x.trim()).filter(Boolean); dirty = true; renderCanvas(); }
@@ -2245,8 +2303,9 @@
         b.innerHTML = (SHAPE_SVGS[sh.id] || "") + `<span>${sh.label}</span>`;
         b.onclick = () => {
           snap();
-          const pos = findFreeSpot();
-          const l = makeLayer({ name: nextLayerName(sh.label), kind: "shape", shape: sh.id, x: pos.x, y: pos.y, w: sh.id === "pill" ? 300 : 220, h: sh.id === "pill" ? 110 : 220, color: "#8FE3C6" });
+          const sw = sh.id === "pill" ? 300 : 220, shh = sh.id === "pill" ? 110 : 220;
+          const pos = findFreeSpot(sw, shh);
+          const l = makeLayer({ name: nextLayerName(sh.label), kind: "shape", shape: sh.id, x: pos.x, y: pos.y, w: sw, h: shh, color: "#8FE3C6" });
           proj.layers.unshift(l); activeId = l.id; renderLayers(); renderCanvas(); syncLayerProps();
         };
         srow.appendChild(b);
@@ -2260,7 +2319,7 @@
         b.innerHTML = `<span class="ps-st-pill" style="background:${st.bg};color:${st.fg}">${st.id}</span><span>${st.id}</span>`;
         b.onclick = () => {
           snap();
-          const pos = findFreeSpot();
+          const pos = findFreeSpot(220, 100);
           const l = makeLayer({ name: "Sticker " + st.id, kind: "sticker", text: st.id, x: pos.x, y: pos.y, w: 220, h: 100, color: st.bg, fg: st.fg });
           proj.layers.unshift(l); activeId = l.id; renderLayers(); renderCanvas(); syncLayerProps();
         };
