@@ -234,3 +234,31 @@
 #psScreen.ps-kb-open .ps-bar { padding: 6px 10px; }
 #psScreen.ps-kb-open .ps-panel { max-height: 32vh; }
 #psScreen.ps-kb-open .ps-toolbar { display: none; }
+
+/* Phase 2: Contextual toolbars, quick actions, compact collapsible drawer */
+.ps-panel { max-height: 38dvh; }
+.ps-tab-body { max-height: 24dvh; transition: max-height .16s ease, padding .16s ease; }
+.ps-tab-body.collapsed { max-height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+.ps-quick-bar {
+  display: none; align-items: center; gap: 6px;
+  padding: 6px 10px; overflow-x: auto;
+  background: var(--bg); box-shadow: var(--press);
+}
+.ps-quick-bar.open { display: flex; }
+.ps-quick-bar .ps-qbtn {
+  border: 0; border-radius: 999px; padding: 6px 10px; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 600 11.5px/1 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-elev); color: var(--text); box-shadow: var(--raise);
+  cursor: pointer; transition: transform .12s ease;
+}
+.ps-quick-bar .ps-qbtn:active { transform: scale(.95); box-shadow: var(--press); }
+.ps-quick-bar .ps-qbtn.active { background: var(--green); color: var(--mint-ink); box-shadow: var(--glow); }
+.ps-quick-bar .ps-qbtn.danger { color: var(--danger); }
+.ps-toolbar { overflow-x: auto; flex-wrap: nowrap; }
+.ps-tool-btn { flex: 1 0 54px; min-width: 52px; }
+.ps-note {
+  padding: 12px; border-radius: 16px; background: var(--bg);
+  box-shadow: var(--press); color: var(--muted); font-size: 12.5px; font-weight: 600;
+}
+.ps-layer-item.locked { opacity: .72; }

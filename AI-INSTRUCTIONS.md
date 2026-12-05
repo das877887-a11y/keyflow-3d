@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio Upgrade P1: pixel filter & adjust engine (live, thumbs, save, export)
-Next: Photo Studio Upgrade P2: contextual toolbars (Templates, Add, Text, Elements, Layers)
-Notes: Replaced ctx.filter with ImageData + separable box blur in js/50-photo-studio.js
+Working on: Photo Studio Upgrade P2: contextual toolbars, quick actions, top-bar Export, colour wheel
+Next: Photo Studio Upgrade P3: 12+ modern categorized templates with real previews
+Notes: Updated js/50-photo-studio.js + css/photo-studio.css; video editor untouched
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: Replaced ctx.filter with ImageData + separable box blur in js/50-photo-st
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Photo Studio Phase 2 UI matches Move panel (contextual toolbars, quick actions, top-bar Export, colour wheel)
 - [ ] Verify on phone: Photo Studio Phase 1 filters & Adjust dials update live, thumbnails, saves, and PNG/JPG export
 - [ ] Photo editor back button (<) does nothing
 - [ ] Verify on phone: 3D studio panel scrolls when swiping up/down on a dial; sideways drag still changes value

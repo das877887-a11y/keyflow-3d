@@ -80,6 +80,18 @@
     up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>',
     down: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
     dup: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    exp: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    tpl: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>',
+    elem: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5"/><rect x="11" y="11" width="9" height="9" rx="2"/></svg>',
+    replace: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    crop: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg>',
+    cutout: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
+    fx: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2"/></svg>',
+    color: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1.5"/><circle cx="8.5" cy="13.5" r="1.5"/><circle cx="15.5" cy="13.5" r="1.5"/></svg>',
+    lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    unlock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+    alignH: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21"/><rect x="6" y="7" width="12" height="4" rx="1"/><rect x="8" y="13" width="8" height="4" rx="1"/></svg>',
+    alignV: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><rect x="7" y="6" width="4" height="12" rx="1"/><rect x="13" y="8" width="4" height="8" rx="1"/></svg>',
     del: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
   };
 
@@ -97,6 +109,7 @@
       name: 'Layer', kind: 'base', dataUrl: '',
       visible: true, opacity: 1, blend: 'source-over',
       x: 0, y: 0, scale: 1, rot: 0,
+      locked: false,
       adj: defaultAdj()
     }, overrides || {});
   }
@@ -206,9 +219,17 @@
       readyImg.onload = () => {
         imgs.set(dataUrl, readyImg);
         snap();
-        const layer = makeLayer({ name: nextLayerName('Photo'), kind: 'photo', dataUrl });
-        proj.layers.unshift(layer);
-        activeId = layer.id;
+        const target = replaceLayerId && proj.layers.find(x => x.id === replaceLayerId);
+        replaceLayerId = null;
+        if (target && target.kind === 'photo') {
+          target.dataUrl = dataUrl;
+          adjCache.delete(target.id);
+          activeId = target.id;
+        } else {
+          const layer = makeLayer({ name: nextLayerName('Photo'), kind: 'photo', dataUrl });
+          proj.layers.unshift(layer);
+          activeId = layer.id;
+        }
         renderLayers();
         renderCanvas();
         renderFilterPreviews();
@@ -378,8 +399,9 @@
 
   let snapGuide = { x: false, y: false };
 
+  let replaceLayerId = null;
   function isSelectable(l) {
-    return !!l && l.visible && l.kind !== "base" && l.kind !== "gradient";
+    return !!l && l.visible && !l.locked && l.kind !== "base" && l.kind !== "gradient";
   }
 
   function getHandleUnit() {
@@ -583,7 +605,7 @@
     for (let i = 0; i < proj.layers.length; i++) {
       const l = proj.layers[i];
       const row = document.createElement('div');
-      row.className = 'ps-layer-item' + (l.id === activeId ? ' active' : '');
+      row.className = 'ps-layer-item' + (l.id === activeId ? ' active' : '') + (l.locked ? ' locked' : '');
       row.onclick = () => { activeId = l.id; renderLayers(); renderCanvas(); syncLayerProps(); renderFilterPreviews(); };
 
       const thumb = document.createElement('canvas');
@@ -623,6 +645,9 @@
       const acts = document.createElement('div');
       acts.className = 'ps-layer-actions';
       acts.append(
+        makeIconBtn(l.locked ? ICONS.lock : ICONS.unlock, 'Toggle lock', '', e => {
+          e.stopPropagation(); snap(); l.locked = !l.locked; renderLayers(); renderCanvas();
+        }),
         makeIconBtn(l.visible ? ICONS.eye : ICONS.eyeOff, 'Toggle visibility', '', e => {
           e.stopPropagation(); snap(); l.visible = !l.visible; renderLayers(); renderCanvas();
         }),
@@ -711,6 +736,7 @@
       document.querySelectorAll('#psStrokeColorRow .ps-swatch').forEach(b => b.classList.toggle('active', b.dataset.col === l.strokeColor));
     }
     syncingUi = false;
+    if (typeof syncContextBar === "function") syncContextBar();
   }
 
   function renderFilterPreviews() {
@@ -766,8 +792,7 @@
       return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, dist: Math.hypot(b.x - a.x, b.y - a.y) || 1 };
     }
     function openTextEdit() {
-      const btn = document.querySelector("#psToolbar .ps-tool-btn[data-tab=\"text\"]");
-      if (btn) btn.click();
+      if (typeof window._psOpenToolPane === "function") window._psOpenToolPane("tx-edit", true);
       syncLayerProps();
       const inp = document.getElementById("psTextInput");
       if (inp) { inp.focus(); inp.select(); }
@@ -843,6 +868,7 @@
       } else {
         activeId = null;
         renderLayers(); renderCanvas();
+        if (typeof syncContextBar === "function") syncContextBar();
         st = null;
       }
     });
@@ -1078,6 +1104,23 @@
 
     const screen = document.createElement('section');
     screen.id = 'psScreen';
+    const exportModal = document.createElement('div');
+    exportModal.id = 'psExportModal';
+    exportModal.className = 'ps-modal';
+    exportModal.innerHTML = `
+      <div class="ps-modal-card">
+        <div class="ps-modal-title">Export Image</div>
+        <div class="ps-modal-sub">Exports all visible layers with active filters and adjustments.</div>
+        <div class="ps-row">
+          <button type="button" class="k-btn primary" id="psExportPngBtn" style="flex:1">Export PNG</button>
+          <button type="button" class="k-btn" id="psExportJpgBtn" style="flex:1">Export JPG</button>
+        </div>
+        <div class="ps-modal-foot">
+          <button type="button" class="k-btn" id="psExportCancelBtn">Close</button>
+        </div>
+      </div>
+    `;
+
     screen.innerHTML = `
       <div class="ps-bar">
         <button type="button" class="ps-icon-btn" id="psStudioBackBtn" aria-label="Back">${ICONS.back}</button>
@@ -1085,19 +1128,35 @@
         <button type="button" class="ps-zoom-pill" id="psZoomPill">100%</button>
         <button type="button" class="ps-icon-btn" id="psUndoBtn" aria-label="Undo" disabled>${ICONS.undo}</button>
         <button type="button" class="ps-icon-btn" id="psRedoBtn" aria-label="Redo" disabled>${ICONS.redo}</button>
-        <button type="button" class="ps-icon-btn primary" id="psSaveBtn" aria-label="Save">${ICONS.save}</button>
+        <button type="button" class="ps-icon-btn" id="psSaveBtn" aria-label="Save">${ICONS.save}</button>
+        <button type="button" class="ps-icon-btn primary" id="psExportOpenBtn" aria-label="Export">${ICONS.exp}</button>
       </div>
       <div class="ps-stage-wrap" id="psStageWrap">
         <div id="psStageInner"><canvas id="psCanvas"></canvas></div>
       </div>
       <div class="ps-panel">
-        <div class="ps-tab-body">
+        <div class="ps-quick-bar" id="psQuickBar">
+          <button type="button" class="ps-qbtn" id="psQDone">Done</button>
+          <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
+          <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
+          <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
+          <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
+          <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
+          <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
+          <button type="button" class="ps-qbtn danger" id="psQDel">${ICONS.del}<span>Del</span></button>
+        </div>
+
+        <div class="ps-tab-body" id="psTabBody">
+          <!-- Main bar panes -->
+          <div class="ps-tab-pane" data-pane="templates">
+            <div class="ps-tpl-strip" id="psEditorTplStrip"></div>
+          </div>
+
           <div class="ps-tab-pane active" data-pane="add">
             <div class="ps-row">
               <button type="button" class="k-btn primary" id="psImportPhotoBtn">Add Photo</button>
-              <button type="button" class="k-btn" id="psAddBaseBtn">Add Base</button>
-              <button type="button" class="k-btn" id="psExportPngBtn">Export PNG</button>
-              <button type="button" class="k-btn" id="psExportJpgBtn">Export JPG</button>
+              <button type="button" class="k-btn" id="psAddBaseBtn">Add Solid BG</button>
+              <button type="button" class="k-btn" id="psAddGradBtn">Add Gradient BG</button>
             </div>
           </div>
 
@@ -1105,37 +1164,42 @@
             <div class="ps-row">
               <button type="button" class="k-btn primary" id="psAddTextBtn">+ Add Text</button>
             </div>
-            <div id="psTextEditor" style="display:none;flex-direction:column;gap:10px;">
-              <input id="psTextInput" class="ps-text-input" type="text" placeholder="Enter text..." />
-              <div class="ps-row" id="psFontRow">
-                ${FONTS.map(f => `<button type="button" class="k-btn" data-font="${f.id}">${f.label}</button>`).join('')}
-              </div>
-              <label class="ps-dial-label" for="psTextSizeRange">Size</label>
-              <input id="psTextSizeRange" type="range" min="24" max="240" value="96" />
-              <div class="ps-swatches" id="psTextColorRow">
-                ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
-              </div>
-              <div class="ps-row">
-                <button type="button" class="k-btn" id="psStrokeToggle">Stroke</button>
-                <button type="button" class="k-btn" id="psShadowToggle">Shadow</button>
-              </div>
-              <label class="ps-dial-label" for="psStrokeWRange">Stroke Width</label>
-              <input id="psStrokeWRange" type="range" min="1" max="28" value="8" />
-              <div class="ps-swatches" id="psStrokeColorRow">
-                ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
-              </div>
-              <label class="ps-dial-label" for="psShadowBBlur">Shadow Blur</label>
-              <input id="psShadowBBlur" type="range" min="0" max="40" value="14" />
+          </div>
+
+          <div class="ps-tab-pane" data-pane="elements">
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psBgColorWheelBtn">BG Colour Wheel</button>
+              <button type="button" class="k-btn" id="psBgGrad2WheelBtn">Gradient 2nd Colour</button>
+            </div>
+            <div class="ps-note">Shapes, arrows &amp; stickers unlock in Phase 4.</div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="layers">
+            <div class="ps-layers" id="psLayersList"></div>
+          </div>
+
+          <!-- Photo contextual panes -->
+          <div class="ps-tab-pane" data-pane="ph-replace">
+            <div class="ps-row">
+              <button type="button" class="k-btn primary" id="psReplacePhotoBtn">Choose New Photo</button>
             </div>
           </div>
 
-          <div class="ps-tab-pane" data-pane="filters">
+          <div class="ps-tab-pane" data-pane="ph-crop">
+            <div class="ps-note">Interactive Crop unlocks in Phase 4. Use Scale/Rotate in Adjust or pinch handles now.</div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="ph-cutout">
+            <div class="ps-note">Manual Cutout (erase/restore + feather) unlocks in Phase 4.</div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="ph-filters">
             <div class="ps-filter-strip" id="psFilterStrip">
               ${FILTERS.map(f => `<button type="button" class="ps-filter-card" data-filter="${f.id}"><canvas width="58" height="42"></canvas><span>${f.label}</span></button>`).join('')}
             </div>
           </div>
 
-          <div class="ps-tab-pane" data-pane="adjust">
+          <div class="ps-tab-pane" data-pane="ph-adjust">
             <label class="ps-dial-label" for="psOpacityRange">Opacity</label>
             <input id="psOpacityRange" type="range" min="0" max="100" value="100" />
             <label class="ps-dial-label" for="psBrightRange">Brightness</label>
@@ -1150,41 +1214,254 @@
             <input id="psScaleRange" type="range" min="20" max="300" value="100" />
             <label class="ps-dial-label" for="psRotRange">Rotate</label>
             <input id="psRotRange" type="range" min="-180" max="180" value="0" />
+          </div>
+
+          <div class="ps-tab-pane" data-pane="ph-effects">
             <div class="ps-row" id="psBlendRow">
               ${BLENDS.map(b => `<button type="button" class="k-btn" data-blend="${b.id}">${b.label}</button>`).join('')}
             </div>
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psResetAdjBtn">Reset Filters &amp; Adjust</button>
+            </div>
           </div>
 
-          <div class="ps-tab-pane" data-pane="layers">
-            <div class="ps-layers" id="psLayersList"></div>
+          <!-- Text contextual panes -->
+          <div class="ps-tab-pane" data-pane="tx-edit">
+            <input id="psTextInput" class="ps-text-input" type="text" placeholder="Enter text..." />
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psAddTextBtn2">+ New Text Layer</button>
+            </div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="tx-font">
+            <div class="ps-row" id="psFontRow">
+              ${FONTS.map(f => `<button type="button" class="k-btn" data-font="${f.id}">${f.label}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="tx-style">
+            <label class="ps-dial-label" for="psTextSizeRange">Size</label>
+            <input id="psTextSizeRange" type="range" min="24" max="240" value="96" />
+          </div>
+
+          <div class="ps-tab-pane" data-pane="tx-colour">
+            <div class="ps-swatches" id="psTextColorRow">
+              <button type="button" class="k-btn primary" id="psTextWheelBtn">Wheel</button>
+              ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
+            </div>
+          </div>
+
+          <div class="ps-tab-pane" data-pane="tx-effects">
+            <div class="ps-row">
+              <button type="button" class="k-btn" id="psStrokeToggle">Stroke</button>
+              <button type="button" class="k-btn" id="psStrokeWheelBtn">Stroke Colour</button>
+              <button type="button" class="k-btn" id="psShadowToggle">Shadow</button>
+              <button type="button" class="k-btn" id="psShadowWheelBtn">Shadow Colour</button>
+            </div>
+            <label class="ps-dial-label" for="psStrokeWRange">Stroke Width</label>
+            <input id="psStrokeWRange" type="range" min="1" max="28" value="8" />
+            <div class="ps-swatches" id="psStrokeColorRow">
+              ${SWATCHES.map(c => `<button type="button" class="ps-swatch" data-col="${c}" style="background:${c}"></button>`).join('')}
+            </div>
+            <label class="ps-dial-label" for="psShadowBBlur">Shadow Blur</label>
+            <input id="psShadowBBlur" type="range" min="0" max="40" value="14" />
           </div>
         </div>
 
-        <div class="ps-toolbar" id="psToolbar">
-          <button type="button" class="ps-tool-btn active" data-tab="add">${ICONS.add}<span>Add</span></button>
-          <button type="button" class="ps-tool-btn" data-tab="text">${ICONS.text}<span>Text</span></button>
-          <button type="button" class="ps-tool-btn hidden" data-tab="shapes"><span>Shapes</span></button>
-          <button type="button" class="ps-tool-btn hidden" data-tab="crop"><span>Crop</span></button>
-          <button type="button" class="ps-tool-btn hidden" data-tab="brush"><span>Brush</span></button>
-          <button type="button" class="ps-tool-btn" data-tab="filters">${ICONS.filters}<span>Filters</span></button>
-          <button type="button" class="ps-tool-btn" data-tab="adjust">${ICONS.adjust}<span>Adjust</span></button>
-          <button type="button" class="ps-tool-btn" data-tab="layers">${ICONS.layers}<span>Layers</span></button>
-        </div>
+        <div class="ps-toolbar" id="psToolbar"></div>
       </div>
     `;
 
-    document.body.append(fileInput, modal, confirmModal, screen);
+    document.body.append(fileInput, modal, confirmModal, exportModal, screen);
     bindStageGestures(document.getElementById('psStageWrap'), document.getElementById('psCanvas'));
 
-    /* Toolbar tabs */
-    screen.querySelectorAll('#psToolbar .ps-tool-btn').forEach(btn => {
-      btn.onclick = () => {
-        const t = btn.dataset.tab;
-        screen.querySelectorAll('#psToolbar .ps-tool-btn').forEach(x => x.classList.toggle('active', x === btn));
-        screen.querySelectorAll('.ps-tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === t));
-        if (t === 'filters') renderFilterPreviews();
-      };
+    /* Populate in-editor Templates strip */
+    const edTpl = document.getElementById('psEditorTplStrip');
+    YT_TEMPLATES.forEach(tpl => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ps-tpl-card';
+      card.innerHTML = `<div class="ps-tpl-prev" style="background:linear-gradient(135deg,${tpl.bg1},${tpl.bg2});display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px;">${tpl.name}</div><div class="ps-tpl-name">${tpl.name}</div>`;
+      card.onclick = () => openTemplate(tpl);
+      edTpl.appendChild(card);
     });
+
+    /* Contextual toolbar definitions */
+    const BARS = {
+      main: [
+        { id: 'templates', label: 'Templates', icon: ICONS.tpl },
+        { id: 'add',       label: 'Add',       icon: ICONS.add },
+        { id: 'text',      label: 'Text',      icon: ICONS.text },
+        { id: 'elements',  label: 'Elements',  icon: ICONS.elem },
+        { id: 'layers',    label: 'Layers',    icon: ICONS.layers }
+      ],
+      photo: [
+        { id: 'ph-replace', label: 'Replace', icon: ICONS.replace },
+        { id: 'ph-crop',    label: 'Crop',    icon: ICONS.crop },
+        { id: 'ph-cutout',  label: 'Cutout',  icon: ICONS.cutout },
+        { id: 'ph-filters', label: 'Filters', icon: ICONS.filters },
+        { id: 'ph-adjust',  label: 'Adjust',  icon: ICONS.adjust },
+        { id: 'ph-effects', label: 'Effects', icon: ICONS.fx },
+        { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
+      ],
+      text: [
+        { id: 'tx-edit',    label: 'Edit',    icon: ICONS.text },
+        { id: 'tx-font',    label: 'Font',    icon: ICONS.tpl },
+        { id: 'tx-style',   label: 'Style',   icon: ICONS.adjust },
+        { id: 'tx-colour',  label: 'Colour',  icon: ICONS.color },
+        { id: 'tx-effects', label: 'Effects', icon: ICONS.fx },
+        { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
+      ],
+      bg: [
+        { id: 'elements',   label: 'Colour',  icon: ICONS.color },
+        { id: 'ph-adjust',  label: 'Adjust',  icon: ICONS.adjust },
+        { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
+      ]
+    };
+
+    let currentBarMode = '', activeToolTab = 'add';
+    function openToolPane(tabId, forceOpen) {
+      const body = document.getElementById('psTabBody');
+      const bar = document.getElementById('psToolbar');
+      if (!forceOpen && activeToolTab === tabId && !body.classList.contains('collapsed')) {
+        body.classList.add('collapsed');
+        return;
+      }
+      activeToolTab = tabId;
+      body.classList.remove('collapsed');
+      bar.querySelectorAll('.ps-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      screen.querySelectorAll('.ps-tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tabId));
+      if (tabId === 'ph-filters') renderFilterPreviews();
+      if (tabId === 'layers') renderLayers();
+    }
+    window._psOpenToolPane = openToolPane;
+
+    function syncContextBar() {
+      const l = getActive();
+      const qbar = document.getElementById('psQuickBar');
+      const tbar = document.getElementById('psToolbar');
+      if (!qbar || !tbar) return;
+      const mode = !l ? 'main' : l.kind === 'photo' ? 'photo' : l.kind === 'text' ? 'text' : 'bg';
+      qbar.classList.toggle('open', !!l);
+      if (l) {
+        const lk = document.getElementById('psQLock');
+        if (lk) {
+          lk.classList.toggle('active', !!l.locked);
+          lk.innerHTML = (l.locked ? ICONS.lock : ICONS.unlock) + '<span>' + (l.locked ? 'Locked' : 'Lock') + '</span>';
+        }
+      }
+      if (mode !== currentBarMode) {
+        currentBarMode = mode;
+        const items = BARS[mode];
+        tbar.innerHTML = items.map(it => `<button type="button" class="ps-tool-btn" data-tab="${it.id}">${it.icon}<span>${it.label}</span></button>`).join('');
+        tbar.querySelectorAll('.ps-tool-btn').forEach(btn => {
+          btn.onclick = () => {
+            if (btn.dataset.tab === 'ph-replace') {
+              const cur = getActive();
+              if (cur && cur.kind === 'photo') { replaceLayerId = cur.id; fileInput.click(); }
+            }
+            openToolPane(btn.dataset.tab, false);
+          };
+        });
+        const defTab = mode === 'photo' ? 'ph-filters' : mode === 'text' ? 'tx-edit' : mode === 'bg' ? 'elements' : 'add';
+        openToolPane(defTab, true);
+      }
+    }
+    syncContextBar();
+
+    /* Shared quick-action strip (All layers: duplicate, delete, order, align, lock) */
+    document.getElementById('psQDone').onclick = () => { activeId = null; renderLayers(); renderCanvas(); syncContextBar(); };
+    document.getElementById('psQDup').onclick = () => {
+      const l = getActive(); if (!l) return;
+      const idx = proj.layers.indexOf(l);
+      snap();
+      const pfx = l.kind === 'photo' ? 'Photo' : l.kind === 'text' ? 'Text' : 'Base';
+      const copy = JSON.parse(JSON.stringify(l));
+      copy.id = 'pl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      copy.name = nextLayerName(pfx);
+      copy.x = (copy.x || 0) + 24; copy.y = (copy.y || 0) + 24;
+      proj.layers.splice(idx, 0, copy);
+      activeId = copy.id;
+      renderLayers(); renderCanvas(); syncLayerProps();
+    };
+    document.getElementById('psQUp').onclick = () => {
+      const l = getActive(); if (!l) return;
+      const i = proj.layers.indexOf(l);
+      if (i <= 0) return;
+      snap();
+      [proj.layers[i - 1], proj.layers[i]] = [proj.layers[i], proj.layers[i - 1]];
+      renderLayers(); renderCanvas();
+    };
+    document.getElementById('psQDown').onclick = () => {
+      const l = getActive(); if (!l) return;
+      const i = proj.layers.indexOf(l);
+      if (i < 0 || i >= proj.layers.length - 1) return;
+      snap();
+      [proj.layers[i + 1], proj.layers[i]] = [proj.layers[i], proj.layers[i + 1]];
+      renderLayers(); renderCanvas();
+    };
+    document.getElementById('psQAlignH').onclick = () => {
+      const l = getActive(); if (!l) return;
+      snap(); l.x = 0; renderCanvas();
+    };
+    document.getElementById('psQAlignV').onclick = () => {
+      const l = getActive(); if (!l) return;
+      snap(); l.y = 0; renderCanvas();
+    };
+    document.getElementById('psQLock').onclick = () => {
+      const l = getActive(); if (!l) return;
+      snap(); l.locked = !l.locked; renderLayers(); renderCanvas(); syncContextBar();
+    };
+    document.getElementById('psQDel').onclick = () => {
+      const l = getActive(); if (!l || proj.layers.length <= 1) return;
+      const i = proj.layers.indexOf(l);
+      snap();
+      proj.layers.splice(i, 1);
+      activeId = null;
+      renderLayers(); renderCanvas(); syncContextBar();
+    };
+
+    /* Colour Wheel helper (js/49-color-wheel.js) */
+    function openWheel(title, curHex, onPick) {
+      if (window.kfColorPicker && typeof window.kfColorPicker.open === 'function') {
+        window.kfColorPicker.open({
+          value: curHex || '#ffffff',
+          title,
+          onInput: hex => { onPick(hex, false); },
+          onChange: hex => { onPick(hex, true); }
+        });
+      }
+    }
+
+    document.getElementById('psTextWheelBtn').onclick = () => {
+      const l = getActive(); if (!l || l.kind !== 'text') return;
+      openWheel('Text Colour', l.color, (hex, done) => { if (done) snap(); l.color = hex; dirty = true; renderCanvas(); if (done) syncLayerProps(); });
+    };
+    document.getElementById('psStrokeWheelBtn').onclick = () => {
+      const l = getActive(); if (!l || l.kind !== 'text') return;
+      openWheel('Stroke Colour', l.strokeColor, (hex, done) => { if (done) snap(); l.stroke = true; l.strokeColor = hex; dirty = true; renderCanvas(); if (done) syncLayerProps(); });
+    };
+    document.getElementById('psShadowWheelBtn').onclick = () => {
+      const l = getActive(); if (!l || l.kind !== 'text') return;
+      openWheel('Shadow Colour', l.shadowColor, (hex, done) => { if (done) snap(); l.shadow = true; l.shadowColor = hex; dirty = true; renderCanvas(); if (done) syncLayerProps(); });
+    };
+    document.getElementById('psBgColorWheelBtn').onclick = () => {
+      const bg = (getActive() && (getActive().kind === 'base' || getActive().kind === 'gradient')) ? getActive() : proj.layers.find(x => x.kind === 'base' || x.kind === 'gradient');
+      if (!bg) return;
+      openWheel('Background Colour', bg.kind === 'gradient' ? bg.c1 : bg.color, (hex, done) => {
+        if (done) snap();
+        if (bg.kind === 'gradient') bg.c1 = hex; else bg.color = hex;
+        dirty = true; renderCanvas(); if (done) renderLayers();
+      });
+    };
+    document.getElementById('psBgGrad2WheelBtn').onclick = () => {
+      const bg = (getActive() && getActive().kind === 'gradient') ? getActive() : proj.layers.find(x => x.kind === 'gradient');
+      if (!bg) { if (typeof showToast === 'function') showToast('Add a Gradient BG first'); return; }
+      openWheel('Gradient 2nd Colour', bg.c2, (hex, done) => {
+        if (done) snap();
+        bg.c2 = hex; dirty = true; renderCanvas(); if (done) renderLayers();
+      });
+    };
 
     /* Back + Android hardware back */
     document.getElementById('psStudioBackBtn').onclick = requestCloseStudio;
@@ -1201,23 +1478,43 @@
     document.getElementById('psConfirmDiscard').onclick = closeStudioToPhotoTab;
     document.getElementById('psConfirmSave').onclick = () => { saveCurrent(); closeStudioToPhotoTab(); };
 
+    /* Top bar Export modal */
+    document.getElementById('psExportOpenBtn').onclick = () => exportModal.classList.add('open');
+    document.getElementById('psExportCancelBtn').onclick = () => exportModal.classList.remove('open');
+    document.getElementById('psExportPngBtn').onclick = () => { exportModal.classList.remove('open'); exportImage('image/png', 'png'); };
+    document.getElementById('psExportJpgBtn').onclick = () => { exportModal.classList.remove('open'); exportImage('image/jpeg', 'jpg'); };
+
     document.getElementById('psZoomPill').onclick = () => { viewZoom = 1; viewX = 0; viewY = 0; applyStageTransform(); };
     document.getElementById('psUndoBtn').onclick = doUndo;
     document.getElementById('psRedoBtn').onclick = doRedo;
     document.getElementById('psSaveBtn').onclick = saveCurrent;
-    document.getElementById('psImportPhotoBtn').onclick = () => fileInput.click();
+    document.getElementById('psImportPhotoBtn').onclick = () => { replaceLayerId = null; fileInput.click(); };
+    document.getElementById('psReplacePhotoBtn').onclick = () => {
+      const l = getActive();
+      if (l && l.kind === 'photo') { replaceLayerId = l.id; fileInput.click(); }
+    };
     document.getElementById('psAddBaseBtn').onclick = () => {
       snap();
       const l = makeLayer({ name: nextLayerName('Base'), kind: 'base', color: '#ffffff' });
       proj.layers.push(l);
       activeId = l.id;
-      renderLayers(); renderCanvas();
+      renderLayers(); renderCanvas(); syncContextBar();
     };
-    document.getElementById('psExportPngBtn').onclick = () => exportImage('image/png', 'png');
-    document.getElementById('psExportJpgBtn').onclick = () => exportImage('image/jpeg', 'jpg');
+    document.getElementById('psAddGradBtn').onclick = () => {
+      snap();
+      const l = makeLayer({ name: nextLayerName('Gradient'), kind: 'gradient', c1: '#0f172a', c2: '#38bdf8' });
+      proj.layers.push(l);
+      activeId = l.id;
+      renderLayers(); renderCanvas(); syncContextBar();
+    };
+    document.getElementById('psResetAdjBtn').onclick = () => {
+      const l = getAdjustTarget(); if (!l) return;
+      snap(); l.adj = defaultAdj(); l.blend = 'source-over'; l.opacity = 1;
+      adjCache.delete(l.id);
+      renderCanvas(); renderLayers(); syncLayerProps();
+    };
 
-    /* Text tool */
-    document.getElementById('psAddTextBtn').onclick = () => {
+    const addTextLayer = () => {
       snap();
       const l = makeLayer({
         name: nextLayerName('Text'), kind: 'text', text: 'YOUR TITLE',
@@ -1229,6 +1526,9 @@
       activeId = l.id;
       renderLayers(); renderCanvas(); syncLayerProps();
     };
+    document.getElementById('psAddTextBtn').onclick = addTextLayer;
+    document.getElementById('psAddTextBtn2').onclick = addTextLayer;
+
     document.getElementById('psTextInput').oninput = e => {
       const l = getActive(); if (!l || l.kind !== 'text') return;
       l.text = e.target.value; dirty = true; renderCanvas();
@@ -1303,7 +1603,6 @@
         snap(); l.blend = btn.dataset.blend; syncLayerProps(); renderCanvas();
       };
     });
-
     /* New Canvas Modal */
     let selPreset = '16:9';
     modal.querySelectorAll('#psPresetChips button').forEach(btn => {
