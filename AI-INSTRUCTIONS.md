@@ -30,10 +30,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
-Updated: 2026-12-04
-Working on: Export screen visual/label fixes verified
-Next: Capacitor wrap: set up android project, then reliable video export
-Notes: Size estimate is now a ceiling; real MediaRecorder size ~half of target
+Updated: 2026-12-05
+Working on: Phase 1 cleanup done
+Next: Phase 2: shared helpers + saveProjects debounce
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
