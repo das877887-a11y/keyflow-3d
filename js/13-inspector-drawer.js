@@ -352,11 +352,11 @@
         if (sel.type === 'video') {
           const smRow = document.createElement('div');
           smRow.className = 'audio-mix-row';
-          ['Smooth: Off', 'Smooth: Blend'].forEach((n, i) => {
+          ['Smooth: Off', 'Smooth: Blend', 'Smooth: Motion'].forEach((n, i) => {
             const b = document.createElement('button');
-            b.className = 'chip-opt' + ((Boolean(sel.smoothSlow) === (i === 1)) ? ' active' : '');
+            b.className = 'chip-opt' + ((i === 2 ? Boolean(sel.smoothMotion) : (!sel.smoothMotion && Boolean(sel.smoothSlow) === (i === 1))) ? ' active' : '');
             b.textContent = n;
-            b.onclick = () => { sel.smoothSlow = (i === 1); saveProjects(); renderInspectorDrawer(); };
+            b.onclick = () => { sel.smoothSlow = (i === 1); sel.smoothMotion = (i === 2); saveProjects(); renderInspectorDrawer(); };
             smRow.appendChild(b);
           });
           inspectorDrawer.append(smRow);

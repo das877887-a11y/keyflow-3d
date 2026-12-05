@@ -73,6 +73,7 @@
     const live = new Set();
     app.project.layers.forEach(layer => {
       if (layer.type !== 'video') return;
+      if (layer.smoothMotion) return;
       const mat0 = layer.smoothSlow ? null : findMat(layer);
       if (!layer.smoothSlow) { if (mat0) mat0.uniforms.uSmoothOn.value = 0; return; }
       live.add(layer.id);

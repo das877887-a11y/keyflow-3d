@@ -31,9 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
-Working on: Phase 4: speed stretches clip, scrub settle, chip style
-Next: Flow mode, dedupe ANIM_PRESETS
-Notes: js/13 speed stretch, js/47b scrub settle, ui-kit chip-opt
+Working on: Phase 5: Smooth Motion (optical flow) added
+Next: Speed ramp keyframes (Speed % + graph ease), Flow mode, dedupe ANIM_PRESETS
+Notes: js/48 new, js/03 uSmoothOn==2, js/13 chip, js/47 skip
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -69,6 +69,7 @@ Notes: js/13 speed stretch, js/47b scrub settle, ui-kit chip-opt
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: video at Speed 0.3x with Smooth: Motion plays smoother than Blend (no ghosting on moving subject, no stutter, no lag on phone)
 - [ ] Verify on phone: speed stretches/shrinks the clip; scrub then stop shows sharp frame; Smooth Blend plays glide
 - [ ] Verify on phone: all sliders are ruler dials (Text size/spacing/line, Vector, Guides, 3D Scene, Parameters)
 - [ ] Verify on phone: unified style on Text, Move, Camera, Presets, Export, shape bar, menus

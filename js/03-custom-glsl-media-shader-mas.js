@@ -44,6 +44,9 @@
       uniform sampler2D uMap2;
       uniform int uSmoothOn;
       uniform float uBlend;
+      uniform sampler2D uMap3;
+      uniform sampler2D uFlow;
+      uniform vec2 uFlowSize;
       uniform int uHasMap;
       uniform vec3 uColor;
       uniform float uOpacity;
@@ -61,9 +64,31 @@
       uniform float uPixelate;
       varying vec2 vUv;
 
+      vec2 kfDec(vec4 q) { return (vec2(q.r + q.g / 255.0, q.b + q.a / 255.0) - 0.5) * 24.0; }
+      vec2 kfFlow(vec2 uv) {
+        vec2 pos = uv * uFlowSize - 0.5;
+        vec2 i0 = floor(pos);
+        vec2 f = pos - i0;
+        vec2 a = kfDec(texture2D(uFlow, (i0 + 0.5) / uFlowSize));
+        vec2 b = kfDec(texture2D(uFlow, (i0 + vec2(1.5, 0.5)) / uFlowSize));
+        vec2 c = kfDec(texture2D(uFlow, (i0 + vec2(0.5, 1.5)) / uFlowSize));
+        vec2 d = kfDec(texture2D(uFlow, (i0 + 1.5) / uFlowSize));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) / uFlowSize;
+      }
+
       vec4 sampleTex(vec2 uv) {
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
-        if (uHasMap == 1) { vec4 c = texture2D(uMap, uv); if (uSmoothOn == 1) c = mix(texture2D(uMap2, uv), c, uBlend); return c; }
+        if (uHasMap == 1) { vec4 c = texture2D(uMap, uv); if (uSmoothOn == 1) c = mix(texture2D(uMap2, uv), c, uBlend);
+          if (uSmoothOn == 2) {
+            vec2 F = kfFlow(uv);
+            vec4 wa = texture2D(uMap2, uv - F * uBlend);
+            vec4 wb = texture2D(uMap3, uv + F * (1.0 - uBlend));
+            vec4 pl = mix(texture2D(uMap2, uv), texture2D(uMap3, uv), uBlend);
+            vec3 df = abs(wa.rgb - wb.rgb);
+            float er = max(df.r, max(df.g, df.b));
+            c = mix(pl, mix(wa, wb, uBlend), 1.0 - smoothstep(0.12, 0.32, er));
+          }
+          return c; }
         return vec4(uColor, 1.0);
       }
 
@@ -142,6 +167,7 @@
           uMap: { value: tex || null },
           uHasMap: { value: tex ? 1 : 0 },
           uMap2: { value: null }, uSmoothOn: { value: 0 }, uBlend: { value: 1 },
+          uMap3: { value: null }, uFlow: { value: null }, uFlowSize: { value: new THREE.Vector2(1, 1) },
           uColor: { value: new THREE.Color(colorHex || '#ffffff') },
           uTime: { value: 0 },
           uOpacity: { value: 1 },
