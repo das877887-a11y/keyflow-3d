@@ -482,7 +482,7 @@
         buildScene3DVisual(group, layer);
 
       } else if (layer.type === '3d' && (layer.modelKind === 'text3d' || layer.modelKind === 'imported') && typeof buildStudio3DLayerVisual === 'function') {
-        buildStudio3DLayerVisual(group, layer);
+        buildStudio3DLayerVisual(group, layer, false, typeof getStudioEnvMap === 'function' ? getStudioEnvMap(renderer) : null);
 
       } else if (layer.type === '3d') {
         let geo;

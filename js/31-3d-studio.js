@@ -33,8 +33,77 @@ const S3D_LIGHT_PRESETS = {
   }
 };
 
+const S3D_MAT_LOOKS = {
+  metal:       { label: 'Metal',       shine: 0.78, glow: 0,    roughness: 0.22, metalness: 0.90, opacity: 1, clearcoat: 0,    clearcoatRoughness: 0.15, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 1.25 },
+  matte:       { label: 'Matte',       shine: 0.18, glow: 0,    roughness: 0.82, metalness: 0.05, opacity: 1, clearcoat: 0,    clearcoatRoughness: 0.50, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 0.40 },
+  toon:        { label: 'Toon',        shine: 0.50, glow: 0,    roughness: 0.50, metalness: 0,    opacity: 1, clearcoat: 0,    clearcoatRoughness: 0.50, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 0.30 },
+  flat:        { label: 'Flat',        shine: 0,    glow: 0,    roughness: 1,    metalness: 0,    opacity: 1, clearcoat: 0,    clearcoatRoughness: 0.50, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 0 },
+  glass:       { label: 'Glass',       color: '#e6f6ff', shine: 0.96, glow: 0,    roughness: 0.04, metalness: 0,    opacity: 1, clearcoat: 1,    clearcoatRoughness: 0.04, transmission: 0.92, ior: 1.52, thickness: 0.65, iridescence: 0.08, sheen: 0,    glowColor: '', reflectionStrength: 1.65 },
+  plastic:     { label: 'Plastic',     shine: 0.75, glow: 0,    roughness: 0.25, metalness: 0,    opacity: 1, clearcoat: 0.85, clearcoatRoughness: 0.12, transmission: 0,    ior: 1.46, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 1.00 },
+  clay:        { label: 'Clay',        shine: 0.12, glow: 0,    roughness: 0.88, metalness: 0,    opacity: 1, clearcoat: 0.08, clearcoatRoughness: 0.65, transmission: 0,    ior: 1.40, thickness: 0,    iridescence: 0,    sheen: 0.38, glowColor: '', reflectionStrength: 0.35 },
+  chrome:      { label: 'Chrome',      color: '#eef2f6', shine: 0.98, glow: 0,    roughness: 0.02, metalness: 1,    opacity: 1, clearcoat: 0.50, clearcoatRoughness: 0.05, transmission: 0,    ior: 2.00, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 2.00 },
+  gold:        { label: 'Gold',        color: '#f3c14b', shine: 0.88, glow: 0,    roughness: 0.12, metalness: 1,    opacity: 1, clearcoat: 0.35, clearcoatRoughness: 0.10, transmission: 0,    ior: 1.80, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 1.80 },
+  neon:        { label: 'Neon',        color: '#8fe3c6', shine: 0.65, glow: 0.90, roughness: 0.25, metalness: 0.05, opacity: 1, clearcoat: 0.40, clearcoatRoughness: 0.15, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 0.80 },
+  rubber:      { label: 'Rubber',      shine: 0.20, glow: 0,    roughness: 0.80, metalness: 0,    opacity: 1, clearcoat: 0.10, clearcoatRoughness: 0.55, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0.45, glowColor: '', reflectionStrength: 0.35 },
+  holographic: { label: 'Holographic', color: '#dce8ff', shine: 0.92, glow: 0.15, roughness: 0.08, metalness: 0.82, opacity: 1, clearcoat: 1,    clearcoatRoughness: 0.06, transmission: 0,    ior: 1.75, thickness: 0,    iridescence: 1,    sheen: 0.25, glowColor: '', reflectionStrength: 1.70 }
+};
+
 function defaultMatCfg(color = '#e5e7eb') {
-  return { look: 'matte', color, shine: 0.62, glow: 0, img: '', roughness: null, metalness: null };
+  return {
+    look: 'matte', color, img: '',
+    shine: 0.62, glow: 0, roughness: null, metalness: null, opacity: 1,
+    clearcoat: 0, clearcoatRoughness: 0.15, transmission: 0, ior: 1.5,
+    thickness: 0, iridescence: 0, sheen: 0, glowColor: '', reflectionStrength: 1
+  };
+}
+
+function s3dResolvedMat(cfg) {
+  const c = cfg || defaultMatCfg();
+  const p = S3D_MAT_LOOKS[c.look] || S3D_MAT_LOOKS.matte;
+  const shine = clamp(c.shine ?? p.shine, 0, 1);
+  const legacyMetal = c.look === 'metal';
+  const defRough = (c.look === 'matte' || c.look === 'metal')
+    ? (legacyMetal ? (0.06 + (1 - shine) * 0.52) : (0.32 + (1 - shine) * 0.65))
+    : p.roughness;
+  return {
+    look: c.look || 'matte',
+    color: c.color || p.color || '#e5e7eb',
+    img: c.img || '',
+    shine,
+    glow: clamp(c.glow ?? p.glow, 0, 1),
+    roughness: clamp(c.roughness ?? defRough, 0, 1),
+    metalness: clamp(c.metalness ?? p.metalness, 0, 1),
+    opacity: clamp(c.opacity ?? p.opacity, 0.05, 1),
+    clearcoat: clamp(c.clearcoat ?? p.clearcoat, 0, 1),
+    clearcoatRoughness: clamp(c.clearcoatRoughness ?? p.clearcoatRoughness, 0, 1),
+    transmission: clamp(c.transmission ?? p.transmission, 0, 1),
+    ior: clamp(c.ior ?? p.ior, 1, 2.33),
+    thickness: clamp(c.thickness ?? p.thickness, 0, 2),
+    iridescence: clamp(c.iridescence ?? p.iridescence, 0, 1),
+    sheen: clamp(c.sheen ?? p.sheen, 0, 1),
+    glowColor: c.glowColor || '',
+    reflectionStrength: clamp(c.reflectionStrength ?? p.reflectionStrength, 0, 2.5)
+  };
+}
+
+function applyLookPresetToMat(m, lookKey) {
+  const p = S3D_MAT_LOOKS[lookKey] || S3D_MAT_LOOKS.matte;
+  m.look = lookKey;
+  if (p.color) m.color = p.color;
+  m.shine = p.shine;
+  m.glow = p.glow;
+  m.roughness = p.roughness;
+  m.metalness = p.metalness;
+  m.opacity = p.opacity;
+  m.clearcoat = p.clearcoat;
+  m.clearcoatRoughness = p.clearcoatRoughness;
+  m.transmission = p.transmission;
+  m.ior = p.ior;
+  m.thickness = p.thickness;
+  m.iridescence = p.iridescence;
+  m.sheen = p.sheen;
+  m.glowColor = p.glowColor;
+  m.reflectionStrength = p.reflectionStrength;
 }
 
 function defaultStudioLights() {
@@ -329,30 +398,111 @@ function getCachedImgTex(dataUrl) {
   return tex;
 }
 
-function makeStudioMaterial(cfg, wireframe = false, envMap = null) {
-  const c = cfg || defaultMatCfg();
-  const shine = clamp(c.shine ?? 0.62, 0, 1);
-  const glow = clamp(c.glow ?? 0, 0, 1);
-  const map = getCachedImgTex(c.img);
-  const color = new THREE.Color(c.color || '#e5e7eb');
-
-  if (c.look === 'flat') {
-    return new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity: wireframe ? 0.3 : 1, depthWrite: !wireframe, toneMapped: false });
+function getStudioEnvMap(rend) {
+  if (!rend || typeof THREE.PMREMGenerator !== 'function') return null;
+  if (rend._s3dEnvTex) return rend._s3dEnvTex;
+  try {
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#141720');
+    const geos = [], mats = [];
+    const addPanel = (w, h, col, px, py, pz, rx, ry) => {
+      const g = new THREE.PlaneGeometry(w, h);
+      const m = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(px, py, pz);
+      mesh.rotation.set(rx, ry, 0);
+      envScene.add(mesh);
+      geos.push(g); mats.push(m);
+    };
+    // Soft studio light box: overhead key, warm/cool side strips, back rim, floor bounce
+    addPanel(14, 14, '#ffffff', 0, 7, 0, Math.PI / 2, 0);
+    addPanel(10, 6,  '#fff4e4', 7.5, 1.8, 2.5, 0, -Math.PI / 2.3);
+    addPanel(10, 6,  '#d9ecff', -7.5, 1.2, 2.0, 0, Math.PI / 2.3);
+    addPanel(12, 4,  '#f3e8ff', 0, 2.5, -7.5, 0, 0);
+    addPanel(16, 16, '#282d38', 0, -6.5, 0, -Math.PI / 2, 0);
+    const pmrem = new THREE.PMREMGenerator(rend);
+    const rt = pmrem.fromScene(envScene, 0.04);
+    pmrem.dispose();
+    geos.forEach(g => g.dispose());
+    mats.forEach(m => m.dispose());
+    rend._s3dEnvRT = rt;
+    rend._s3dEnvTex = rt.texture;
+    return rt.texture;
+  } catch (e) {
+    return null;
   }
-  if (c.look === 'toon') {
+}
+
+function makeStudioMaterial(cfg, wireframe = false, envMap = null) {
+  const m = s3dResolvedMat(cfg);
+  const map = getCachedImgTex(m.img);
+  const color = new THREE.Color(m.color);
+  const glowCol = new THREE.Color(m.glowColor || m.color);
+  const op = wireframe ? 0.3 : m.opacity;
+  const isTrans = wireframe || op < 0.99 || m.transmission > 0.01;
+  const dWrite = !wireframe && op >= 0.99 && m.transmission < 0.05;
+
+  if (m.look === 'flat') {
+    return new THREE.MeshBasicMaterial({ color, map, transparent: isTrans, opacity: op, depthWrite: dWrite, toneMapped: false });
+  }
+  if (m.look === 'toon') {
     return new THREE.MeshToonMaterial({
-      color, map, transparent: true, opacity: wireframe ? 0.3 : 1, depthWrite: !wireframe,
-      emissive: color, emissiveIntensity: glow * 1.1
+      color, map, transparent: isTrans, opacity: op, depthWrite: dWrite,
+      emissive: glowCol, emissiveIntensity: m.glow * 1.2
     });
   }
-  const isMetal = c.look === 'metal';
-  const metalness = c.metalness !== null && c.metalness !== undefined ? c.metalness : (isMetal ? 0.88 : 0.08);
-  const roughness = c.roughness !== null && c.roughness !== undefined ? c.roughness : (isMetal ? (0.06 + (1 - shine) * 0.52) : (0.32 + (1 - shine) * 0.65));
-  return new THREE.MeshStandardMaterial({
-    color, map, transparent: true, opacity: wireframe ? 0.3 : 1, depthWrite: !wireframe,
-    metalness, roughness, envMap: envMap || null,
-    emissive: color, emissiveIntensity: glow * 1.4
-  });
+
+  const usePhys = m.clearcoat > 0.01 || m.transmission > 0.01 || m.sheen > 0.01 ||
+    m.iridescence > 0.01 || m.thickness > 0.01 || Math.abs(m.ior - 1.5) > 0.02;
+
+  const opts = {
+    color, map, transparent: isTrans, opacity: op, depthWrite: dWrite,
+    metalness: m.metalness, roughness: m.roughness,
+    envMap: envMap || null, envMapIntensity: m.reflectionStrength,
+    emissive: glowCol, emissiveIntensity: m.glow * (m.look === 'neon' ? 1.85 : 1.4)
+  };
+
+  if (!usePhys) return new THREE.MeshStandardMaterial(opts);
+
+  opts.clearcoat = m.clearcoat;
+  opts.clearcoatRoughness = m.clearcoatRoughness;
+  opts.transmission = m.transmission;
+  opts.ior = m.ior;
+  // Three.js r128 uses THREE.Color for sheen rather than scalar
+  if (m.sheen > 0.01) {
+    opts.sheen = color.clone().lerp(new THREE.Color('#ffffff'), 0.45).multiplyScalar(m.sheen);
+  }
+  const mat = new THREE.MeshPhysicalMaterial(opts);
+
+  // Polyfill iridescence & thickness (not native in Three.js r128) only when active
+  const needHook = m.iridescence > 0.01 || (m.transmission > 0.01 && m.thickness > 0.01);
+  if (needHook) {
+    const iridVal = m.iridescence;
+    const thickVal = m.transmission > 0.01 ? m.thickness : 0;
+    mat.customProgramCacheKey = () => 's3d-phys-fx';
+    mat.onBeforeCompile = shader => {
+      shader.uniforms.uKfIrid = { value: iridVal };
+      shader.uniforms.uKfThick = { value: thickVal };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uKfIrid;\nuniform float uKfThick;')
+        .replace('#include <tonemapping_fragment>', `{
+          vec3 kfV = normalize(vViewPosition);
+          vec3 kfN = normalize(normal);
+          float kfNdV = clamp(abs(dot(kfN, kfV)), 0.0, 1.0);
+          float kfFr = pow(1.0 - kfNdV, 3.0);
+          if (uKfIrid > 0.001) {
+            vec3 kfRain = 0.5 + 0.5 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + kfNdV * 1.15 + 0.12));
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * (0.55 + 1.15 * kfRain) + kfRain * (0.20 + 0.52 * kfFr), uKfIrid);
+          }
+          if (uKfThick > 0.001) {
+            vec3 kfAbs = exp(-uKfThick * (0.35 + 0.85 * (1.0 - kfNdV)) * (1.0 - diffuseColor.rgb + 0.18));
+            gl_FragColor.rgb *= mix(vec3(1.0), kfAbs, 0.65);
+          }
+        }
+#include <tonemapping_fragment>`);
+    };
+  }
+  return mat;
 }
 
 function buildStudio3DLayerVisual(group, layer, wireframe = false, envMap = null) {
@@ -714,7 +864,7 @@ function s3dRebuildMesh() {
   if (!s3d.modelGroup || !s3d.draft) return;
   disposeGroup(s3d.modelGroup);
   while (s3d.modelGroup.children.length) s3d.modelGroup.remove(s3d.modelGroup.children[0]);
-  buildStudio3DLayerVisual(s3d.modelGroup, s3d.draft, s3d.xray, s3d.envTex);
+  buildStudio3DLayerVisual(s3d.modelGroup, s3d.draft, s3d.xray, s3d.envTex || getStudioEnvMap(s3d.renderer));
   s3d.mixer = null;
   if (s3d.draft.modelKind === 'imported') {
     const entry = runtimeMedia.get(s3d.draft.id);
@@ -724,6 +874,25 @@ function s3dRebuildMesh() {
     }
   }
   s3dSyncTransformAndCam();
+}
+
+function s3dRefreshMaterials() {
+  if (!s3d.modelGroup || !s3d.draft) return;
+  const env = s3d.envTex || getStudioEnvMap(s3d.renderer);
+  if (s3d.draft.modelKind === 'text3d') {
+    const mesh = s3d.modelGroup.children[0];
+    if (mesh && mesh.isMesh && mesh.geometry) {
+      const old = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mesh.material = [
+        makeStudioMaterial(s3d.draft.matFront, s3d.xray, env),
+        makeStudioMaterial(s3d.draft.matSide, s3d.xray, env),
+        makeStudioMaterial(s3d.draft.matBack, s3d.xray, env)
+      ];
+      old.forEach(m => { if (m && m.dispose) m.dispose(); });
+      return;
+    }
+  }
+  s3dRebuildMesh();
 }
 
 function s3dSyncTransformAndCam() {

@@ -75,6 +75,7 @@ Notes: js/10 ≡ drag-col, js/04 layerIdx z+renderOrder, js/14 touch reorder+aut
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: custom Clay color wheel UI matches Move panel
 - [ ] Verify on phone: timeline drag-to-reorder (≡ handle, top=front on canvas, vertical + auto-scroll, undo/redo, Clay style)
 - [ ] Verify on phone: tight text selection box (descenders, multi-line, 4 corners, 32px hit area)
 - [ ] Code audit 2026-12-05 (js/01 saveMediaBlob): IndexedDB write errors are swallowed, so if storage is full a new clip/photo loses its media after reload with no warning. Fix idea: toast on put failure
