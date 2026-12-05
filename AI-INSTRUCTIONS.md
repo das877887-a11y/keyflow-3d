@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio Polish Step 1: template-replace safety, full Text tabs, free-spot placement
-Next: Photo Studio Polish Step 2: fixed bottom bar, contextual panel above, Elements tabs, stable canvas fit
-Notes: Updated js/50-photo-studio.js; video editor untouched
+Working on: Photo Studio Polish Step 2: fixed bottom bar, contextual panel above, Elements preview tiles, stable canvas
+Next: Photo Studio Polish Step 3: heavy condensed font, template side-list placement, subject placeholder tap-to-replace
+Notes: Updated css/photo-studio.css + js/50-photo-studio.js; video editor untouched
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: Updated js/50-photo-studio.js; video editor untouched
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Photo Studio Step 2 UI matches Move panel (fixed bottom bar, contextual panel above with pinned Delete, Elements tabs/tiles, no canvas jump)
 - [ ] Verify on phone: Photo Studio Step 1 (template replace confirm + autosave, Text Edit/Font/Size/Colour/Stroke/Shadow/Style, free-spot placement)
 - [ ] Verify on phone: Photo Studio Phase 3 (12 categorized modern templates with real previews, editable cutout/headline/box/list layers)
 - [ ] Verify on phone: Photo Studio Phase 2 UI matches Move panel (contextual toolbars, quick actions, top-bar Export, colour wheel)

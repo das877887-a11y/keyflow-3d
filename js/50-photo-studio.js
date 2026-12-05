@@ -1389,15 +1389,22 @@
         <div id="psStageInner"><canvas id="psCanvas"></canvas></div>
       </div>
       <div class="ps-panel">
-        <div class="ps-quick-bar" id="psQuickBar">
-          <button type="button" class="ps-qbtn" id="psQDone">Done</button>
-          <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
-          <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
-          <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
-          <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
-          <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
-          <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
-          <button type="button" class="ps-qbtn danger" id="psQDel">${ICONS.del}<span>Del</span></button>
+        <div class="ps-ctx-wrap" id="psCtxWrap">
+          <div class="ps-ctx-row">
+            <button type="button" class="ps-qbtn" id="psQDone">Done</button>
+            <div class="ps-ctx-scroll" id="psCtxTools"></div>
+            <button type="button" class="ps-qbtn danger" id="psQDel" aria-label="Delete">${ICONS.del}<span>Del</span></button>
+          </div>
+          <div class="ps-ctx-row">
+            <div class="ps-ctx-scroll" id="psQuickBar">
+              <button type="button" class="ps-qbtn" id="psQDup">${ICONS.dup}<span>Dup</span></button>
+              <button type="button" class="ps-qbtn" id="psQUp">${ICONS.up}<span>Front</span></button>
+              <button type="button" class="ps-qbtn" id="psQDown">${ICONS.down}<span>Back</span></button>
+              <button type="button" class="ps-qbtn" id="psQAlignH">${ICONS.alignH}<span>Center X</span></button>
+              <button type="button" class="ps-qbtn" id="psQAlignV">${ICONS.alignV}<span>Center Y</span></button>
+              <button type="button" class="ps-qbtn" id="psQLock">${ICONS.lock}<span>Lock</span></button>
+            </div>
+          </div>
         </div>
 
         <div class="ps-tab-body" id="psTabBody">
@@ -1421,20 +1428,33 @@
           </div>
 
           <div class="ps-tab-pane" data-pane="elements">
-            <div class="ps-row">
-              <button type="button" class="k-btn" id="psBgColorWheelBtn">BG Colour</button>
-              <button type="button" class="k-btn" id="psBgGrad2WheelBtn">Grad 2nd</button>
-              <button type="button" class="k-btn" id="psShapeColorWheelBtn">Shape Colour</button>
+            <div class="ps-el-tabs" id="psElTabs">
+              <button type="button" class="ps-el-tab active" data-el="bg">Background</button>
+              <button type="button" class="ps-el-tab" data-el="shapes">Shapes</button>
+              <button type="button" class="ps-el-tab" data-el="stickers">Stickers</button>
             </div>
-            <div class="ps-row" id="psTexRow">
-              <button type="button" class="k-btn" data-tex="">No Tex</button>
-              <button type="button" class="k-btn" data-tex="grid">Grid</button>
-              <button type="button" class="k-btn" data-tex="dots">Dots</button>
-              <button type="button" class="k-btn" data-tex="rays">Rays</button>
-              <button type="button" class="k-btn" data-tex="noise">Noise</button>
+            <div class="ps-el-pane active" data-elpane="bg">
+              <div class="ps-row">
+                <button type="button" class="k-btn" id="psBgColorWheelBtn">BG Colour</button>
+                <button type="button" class="k-btn" id="psBgGrad2WheelBtn">Grad 2nd</button>
+              </div>
+              <div class="ps-tile-grid" id="psTexRow">
+                <button type="button" class="ps-tile active" data-tex=""><span>None</span></button>
+                <button type="button" class="ps-tile" data-tex="grid"><svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 0v18M16 0v18M0 6h24M0 12h24"/></svg><span>Grid</span></button>
+                <button type="button" class="ps-tile" data-tex="dots"><svg width="24" height="18" viewBox="0 0 24 18" fill="currentColor"><circle cx="5" cy="5" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="19" cy="5" r="1.5"/><circle cx="5" cy="13" r="1.5"/><circle cx="12" cy="13" r="1.5"/><circle cx="19" cy="13" r="1.5"/></svg><span>Dots</span></button>
+                <button type="button" class="ps-tile" data-tex="rays"><svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 9L2 2M12 9L12 1M12 9L22 2M12 9L22 16M12 9L2 16"/></svg><span>Rays</span></button>
+                <button type="button" class="ps-tile" data-tex="noise"><svg width="24" height="18" viewBox="0 0 24 18" fill="currentColor"><rect x="3" y="3" width="2" height="2"/><rect x="10" y="6" width="2" height="2"/><rect x="18" y="4" width="2" height="2"/><rect x="6" y="12" width="2" height="2"/><rect x="15" y="13" width="2" height="2"/></svg><span>Noise</span></button>
+              </div>
             </div>
-            <div class="ps-row" id="psShapesRow"></div>
-            <div class="ps-row" id="psStickersRow"></div>
+            <div class="ps-el-pane" data-elpane="shapes">
+              <div class="ps-row">
+                <button type="button" class="k-btn" id="psShapeColorWheelBtn">Shape Colour</button>
+              </div>
+              <div class="ps-tile-grid" id="psShapesRow"></div>
+            </div>
+            <div class="ps-el-pane" data-elpane="stickers">
+              <div class="ps-tile-grid" id="psStickersRow"></div>
+            </div>
           </div>
 
           <div class="ps-tab-pane" data-pane="layers">
@@ -1655,52 +1675,61 @@
 
     mountTemplateBrowser(document.getElementById('psEditorTplStrip'));
 
-    /* Contextual toolbar definitions */
-    const BARS = {
-      main: [
-        { id: 'templates', label: 'Templates', icon: ICONS.tpl },
-        { id: 'add',       label: 'Add',       icon: ICONS.add },
-        { id: 'text',      label: 'Text',      icon: ICONS.text },
-        { id: 'elements',  label: 'Elements',  icon: ICONS.elem },
-        { id: 'layers',    label: 'Layers',    icon: ICONS.layers }
-      ],
+    /* Fixed bottom bar + contextual layer tools panel above it */
+    const MAIN_BAR = [
+      { id: 'templates', label: 'Templates', icon: ICONS.tpl },
+      { id: 'add',       label: 'Add',       icon: ICONS.add },
+      { id: 'text',      label: 'Text',      icon: ICONS.text },
+      { id: 'elements',  label: 'Elements',  icon: ICONS.elem },
+      { id: 'layers',    label: 'Layers',    icon: ICONS.layers }
+    ];
+    const CTX_BARS = {
       photo: [
-        { id: 'ph-replace', label: 'Replace', icon: ICONS.replace },
-        { id: 'ph-crop',    label: 'Crop',    icon: ICONS.crop },
-        { id: 'ph-cutout',  label: 'Cutout',  icon: ICONS.cutout },
-        { id: 'ph-filters', label: 'Filters', icon: ICONS.filters },
-        { id: 'ph-adjust',  label: 'Adjust',  icon: ICONS.adjust },
-        { id: 'ph-effects', label: 'Effects', icon: ICONS.fx },
-        { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
+        { id: 'ph-replace', label: 'Replace' },
+        { id: 'ph-crop',    label: 'Crop' },
+        { id: 'ph-cutout',  label: 'Cutout' },
+        { id: 'ph-filters', label: 'Filters' },
+        { id: 'ph-adjust',  label: 'Adjust' },
+        { id: 'ph-effects', label: 'Effects' }
       ],
       text: [
-        { id: 'tx-edit',   label: 'Edit',   icon: ICONS.text },
-        { id: 'tx-font',   label: 'Font',   icon: ICONS.tpl },
-        { id: 'tx-size',   label: 'Size',   icon: ICONS.adjust },
-        { id: 'tx-colour', label: 'Colour', icon: ICONS.color },
-        { id: 'tx-stroke', label: 'Stroke', icon: ICONS.fx },
-        { id: 'tx-shadow', label: 'Shadow', icon: ICONS.filters },
-        { id: 'tx-style',  label: 'Style',  icon: ICONS.elem },
-        { id: 'layers',    label: 'Layers', icon: ICONS.layers }
+        { id: 'tx-edit',   label: 'Edit' },
+        { id: 'tx-font',   label: 'Font' },
+        { id: 'tx-size',   label: 'Size' },
+        { id: 'tx-colour', label: 'Colour' },
+        { id: 'tx-stroke', label: 'Stroke' },
+        { id: 'tx-shadow', label: 'Shadow' },
+        { id: 'tx-style',  label: 'Style' }
+      ],
+      shape: [
+        { id: 'elements',  label: 'Colour' },
+        { id: 'ph-adjust', label: 'Adjust' }
       ],
       bg: [
-        { id: 'elements',   label: 'Colour',  icon: ICONS.color },
-        { id: 'ph-adjust',  label: 'Adjust',  icon: ICONS.adjust },
-        { id: 'layers',     label: 'Layers',  icon: ICONS.layers }
+        { id: 'elements',  label: 'Background' },
+        { id: 'ph-adjust', label: 'Adjust' }
       ]
     };
 
+    const mainBarEl = document.getElementById('psToolbar');
+    mainBarEl.innerHTML = MAIN_BAR.map(it => `<button type="button" class="ps-tool-btn" data-tab="${it.id}">${it.icon}<span>${it.label}</span></button>`).join('');
+    mainBarEl.querySelectorAll('.ps-tool-btn').forEach(btn => {
+      btn.onclick = () => openToolPane(btn.dataset.tab, true);
+    });
+
+    document.getElementById('psElTabs').querySelectorAll('.ps-el-tab').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.el;
+        document.querySelectorAll('#psElTabs .ps-el-tab').forEach(x => x.classList.toggle('active', x === btn));
+        document.querySelectorAll('.ps-el-pane').forEach(p => p.classList.toggle('active', p.dataset.elpane === k));
+      };
+    });
+
     let currentBarMode = '', activeToolTab = 'add';
-    function openToolPane(tabId, forceOpen) {
-      const body = document.getElementById('psTabBody');
-      const bar = document.getElementById('psToolbar');
-      if (!forceOpen && activeToolTab === tabId && !body.classList.contains('collapsed')) {
-        body.classList.add('collapsed');
-        return;
-      }
+    function openToolPane(tabId) {
       activeToolTab = tabId;
-      body.classList.remove('collapsed');
-      bar.querySelectorAll('.ps-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      mainBarEl.querySelectorAll('.ps-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('#psCtxTools .ps-qbtn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       screen.querySelectorAll('.ps-tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tabId));
       if (tabId === 'ph-filters') renderFilterPreviews();
       if (tabId === 'layers') renderLayers();
@@ -1709,11 +1738,15 @@
 
     function syncContextBar() {
       const l = getActive();
-      const qbar = document.getElementById('psQuickBar');
-      const tbar = document.getElementById('psToolbar');
-      if (!qbar || !tbar) return;
-      const mode = !l ? 'main' : l.kind === 'photo' ? 'photo' : (l.kind === 'text' || l.kind === 'list') ? 'text' : 'bg';
-      qbar.classList.toggle('open', !!l);
+      const wrap = document.getElementById('psCtxWrap');
+      const toolsEl = document.getElementById('psCtxTools');
+      if (!wrap || !toolsEl) return;
+      const mode = !l ? 'main'
+        : l.kind === 'photo' ? 'photo'
+        : (l.kind === 'text' || l.kind === 'list') ? 'text'
+        : (l.kind === 'shape' || l.kind === 'sticker') ? 'shape'
+        : 'bg';
+      wrap.classList.toggle('open', !!l);
       if (l) {
         const lk = document.getElementById('psQLock');
         if (lk) {
@@ -1723,23 +1756,35 @@
       }
       if (mode !== currentBarMode) {
         currentBarMode = mode;
-        const items = BARS[mode];
-        tbar.innerHTML = items.map(it => `<button type="button" class="ps-tool-btn" data-tab="${it.id}">${it.icon}<span>${it.label}</span></button>`).join('');
-        tbar.querySelectorAll('.ps-tool-btn').forEach(btn => {
-          btn.onclick = () => {
-            if (btn.dataset.tab === 'ph-replace') {
-              const cur = getActive();
-              if (cur && cur.kind === 'photo') { replaceLayerId = cur.id; fileInput.click(); }
-            }
-            openToolPane(btn.dataset.tab, false);
-          };
-        });
-        const defTab = mode === 'photo' ? 'ph-filters' : mode === 'text' ? 'tx-edit' : mode === 'bg' ? 'elements' : 'add';
-        openToolPane(defTab, true);
+        if (mode === 'main') {
+          toolsEl.innerHTML = '';
+          if (!MAIN_BAR.some(m => m.id === activeToolTab)) openToolPane('add', true);
+        } else {
+          const items = CTX_BARS[mode] || [];
+          toolsEl.innerHTML = items.map(it => `<button type="button" class="ps-qbtn" data-tab="${it.id}">${it.label}</button>`).join('');
+          toolsEl.querySelectorAll('.ps-qbtn').forEach(btn => {
+            btn.onclick = () => {
+              if (btn.dataset.tab === 'ph-replace') {
+                const cur = getActive();
+                if (cur && cur.kind === 'photo') { replaceLayerId = cur.id; fileInput.click(); }
+              }
+              if (mode === 'shape' && btn.dataset.tab === 'elements') {
+                const shTab = document.querySelector('#psElTabs .ps-el-tab[data-el="shapes"]');
+                if (shTab) shTab.click();
+              } else if (mode === 'bg' && btn.dataset.tab === 'elements') {
+                const bgTab = document.querySelector('#psElTabs .ps-el-tab[data-el="bg"]');
+                if (bgTab) bgTab.click();
+              }
+              openToolPane(btn.dataset.tab, true);
+            };
+          });
+          const defTab = mode === 'photo' ? 'ph-filters' : mode === 'text' ? 'tx-edit' : 'elements';
+          openToolPane(defTab, true);
+        }
       }
     }
+    openToolPane('add', true);
     syncContextBar();
-
     /* Shared quick-action strip (All layers: duplicate, delete, order, align, lock) */
     document.getElementById('psQDone').onclick = () => { activeId = null; renderLayers(); renderCanvas(); syncContextBar(); };
     document.getElementById('psQDup').onclick = () => {
@@ -2013,11 +2058,20 @@
         fstrip.appendChild(card);
       });
     }
+    const SHAPE_SVGS = {
+      rect: "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/></svg>",
+      circle: "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>",
+      pill: "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"3\" y=\"7\" width=\"18\" height=\"10\" rx=\"5\"/></svg>",
+      star: "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><polygon points=\"12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.5 9 9 12 2\"/></svg>",
+      tri: "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><polygon points=\"12 4 21 20 3 20\"/></svg>",
+      arrow: "<svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><polygon points=\"3 9 13 9 13 5 21 12 13 19 13 15 3 15\"/></svg>"
+    };
     if (P4().SHAPES) {
       const srow = document.getElementById("psShapesRow");
       P4().SHAPES.forEach(sh => {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "k-btn"; b.textContent = "+ " + sh.label;
+        b.type = "button"; b.className = "ps-tile";
+        b.innerHTML = (SHAPE_SVGS[sh.id] || "") + `<span>${sh.label}</span>`;
         b.onclick = () => {
           snap();
           const pos = findFreeSpot();
@@ -2031,7 +2085,8 @@
       const strow = document.getElementById("psStickersRow");
       P4().STICKERS.forEach(st => {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "k-btn"; b.textContent = st.id;
+        b.type = "button"; b.className = "ps-tile";
+        b.innerHTML = `<span class="ps-st-pill" style="background:${st.bg};color:${st.fg}">${st.id}</span><span>${st.id}</span>`;
         b.onclick = () => {
           snap();
           const pos = findFreeSpot();
