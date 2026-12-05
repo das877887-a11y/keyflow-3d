@@ -1533,7 +1533,8 @@
       <div class="ps-stage-wrap" id="psStageWrap">
         <div id="psStageInner"><canvas id="psCanvas"></canvas></div>
       </div>
-      <div class="ps-panel">
+      <div class="ps-panel" id="psPanel">
+        <div class="ps-drag-handle" id="psPanelHandle" role="separator" aria-label="Resize panel"><span></span></div>
         <div class="ps-ctx-wrap" id="psCtxWrap">
           <div class="ps-ctx-actions">
             <button type="button" class="ps-qbtn" id="psQDone">Done</button>
@@ -1908,7 +1909,45 @@
     }
     window._psOpenToolPane = tabId => openToolPane(tabId, false);
     window._psClearMainOverride = () => { mainPanelOverride = false; };
+    const panelEl = document.getElementById('psPanel');
+    const handleEl = document.getElementById('psPanelHandle');
+    if (panelEl && handleEl) {
+      let drag = null;
+      handleEl.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        handleEl.setPointerCapture(e.pointerId);
+        drag = { y0: e.clientY, h0: panelEl.getBoundingClientRect().height, moved: false };
+        panelEl.classList.add('ps-resizing');
+      });
+      handleEl.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const dy = drag.y0 - e.clientY;
+        if (Math.abs(dy) > 4) drag.moved = true;
+        const scH = screen.getBoundingClientRect().height || window.innerHeight;
+        const minH = 128, maxH = Math.round(scH * 0.6);
+        const nextH = Math.max(minH, Math.min(maxH, Math.round(drag.h0 + dy)));
+        panelEl.style.height = nextH + 'px';
+        panelEl.style.maxHeight = maxH + 'px';
+      });
+      const endDrag = () => {
+        if (!drag) return;
+        const wasMoved = drag.moved;
+        drag = null;
+        panelEl.classList.remove('ps-resizing');
+        if (!wasMoved) {
+          const scH = screen.getBoundingClientRect().height || window.innerHeight;
+          const expH = Math.round(scH * 0.6);
+          const isExp = panelEl.getBoundingClientRect().height > scH * 0.5;
+          panelEl.style.height = isExp ? '' : (expH + 'px');
+          panelEl.style.maxHeight = isExp ? '' : (expH + 'px');
+        }
+      };
+      handleEl.addEventListener('pointerup', endDrag);
+      handleEl.addEventListener('pointercancel', endDrag);
+    }
+
     window._psResetStudioUi = () => {
+      if (panelEl) { panelEl.style.height = ''; panelEl.style.maxHeight = ''; }
       currentBarMode = '';
       mainPanelOverride = false;
       ['psBeforeAfterBtn', 'psSafeBtn', 'psCutEraseBtn', 'psCutRestoreBtn', 'psCutDoneBtn'].forEach(id => {

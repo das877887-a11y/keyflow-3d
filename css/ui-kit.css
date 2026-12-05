@@ -275,4 +275,4 @@
 .s3d-ball.holographic{background:conic-gradient(from 200deg,#ff9ad5,#9ad7ff,#b8ffcf,#fff0a8,#ff9ad5)}
 
 /* 3D studio panel: let a vertical swipe on a dial scroll the panel */
-.s3d-body .mv-dial{touch-action:pan-y}
+.s3d-body .mv-dial,.ps-tab-body .mv-dial{touch-action:pan-y}

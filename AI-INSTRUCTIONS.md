@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio: fixed items 1-6 (text tabs/Size/fonts, BG replace, free-space placement, action bar+More, typing focus, transparent checkerboard thumbs)
-Next: Final phone check on transparent export, cutout, and save/reopen
-Notes: Patched css/photo-studio.css + js/50-photo-studio.js; video editor untouched
+Working on: Photo Studio: vertical dial scrolling + resizable panel drag handle (up to 60%)
+Next: Verify on phone and confirm all Photo Studio tests pass
+Notes: Reused 3D studio allowVerticalScroll + pan-y in js/46 & css/ui-kit.css; added drag handle in js/50 & css/photo-studio.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: Patched css/photo-studio.css + js/50-photo-studio.js; video editor untouc
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Photo Studio dial vertical scroll (no accidental value change), panel drag handle up to 60% / collapse, bottom dial reachable in Adjust/Text/Elements/Layers
 - [ ] Verify on phone: Photo Studio 1-2 (Text tabs + working Size dial + bundled font preview tiles; Solid/Gradient BG replaces Base 1 immediately & opens colour controls)
 - [ ] Photo editor 1-3: reset selection/panels on open, Size dial leak, Text tabs (Edit/Font/Colour/Stroke/Shadow/Size)
 - [ ] Photo editor: 7 polish bugs (Home tpl collapse, BG order, placeholder fill, Size dial leak, one panel at a time, taller Layers, size error/empty save/dup names)
@@ -114,6 +115,7 @@ Notes: Patched css/photo-studio.css + js/50-photo-studio.js; video editor untouc
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Photo editor: Adjust/panel dials hard to scroll vertically; add panel drag handle -> Enabled allowVerticalScroll + touch-action:pan-y for .ps-tab-body, added resizable top drag handle (up to 60%), fixed tabs & 44px bottom scroll padding (js/46, css/ui-kit.css, css/photo-studio.css, js/50)
 - [x] 2026-12-06: Photo editor 3-6: free-space placement, selection bar + More, typing canvas focus, checkerboard project thumb -> BBox free-space placement avoiding text, 6-button non-scrolling action row + More tray, ps-typing compact input bar, checkerboard thumbnails for transparent designs (css/photo-studio.css, js/50-photo-studio.js)
 - [x] 2026-12-06: Photo editor 1-2: text tabs/Size dial/font previews + Solid/Gradient BG replace & open colour controls -> Hoisted syncContextBar, added bundled font preview tiles, replaced single BG layer & opened colour controls (css/photo-studio.css, js/50-photo-studio.js)
 - [x] 2026-12-06: Photo editor: filters and Brightness/Contrast/Saturation/Blur don't affect photo -> Replaced ctx.filter with pixel ImageData + box blur pipeline cached per layer (js/50-photo-studio.js)

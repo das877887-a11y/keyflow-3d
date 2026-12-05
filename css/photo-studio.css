@@ -418,3 +418,23 @@
 #psScreen.ps-kb-open .ps-tab-body { padding: 8px 10px; overflow: hidden; }
 #psScreen.ps-typing .ps-stage-wrap,
 #psScreen.ps-kb-open .ps-stage-wrap { min-height: 0; padding: 6px; }
+
+/* Panel drag handle + smooth vertical dial scroll across Adjust, Text, Elements, Layers */
+.ps-panel { min-height: 128px; max-height: 62dvh; }
+.ps-panel.ps-resizing { transition: none !important; }
+.ps-drag-handle {
+  flex-shrink: 0; height: 22px; display: flex; align-items: center; justify-content: center;
+  touch-action: none; cursor: ns-resize;
+}
+.ps-drag-handle span {
+  width: 40px; height: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.ps-ctx-wrap, .ps-toolbar { flex-shrink: 0; }
+.ps-tab-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  touch-action: pan-y; padding: 8px 12px 44px;
+}
+#psScreen.ps-typing .ps-drag-handle,
+#psScreen.ps-kb-open .ps-drag-handle { display: none !important; }

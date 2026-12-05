@@ -56,7 +56,7 @@
     dial = createSmoothDial(dialEl, {
       clsPrefix: 'mv', label: label, ppu: ppu, step: ts, major: major, mid: mid,
       min: lo * k, max: hi * k, int: true, magnets: false,
-      allowVerticalScroll: !!inp.closest('.s3d-body'),
+      allowVerticalScroll: !!inp.closest('.s3d-body, .ps-tab-body'),
       get: () => (parseFloat(inp.value) || 0) * k,
       set: v => {
         const out = String(+(v / k).toFixed(dec + 2));
