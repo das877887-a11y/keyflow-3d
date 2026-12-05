@@ -11,6 +11,7 @@ I work from an Android phone using Termux only. My AI token limit runs out fast,
 - Include a quick grep check if an edit could fail silently.
 - Keep explanations short. Do not change anything I didn't ask for.
 - If you need to see code, ask for a grep -n or sed -n output instead of the whole file.
+- [GEMINI-ONLY] For file/grep inspection, output a command saving to /sdcard/Download/<name>.txt so I can attach it instead of screenshots.
 
 ## When I send a video and ask to add a function
 1. Analyze the video first. Say in 3-5 short lines what the feature is: its name, what it does, controls/UI, animation and timing, and any states.
@@ -33,10 +34,10 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
-Updated: 2026-12-05
-Working on: 3D studio panel: vertical scroll over dials
-Next: Speed ramp keyframes (Speed % + graph ease), Flow mode
-Notes: js/46 allowVerticalScroll for .s3d-body, ui-kit.css touch-action pan-y
+Updated: 2026-12-06
+Working on: AI-INSTRUCTIONS: encode .txt download rule in GEMINI-ONLY tag
+Next: Phase 1: Photo tab, canvas presets, layers, PNG/JPG export
+Notes: Waiting for kf_ctx.txt attachment
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
