@@ -31,8 +31,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
-Working on: Phase 3 done + fixes
-Next: Phase 4: dedupe ANIM_PRESETS (26) + verify on phone
+Working on: Phase 4: unified Clay UI + ruler-dial sliders
+Next: dedupe ANIM_PRESETS (26) + verify on phone
+Notes: css/ui-kit.css, js/46-kit-dials.js, style rules in AI-INSTRUCTIONS
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -68,6 +69,8 @@ Next: Phase 4: dedupe ANIM_PRESETS (26) + verify on phone
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: all sliders are ruler dials (Text size/spacing/line, Vector, Guides, 3D Scene, Parameters)
+- [ ] Verify on phone: unified style on Text, Move, Camera, Presets, Export, shape bar, menus
 - [ ] Verify on phone: audio react (scale)
 - [ ] Verify on phone: export selected chips turn mint
 - [ ] Verify on phone: export fixes - chip labels readable, preview not cropped, Cancel/Discard readable, Back to Editor normal size, labels correct
@@ -154,3 +157,27 @@ Fill in the quotes. Tell me to run it only after I tested and it works. Do this 
 - If STATUS above is "(not set)" or does not match what we just did, give the status.sh line first.
 - If I say I lost the chat, refreshed, or switched AI, tell me to run: cd ~/myapp && bash resume.sh, then paste the output.
 - When I paste resume output: read STATUS, say in 2 short lines where we are, then ask what to do next.
+
+## UI STYLE GUIDE (ONE style: Clay) - AI: follow this for EVERY new UI, no exceptions
+- Single source of truth: css/ui-kit.css (loaded LAST in index.html). Tokens: --bg, --bg-elev, --text, --muted, --green, --mint-ink, --danger, --raise, --press, --glow.
+- Three surfaces only: RAISED (buttons, cards, menus) = bg-elev + --raise. WELL (inputs, rows, slider tracks) = --bg + --press. ACTIVE = --green bg + --mint-ink text + glow.
+- New UI uses kit classes: k-btn (+ .primary/.active/.danger), k-card, k-well, k-label. Radius 16px controls, 22px menus, 999px pills.
+- NEVER hardcode colors (#fff, #1a1c20...), dark backgrounds or custom box-shadows in new CSS or inline JS. Only the video viewport and 3D canvas are dark.
+- A new panel class gets its look in css/ui-kit.css by mapping it to RAISED / WELL / ACTIVE, not in style.css.
+- After building UI, check text is readable and it matches the other panels.
+- SLIDERS: js/46-kit-dials.js auto-converts every <input type="range"> into the Move-style ruler dial (hidden input stays as source of truth). For new features just write a normal range input with a label element before it; add data-kd-skip to opt out.
+
+## NEW FEATURE UI RULES (reference look = the Move panel). AI: obey these on EVERY new feature, before writing any UI code.
+Goal: every new panel must look like it was made together with the Move panel. No one-off styles.
+1. Panel layout: same bottom panel as Move/Camera: left icon rail (close, keyframe, graph, more), top tabs (mint pill = active), body with rows. Copy the structure of openMovePanel / openCameraPanel (js/18, js/30) instead of inventing a new one.
+2. Numbers/sliders: ALWAYS the ruler dial (mv-row + mv-dial + createSmoothDial, label top-left, mint value badge, tick ruler). Never a plain slider, stepper or bare number box. A plain <input type="range"> is auto-converted by js/46-kit-dials.js, so it is acceptable only if it has a label element before it.
+3. Choices: segmented bar (seg-bar/seg-btn) or chip row (k-btn). Selected = mint with dark green text. Never a native <select> or a checkbox.
+4. On/off: the mini-switch (mint when on), same as the other panels.
+5. Buttons: k-btn (raised). Main action = k-btn primary (mint). Delete = k-btn danger. Icons only from the same line-icon style (24px viewBox, stroke 2, round caps).
+6. Inputs: k-well (inset). Cards/menus: k-card (raised), 22px radius on menus.
+7. Colors: ONLY css variables (--bg, --bg-elev, --text, --muted, --green, --mint-ink, --danger, --raise, --press, --glow). Zero hardcoded hex, zero dark panels, zero custom shadows. Dark is only for the video viewport.
+8. Text: Plus Jakarta Sans only. Labels 13-14px semibold, sub text --muted. No monospace except the dial ticks.
+9. Motion: use the existing spring press (scale .95 + --press shadow). No new animation styles.
+10. Every new class gets its look in css/ui-kit.css (mapped to RAISED / WELL / ACTIVE), never in style.css.
+11. Before saying done, AI must check: (a) is every number a dial? (b) any hardcoded color? (c) text readable on its background? (d) does it match the Move panel side by side? If not, fix it first.
+12. At the end of the reply add: bash bug.sh open "Verify on phone: <feature> UI matches Move panel"
