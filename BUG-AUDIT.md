@@ -115,22 +115,35 @@ Mark items `[x]` as we fix and verify each one.
 
 ## Nice to Have (Cleanup)
 
-- [ ] **#21 Remove unused `recordVideoExport()` dead code** (`js/15-transport-settings-export.js:243-286`)
+- [x] **#21 Remove unused `recordVideoExport()` dead code** (`js/15-transport-settings-export.js:243-286`)
   - **Why:** Overridden by `js/35-export-screen.js`; dead code.
+  - **Done:** function no longer exists in any js file (removed in R2-11).
 
-- [ ] **#22 Dedupe `ANIM_PRESETS` / `FLOW_PRESETS` and local Three.js bundle for Play Store** (`index.html:7-8`)
+- [x] **#22 Dedupe `ANIM_PRESETS` / `FLOW_PRESETS` and local Three.js bundle for Play Store** (`index.html:7-8`)
   - **Why:** `AI-INSTRUCTIONS.md` notes Three.js r128 + GLTFLoader must be bundled locally (no CDN) before wrapping with Capacitor for Google Play.
+  - **Done:** `vendor/three.min.js` (r128) + `vendor/GLTFLoader.js` + local fonts load from `index.html`. `ANIM_PRESETS` no longer exists; only `FLOW_PRESETS` (js/37) and `TX_PRESETS` (js/39) remain.
 
 ---
 ## Round 2 (full-code audit, Dec 2026)
 - [x] R2-1 Mask kf: overlay/sliders/new kf used stale static mask (js/34 mkSyncStaticFromKf)
 - [x] R2-2 Mask kf curve wiped when editing at a keyframe (js/34 mkTouchKfIfKeyframed)
 - [x] R2-3 3D studio projection menu closes+reopens on button tap (js/31)
-- [ ] R2-4 Project delete never frees IndexedDB media (js/07)
-- [ ] R2-5 Undo keeps 30 full copies of photo data URLs (js/02)
-- [ ] R2-6 Photos have no IndexedDB copy; PNG data URL >450k chars blank after reload (js/08, js/01)
-- [ ] R2-7 Export Project File has no media inside (js/07)
-- [ ] R2-8 Deleted DOF target layer leaves dead link (js/12)
-- [ ] R2-9 Expression parser reads inherited names (js/38)
-- [ ] R2-10 Import project crashes on null layer entries (js/07)
-- [ ] R2-11 Dead code: dup updateViewChip (js/10), startVideoPreviewCache, startScrubCache, applySnap, spawn3D, spawnVector, setBg, gePropMeta, refreshParamsPanel
+- [x] R2-4 Project delete never frees IndexedDB media (js/07) -> deletes keys no other project uses
+- [x] R2-5 Undo keeps 30 full copies of photo data URLs (js/02) -> histReplacer/histReviver
+- [x] R2-6 Photos have no IndexedDB copy; PNG data URL >450k chars blank after reload (js/08, js/01)
+- [x] R2-7 Export Project File has no media inside (js/07) -> embeds _media, import restores to IndexedDB
+- [x] R2-8 Deleted DOF target layer leaves dead link (js/12) -> dofTargetLayerId cleared on delete
+- [x] R2-9 Expression parser reads inherited names (js/38) -> hasOwnProperty checks
+- [x] R2-10 Import project crashes on null layer entries (js/07) -> bad layers filtered on import
+- [x] R2-11 Dead code: dup updateViewChip (js/10), startVideoPreviewCache, startScrubCache, applySnap, spawn3D, spawnVector, setBg, gePropMeta, refreshParamsPanel
+
+---
+## Round 3 (code audit, 2026-12-05)
+Checks run on the whole project (js/01-48, index.html): syntax check of every js file (all pass); undefined-name scan (no real ones, `kfPR/kfPX/kfAR/kfMix/kfGuardCanvas` are `window.*` globals from js/40-45); duplicate top-level names (only IIFE-local ones, harmless); every `getElementById`/`$()` id exists in index.html or is created by JS; no duplicate ids; no `new Function`/`eval` left; no unescaped user strings in `innerHTML`; Round 1 and Round 2 fixes confirmed in code. Not every line of the ~1.1 MB of JS was read by hand: js/01, 07, 08, 45-48 were read closely, the rest by scans.
+
+- [ ] R3-1 Silent media loss when IndexedDB is full (js/01 `saveMediaBlob`): `mediaDB.put` errors are swallowed, the layer keeps a `mediaKey` with no blob, media is gone after reload and nothing warns the user. Fix: toast on put failure.
+- [ ] R3-2 Blob URLs never revoked (js/08 ~108/126 for added audio/video, js/01 `restoreProjectMedia` ~173): memory grows over a long session. #13 only fixed the probe elements. Fix: track URLs per project, revoke on project close/delete.
+- [ ] R3-3 Smooth Blend/Motion render targets freed late (js/47 and js/48 `tick`): both return early when `app.project` is null, so RTs/textures stay in GPU memory until the next project opens. Fix: run the cleanup before the early return.
+- [ ] R3-4 Press ripple side effects (js/42): sets `overflow:hidden` and `position:relative` inline on the tapped button permanently; can clip badges/glows. Needs a check on phone.
+- [ ] R3-5 (cleanup) Three separate `requestAnimationFrame` loops run forever (js/16 `tick`, js/47, js/48). Could be one loop.
+- [x] R3-6 (docs) `AI-INSTRUCTIONS.md` was out of date (CDN, 01-38 scripts, ANIM_PRESETS, no-audio export, duplicate/junk Fixed lines) - updated 2026-12-05.

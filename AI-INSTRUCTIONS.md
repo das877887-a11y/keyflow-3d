@@ -21,18 +21,21 @@ I work from an Android phone using Termux only. My AI token limit runs out fast,
 
 ## Project facts
 - Folder: ~/myapp. Run: python serve.py (port 8000).
-- Plain HTML/CSS/JS plus Three.js r128 from CDN. No build step.
-- Scripts in js/ load in numeric order (01 to 38) from index.html.
+- Plain HTML/CSS/JS plus Three.js r128 + GLTFLoader, bundled locally in vendor/ (no CDN). Plus Jakarta Sans is local too (vendor/fonts + css/fonts.css). No build step.
+- Scripts in js/ load in numeric order (01 to 48) from index.html. New file = new script tag at the END of the list.
+- Files 40-48 are IIFEs that expose window.* objects (kfPR, kfPX, kfAR, kfMix, kfSM, kfGuardCanvas). Older files use plain top-level globals.
+- CSS load order (later wins): fonts, style, export, theme-pastel, pre-render, pre-range, theme-clay, ui-kit.
+- Helper scripts in the project root: serve.py (dev server, no-cache), bug.sh (bug list), status.sh (STATUS block), resume.sh (prints this file + git log), p3.py (one-off cleanup of typeof guards; dry run by default, 'python3 p3.py apply' writes).
 - Git is set up. I commit after each working change.
 
 ## Goal
-Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacitor. Needs: Three.js bundled locally (no CDN), reliable video export, media/gallery plugins. New Play account needs a closed test (12 testers, 14 days).
+Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacitor. Needs: reliable video export, media/gallery plugins. (Three.js is already bundled locally in vendor/.) New Play account needs a closed test (12 testers, 14 days).
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
 Working on: Phase 5: Smooth Motion (optical flow) added
-Next: Speed ramp keyframes (Speed % + graph ease), Flow mode, dedupe ANIM_PRESETS
+Next: Speed ramp keyframes (Speed % + graph ease), Flow mode
 Notes: js/48 new, js/03 uSmoothOn==2, js/13 chip, js/47 skip
 <!-- STATUS:END -->
 
@@ -43,16 +46,18 @@ Notes: js/48 new, js/03 uSmoothOn==2, js/13 chip, js/47 skip
 4. Remind me to commit and push when it works: git add -A && git commit -m "msg" && git push
 
 ## Code map (js/ load order)
-01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport), 37 text Flow animator (engine + panel: createFlowAnimator, txEvalFlowUnit, txDrawFlowText, renderFlowAnimatorEditor), 38 text Range animator (shell, add picker, engine: createRangeAnimator, txRangeEvalWeight, txApplyRangeAnim, renderRangeAnimatorEditor, color picker). Text panel (26) opens 37/38 editors from txState.editingAnimIdx; ANIM_PRESETS list lives in 26 (defined twice, dedupe later).
+01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport), 37 text Flow animator (engine + panel: createFlowAnimator, txEvalFlowUnit, txDrawFlowText, renderFlowAnimatorEditor), 38 text Range animator (shell, add picker, engine: createRangeAnimator, txRangeEvalWeight, txApplyRangeAnim, renderRangeAnimatorEditor, color picker). Text panel (26) opens 37/38 editors from txState.editingAnimIdx; Flow presets list FLOW_PRESETS lives in 37 (the old ANIM_PRESETS is gone).
+39 text preset browser (TX_PRESETS, In/Out/Loop, live tiles), 40 pre-render (window.kfPR: caches frames, Play long-press popup), 41 pre-render range bar + Pre-export (window.kfPX; wraps updatePlayBtnUI and renderRuler, draws the range line on the ruler), 42 Android-style motion (press ripple + haptic), 43 lifecycle (WebGL context lost/restored guard kfGuardCanvas, pause on hide, flushSaveProjects), 44 audio react (kfAR.mul scales a layer), 45 audio mix (kfMix: fade in/out, pan, 3-band EQ, compressor through Web Audio; wraps syncMediaTime), 46 kit dials (turns every range input into a ruler dial; opt out with data-kd-skip; skips s3dScrub and xpRange), 47 smooth slow-mo Blend (+47b scrub settle), 48 smooth motion = optical-flow interpolation (window.kfSM). Shader flag uSmoothOn in js/03: 0 off, 1 Blend, 2 Motion. Layer flags: layer.smoothSlow / layer.smoothMotion (chips in js/13).
 
 ## Export screen (built, needs real-phone testing)
 - Files: js/35-export-screen.js and css/export.css (linked in head). It sets #exportBtn.onclick last, so it overrides js/15.
 - Full-screen overlay #exportScreen with views xpSettings, xpProgress, xpPreview, xpDone.
-- Engine: real-time MediaRecorder on renderer.domElement.captureStream (not frame-by-frame, no audio). mp4 preferred (PREFER_MP4 flag), else webm.
+- Engine: real-time MediaRecorder on renderer.domElement.captureStream (not frame-by-frame). Audio comes through the Web Audio mix node (js/35, js/04, js/45); the done screen says 'audio OK' or 'audio was silent'. mp4 preferred (PREFER_MP4 flag), else webm.
+- Pre-export On/Off (js/41, window.kfPX): On = frames are pre-rendered first (uses Pre-render In/Out if set, limited by PX_MAX size), then recorded smooth with sound. Too long for the size = falls back to live export. Off = old live export.
 - Resolution = short side (720/1080/2160), shape follows project ratioW:ratioH. Auto bitrate = pixels x fps x 0.16 bits.
 - Capture Frame renders the current frame at export size to PNG.
 - Save to Gallery = browser download for now (real gallery save needs a Capacitor plugin).
-- recordVideoExport() in js/15 is now unused.
+- The old recordVideoExport() in js/15 was removed.
 
 ## 3D studio notes (js/31, js/36)
 - Lights: 3 SpotLights (main, fill, back) pointed at the model. Per-light config in draft.studioLights: x, y (dial position), behind (bool), intensity, dist (0.3-1.6, default 1). Position = direction * 7 * dist; intensity is multiplied by a falloff of (1/dist)^1.5 (clamped 0.3-2.5). Only the main light casts shadows (1024 map).
@@ -65,10 +70,15 @@ Notes: js/48 new, js/03 uSmoothOn==2, js/13 chip, js/47 skip
 - When I report a bug, add it to Open: bash bug.sh open "short description"
 - When a fix works and I confirm, move it to Fixed: bash bug.sh fix "words from the open bug" "what fixed it + file"
 - Put these bug.sh lines in the save block when they apply.
+- bug.sh fix needs words that really appear in an Open line. If nothing matches it writes your words as a new Fixed line (that is how a junk 'words from the open bug' entry got in once). Check the Open list first.
 - Before debugging, read Open first. Do not re-fix things listed in Fixed; if one comes back, reopen it.
 
 ### Open
 <!-- OPEN -->
+- [ ] Code audit 2026-12-05 (js/01 saveMediaBlob): IndexedDB write errors are swallowed, so if storage is full a new clip/photo loses its media after reload with no warning. Fix idea: toast on put failure
+- [ ] Code audit 2026-12-05 (js/08 ~108,126 and js/01 restoreProjectMedia ~173): blob: URLs for added video/audio and re-opened projects are never revoked, memory grows in long sessions (BUG-AUDIT #13 only cleaned the probe elements)
+- [ ] Code audit 2026-12-05 (js/47, js/48 tick): returns early when no project is open, so smooth render targets/textures are only freed after the next project opens. Move the cleanup before the early return
+- [ ] Code audit 2026-12-05 (js/42): press ripple sets inline overflow:hidden and position:relative on the tapped button for good; can clip badges/glows or shift absolute children. Check on phone, or put the ripple in an overlay
 - [ ] Verify on phone: video at Speed 0.3x with Smooth: Motion plays smoother than Blend (no ghosting on moving subject, no stutter, no lag on phone)
 - [ ] Verify on phone: speed stretches/shrinks the clip; scrub then stop shows sharp frame; Smooth Blend plays glide
 - [ ] Verify on phone: all sliders are ruler dials (Text size/spacing/line, Vector, Guides, 3D Scene, Parameters)
@@ -131,7 +141,6 @@ Notes: js/48 new, js/03 uSmoothOn==2, js/13 chip, js/47 skip
 - [x] 2026-12-04: Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly) -> verified on phone, works
 - [x] 2026-12-04: Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does) -> verified on phone, works
 - [x] 2026-12-04: Export screen needs real-phone testing -> verified on phone, works
-- [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
 - [x] 2026-12-04: R2-11 remove dead code (see BUG-AUDIT.md Round 2) -> removed 9 dead functions incl. duplicate updateViewChip in js/10 (js/04,06,10,12,15,19,33)
 - [x] 2026-12-04: R2-7 Export Project File has no media inside (js/07) -> export embeds media as _media, import restores to IndexedDB with new keys (js/07)
 - [x] 2026-12-04: R2-6 photos not saved to IndexedDB; big PNG blank after reload (js/08, js/01) -> photo layers now get mediaKey via saveMediaBlob (js/08)
@@ -140,7 +149,6 @@ Notes: js/48 new, js/03 uSmoothOn==2, js/13 chip, js/47 skip
 - [x] 2026-12-03: Verify on phone: ratio bar fades on both edges, no fade over last chip at scroll end -> scroll-aware ::before/::after fades (js/07, theme-pastel.css)
 - [x] 2026-12-03: Verify on phone: reference typography tune (wordmark tracking, 15px card subtitle, Import vs New Project weight, card heights 116/160/258) -> superseded by spec: reverted heights/subtitle/Import, wordmark 21px bold, press 0.95 (theme-pastel.css, index.html)
 - [x] 2026-12-03: Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance) -> verified on phone, works fine (js/36-light-handles.js)
-- [x] 2026-12-03: words from the open bug -> what fixed it + file
 - [x] 2026-12-03: Light handle labels overlap the model or each other when lights are close -> labels only on selected/stretching light + pill bg (css/style.css)
 - [x] 2026-12-02: black screen flash when dragging the bottom panel -> s3dResize renders right after setSize and skips setSize when size is unchanged (js/31-3d-studio.js)
 - [x] 2026-12-02: no lights visible in the viewport -> draggable suns added (js/36-light-handles.js)
