@@ -176,7 +176,28 @@
       }
     }
 
+    function kfLoadPalette() {
+      try { const a = JSON.parse(localStorage.getItem('keyflow_solid_palette_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch {}
+      return ['#8FE3C6', '#0b0c0e'];
+    }
+    function kfSavePalette(a) {
+      try { localStorage.setItem('keyflow_solid_palette_v1', JSON.stringify(a)); } catch {}
+    }
+
+    /* debounced save (max wait ~2s); flushSaveProjects() is called when the app hides */
+    let _svTimer = 0, _svFirst = 0;
     function saveProjects() {
+      const now = Date.now();
+      if (!_svTimer) _svFirst = now;
+      clearTimeout(_svTimer);
+      _svTimer = setTimeout(flushSaveProjects, now - _svFirst > 1600 ? 0 : 400);
+    }
+    function flushSaveProjects() {
+      if (!_svTimer) return;
+      clearTimeout(_svTimer); _svTimer = 0; _svFirst = 0;
+      try { saveProjectsNow(); } catch (e) { console.warn(e); }
+    }
+    function saveProjectsNow() {
       try {
         const clean = app.projects.map(p => ({
           ...p,

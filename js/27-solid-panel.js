@@ -1,20 +1,16 @@
 /* ===== 27. SOLID COLOR PANEL (ADJUST + COLOR) ===== */
 const solidPanel = document.getElementById('solidPanel');
-const SL_PALETTE_KEY = 'keyflow_solid_palette_v1';
 
 const slState = {
   tab: 'adjust',
   lockAspect: false,
   dials: [],
   hsv: { h: 240, s: 0.43, v: 0.18 },
-  palette: (() => {
-    try { return JSON.parse(localStorage.getItem(SL_PALETTE_KEY) || '["#8FE3C6","#0b0c0e"]'); }
-    catch { return ['#8FE3C6', '#0b0c0e']; }
-  })()
+  palette: kfLoadPalette()
 };
 
 function slSavePalette() {
-  try { localStorage.setItem(SL_PALETTE_KEY, JSON.stringify(slState.palette)); } catch {}
+  kfSavePalette(slState.palette);
 }
 
 function slCompDims() {
@@ -54,10 +50,7 @@ function hsvToHex(h, s, v) {
 function slSyncKfBtn() {
   const btn = solidPanel.querySelector('#slKfBtn');
   if (!btn) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeSolidPanel() {

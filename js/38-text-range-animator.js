@@ -7,7 +7,6 @@ const rangePanelState = {
   colorPick: null,
   scrollToProp: null
 };
-const RG_PALETTE_KEY = 'keyflow_solid_palette_v1';
 
 const RANGE_PROP_DEFS = [
   { id: 'anchor',      label: 'Anchor Point', icon: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', defaults: { ax: 0, ay: 0 } },
@@ -598,18 +597,6 @@ function rgShiftHsb(hex, dh, ds, db) {
   return rgHsvToHex(nh, ns, nv);
 }
 
-function rgLoadPalette() {
-  try {
-    const arr = JSON.parse(localStorage.getItem(RG_PALETTE_KEY) || 'null');
-    if (Array.isArray(arr) && arr.length) return arr;
-  } catch {}
-  return ['#8FE3C6', '#ef4444'];
-}
-
-function rgSavePalette(arr) {
-  try { localStorage.setItem(RG_PALETTE_KEY, JSON.stringify(arr)); } catch {}
-}
-
 function renderRangeColorPicker(main, body, sel, a, propId) {
   const pv = a.props && a.props[propId];
   if (!pv) { rangePanelState.colorPick = null; openTextPanel(); return; }
@@ -630,7 +617,7 @@ function renderRangeColorPicker(main, body, sel, a, propId) {
 
   const hsv = rgHexToHsv(pv.color || '#ff0000');
   let alpha = clamp(pv.alpha ?? 1, 0, 1);
-  let palette = rgLoadPalette();
+  let palette = kfLoadPalette();
 
   body.classList.add('tx-fl-body');
   body.innerHTML = `
@@ -693,7 +680,7 @@ function renderRangeColorPicker(main, body, sel, a, propId) {
       `<span class="sl-pal-hint">Long-press to delete</span>`;
     palRow.querySelector('#rgPalAdd').onclick = () => {
       const hex = (pv.color || '#ff0000').toLowerCase();
-      if (!palette.includes(hex)) { palette.push(hex); rgSavePalette(palette); renderPal(); }
+      if (!palette.includes(hex)) { palette.push(hex); kfSavePalette(palette); renderPal(); }
       showToast('Saved to palette');
     };
     palRow.querySelectorAll('[data-pidx]').forEach(dot => {
@@ -703,7 +690,7 @@ function renderRangeColorPicker(main, body, sel, a, propId) {
         ht = setTimeout(() => {
           held = true;
           palette.splice(Number(dot.dataset.pidx), 1);
-          rgSavePalette(palette);
+          kfSavePalette(palette);
           renderPal();
           showToast('Removed swatch');
         }, 450);

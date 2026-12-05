@@ -646,6 +646,7 @@ function s3dInitThree(host) {
   s3d.scene = new THREE.Scene();
   s3d.scene.background = new THREE.Color('#090a0c');
   s3d.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  if (typeof kfGuardCanvas === 'function') kfGuardCanvas(s3d.renderer.domElement, 's3d');
   s3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   s3d.renderer.toneMapping = THREE.ACESFilmicToneMapping;
   s3d.renderer.toneMappingExposure = 0.9;

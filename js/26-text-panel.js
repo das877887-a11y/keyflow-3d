@@ -275,10 +275,7 @@ function txSyncKfBtn() {
   if (!btn) return;
   if (typeof txSyncFlowKfBtn === 'function' && txSyncFlowKfBtn(btn)) return;
   if (typeof txSyncRangeKfBtn === 'function' && txSyncRangeKfBtn(btn)) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeTextPanel() {
@@ -1006,8 +1003,7 @@ function renderTextColorPickerView(sel, target) {
       : { title: 'Fill Color', key: 'color', def: '#ffffff' });
   const initHex = safeColor(sel[meta.key], meta.def);
   const hsv = typeof hexToHsv === 'function' ? hexToHsv(initHex) : { h: 0, s: 0, v: 1 };
-  const loadPal = () => { try { const a = JSON.parse(localStorage.getItem('keyflow_solid_palette_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch {} return ['#8FE3C6', '#0b0c0e']; };
-  const savePal = a => { try { localStorage.setItem('keyflow_solid_palette_v1', JSON.stringify(a)); } catch {} };
+  const loadPal = kfLoadPalette, savePal = kfSavePalette;
   let palette = loadPal();
 
   textPanel.innerHTML = `

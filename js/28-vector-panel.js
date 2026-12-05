@@ -39,10 +39,7 @@ function vcEnsureCursorInit(sel) {
 function vcSyncKfBtn() {
   const btn = vectorPanel.querySelector('#vcKfBtn');
   if (!btn) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeVectorPanel() {

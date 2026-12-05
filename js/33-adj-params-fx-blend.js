@@ -331,10 +331,7 @@ function openEffectsPanel() {
 function blSyncKfBtn() {
   const btn = blendingPanel && blendingPanel.querySelector('#blKfBtn');
   if (!btn) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeBlendingPanel() {

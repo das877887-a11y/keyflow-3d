@@ -25,10 +25,7 @@ function cmFovToMm(fov) {
 function cmSyncKfBtn() {
   const btn = cameraPanel.querySelector('#cmKfBtn');
   if (!btn) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeCameraPanel() {

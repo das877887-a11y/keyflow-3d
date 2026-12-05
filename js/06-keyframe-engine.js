@@ -157,6 +157,13 @@
     }
 
 
+    function kfSyncBtn(btn) {
+      const sel = getSelectedLayer();
+      const onKf = sel && findKfIndex(sel, app.time) >= 0;
+      btn.classList.toggle('kf-remove', Boolean(onKf));
+      btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+    }
+
     function findKfIndex(layer, time, props) {
       const eps = Math.max(0.008, 0.45 / ((app.project && app.project.fps) || 30));
       return (layer.keyframes || []).findIndex(k =>

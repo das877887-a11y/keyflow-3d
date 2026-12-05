@@ -232,10 +232,7 @@ function syncScene3DEnvironments() {
 function ltSyncKfBtn() {
   const btn = lightPanel && lightPanel.querySelector('#ltKfBtn');
   if (!btn) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeLightPanel() {
@@ -383,10 +380,7 @@ function openLightPanel() {
 function sc3dSyncKfBtn() {
   const btn = scene3dPanel && scene3dPanel.querySelector('#sc3dKfBtn');
   if (!btn) return;
-  const sel = getSelectedLayer();
-  const onKf = sel && findKfIndex(sel, app.time) >= 0;
-  btn.classList.toggle('kf-remove', Boolean(onKf));
-  btn.classList.toggle('kf-add', Boolean(sel && !onKf));
+  kfSyncBtn(btn);
 }
 
 function closeScene3DPanel() {

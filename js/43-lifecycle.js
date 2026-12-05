@@ -18,28 +18,11 @@
     }, false);
   }
   try { guardCanvas(renderer.domElement, 'main'); } catch (e) {}
-  setInterval(() => {
-    try { if (typeof s3d !== 'undefined' && s3d.renderer) guardCanvas(s3d.renderer.domElement, 's3d'); } catch (e) {}
-  }, 2000);
-
-  /* 2) debounced saveProjects (max wait 2s) + flush when app hides */
-  const saveNow = window.saveProjects;
-  let timer = 0, firstAt = 0;
-  function flush() {
-    if (!timer) return;
-    clearTimeout(timer); timer = 0; firstAt = 0;
-    try { saveNow(); } catch (e) { console.warn(e); }
-  }
-  window.saveProjects = function () {
-    const now = Date.now();
-    if (!timer) firstAt = now;
-    clearTimeout(timer);
-    timer = setTimeout(flush, now - firstAt > 1600 ? 0 : 400);
-  };
+  window.kfGuardCanvas = guardCanvas;
 
   /* 3) pause plain playback + flush save when app goes to background */
   function onHide() {
-    flush();
+    flushSaveProjects();
     try {
       const ex = document.getElementById('exportScreen');
       const busy = (ex && ex.classList.contains('open')) ||
