@@ -64,7 +64,7 @@ function s3dResolvedMat(cfg) {
   const legacyMetal = c.look === 'metal';
   const defRough = (c.look === 'matte' || c.look === 'metal')
     ? (legacyMetal ? (0.06 + (1 - shine) * 0.52) : (0.32 + (1 - shine) * 0.65))
-    : p.roughness;
+    : clamp(p.roughness + (p.shine - shine) * 0.5, 0, 1);
   return {
     look: c.look || 'matte',
     color: c.color || p.color || '#e5e7eb',
@@ -467,7 +467,7 @@ function makeStudioMaterial(cfg, wireframe = false, envMap = null) {
   opts.clearcoat = m.clearcoat;
   opts.clearcoatRoughness = m.clearcoatRoughness;
   opts.transmission = m.transmission;
-  opts.ior = m.ior;
+  opts.reflectivity = clamp(2.5 * (m.ior - 1) / (m.ior + 1), 0, 1); // r128 has no ior; reflectivity is its equivalent
   // Three.js r128 uses THREE.Color for sheen rather than scalar
   if (m.sheen > 0.01) {
     opts.sheen = color.clone().lerp(new THREE.Color('#ffffff'), 0.45).multiplyScalar(m.sheen);
@@ -1427,9 +1427,22 @@ function s3dTargetMats() {
   return [d.matFront, d.matSide, d.matBack];
 }
 
+const S3D_ADV = [
+  { id: 's3dCc',    k: 'clearcoat',          label: 'Clearcoat',           min: 0,   max: 100, mul: 100, fmt: v => Math.round(v) + '%' },
+  { id: 's3dCcR',   k: 'clearcoatRoughness', label: 'Clearcoat Roughness', min: 0,   max: 100, mul: 100, fmt: v => Math.round(v) + '%' },
+  { id: 's3dTrans', k: 'transmission',       label: 'Transmission',        min: 0,   max: 100, mul: 100, fmt: v => Math.round(v) + '%' },
+  { id: 's3dIor',   k: 'ior',                label: 'IOR',                 min: 100, max: 233, mul: 100, fmt: v => (v / 100).toFixed(2) },
+  { id: 's3dThick', k: 'thickness',          label: 'Thickness',           min: 0,   max: 200, mul: 100, fmt: v => (v / 100).toFixed(2) },
+  { id: 's3dIrid',  k: 'iridescence',        label: 'Iridescence',         min: 0,   max: 100, mul: 100, fmt: v => Math.round(v) + '%' },
+  { id: 's3dSheen', k: 'sheen',              label: 'Sheen',               min: 0,   max: 100, mul: 100, fmt: v => Math.round(v) + '%' },
+  { id: 's3dRefl',  k: 'reflectionStrength', label: 'Reflection Strength', min: 0,   max: 250, mul: 100, fmt: v => Math.round(v) + '%' }
+];
+const s3dAdvHtml = (rv, a) => s3dSliderHtml(a.id, a.label, a.min, a.max, 1, Math.round(rv[a.k] * a.mul), a.fmt(rv[a.k] * a.mul));
+
 function renderS3DMaterialTab(body) {
   const mats = s3dTargetMats();
   const cur = mats[0];
+  const rv = s3dResolvedMat(cur);
   const isText = s3d.draft.modelKind === 'text3d';
 
   body.innerHTML = `
@@ -1443,8 +1456,8 @@ function renderS3DMaterialTab(body) {
 
     <div class="s3d-sec">Look</div>
     <div class="s3d-looks">
-      ${[['metal', 'Metal'], ['matte', 'Matte'], ['toon', 'Toon'], ['flat', 'Flat']].map(([k, l]) => `
-        <button class="s3d-look ${cur.look === k ? 'active' : ''}" data-lk="${k}">
+      ${Object.keys(S3D_MAT_LOOKS).map(k => [k, S3D_MAT_LOOKS[k].label]).map(([k, l]) => `
+        <button class="s3d-look k-btn ${cur.look === k ? 'active' : ''}" data-lk="${k}">
           <span class="s3d-ball ${k}"></span><small>${l}</small>
         </button>
       `).join('')}
@@ -1463,13 +1476,22 @@ function renderS3DMaterialTab(body) {
       ${cur.img ? `<button class="s3d-chip" id="s3dClearImg">Clear</button>` : ''}
     </div>
 
-    ${s3dSliderHtml('s3dShine', 'Shine', 0, 100, 1, Math.round((cur.shine ?? 0.62) * 100), Math.round((cur.shine ?? 0.62) * 100) + '%')}
-    ${s3dSliderHtml('s3dGlow', 'Glow', 0, 100, 1, Math.round((cur.glow ?? 0) * 100), Math.round((cur.glow ?? 0) * 100) + '%')}
+    ${[['s3dShine', 'Shine', 'shine', 0], ['s3dGlow', 'Glow', 'glow', 0], ['s3dRough', 'Roughness', 'roughness', 0], ['s3dMetal', 'Metalness', 'metalness', 0], ['s3dOpac', 'Opacity', 'opacity', 5]].map(([id, l, k, mn]) =>
+      s3dSliderHtml(id, l, mn, 100, 1, Math.round(rv[k] * 100), Math.round(rv[k] * 100) + '%')).join('')}
 
-    <button class="s3d-chip" id="s3dMatAdvBtn">${s3d.matAdv ? '▾' : '▸'} Advanced</button>
+    <button class="s3d-chip k-btn" id="s3dMatAdvBtn">${s3d.matAdv ? '▾' : '▸'} Advanced</button>
     ${s3d.matAdv ? `
-      ${s3dSliderHtml('s3dRough', 'Roughness', 0, 100, 1, Math.round((cur.roughness ?? 0.4) * 100), Math.round((cur.roughness ?? 0.4) * 100) + '%')}
-      ${s3dSliderHtml('s3dMetal', 'Metalness', 0, 100, 1, Math.round((cur.metalness ?? 0.2) * 100), Math.round((cur.metalness ?? 0.2) * 100) + '%')}
+      ${S3D_ADV.slice(0, 7).map(a => s3dAdvHtml(rv, a)).join('')}
+      <div class="s3d-rowbox k-well">
+        <span>Glow Color</span>
+        <span style="display:flex;gap:8px;align-items:center">
+          ${cur.glowColor ? `<button class="s3d-chip k-btn" id="s3dGlowClr">Match</button>` : ''}
+          <label class="s3d-colpick" style="background:${safeColor(cur.glowColor || rv.color, '#ffffff')}">
+            <input type="color" id="s3dGlowCol" value="${safeColor(cur.glowColor || rv.color, '#ffffff')}">
+          </label>
+        </span>
+      </div>
+      ${s3dAdvHtml(rv, S3D_ADV[7])}
     ` : ''}
   `;
 
@@ -1489,15 +1511,17 @@ function renderS3DMaterialTab(body) {
   const applyMat = fn => {
     s3d.draft.overrideImportMat = true;
     mats.forEach(fn);
-    s3dRebuildMesh();
+    if (s3d._matRaf) return;
+    s3d._matRaf = requestAnimationFrame(() => { s3d._matRaf = 0; s3dRefreshMaterials(); });
   };
 
   body.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => { s3d.matScope = b.dataset.ms; renderStudio3DBody(); });
   body.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => {
     s3dPushUndo();
-    applyMat(m => { m.look = b.dataset.lk; m.roughness = null; m.metalness = null; });
+    applyMat(m => { applyLookPresetToMat(m, b.dataset.lk); m.roughness = null; m.metalness = null; });
     renderStudio3DBody();
   });
+  body.querySelector('#s3dMatCol').addEventListener('click', s3dPushUndo);
   body.querySelector('#s3dMatCol').addEventListener('input', e => {
     applyMat(m => { m.color = e.target.value; });
     e.target.parentElement.style.background = e.target.value;
@@ -1512,12 +1536,16 @@ function renderS3DMaterialTab(body) {
   const clr = body.querySelector('#s3dClearImg');
   if (clr) clr.onclick = () => { s3dPushUndo(); applyMat(m => { m.img = ''; }); renderStudio3DBody(); };
 
-  s3dBindRange(body, 's3dShine', v => applyMat(m => { m.shine = v / 100; }), v => Math.round(v) + '%');
-  s3dBindRange(body, 's3dGlow', v => applyMat(m => { m.glow = v / 100; }), v => Math.round(v) + '%');
+  [['s3dShine', 'shine'], ['s3dGlow', 'glow'], ['s3dRough', 'roughness'], ['s3dMetal', 'metalness'], ['s3dOpac', 'opacity']].forEach(([id, k]) =>
+    s3dBindRange(body, id, v => applyMat(m => { m[k] = v / 100; }), v => Math.round(v) + '%'));
   body.querySelector('#s3dMatAdvBtn').onclick = () => { s3d.matAdv = !s3d.matAdv; renderStudio3DBody(); };
   if (s3d.matAdv) {
-    s3dBindRange(body, 's3dRough', v => applyMat(m => { m.roughness = v / 100; }), v => Math.round(v) + '%');
-    s3dBindRange(body, 's3dMetal', v => applyMat(m => { m.metalness = v / 100; }), v => Math.round(v) + '%');
+    S3D_ADV.forEach(a => s3dBindRange(body, a.id, v => applyMat(m => { m[a.k] = v / a.mul; }), a.fmt));
+    const gc = body.querySelector('#s3dGlowCol');
+    gc.addEventListener('click', s3dPushUndo);
+    gc.addEventListener('input', e => { applyMat(m => { m.glowColor = e.target.value; }); e.target.parentElement.style.background = e.target.value; });
+    const gm = body.querySelector('#s3dGlowClr');
+    if (gm) gm.onclick = () => { s3dPushUndo(); applyMat(m => { m.glowColor = ''; }); renderStudio3DBody(); };
   }
 }
 

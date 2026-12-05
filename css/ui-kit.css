@@ -262,3 +262,17 @@
   font-size: 14px;
   cursor: pointer;
 }
+
+/* 3D studio: look swatches (material previews) */
+.s3d-ball{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.s3d-ball.glass{background:radial-gradient(circle at 32% 28%,#fff,rgba(190,225,255,.6) 45%,rgba(110,165,220,.35) 85%)}
+.s3d-ball.plastic{background:radial-gradient(circle at 32% 28%,#fff,#ff7a8a 35%,#c2263f 85%)}
+.s3d-ball.clay{background:radial-gradient(circle at 38% 34%,#f0d9c4,#c79a78 80%)}
+.s3d-ball.chrome{background:linear-gradient(180deg,#fff 0 30%,#8a94a3 48%,#2b313b 52%,#c9d1dc 100%)}
+.s3d-ball.gold{background:radial-gradient(circle at 32% 28%,#fff6c9,#f3c14b 40%,#8a5a12 85%)}
+.s3d-ball.neon{background:radial-gradient(circle at 50% 50%,#eafff6,#8fe3c6 45%,#2fa584 100%);box-shadow:0 0 8px #8fe3c6,inset 0 0 0 1px rgba(0,0,0,.1)}
+.s3d-ball.rubber{background:radial-gradient(circle at 40% 36%,#5a5d63,#1f2125 80%)}
+.s3d-ball.holographic{background:conic-gradient(from 200deg,#ff9ad5,#9ad7ff,#b8ffcf,#fff0a8,#ff9ad5)}
+
+/* 3D studio panel: let a vertical swipe on a dial scroll the panel */
+.s3d-body .mv-dial{touch-action:pan-y}

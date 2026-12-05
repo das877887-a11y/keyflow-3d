@@ -34,9 +34,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-05
-Working on: Timeline drag-to-reorder layers
+Working on: 3D studio panel: vertical scroll over dials
 Next: Speed ramp keyframes (Speed % + graph ease), Flow mode
-Notes: js/10 ≡ drag-col, js/04 layerIdx z+renderOrder, js/14 touch reorder+auto-scroll+undo, ui-kit.css Clay handle
+Notes: js/46 allowVerticalScroll for .s3d-body, ui-kit.css touch-action pan-y
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -75,6 +75,7 @@ Notes: js/10 ≡ drag-col, js/04 layerIdx z+renderOrder, js/14 touch reorder+aut
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: 3D studio panel scrolls when swiping up/down on a dial; sideways drag still changes value
 - [ ] Verify on phone: custom Clay color wheel UI matches Move panel
 - [ ] Verify on phone: timeline drag-to-reorder (≡ handle, top=front on canvas, vertical + auto-scroll, undo/redo, Clay style)
 - [ ] Verify on phone: tight text selection box (descenders, multi-line, 4 corners, 32px hit area)
