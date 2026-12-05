@@ -2,6 +2,7 @@
   const EXTRA_FONTS = [
     { id: 'Bebas Neue, Impact, sans-serif', label: 'Bebas' },
     { id: 'Anton, Impact, sans-serif', label: 'Anton' },
+    { id: 'Barlow Condensed, Anton, sans-serif', label: 'Barlow' },
     { id: 'Montserrat, Plus Jakarta Sans, sans-serif', label: 'Mont' },
     { id: 'Oswald, sans-serif', label: 'Oswald' }
   ];

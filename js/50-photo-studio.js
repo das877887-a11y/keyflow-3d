@@ -49,22 +49,22 @@
   const TPL_CATS = ["All", "Gaming", "Tech", "Vlog", "Education", "Motivation", "Podcast"];
 
   function mkModernTpl(name, cat, cfg) {
-    const sideX = cfg.side === "left" ? -330 : 330;
-    const txtX = cfg.side === "left" ? 190 : -210;
-    const listX = cfg.side === "left" ? -420 : 410;
+    const sideX = cfg.side === "left" ? -355 : 355;
+    const txtX = cfg.side === "left" ? 185 : -195;
+    const listX = cfg.side === "left" ? 475 : -475;
+    const headFont = "Anton, Barlow Condensed, Impact, sans-serif";
     return {
       name, cat, bg1: cfg.c1, bg2: cfg.c2,
       layers: [
         { name: "BG Gradient", kind: "gradient", c1: cfg.c1, c2: cfg.c2, tex: cfg.tex, scene: cfg.scene, accent: cfg.accent },
-        { name: "Subject Cutout", kind: "photo", placeholder: true, dataUrl: "", x: sideX, y: 40, scale: 1, rimColor: cfg.accent },
-        { name: "Headline Top", kind: "text", text: cfg.h1, x: txtX, y: -130, fontSize: cfg.h1Size || 112, font: "Impact, sans-serif", color: "#ffffff", stroke: true, strokeColor: "#0b0f14", strokeWidth: 12, shadow: true, shadowColor: "#000000", shadowBlur: 18 },
-        { name: "Highlight Word", kind: "text", text: cfg.h2, x: txtX, y: 12, fontSize: cfg.h2Size || 96, font: "Impact, sans-serif", color: cfg.boxInk || "#0b0f14", box: true, boxColor: cfg.accent, boxPad: 22, boxRadius: 16, stroke: false, strokeColor: "#0b0f14", strokeWidth: 4, shadow: true, shadowColor: "#000000", shadowBlur: 14 },
-        { name: "Sub Headline", kind: "text", text: cfg.h3, x: txtX, y: 148, fontSize: 54, font: "Plus Jakarta Sans", color: "#f1f5f9", stroke: true, strokeColor: "#0b0f14", strokeWidth: 7, shadow: true, shadowColor: "#000000", shadowBlur: 10 },
-        { name: "Side List", kind: "list", items: cfg.list, activeIdx: cfg.activeIdx ?? 1, accent: cfg.accent, x: listX, y: -155, scale: 1 }
+        { name: "Subject Cutout", kind: "photo", placeholder: true, dataUrl: "", x: sideX, y: 46, scale: 1, rimColor: cfg.accent, fx: { outline: true, outlineW: 10, outlineColor: "#ffffff", glow: true, glowBlur: 24, glowColor: cfg.accent, shadow: false, shadowBlur: 20 } },
+        { name: "Headline Top", kind: "text", text: cfg.h1, x: txtX, y: -195, fontSize: cfg.h1Size || 116, font: headFont, color: "#ffffff", stroke: true, strokeColor: "#0b0f14", strokeWidth: 12, shadow: true, shadowColor: "#000000", shadowBlur: 18 },
+        { name: "Highlight Word", kind: "text", text: cfg.h2, x: txtX, y: -58, fontSize: cfg.h2Size || 98, font: headFont, color: cfg.boxInk || "#0b0f14", box: true, boxColor: cfg.accent, boxPad: 20, boxRadius: 16, stroke: false, strokeColor: "#0b0f14", strokeWidth: 4, shadow: true, shadowColor: "#000000", shadowBlur: 14 },
+        { name: "Sub Headline", kind: "text", text: cfg.h3, x: txtX, y: 68, fontSize: 52, font: "Barlow Condensed, Plus Jakarta Sans, sans-serif", color: "#f1f5f9", stroke: true, strokeColor: "#0b0f14", strokeWidth: 7, shadow: true, shadowColor: "#000000", shadowBlur: 10 },
+        { name: "Side List", kind: "list", items: cfg.list, activeIdx: cfg.activeIdx ?? 1, accent: cfg.accent, x: listX, y: 215, scale: 0.92 }
       ]
     };
   }
-
   const YT_TEMPLATES = [
     mkModernTpl("Clutch Rank Up", "Gaming", { c1: "#1b0b2e", c2: "#7f1d1d", accent: "#facc15", boxInk: "#090d16", tex: "rays", scene: "glow", side: "right", h1: "IMPOSSIBLE", h2: "1v5 CLUTCH", h3: "ZERO HP LEFT", list: ["01 AIM", "02 IQ PLAY", "03 RANK UP"], activeIdx: 1 }),
     mkModernTpl("Broken Meta", "Gaming", { c1: "#071a2b", c2: "#0f3d5e", accent: "#38bdf8", boxInk: "#04121f", tex: "grid", scene: "rings", side: "left", h1: "NEW PATCH", h2: "META", h3: "INSTANT WINS", list: ["LOADOUT", "PERKS", "SETTINGS"], activeIdx: 0 }),
@@ -594,30 +594,54 @@
         }
       } else if (l.kind === "photo" && l.placeholder) {
         const pw = w * 0.36, ph = h * 0.82;
+        const rim = (l.fx && l.fx.glowColor) || l.rimColor || "#8FE3C6";
         ctx.save();
-        ctx.shadowColor = l.rimColor || "#8FE3C6";
-        ctx.shadowBlur = 26;
-        ctx.fillStyle = "rgba(255,255,255,0.16)";
-        ctx.strokeStyle = l.rimColor || "#8FE3C6";
-        ctx.lineWidth = 4;
-        // Stylized cutout person silhouette (original vector art)
+        // Soft studio glow behind silhouette
+        ctx.shadowColor = rim;
+        ctx.shadowBlur = (l.fx && l.fx.glowBlur) || 28;
+        const bodyG = ctx.createLinearGradient(-pw * 0.4, -ph * 0.45, pw * 0.4, ph * 0.48);
+        bodyG.addColorStop(0, "rgba(255,255,255,0.28)");
+        bodyG.addColorStop(1, "rgba(15,23,42,0.52)");
+        ctx.fillStyle = bodyG;
+        ctx.strokeStyle = (l.fx && l.fx.outlineColor) || "#ffffff";
+        ctx.lineWidth = 5;
+        ctx.lineJoin = "round";
+
+        // Combined head + neck + shoulders bust silhouette
         ctx.beginPath();
-        ctx.arc(0, -ph * 0.23, pw * 0.24, 0, Math.PI * 2);
+        ctx.arc(0, -ph * 0.25, pw * 0.22, 0, Math.PI * 2);
         ctx.fill(); ctx.stroke();
+
         ctx.beginPath();
-        ctx.moveTo(-pw * 0.44, ph * 0.48);
-        ctx.quadraticCurveTo(-pw * 0.42, -ph * 0.02, 0, -ph * 0.02);
-        ctx.quadraticCurveTo(pw * 0.42, -ph * 0.02, pw * 0.44, ph * 0.48);
+        ctx.moveTo(-pw * 0.1, -ph * 0.06);
+        ctx.lineTo(pw * 0.1, -ph * 0.06);
+        ctx.lineTo(pw * 0.13, ph * 0.04);
+        ctx.quadraticCurveTo(pw * 0.44, ph * 0.08, pw * 0.46, ph * 0.48);
+        ctx.lineTo(-pw * 0.46, ph * 0.48);
+        ctx.quadraticCurveTo(-pw * 0.44, ph * 0.08, -pw * 0.13, ph * 0.04);
         ctx.closePath();
         ctx.fill(); ctx.stroke();
+
+        // Subtle rim accent arc on shoulder
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = rim;
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]);
+        ctx.strokeRect(-pw * 0.48, -ph * 0.48, pw * 0.96, ph * 0.96);
+        ctx.setLineDash([]);
+
         if (showSelection) {
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "rgba(0,0,0,0.55)";
-          ctx.fillRect(-pw * 0.36, ph * 0.14, pw * 0.72, 42);
+          const pillW = pw * 0.78, pillH = 44, pillY = ph * 0.18;
+          ctx.fillStyle = "rgba(10,14,20,0.78)";
+          ctx.beginPath();
+          ctx.arc(-pillW / 2 + 22, pillY + 22, 22, Math.PI * 0.5, Math.PI * 1.5);
+          ctx.arc(pillW / 2 - 22, pillY + 22, 22, -Math.PI * 0.5, Math.PI * 0.5);
+          ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = rim; ctx.lineWidth = 2; ctx.stroke();
           ctx.fillStyle = "#ffffff";
           ctx.font = "700 18px Plus Jakarta Sans";
           ctx.textAlign = "center"; ctx.textBaseline = "middle";
-          ctx.fillText("TAP > REPLACE", 0, ph * 0.14 + 21);
+          ctx.fillText("TAP TO ADD PHOTO", 0, pillY + 22);
         }
         ctx.restore();
       } else if (l.kind === "gradient") {
@@ -806,7 +830,13 @@
       thumb.className = 'ps-thumb';
       thumb.width = 48; thumb.height = 48;
       const tctx = thumb.getContext('2d');
+      const drawMiniCheck = () => {
+        tctx.fillStyle = '#e8ece9'; tctx.fillRect(0, 0, 48, 48);
+        tctx.fillStyle = '#cfd6d2';
+        for (let y = 0; y < 48; y += 8) for (let x = ((y / 8) % 2) * 8; x < 48; x += 16) tctx.fillRect(x, y, 8, 8);
+      };
       if (l.kind === 'photo' && l.dataUrl) {
+        drawMiniCheck();
         const im = ensureImg(l.dataUrl, renderLayers);
         if (im && im.naturalWidth > 0) {
           const sc = Math.max(48 / im.naturalWidth, 48 / im.naturalHeight);
@@ -814,22 +844,49 @@
           const src = getFilteredPhotoCanvas(l, im, 96);
           tctx.drawImage(src, (48 - dw) / 2, (48 - dh) / 2, dw, dh);
         }
+      } else if (l.kind === 'photo' && l.placeholder) {
+        tctx.fillStyle = '#1e293b'; tctx.fillRect(0, 0, 48, 48);
+        tctx.fillStyle = 'rgba(255,255,255,0.28)';
+        tctx.strokeStyle = l.rimColor || '#8FE3C6'; tctx.lineWidth = 2;
+        tctx.beginPath(); tctx.arc(24, 16, 7, 0, Math.PI * 2); tctx.fill(); tctx.stroke();
+        tctx.beginPath(); tctx.moveTo(10, 44); tctx.quadraticCurveTo(12, 26, 24, 26); tctx.quadraticCurveTo(36, 26, 38, 44); tctx.closePath(); tctx.fill(); tctx.stroke();
       } else if (l.kind === 'gradient') {
         const g = tctx.createLinearGradient(0, 0, 48, 48);
         g.addColorStop(0, l.c1 || '#0f172a');
         g.addColorStop(1, l.c2 || '#1e293b');
-        tctx.fillStyle = g;
-        tctx.fillRect(0, 0, 48, 48);
+        tctx.fillStyle = g; tctx.fillRect(0, 0, 48, 48);
+        if (l.tex) {
+          tctx.fillStyle = 'rgba(255,255,255,0.22)';
+          for (let y = 8; y < 44; y += 12) for (let x = 8; x < 44; x += 12) tctx.fillRect(x, y, 2, 2);
+        }
       } else if (l.kind === 'text') {
-        tctx.fillStyle = '#1e293b';
+        tctx.fillStyle = l.box ? (l.boxColor || '#facc15') : '#1e293b';
         tctx.fillRect(0, 0, 48, 48);
-        tctx.fillStyle = l.color || '#ffffff';
-        tctx.font = '800 22px Plus Jakarta Sans';
+        tctx.font = '800 18px Plus Jakarta Sans';
         tctx.textAlign = 'center'; tctx.textBaseline = 'middle';
-        tctx.fillText('T', 24, 25);
+        const ch = ((l.text || 'T').trim().slice(0, 2) || 'T').toUpperCase();
+        if (l.stroke && !l.box) { tctx.lineWidth = 3; tctx.strokeStyle = l.strokeColor || '#111111'; tctx.strokeText(ch, 24, 25); }
+        tctx.fillStyle = l.color || '#ffffff';
+        tctx.fillText(ch, 24, 25);
+      } else if (l.kind === 'list') {
+        tctx.fillStyle = '#0f172a'; tctx.fillRect(0, 0, 48, 48);
+        [0, 1, 2].forEach(idx => {
+          tctx.fillStyle = idx === (l.activeIdx ?? 1) ? (l.accent || '#8FE3C6') : '#cbd5e1';
+          tctx.fillRect(8, 10 + idx * 11, 32, 7);
+        });
+      } else if ((l.kind === 'shape' || l.kind === 'sticker') && P4().drawShapeOrSticker) {
+        drawMiniCheck();
+        tctx.save();
+        tctx.translate(24, 24);
+        const sc = 36 / Math.max(l.w || 220, l.h || 220);
+        tctx.scale(sc, sc);
+        P4().drawShapeOrSticker(tctx, l);
+        tctx.restore();
       } else {
         tctx.fillStyle = l.color || '#ffffff';
         tctx.fillRect(0, 0, 48, 48);
+        tctx.strokeStyle = 'rgba(0,0,0,0.12)';
+        tctx.strokeRect(0.5, 0.5, 47, 47);
       }
 
       const name = document.createElement('span');
@@ -1160,6 +1217,13 @@
             renderLayers();
           }
         }
+        if (st && st.mode === "move" && !st.moved) {
+          const cur = getActive();
+          if (cur && cur.kind === "photo" && cur.placeholder && !cur.dataUrl) {
+            replaceLayerId = cur.id;
+            fileInput.click();
+          }
+        }
         if (st && st.moved) syncLayerProps();
         st = null;
       }
@@ -1328,10 +1392,11 @@
         </div>
         <div class="ps-num-group">
           <label class="k-label" for="psW">W</label>
-          <input id="psW" class="ps-num" type="number" inputmode="numeric" min="64" max="4096" value="1280" />
+          <input id="psW" class="ps-num" type="number" inputmode="numeric" min="320" max="4096" value="1280" />
           <label class="k-label" for="psH">H</label>
-          <input id="psH" class="ps-num" type="number" inputmode="numeric" min="64" max="4096" value="720" />
+          <input id="psH" class="ps-num" type="number" inputmode="numeric" min="320" max="4096" value="720" />
         </div>
+        <div id="psDimMsg" class="ps-modal-sub" style="display:none;color:var(--danger);font-weight:600"></div>
         <div class="ps-modal-foot">
           <button type="button" class="k-btn" id="psCancelPreset">Cancel</button>
           <button type="button" class="k-btn primary" id="psCreatePreset">Create</button>
@@ -1671,6 +1736,7 @@
         catRow.appendChild(b);
       });
       drawCards();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawCards);
     }
 
     mountTemplateBrowser(document.getElementById('psEditorTplStrip'));
@@ -2219,9 +2285,22 @@
       };
     });
     document.getElementById('psCancelPreset').onclick = () => modal.classList.remove('open');
+    const dimMsg = document.getElementById('psDimMsg');
+    const clearDimMsg = () => { if (dimMsg) { dimMsg.style.display = 'none'; dimMsg.textContent = ''; } };
+    document.getElementById('psW').addEventListener('input', clearDimMsg);
+    document.getElementById('psH').addEventListener('input', clearDimMsg);
+    modal.querySelectorAll('#psPresetChips button').forEach(b => b.addEventListener('click', clearDimMsg));
+
     document.getElementById('psCreatePreset').onclick = () => {
-      const w = Math.max(64, Math.min(4096, parseInt(document.getElementById('psW').value, 10) || 1280));
-      const h = Math.max(64, Math.min(4096, parseInt(document.getElementById('psH').value, 10) || 720));
+      const w = parseInt(document.getElementById('psW').value, 10);
+      const h = parseInt(document.getElementById('psH').value, 10);
+      if (!Number.isFinite(w) || !Number.isFinite(h) || w < 320 || w > 4096 || h < 320 || h > 4096) {
+        const msg = 'Canvas width and height must be between 320 and 4096 px.';
+        if (dimMsg) { dimMsg.textContent = msg; dimMsg.style.display = 'block'; }
+        if (typeof showToast === 'function') showToast(msg);
+        return;
+      }
+      clearDimMsg();
       modal.classList.remove('open');
       openStudio({
         id: 'pp_' + Date.now(),
