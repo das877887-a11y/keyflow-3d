@@ -527,3 +527,11 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 /* ===== LUMA Hologram switch (js/60-hologram-camera.js): WELL row + mini-switch ===== */
 .holo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:4px 12px;border-radius:16px;background:var(--bg);box-shadow:var(--press);font-size:13px;font-weight:700;color:var(--text)}
 .cv-panel[data-view="top"] .holo-row,.cv-panel[data-view="left"] .holo-row{opacity:.45;pointer-events:none}
+
+/* ===== LUMA view switcher (js/61-view-switcher.js): round rail button + k-card menu, landscape only ===== */
+.kf-view-btn,.kf-view-menu{display:none}
+.kf-view-btn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:not(#_) #editorScreen.ls-mode .kf-view-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:6px auto 0;padding:0;border-radius:50%!important}
+:not(#_) .kf-view-btn.on{box-shadow:var(--raise),0 0 0 2px var(--green),0 0 14px var(--glow)!important}
+:not(#_) #editorScreen.ls-mode .kf-view-menu.open{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:63;padding:8px;min-width:150px}
+.kf-view-menu .k-btn{min-height:40px;padding:8px 14px;text-align:left;white-space:nowrap}

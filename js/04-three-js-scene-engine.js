@@ -413,8 +413,9 @@
           ? buildStyledTextTexture(layer, true)
           : createTextTexture(layer.text, layer.font, '#' + sideCol.getHexString(), '#000', true);
 
-        const slices = layer.is3D ? Math.max(2, Math.round(layer.depth || 7)) : 1;
-        const step = 0.036;
+        const dN = Math.max(2, Math.round(layer.depth || 7)); /* same thickness as before, 3x finer slices (max 24) so rotated 3D text reads as one solid block, not ghost copies */
+        const slices = layer.is3D ? Math.min(24, dN * 3 - 2) : 1;
+        const step = layer.is3D ? ((dN - 1) * 0.036) / (slices - 1) : 0.036;
         const startZ = ((slices - 1) * step) / 2;
 
         if (slices > 1) {
