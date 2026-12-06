@@ -692,5 +692,32 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_) .track-clip .clip-label{color:var(--mint-ink)!important;text-shadow:none!important;font-weight:700!important}
 :not(#_):not(#_):not(#_) .track-clip.selected{border:0!important;background:color-mix(in srgb,var(--green) 40%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),var(--orb-glow)!important}
 
+
+/* ===== LUMA TAB BAR, SLIDING PILL & SWATCH FIX ===== */
+/* 1. Keep panel at real width on open/close (animate with transform + opacity only, never squash grid columns) */
+:not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.active{transition:none!important}
+:not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer):not(.open){opacity:0;transform:translateX(20px)}
+@starting-style{
+  :not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer).open{opacity:0;transform:translateX(20px)}
+}
+
+/* 2. Fixed-flex scaling tabs + unified transform/width sliding mint pill (driven by js/56-text-shell.js) */
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs){position:relative!important;display:flex!important;align-items:center!important;flex:none!important;gap:2px!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;container-type:inline-size}
+:not(#_):not(#_):not(#_):not(#_) .tx-panel .tx-tabs{position:sticky!important;top:0!important;z-index:3!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs)::before{content:""!important;position:absolute!important;top:4px!important;bottom:4px!important;left:0!important;width:var(--w,0px)!important;transform:translate3d(var(--x,4px),0,0)!important;border-radius:999px!important;background:var(--green)!important;box-shadow:var(--e1),0 0 10px var(--glow)!important;transition:transform 200ms var(--spring),width 200ms var(--spring)!important;will-change:transform;pointer-events:none!important;z-index:0!important;opacity:var(--pill-op,0)!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs).kf-pill-snap::before{transition:none!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-tab,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab){position:relative!important;z-index:1!important;flex:1 1 0!important;min-width:0!important;height:36px!important;padding:0 4px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(10.5px,1.5vw,13px)!important;font-size:clamp(10.5px,4.4cqi,13px)!important;transform:none!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs).kf-pill-ready :is(.tx-tab,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab).active,
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs).kf-pill-ready :is(.tx-tab,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab).is-active{background:transparent!important;box-shadow:none!important;color:var(--mint-ink)!important;font-weight:800!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-panel .tx-tab.active,
+:not(#_):not(#_):not(#_):not(#_) .tx-panel .tx-tab.is-active{color:var(--mint-ink)!important}
+
+/* 3. Style tab swatches & presets: wrap cleanly with shadow padding, never clip right edge */
+:not(#_):not(#_):not(#_):not(#_) .tx-presets{padding:6px 4px 10px!important;margin:-4px -2px 0!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-color-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:6px 10px!important;min-width:0!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-color-row>.tx-row-lbl{width:auto!important;min-width:46px!important;flex:0 0 auto!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-color-pill{min-width:0!important;flex:0 0 auto!important;padding:0 12px!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-swatches{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;flex:1 1 170px!important;min-width:0!important;padding:5px 4px!important;box-sizing:border-box!important}
+
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 

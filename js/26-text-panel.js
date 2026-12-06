@@ -24,9 +24,9 @@ const TX_WEIGHTS = [
 ];
 
 const TX_BUILTIN_PRESETS = [
-  { id: 'clean', name: 'Clean', previewBg: 'transparent', previewCol: '#ffffff', previewBorder: 'none', apply: l => { l.color = '#ffffff'; l.strokeColor = ''; l.strokeWidth = 0; l.bgColor = ''; l.glowColor = '#000000'; l.gradient = false; } },
-  { id: 'outline', name: 'Outline', previewBg: 'transparent', previewCol: '#facc15', previewBorder: '1.5px solid #facc15', apply: l => { l.color = '#facc15'; l.strokeColor = '#090b0e'; l.strokeWidth = 6; l.bgColor = ''; l.glowColor = '#000000'; l.gradient = false; } },
-  { id: 'caption', name: 'Caption', previewBg: '#facc15', previewCol: '#090b0e', previewBorder: 'none', apply: l => { l.color = '#090b0e'; l.strokeColor = ''; l.strokeWidth = 0; l.bgColor = '#facc15'; l.glowColor = '#000000'; l.gradient = false; } },
+  { id: 'clean', name: 'Clean', previewBg: 'transparent', previewCol: '#ffffff', previewBorder: 'none', apply: l => { l.color = '#ffffff'; l.italic = false; l.strokeColor = ''; l.strokeWidth = 0; l.bgColor = ''; l.glowColor = '#000000'; l.gradient = false; } },
+  { id: 'outline', name: 'Outline', previewBg: 'transparent', previewCol: '#facc15', previewBorder: '1.5px solid #facc15', apply: l => { l.color = '#facc15'; l.italic = false; l.strokeColor = '#090b0e'; l.strokeWidth = 6; l.bgColor = ''; l.glowColor = '#000000'; l.gradient = false; } },
+  { id: 'caption', name: 'Caption', previewBg: '#facc15', previewCol: '#090b0e', previewBorder: 'none', apply: l => { l.color = '#090b0e'; l.italic = false; l.strokeColor = ''; l.strokeWidth = 0; l.bgColor = '#facc15'; l.glowColor = '#000000'; l.gradient = false; } },
   { id: 'elegant', name: 'Elegant', previewBg: 'transparent', previewCol: '#f4f6f8', previewBorder: 'none', italic: true, apply: l => { l.color = '#f4f6f8'; l.italic = true; l.strokeColor = ''; l.strokeWidth = 0; l.bgColor = ''; l.glowColor = '#94a3b8'; l.gradient = false; } },
   { id: 'neon', name: 'Neon', previewBg: 'transparent', previewCol: '#38bdf8', previewBorder: 'none', italic: true, apply: l => { l.color = '#38bdf8'; l.strokeColor = '#0284c7'; l.strokeWidth = 3; l.bgColor = ''; l.glowColor = '#38bdf8'; l.gradient = false; } }
 ];
@@ -213,7 +213,7 @@ function buildStyledTextTexture(layer, isBack) {
 
   if (anims.some(a => (a.type === 'flow' || a.type === 'range') && a.enabled !== false)) {
     txDrawFlowText(ctx, c, layer, isBack, { lines, lh, startY, spacingPx, align, fillStyle, anims, localT, rawText });
-    const tex = configureNpotTexture(new THREE.CanvasTexture(c)); if (textBounds) { if (!tex.userData) tex.userData = {}; tex.userData.textBounds = textBounds; } return tex;
+    const tex = configureNpotTexture(new THREE.CanvasTexture(c)); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; if (typeof renderer !== 'undefined' && renderer.capabilities) tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); tex.needsUpdate = true; if (textBounds) { if (!tex.userData) tex.userData = {}; tex.userData.textBounds = textBounds; } return tex;
   }
 
   lines.forEach((line, lIdx) => {
@@ -303,7 +303,7 @@ function buildStyledTextTexture(layer, isBack) {
     }
   });
 
-  const tex = configureNpotTexture(new THREE.CanvasTexture(c)); if (textBounds) { if (!tex.userData) tex.userData = {}; tex.userData.textBounds = textBounds; } return tex;
+  const tex = configureNpotTexture(new THREE.CanvasTexture(c)); tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; if (typeof renderer !== 'undefined' && renderer.capabilities) tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); tex.needsUpdate = true; if (textBounds) { if (!tex.userData) tex.userData = {}; tex.userData.textBounds = textBounds; } return tex;
 }
 
 function updateAnimatedTextLayer(group, layer) {

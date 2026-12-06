@@ -16,11 +16,18 @@
     if (h > ah) { h = ah; w = h * aspect; }
     return { w: Math.max(100, Math.floor(w)), aspect: aspect };
   }
-  function commit() { /* real resize; render in the same task so no black frame is painted */
+  function commit() { /* real resize; refresh text textures, render once, clear dirty flag */
     clearTimeout(tmr); tmr = 0; scaled = false;
     canvasShell.style.transform = base().trim(); canvasShell.style.willChange = '';
     orig();
-    try { renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera); } catch (e) {}
+    if (app.project && typeof objectMap !== 'undefined') {
+      (app.project.layers || []).forEach(l => {
+        if (l.type !== 'text') return;
+        const g = objectMap.get(l.id);
+        if (g) g.traverse(ch => { const t = ch.material && ch.material.uniforms && ch.material.uniforms.uMap && ch.material.uniforms.uMap.value; if (t) t.needsUpdate = true; });
+      });
+    }
+    try { renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera); window._kfDirty = false; } catch (e) {}
   }
   function settle() { tmr = 0; if (scaled) commit(); }
   window.resizeViewport = function () {

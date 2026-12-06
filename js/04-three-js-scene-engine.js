@@ -410,6 +410,13 @@
         const frontTex = typeof buildStyledTextTexture === 'function'
           ? buildStyledTextTexture(layer, false)
           : createTextTexture(layer.text, layer.font, layer.color, layer.glowColor, false);
+        if (frontTex) {
+          frontTex.generateMipmaps = true;
+          frontTex.minFilter = THREE.LinearMipmapLinearFilter;
+          frontTex.magFilter = THREE.LinearFilter;
+          frontTex.anisotropy = renderer && renderer.capabilities ? Math.min(4, renderer.capabilities.getMaxAnisotropy()) : 1;
+          frontTex.needsUpdate = true;
+        }
         const frontMat = makeFxShaderMaterial(frontTex, '#ffffff');
         frontMat.depthWrite = true;
         if (frontMat.fragmentShader && !frontMat.fragmentShader.includes('discard')) {
