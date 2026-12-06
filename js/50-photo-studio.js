@@ -513,7 +513,6 @@
     return off;
   }
 
-  function buildFilterCss(adj) { return "none"; }
   function drawCheckerboard(ctx, w, h) {
     const sz = Math.max(16, Math.round(Math.min(w, h) / 28));
     const c1 = '#e8ece9', c2 = '#cfd6d2';
@@ -1096,10 +1095,6 @@
     let st = null;
     let lastTap = { t: 0, id: null, x: 0, y: 0 };
 
-    function canvasScale() {
-      const r = canvas.getBoundingClientRect();
-      return r.width > 0 ? canvas.width / r.width : 1;
-    }
     function clientToCanvas(cx, cy) {
       const r = canvas.getBoundingClientRect();
       const s = r.width > 0 ? canvas.width / r.width : 1;
