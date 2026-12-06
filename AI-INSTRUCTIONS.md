@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Cleanup 2.2 done (unused CSS)
-Next: Cleanup 3.1: R3-1 silent media loss when IndexedDB is full
-Notes: Removed ~5.6KB dead CSS; tone-gold kept (dynamic)
+Working on: Cleanup 3.1 done (R3-1)
+Next: 3.2: R3-2 revoke blob URLs
+Notes: mediaDB.put now toasts on failure, throttled 8s
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -117,6 +117,7 @@ Notes: Removed ~5.6KB dead CSS; tone-gold kept (dynamic)
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Silent media loss -> toast on mediaDB.put failure in js/01
 - [x] 2026-12-06: Photo editor: Adjust/panel dials hard to scroll vertically; add panel drag handle -> Enabled allowVerticalScroll + touch-action:pan-y for .ps-tab-body, added resizable top drag handle (up to 60%), fixed tabs & 44px bottom scroll padding (js/46, css/ui-kit.css, css/photo-studio.css, js/50)
 - [x] 2026-12-06: Photo editor 3-6: free-space placement, selection bar + More, typing canvas focus, checkerboard project thumb -> BBox free-space placement avoiding text, 6-button non-scrolling action row + More tray, ps-typing compact input bar, checkerboard thumbnails for transparent designs (css/photo-studio.css, js/50-photo-studio.js)
 - [x] 2026-12-06: Photo editor 1-2: text tabs/Size dial/font previews + Solid/Gradient BG replace & open colour controls -> Hoisted syncContextBar, added bundled font preview tiles, replaced single BG layer & opened colour controls (css/photo-studio.css, js/50-photo-studio.js)

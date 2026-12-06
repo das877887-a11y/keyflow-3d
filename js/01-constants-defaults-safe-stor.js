@@ -154,6 +154,7 @@
       }
       return {
         put: (k, b) => tx('readwrite', st => st.put(b, k)).catch(() => {
+          (window._kfMediaFailed = window._kfMediaFailed || new Set()).add(k);
           if (Date.now() - (window._mediaFailAt || 0) > 8000) {
             window._mediaFailAt = Date.now();
             showToast('Could not save media (storage full?). It will be missing after reload.');

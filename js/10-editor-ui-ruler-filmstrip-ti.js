@@ -40,6 +40,19 @@
       requestAnimationFrame(resizeViewport);
     }
 
+    /* Free blob: URLs of a closed project. Only layers that can be restored from IndexedDB
+       (mediaKey present, save did not fail) are released; openProject re-creates the URL. */
+    function releaseProjectBlobUrls(p) {
+      if (!p || !p.layers) return;
+      const failed = window._kfMediaFailed;
+      const done = new Set();
+      p.layers.forEach(l => {
+        if (!l || !l.mediaKey || typeof l.mediaSrc !== 'string' || !l.mediaSrc.startsWith('blob:')) return;
+        if (failed && failed.has(l.mediaKey)) return;
+        if (!done.has(l.mediaSrc)) { done.add(l.mediaSrc); try { URL.revokeObjectURL(l.mediaSrc); } catch (e) {} }
+        l.mediaSrc = '';
+      });
+    }
     function backToWorkbench() {
       app.playing = false;
       stopAllMediaPlayback();
@@ -65,6 +78,7 @@
       } catch (e) {}
       clearSceneObjects();
       clearRuntimeMedia();
+      releaseProjectBlobUrls(app.project);
       saveProjects();
       editorScreen.classList.remove('active');
       homeScreen.classList.add('active');
