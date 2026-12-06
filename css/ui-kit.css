@@ -280,3 +280,10 @@
 /* Axis buttons (X/Y/Z position, rotation): make the live number readable on the light theme */
 :not(#_) .mv-axis-btn strong{color:var(--text)!important}
 :not(#_) .mv-axis-btn.active strong{color:var(--mint-ink)!important}
+
+/* Light-theme readability fixes (old dark-UI greys in style.css) */
+:not(#_) #xpDiscard{color:var(--text)!important}
+:not(#_) .dock-item.active span{color:var(--mint-ink)!important}
+:not(#_) #cmLensMm{color:var(--mint-ink)!important}
+:not(#_) .cm-row-lbl,:not(#_) .sl-col-lbl,:not(#_) .sl-alpha-txt{color:var(--text)!important}
+:not(#_) .mv-aa-lbl,:not(#_) .sl-pal-lbl,:not(#_) .tx-anim-empty,:not(#_) .fx-empty-txt,:not(#_) .cm-lens-head{color:var(--muted)!important}

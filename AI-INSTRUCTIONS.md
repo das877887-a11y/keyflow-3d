@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Cleanup done (R3-1 to R3-4)
-Next: R3-5 skipped on purpose (rAF merge: no gain, timing risk). Back to Photo Studio verify items + Play Store prep
-Notes: rAF order 16,47,48 is relied on: render first, uniforms after
+Working on: Bug sweep 1 done (readability fixes)
+Next: Phone-test the checklist, then features
+Notes: ui-kit.css readability block, js/13 hardcoded greys
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -89,7 +89,6 @@ Notes: rAF order 16,47,48 is relied on: render first, uniforms after
 - [ ] Verify on phone: Photo Studio Phase 3 (12 categorized modern templates with real previews, editable cutout/headline/box/list layers)
 - [ ] Verify on phone: Photo Studio Phase 2 UI matches Move panel (contextual toolbars, quick actions, top-bar Export, colour wheel)
 - [ ] Verify on phone: Photo Studio Phase 1 filters & Adjust dials update live, thumbnails, saves, and PNG/JPG export
-- [ ] Photo editor back button (<) does nothing
 - [ ] Verify on phone: 3D studio panel scrolls when swiping up/down on a dial; sideways drag still changes value
 - [ ] Verify on phone: custom Clay color wheel UI matches Move panel
 - [ ] Verify on phone: timeline drag-to-reorder (≡ handle, top=front on canvas, vertical + auto-scroll, undo/redo, Clay style)
@@ -116,6 +115,7 @@ Notes: rAF order 16,47,48 is relied on: render first, uniforms after
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Photo editor back button (<) does nothing -> works on all paths (checked in headless run), no change needed
 - [x] 2026-12-06: Code audit 2026-12-05 (js/42): press ripple sets inline overflow:hidden and position:relative on the tapped button for good; can clip badges/glows or shift absolute children. Check on phone, or put the ripple in an overlay -> restore inline position/overflow after ripple ends (js/42)
 - [x] 2026-12-06: Blob URLs never revoked -> releaseProjectBlobUrls in js/10 on project close
 - [x] 2026-12-06: Silent media loss -> toast on mediaDB.put failure in js/01

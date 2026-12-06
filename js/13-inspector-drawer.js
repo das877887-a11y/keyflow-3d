@@ -211,8 +211,8 @@
           });
           const children = app.project.layers.filter(l => l.parentId === sel.id);
           const info = document.createElement('div');
-          info.style.cssText = 'font-size:12px;color:#9ba1ac;display:flex;justify-content:space-between;align-items:center';
-          info.innerHTML = `<span>Linked children: <strong style="color:#f4f6f8">${children.length}</strong></span>`;
+          info.style.cssText = 'font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center';
+          info.innerHTML = `<span>Linked children: <strong style="color:var(--text)">${children.length}</strong></span>`;
           if (children.length) {
             const unBtn = document.createElement('button');
             unBtn.className = 'drawer-mini-btn';
