@@ -69,7 +69,7 @@
       onDown: () => inp.dispatchEvent(new Event('pointerdown', { bubbles: true })),
       onEnd: () => {
         inp.dispatchEvent(new Event('change', { bubbles: true }));
-        if (typeof saveProjects === 'function') saveProjects();
+        saveProjects();
       }
     });
     if (window.ResizeObserver) new ResizeObserver(() => dial.render()).observe(dialEl);

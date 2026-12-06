@@ -401,12 +401,12 @@
               if (v > 0 && sel.end != null) {
                 const st0 = sel.start || 0;
                 sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3));
-                if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end);
+                ensureProjectDuration(sel.end);
               }
               sel.speed = v;
             }
             syncHierarchyAndTransforms(); saveProjects();
-            if (typeof renderTimeline === 'function') renderTimeline();
+            renderTimeline();
           }, '%');
           spRow.querySelector('input').dataset.speedLive = '1';
           spRow.querySelector('.slider-val').dataset.speedLiveVal = '1';
@@ -422,10 +422,10 @@
               const v = pct / 100, oldSp = sel.speed || 1;
               if ((sel.keyframes || []).some(k => kfHasProps(k, ['speed']))) { sel.speed = v; upsertKeyframe(sel, app.time, ['speed']); }
               else {
-                if (sel.end != null) { const st0 = sel.start || 0; sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3)); if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end); }
+                if (sel.end != null) { const st0 = sel.start || 0; sel.end = Number((st0 + (sel.end - st0) * oldSp / v).toFixed(3)); ensureProjectDuration(sel.end); }
                 sel.speed = v;
               }
-              syncHierarchyAndTransforms(); saveProjects(); if (typeof renderTimeline === 'function') renderTimeline(); renderInspectorDrawer();
+              syncHierarchyAndTransforms(); saveProjects(); renderTimeline(); renderInspectorDrawer();
             };
             preRow.appendChild(b);
           });
@@ -437,7 +437,7 @@
           const trRow = makeCustomSlider('Src Time', sel.timeRemap ?? Math.max(0, app.time - (sel.start || 0)), 0, Number(maxDur.toFixed(2)), 0.01, v => {
             sel.timeRemap = v;
             if ((sel.keyframes || []).some(k => kfHasProps(k, ['timeRemap']))) upsertKeyframe(sel, app.time, ['timeRemap']);
-            syncHierarchyAndTransforms(); saveProjects(); if (typeof renderTimeline === 'function') renderTimeline();
+            syncHierarchyAndTransforms(); saveProjects(); renderTimeline();
           }, 's');
           trRow.querySelector('input').dataset.remapLive = '1';
           trRow.querySelector('.slider-val').dataset.remapLiveVal = '1';
@@ -486,7 +486,7 @@
         const cvBtn = document.createElement('button');
         cvBtn.className = 'chip-opt' + (propKfs.length >= 2 ? ' active' : '');
         cvBtn.textContent = `Graph Curve (${propKfs.length})`;
-        cvBtn.onclick = () => { if (typeof openSpeedGraphEditor === 'function') openSpeedGraphEditor(); };
+        cvBtn.onclick = () => { openSpeedGraphEditor(); };
         kfRow.append(kfBtn, cvBtn);
 
         if (remapMode === 'speed') {

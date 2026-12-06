@@ -272,18 +272,18 @@
         if (a > peak) peak = a;
       }
     }
-    if (peak < 1e-5) { if (typeof showToast === 'function') showToast('Clip audio is silent'); return null; }
+    if (peak < 1e-5) { showToast('Clip audio is silent'); return null; }
     const db = clampN(targetDb - 20 * Math.log10(peak), -24, 24);
     layer.normDb = Number(db.toFixed(1));
     applyNow(layer);
-    if (typeof saveProjects === 'function') saveProjects();
+    saveProjects();
     return layer.normDb;
   }
 
   async function recStart() {
     if (rec.active) return false;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (typeof showToast === 'function') showToast('Mic requires Chrome on localhost/HTTPS');
+      showToast('Mic requires Chrome on localhost/HTTPS');
       return false;
     }
     const ctx = ensureCtx();
@@ -306,7 +306,7 @@
       rec.active = true; rec.startAt = performance.now();
       return true;
     } catch {
-      if (typeof showToast === 'function') showToast('Mic permission denied');
+      showToast('Mic permission denied');
       return false;
     }
   }
@@ -344,7 +344,7 @@
           const n = app.project.layers.filter(l => l.type === 'audio').length + 1;
           const st = Number((app.time || 0).toFixed(3));
           const en = Number((st + dur).toFixed(3));
-          if (typeof ensureProjectDuration === 'function') ensureProjectDuration(en);
+          ensureProjectDuration(en);
           const id = 'aud-' + app.project.nextLayerId++;
           addLayerToProject(defaultLayerProps({
             id, type: 'audio', name: `Voiceover ${n}`,
@@ -383,9 +383,9 @@
     if (!window.app || !app.project) return;
     const sr = sampleRate || rec.rate || 48000;
     const layers = app.project.layers.filter(l => (l.type === 'audio' || l.type === 'video') && l.visible !== false && l.mediaSrc && !isMuted(l));
-    if (!layers.length) { if (typeof showToast === 'function') showToast('No audible clips to export'); return; }
+    if (!layers.length) { showToast('No audible clips to export'); return; }
     const dur = Math.max(0.2, app.project.duration || Math.max(...layers.map(l => l.end || l.duration || 5)));
-    if (typeof showToast === 'function') showToast(`Mixing ${sr / 1000}kHz WAV...`);
+    showToast(`Mixing ${sr / 1000}kHz WAV...`);
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const off = new OAC(2, Math.ceil(dur * sr), sr);
     const mGain = off.createGain(); mGain.gain.value = masterVol;
@@ -418,7 +418,7 @@
       src.start(st, Math.max(0, l.mediaOffset || 0), cdur * src.playbackRate.value);
       added++;
     }
-    if (!added) { if (typeof showToast === 'function') showToast('No decodable audio tracks'); return; }
+    if (!added) { showToast('No decodable audio tracks'); return; }
     const rendered = await off.startRendering();
     const wav = encodeWav(rendered);
     const a = document.createElement('a');
@@ -426,7 +426,7 @@
     a.download = ((app.project.name || 'keyflow').replace(/[^\w-]+/g, '_') + '_mix.wav');
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 15000);
-    if (typeof showToast === 'function') showToast('Exported mixed WAV');
+    showToast('Exported mixed WAV');
   }
 
   if (typeof syncMediaTime === 'function') {

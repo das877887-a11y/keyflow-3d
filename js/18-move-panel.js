@@ -453,7 +453,7 @@ function spSetSpeed(sel, v, baseDur) {
       const st0 = sel.start || 0;
       const srcSpan = baseDur != null ? baseDur : (sel.end - st0) * (sel.speed || 1);
       sel.end = Number((st0 + srcSpan / v).toFixed(3));
-      if (typeof ensureProjectDuration === 'function') ensureProjectDuration(sel.end);
+      ensureProjectDuration(sel.end);
     }
     sel.speed = v;
   }
@@ -590,7 +590,7 @@ function openSpeedPanel() {
     evaluateAll(); renderTimeline(); saveProjects(); refreshSpeedPanel();
   };
   movePanel.querySelector('#spEaseBtn').onclick = () => {
-    if (typeof openSpeedGraphEditor === 'function') openSpeedGraphEditor();
+    openSpeedGraphEditor();
   };
   movePanel.querySelector('#spMoreBtn').onclick = () => {
     const prop = spPropKey(sel);
@@ -652,7 +652,7 @@ function openSpeedPanel() {
       clsPrefix: 'mv',
       useStepMode: true,
       onDown: () => { pushHistory(); if (cfg.onStart) cfg.onStart(); },
-      onEnd: () => { saveProjects(); if (typeof renderTimeline === 'function') renderTimeline(); refreshSpeedPanel(); }
+      onEnd: () => { saveProjects(); renderTimeline(); refreshSpeedPanel(); }
     })));
     return row;
   }
@@ -685,7 +685,7 @@ function openSpeedPanel() {
       preSec.querySelectorAll('[data-sp-pct]').forEach(b => b.onclick = () => {
         pushHistory();
         spSetSpeed(sel, Number(b.dataset.spPct) / 100, null);
-        saveProjects(); if (typeof renderTimeline === 'function') renderTimeline(); refreshSpeedPanel();
+        saveProjects(); renderTimeline(); refreshSpeedPanel();
       });
     } else {
       const entry = runtimeMedia.get(sel.id);
@@ -823,7 +823,7 @@ function openSpeedPanel() {
     deadSec.querySelectorAll('[data-sp-dead]').forEach(b => b.onclick = () => { spEnsureFlow(sel); sel.twixDeadFrames = b.dataset.spDead; saveProjects(); refreshSpeedPanel(); });
   }
 
-  if (typeof syncPanelLayout === 'function') syncPanelLayout();
+  syncPanelLayout();
   requestAnimationFrame(refreshSpeedPanel);
 }
 window.openSpeedPanel = openSpeedPanel;
@@ -1045,7 +1045,7 @@ function openAudioPanel() {
     }
     evaluateAll(); renderTimeline(); saveProjects(); refreshAudioPanel();
   };
-  movePanel.querySelector('#auEaseBtn').onclick = () => { if (typeof openVolumeGraphEditor === 'function') openVolumeGraphEditor(); };
+  movePanel.querySelector('#auEaseBtn').onclick = () => { openVolumeGraphEditor(); };
   movePanel.querySelector('#auMoreBtn').onclick = () => {
     const items = [
       { label: 'Voice Polish (Audacity EQ + Comp)', sub: '100Hz HPF + 4.5k Presence + -22dB 3:1 Comp', fn: () => auApplyVoicePolish(sel) },
@@ -1093,7 +1093,7 @@ function openAudioPanel() {
       clsPrefix: 'mv',
       useStepMode: true,
       onDown: () => pushHistory(),
-      onEnd: () => { saveProjects(); if (typeof renderTimeline === 'function') renderTimeline(); refreshAudioPanel(); }
+      onEnd: () => { saveProjects(); renderTimeline(); refreshAudioPanel(); }
     })));
     return row;
   }
@@ -1276,7 +1276,7 @@ function openAudioPanel() {
     });
   }
 
-  if (typeof syncPanelLayout === 'function') syncPanelLayout();
+  syncPanelLayout();
   requestAnimationFrame(refreshAudioPanel);
 }
 window.openAudioPanel = openAudioPanel;

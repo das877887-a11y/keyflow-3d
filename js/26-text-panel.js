@@ -347,7 +347,7 @@ function closeTextPanel() {
 function txRebuild(sel) {
   buildLayerVisual(sel);
   syncHierarchyAndTransforms();
-  if (typeof updateBoundingBoxOverlay === 'function') updateBoundingBoxOverlay();
+  updateBoundingBoxOverlay();
   saveProjects();
 }
 

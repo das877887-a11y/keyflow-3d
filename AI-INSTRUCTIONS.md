@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Cleanup step 1.2 done
-Next: Cleanup 1.3: move .bak_* and apply_*.py out of project
-Notes: Dead fns removed, docs fixed
+Working on: Cleanup step 1.3 done
+Next: Cleanup 2.1: apply or drop p3.py
+Notes: Archived .bak_* and apply_*.py to ~/keyflow-archive
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

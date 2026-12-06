@@ -167,7 +167,7 @@
   }
   function writeSaved(list) {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 16))); return true; }
-    catch (_) { if (typeof showToast === 'function') showToast('Storage full — delete old photo projects'); return false; }
+    catch (_) { showToast('Storage full — delete old photo projects'); return false; }
   }
   function makeThumbDataUrl() {
     if (!proj) return '';
@@ -323,7 +323,7 @@
     };
     im.onerror = () => {
       URL.revokeObjectURL(url);
-      if (typeof showToast === 'function') showToast('Could not load photo');
+      showToast('Could not load photo');
     };
     im.src = url;
   }
@@ -871,7 +871,7 @@
     a.download = (proj.title || 'keyflow-photo').replace(/[^a-z0-9_-]+/gi, '-') + '.' + ext;
     a.href = off.toDataURL(mime, 0.92);
     a.click();
-    if (typeof showToast === 'function') showToast('Exported ' + ext.toUpperCase());
+    showToast('Exported ' + ext.toUpperCase());
   }
 
   function makeIconBtn(svg, label, cls, onClick, disabled) {
@@ -1059,7 +1059,7 @@
       document.querySelectorAll('#psStrokeColorRow .ps-swatch').forEach(b => b.classList.toggle('active', b.dataset.col === l.strokeColor));
     }
     syncingUi = false;
-    if (typeof syncContextBar === "function") syncContextBar();
+    syncContextBar();
   }
 
   function renderFilterPreviews() {
@@ -1211,7 +1211,7 @@
       } else {
         activeId = null;
         renderLayers(); renderCanvas();
-        if (typeof syncContextBar === "function") syncContextBar();
+        syncContextBar();
         st = null;
       }
     });
@@ -2158,7 +2158,7 @@
     };
     document.getElementById('psBgGrad2WheelBtn').onclick = () => {
       const bg = (getActive() && getActive().kind === 'gradient') ? getActive() : proj.layers.find(x => x.kind === 'gradient');
-      if (!bg) { if (typeof showToast === 'function') showToast('Add a Gradient BG first'); return; }
+      if (!bg) { showToast('Add a Gradient BG first'); return; }
       openWheel('Gradient 2nd Colour', bg.c2, (hex, done) => {
         if (done) snap();
         bg.c2 = hex; dirty = true; renderCanvas(); if (done) renderLayers();
