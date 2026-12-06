@@ -59,7 +59,8 @@
 
   h.style.touchAction = 'none';
   h.addEventListener('pointerdown', e => {
-    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (drag) end(); /* heal a stuck drag */
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault(); e.stopPropagation();
     drag = { id: e.pointerId, y: e.clientY, start: stage.getBoundingClientRect().height, H: ed.clientHeight, oth: others(), o: orient(), last: null };
     try { h.setPointerCapture(e.pointerId); } catch (err) {}
@@ -80,6 +81,7 @@
   }
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
+  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end); window.addEventListener('blur', () => end());
   h.addEventListener('lostpointercapture', end);
   h.addEventListener('contextmenu', e => e.preventDefault());
   queue();

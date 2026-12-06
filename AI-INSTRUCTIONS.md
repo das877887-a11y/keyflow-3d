@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Luma landscape 3D view panel: patched
+Working on: Dock resize left 3D view + right panel (js/59, ui-kit.css tail, js/55 + js/58 fixes): patched
 Next: Verify on phone, then Text tab (field, font row, weight chips)
-Notes: js/57-3d-panel.js, ui-kit.css tail, js/55 handle patch
+Notes: js/59-dock-resize.js, js/55 stuck-drag heal, js/58 zoom/pan compose, ui-kit.css tail
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: js/57-3d-panel.js, ui-kit.css tail, js/55 handle patch
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: left 3D view + right Move panel docked, all resizable, collapse keeps resize
 - [ ] Verify on phone: landscape 3D panel (Custom/Top/Left, handle, timeline strip)
 - [ ] Verify on phone: Luma 3D flyout in landscape (position, tip, pop animation, close)
 - [ ] Verify on phone: Luma landscape editor (rail left, panel right, save on rotate)

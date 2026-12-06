@@ -509,3 +509,17 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) .view-chip.is-3d::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--glow)}
 :not(#_) .view-chip.is-3d strong{color:var(--text)!important;font-weight:800}
 @media (max-height:440px){:not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel{gap:6px;padding:6px 10px}:not(#_) #editorScreen.ls-mode.ls-3d .p3d-body{gap:6px}.p3d-row{gap:3px}.p3d-top{font-size:11px}.p3d-pill{padding:1px 8px;font-size:11px}.p3d-ctl{gap:6px}.p3d-step{width:24px;height:24px;font-size:15px}.p3d-range{height:12px}.p3d-range::-webkit-slider-thumb{width:20px;height:20px}.p3d-range::-moz-range-thumb{width:20px;height:20px}.p3d-reset{height:28px;font-size:12px}.p3d-seg{padding:3px}.p3d-seg button{height:24px;font-size:10.5px}}
+
+/* Luma smooth landscape layout (js/58): animate side panel open/close, freeze while dragging the green line */
+:not(#_):not(#_) #editorScreen.ls-mode.active:not(.ls-3d){transition:grid-template-columns 220ms cubic-bezier(.3,.9,.3,1),grid-template-rows 220ms cubic-bezier(.3,.9,.3,1)}
+:not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.active:has(.mid-handle.is-dragging){transition:none}
+.canvas-shell{transform-origin:50% 50%}
+
+/* Luma docking (js/59): user-sized left (3D view) and right panels, handles on <body> */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.ls-3d.active{grid-template-columns:84px min(var(--dock-l,clamp(220px,28vw,300px)),60vw) minmax(0,1fr) 0}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.ls-3d.active:is(.panel-open,:has(.inspector-drawer.open),:has(.tx-panel.open)){grid-template-columns:84px min(var(--dock-l,clamp(220px,28vw,300px)),60vw) minmax(0,1fr) var(--dock-r,min(340px,42vw))}
+:not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.active.dk-r:not(.ls-3d):is(.panel-open,:has(.inspector-drawer.open),:has(.tx-panel.open)){grid-template-columns:84px minmax(0,1fr) var(--dock-r)}
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.dk-drag{transition:none!important}
+.dk-handle{position:fixed;z-index:60;display:none;width:22px;touch-action:none;cursor:col-resize}
+.dk-handle::before{content:"";position:absolute;left:9px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:999px;background:var(--muted);opacity:.5;transition:background .12s,opacity .12s,box-shadow .12s}
+.dk-handle.on::before{background:var(--green);opacity:1;box-shadow:0 0 10px var(--glow)}
