@@ -724,5 +724,52 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_):not(#_) .tx-color-pill{min-width:0!important;flex:0 0 auto!important;padding:0 12px!important}
 :not(#_):not(#_):not(#_):not(#_) .tx-swatches{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;flex:1 1 170px!important;min-width:0!important;padding:5px 4px!important;box-sizing:border-box!important}
 
+
+/* ===== LUMA SHARED PANEL BODY RESPONSIVE FIX (narrow-width safe, Clay) ===== */
+/* 1. Prevent horizontal overflow/left-clip across all shared panel mains & bodies */
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-main,.tx-fp-main,.tx-ap-main,.mv-main,.sl-main,.vc-main,.cm-main,.lt-main,.sc3d-main,.pr-main,.fx-main,.bl-main,.mk-draw-main){flex:1 1 0!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.tx-fp-main,.tx-ap-main,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-pad-wrap,.mk-feather-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body){box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important;padding:12px 14px!important}
+:not(#_):not(#_):not(#_):not(#_) .mk-body{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-pad-wrap,.mk-feather-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body) > *{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+
+/* 2. Text input & Font row: clean ellipsis on font name, arrow always visible */
+:not(#_):not(#_):not(#_):not(#_) .tx-input-box{display:flex!important;align-items:center!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-input-box textarea{flex:1 1 0!important;min-width:0!important;width:0!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-card{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:8px 10px!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-left{display:flex!important;align-items:center!important;gap:8px!important;flex:1 1 0!important;min-width:0!important;overflow:hidden!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-meta{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-width:0!important;overflow:hidden!important;text-align:left!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-meta strong{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-right{display:flex!important;align-items:center!important;gap:4px!important;flex:0 0 auto!important;white-space:nowrap!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-right span{max-width:66px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-font-right svg{flex:none!important}
+
+/* 3. Wrap chip rows cleanly (8px gap, never half-cut chips) */
+:not(#_):not(#_):not(#_):not(#_) .tx-weights{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important;padding:4px 2px!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-w-btn{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;padding:0 12px!important;white-space:nowrap!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-inline-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-inline-row > .tx-row-lbl{width:auto!important;min-width:42px!important;flex:0 0 auto!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-case-bar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;flex:1 1 150px!important;min-width:0!important;max-width:100%!important;padding:6px!important;box-sizing:border-box!important;border-radius:16px!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-case-btn{flex:1 0 auto!important;min-width:44px!important;padding:0 10px!important;white-space:nowrap!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-align-grp{display:flex!important;flex-wrap:wrap!important;gap:8px!important;flex:1 1 120px!important;min-width:0!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-align-btn{flex:1 1 36px!important;min-width:36px!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-fl-units,.tx-fp-pills,.sp-g6,.sp-g4,.sp-g3,.mk-add-row){display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-fl-unit,.tx-fp-pill){flex:1 0 auto!important;padding:0 10px!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.sp-g6,.sp-g4,.sp-g3,.mk-add-row) > button{flex:1 0 auto!important;min-width:54px!important;padding:0 10px!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-ap-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))!important;gap:10px!important;width:100%!important;min-width:0!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-switch-row,.tx-fl-opt,.tx-anim-card){display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-fl-head{margin:10px 14px 2px!important;width:auto!important;max-width:calc(100% - 28px)!important;min-width:0!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.tx-fl-hl,.tx-switch-txt){flex:1 1 0!important;min-width:0!important}
+
+/* 4. Dials fit panel width + keep label and value badge fully visible when narrow */
+:not(#_):not(#_):not(#_):not(#_) .mv-row{display:flex!important;align-items:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:hidden!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.mv-dial,.cv-dial){flex:1 1 0!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important;container-type:inline-size}
+:not(#_):not(#_):not(#_):not(#_) .mv-axes{flex:0 0 auto!important;max-width:48%!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.mv-dial-label,.cv-dial-label){left:10px!important;top:8px!important;max-width:calc(50% - 40px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+:not(#_):not(#_):not(#_):not(#_) :is(.mv-dial-badge,.cv-dial-badge){white-space:nowrap!important;min-width:44px!important;padding:3px 9px!important}
+@container (max-width: 240px){
+  :not(#_):not(#_):not(#_):not(#_) :is(.mv-dial-label,.cv-dial-label){max-width:calc(100% - 76px)!important}
+  :not(#_):not(#_):not(#_):not(#_) :is(.mv-dial-badge,.cv-dial-badge){left:auto!important;right:8px!important;top:6px!important;transform:none!important}
+}
+
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 

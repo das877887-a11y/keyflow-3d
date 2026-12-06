@@ -5,7 +5,28 @@
   const BAR_SEL = '.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs';
   const TAB_ALL = '.tx-tab,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab';
   const TAB_ON = '.tx-tab.active,.mv-tab.active,.mk-tab.active,.vc-tab.active,.sc3d-tab.active,.ge-tab.active';
-  const PANEL_SEL = '.tx-panel,.mv-panel,.mk-panel,.vc-panel,.sc3d-panel,.ge-panel';
+  const PANEL_SEL = '.tx-panel,.mv-panel,.mk-panel,.vc-panel,.sc3d-panel,.ge-panel,.sl-panel,.cm-panel,.lt-panel,.pr-panel,.fx-panel,.bl-panel,.cv-panel,.inspector-drawer';
+  const BODY_SEL = '.tx-main,.tx-body,.tx-fl-body,.tx-fp-main,.tx-ap-main,.mv-main,.mv-body,.sl-main,.sl-body,.vc-main,.vc-body,.cm-main,.cm-body,.lt-main,.lt-body,.sc3d-main,.sc3d-body,.pr-main,.pr-body,.fx-main,.fx-body,.bl-main,.bl-body,.mk-body,.mk-pad-wrap,.mk-feather-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body';
+  const seenPanels = new WeakSet();
+  let dialRaf = 0;
+  function resetScroll(root) {
+    if (!root) return;
+    if (root.scrollLeft) root.scrollLeft = 0;
+    root.querySelectorAll(BODY_SEL).forEach(el => { if (el.scrollLeft) el.scrollLeft = 0; });
+  }
+  function refreshDials() {
+    if (dialRaf) return;
+    dialRaf = requestAnimationFrame(() => {
+      dialRaf = 0;
+      ['refreshMovePanel', 'refreshSpeedPanel', 'refreshAudioPanel', 'refreshFlowDials', 'refreshRangeDials', 'refreshBlendingPanel'].forEach(fn => {
+        try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+      });
+    });
+  }
+  const panelRo = window.ResizeObserver ? new ResizeObserver(entries => {
+    entries.forEach(e => resetScroll(e.target));
+    refreshDials();
+  }) : null;
   const mem = new Map();
   const seen = new WeakSet();
   const range = document.createRange();
@@ -131,6 +152,10 @@
   }) : null;
 
   function scan(animatePill, animateHeight) {
+    host.querySelectorAll(PANEL_SEL).forEach(p => {
+      if (panelRo && !seenPanels.has(p)) { seenPanels.add(p); panelRo.observe(p); }
+      if (p.classList.contains('open')) resetScroll(p);
+    });
     host.querySelectorAll(BAR_SEL).forEach(bar => {
       const isNew = !seen.has(bar);
       if (isNew) {
