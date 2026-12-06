@@ -455,3 +455,22 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) #editorScreen.kf-ph:not(.ls-mode):not(:has(.viewport-stage[style*="2.2"]))>.viewport-stage{box-sizing:border-box;flex:0 0 var(--preview-h)!important;height:var(--preview-h);min-height:0!important}
 :not(#_) #editorScreen.kf-ph:not(.ls-mode):not(:has(.viewport-stage[style*="2.2"]))>.timeline-area{flex:1 1 0!important;min-height:0!important}
 :not(#_) #editorScreen.kf-ph.ls-mode.active{grid-template-rows:auto var(--preview-h) auto minmax(0,1fr)}
+
+/* ===== LUMA Text panel shell (clay) ===== */
+:not(#_) .tx-panel{overflow:hidden!important}
+:not(#_) .tx-panel .mv-rail{width:56px!important;padding:12px 0!important;gap:12px;background:var(--bg)!important}
+:not(#_) .tx-panel .mv-rail-top{gap:12px!important}
+:not(#_) .tx-panel .mv-rail-sep{display:none!important}
+:not(#_) .tx-panel .mv-rail-btn{width:40px!important;height:40px!important;border-radius:50%!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--e1)!important;transition:box-shadow 120ms ease,color 120ms ease,transform 120ms ease}
+:not(#_) .tx-panel .mv-rail-btn.kf-remove,:not(#_) .tx-panel .mv-rail-btn.kf-add{background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--e1)!important}
+:not(#_) .tx-panel .mv-rail-btn:active{transform:scale(.96)!important}
+:not(#_) .tx-panel .tx-main{min-width:0;min-height:0;background:var(--bg)}
+:not(#_) .tx-panel .tx-tabs{position:sticky;top:0;z-index:3;display:flex;flex:none;gap:0;margin:12px 12px 0;padding:4px;border:0!important;border-radius:999px;background:var(--bg)!important;box-shadow:var(--inset)}
+:not(#_) .tx-panel .tx-tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:var(--x,4px);width:var(--w,0);border-radius:999px;background:var(--mint);box-shadow:var(--e1),0 0 12px var(--glow);transition:left 200ms cubic-bezier(.3,.9,.3,1),width 200ms cubic-bezier(.3,.9,.3,1);pointer-events:none}
+:not(#_) .tx-panel .tx-tab{position:relative;z-index:1;flex:1 1 auto;min-width:0;height:36px!important;padding:0 6px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:999px;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;white-space:nowrap;color:var(--muted)!important;transform:none!important;-webkit-tap-highlight-color:transparent}
+:not(#_) .tx-panel .tx-tab.active,:not(#_) .tx-panel .tx-tab.is-active{color:var(--text)!important;font-weight:800!important;background:transparent!important;box-shadow:none!important}
+:not(#_) .tx-panel .tx-tab::after{display:none!important}
+:not(#_) .tx-panel .tx-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px!important;gap:12px!important;font-size:13px;scrollbar-width:thin}
+:not(#_) .tx-panel .tx-card{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:var(--r-md);background:var(--bg-elev);box-shadow:var(--e1)}
+:not(#_) .tx-panel .tx-card-title{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+:not(#_):not(#_) #editorScreen.ls-mode:has(.tx-panel.open){grid-template-columns:84px minmax(0,1fr) clamp(320px,38vw,420px)}

@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Luma .is-active ring + preview resize handle
-Next: Verify both on phone, then Feature 2 Add Media sheet
-Notes: js/54-active-ring.js, js/55-preview-resize.js, ui-kit.css tail
+Working on: Luma Text panel redesign: shell done
+Next: Text tab (field, font row, weight chips, case, size)
+Notes: js/56-text-shell.js, ui-kit.css tail, js/54 tweak
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -119,6 +119,7 @@ Notes: js/54-active-ring.js, js/55-preview-resize.js, ui-kit.css tail
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Verify on phone: Luma Text panel shell (tabs slider, rail circles, landscape width, scroll) -> verified on phone: js/56-text-shell.js + ui-kit.css tail + js/54 tweak
 - [x] 2026-12-06: Verify on phone: Luma green .is-active ring (rail, toolbar, tabs) + drag preview handle (both orientations, restore after reload) -> verified on phone: js/54-active-ring.js + ui-kit.css tail
 - [x] 2026-12-06: Photo editor back button (<) does nothing -> works on all paths (checked in headless run), no change needed
 - [x] 2026-12-06: Code audit 2026-12-05 (js/42): press ripple sets inline overflow:hidden and position:relative on the tapped button for good; can clip badges/glows or shift absolute children. Check on phone, or put the ripple in an overlay -> restore inline position/overflow after ripple ends (js/42)

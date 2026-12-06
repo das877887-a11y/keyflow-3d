@@ -3,7 +3,7 @@
   const ed = document.getElementById('editorScreen');
   if (!ed) return;
   const $ = id => document.getElementById(id);
-  const TABS = '.mv-tab,.ge-tab,.sc3d-tab,.vc-tab,.tx-tab,.mk-tab';
+  const TABS = '.mv-tab,.ge-tab,.sc3d-tab,.vc-tab,.mk-tab';
   const label = b => (b.textContent || '').replace(/\u265B/g, '').trim();
   const open = id => { const m = $(id); return !!(m && m.classList.contains('open')); };
   const mark = (el, v) => { if (el && el.classList.contains('is-active') !== !!v) el.classList.toggle('is-active', !!v); };
@@ -21,6 +21,9 @@
     if (mk) mark(mk, mk.classList.contains('has-marker'));
     if (ly) mark(ly, ly.classList.contains('menu-open') || open('layersMenu'));
     if (pl) mark(pl, pl.classList.contains('playing'));
+    const kf = $('txKfBtn'), ez = $('txEaseBtn');
+    if (kf) mark(kf, kf.classList.contains('active') || kf.classList.contains('kf-remove'));
+    if (ez) mark(ez, open('graphPanel'));
     document.querySelectorAll(TABS).forEach(t => mark(t, t.classList.contains('active')));
   }
   const queue = () => { if (!raf) raf = requestAnimationFrame(sync); };
