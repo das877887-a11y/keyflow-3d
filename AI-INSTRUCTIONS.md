@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Cleanup 3.1 done (R3-1)
-Next: 3.2: R3-2 revoke blob URLs
-Notes: mediaDB.put now toasts on failure, throttled 8s
+Working on: Cleanup 3.4 done (R3-4 ripple)
+Next: Remove old export code in js/15 (check js/35 override first)
+Notes: ripple restores inline styles
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -97,7 +97,6 @@ Notes: mediaDB.put now toasts on failure, throttled 8s
 - [ ] Code audit 2026-12-05 (js/01 saveMediaBlob): IndexedDB write errors are swallowed, so if storage is full a new clip/photo loses its media after reload with no warning. Fix idea: toast on put failure
 - [ ] Code audit 2026-12-05 (js/08 ~108,126 and js/01 restoreProjectMedia ~173): blob: URLs for added video/audio and re-opened projects are never revoked, memory grows in long sessions (BUG-AUDIT #13 only cleaned the probe elements)
 - [ ] Code audit 2026-12-05 (js/47, js/48 tick): returns early when no project is open, so smooth render targets/textures are only freed after the next project opens. Move the cleanup before the early return
-- [ ] Code audit 2026-12-05 (js/42): press ripple sets inline overflow:hidden and position:relative on the tapped button for good; can clip badges/glows or shift absolute children. Check on phone, or put the ripple in an overlay
 - [ ] Verify on phone: video at Speed 0.3x with Smooth: Motion plays smoother than Blend (no ghosting on moving subject, no stutter, no lag on phone)
 - [ ] Verify on phone: speed stretches/shrinks the clip; scrub then stop shows sharp frame; Smooth Blend plays glide
 - [ ] Verify on phone: all sliders are ruler dials (Text size/spacing/line, Vector, Guides, 3D Scene, Parameters)
@@ -117,6 +116,8 @@ Notes: mediaDB.put now toasts on failure, throttled 8s
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-06: Code audit 2026-12-05 (js/42): press ripple sets inline overflow:hidden and position:relative on the tapped button for good; can clip badges/glows or shift absolute children. Check on phone, or put the ripple in an overlay -> restore inline position/overflow after ripple ends (js/42)
+- [x] 2026-12-06: Blob URLs never revoked -> releaseProjectBlobUrls in js/10 on project close
 - [x] 2026-12-06: Silent media loss -> toast on mediaDB.put failure in js/01
 - [x] 2026-12-06: Photo editor: Adjust/panel dials hard to scroll vertically; add panel drag handle -> Enabled allowVerticalScroll + touch-action:pan-y for .ps-tab-body, added resizable top drag handle (up to 60%), fixed tabs & 44px bottom scroll padding (js/46, css/ui-kit.css, css/photo-studio.css, js/50)
 - [x] 2026-12-06: Photo editor 3-6: free-space placement, selection bar + More, typing canvas focus, checkerboard project thumb -> BBox free-space placement avoiding text, 6-button non-scrolling action row + More tray, ps-typing compact input bar, checkerboard thumbnails for transparent designs (css/photo-studio.css, js/50-photo-studio.js)
