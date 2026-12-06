@@ -153,7 +153,12 @@
         }));
       }
       return {
-        put: (k, b) => tx('readwrite', st => st.put(b, k)).catch(() => {}),
+        put: (k, b) => tx('readwrite', st => st.put(b, k)).catch(() => {
+          if (Date.now() - (window._mediaFailAt || 0) > 8000) {
+            window._mediaFailAt = Date.now();
+            showToast('Could not save media (storage full?). It will be missing after reload.');
+          }
+        }),
         get: k => tx('readonly', st => st.get(k)).catch(() => null),
         del: k => tx('readwrite', st => st.delete(k)).catch(() => {})
       };

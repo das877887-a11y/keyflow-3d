@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Cleanup 2.1 done (p3 applied, p3.py removed)
-Next: Cleanup 2.2: unused CSS (dial/proj-/pc- classes)
-Notes: Kept typeof resizeViewport guard in js/15: runs at load before js/16
+Working on: Cleanup 2.2 done (unused CSS)
+Next: Cleanup 3.1: R3-1 silent media loss when IndexedDB is full
+Notes: Removed ~5.6KB dead CSS; tone-gold kept (dynamic)
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
