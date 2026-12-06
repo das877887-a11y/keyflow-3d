@@ -595,5 +595,56 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
   :not(#_) :is(.kcp-backdrop,.modal-backdrop).open{opacity:0}
   :not(#_) :is(.kcp-backdrop.open .kcp-card,.modal-backdrop.open .modal-card){opacity:0;transform:translateY(14px) scale(.96)}
 }
+
+/* ===== LUMA CLAY FINAL PASS: UNIFIED TOP TABS, K-BTN CHIPS, READABLE METERS/TEXT & FX PRIMARY ===== */
+/* 1. Unified pill top tab bar (matches Animator .tx-tabs) */
+:not(#_):not(#_):not(#_) :is(.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs){display:flex!important;align-items:center!important;gap:4px!important;margin:12px 12px 0!important;padding:4px!important;border:0!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important;flex:none!important}
+:not(#_):not(#_):not(#_) .vc-tabbar{border:0!important;padding:12px 12px 0!important;gap:8px!important;align-items:center!important}
+:not(#_):not(#_):not(#_) .vc-tabbar .vc-tabs{margin:0!important;flex:1 1 auto!important}
+:not(#_):not(#_):not(#_) .ge-tabs{margin:0!important}
+:not(#_):not(#_):not(#_) :is(.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab){position:relative!important;flex:1 1 0!important;min-width:0!important;height:36px!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-size:13px!important;font-weight:600!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transition:background 180ms ease,color 180ms ease,box-shadow 180ms ease,transform 160ms var(--spring)!important}
+:not(#_):not(#_):not(#_) :is(.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab)::after{display:none!important}
+:not(#_):not(#_):not(#_) :is(.mv-tab.active,.mv-tab.is-active,.mk-tab.active,.mk-tab.is-active,.vc-tab.active,.vc-tab.is-active,.sc3d-tab.active,.sc3d-tab.is-active,.ge-tab.active,.ge-tab.is-active){background:var(--green)!important;color:var(--mint-ink)!important;font-weight:800!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_) .mk-done-btn{flex:none!important;width:34px!important;height:34px!important;border-radius:50%!important;border:0!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_) .mk-done-btn:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+
+/* 2. Replace all black buttons in Mask, Speed, Volume/EQ, Move & Effects with Clay k-btn chips */
+:not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.vc-mode-btn,.sc3d-enter-btn,.ge-mode-btn,.ge-preset,.s3d-chip,.fx-card){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--raise)!important;font-weight:600!important}
+:not(#_):not(#_):not(#_) .mk-pill{border-radius:999px!important}
+:not(#_):not(#_):not(#_) :is(.mk-seg,.mk-stepper,.mk-switch){background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_) .mk-switch{border-radius:999px!important}
+:not(#_):not(#_):not(#_) .mk-switch::after{background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_) .mk-seg-btn{background:transparent!important;color:var(--muted)!important;border:0!important;border-radius:12px!important;font-weight:600!important}
+:not(#_):not(#_):not(#_) :is(.mv-preset-btn.active,.mv-preset-btn.is-active,.mk-pill.active,.mk-seg-btn.active,.mk-mode-btn.active,.mk-switch.on,.vc-mode-btn.active,.ge-preset.active,.s3d-chip.active){background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_):not(#_):not(#_) .mk-switch.on{box-shadow:var(--press),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_) :is(.mk-sq-btn.danger,.mv-preset-btn.au-rec-on){background:var(--danger)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.mk-seg-btn,.fx-add-btn,.tx-anim-add){transition:transform 220ms var(--spring),box-shadow 180ms ease,background 180ms ease,color 180ms ease!important}
+:not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.fx-add-btn,.tx-anim-add):active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_) :is(.mk-mode-pop,.mk-pop){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:22px!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_) :is(.mk-mode-opt,.mk-pop button){color:var(--text)!important;font-size:13px!important;font-weight:600!important}
+:not(#_):not(#_):not(#_) :is(.mk-mode-opt.active){color:var(--mint-ink)!important;font-weight:800!important}
+:not(#_):not(#_):not(#_) .mk-pop button.danger{color:var(--danger)!important}
+
+/* 3. Readable labels, hints, values, meters, EQ & Mask ruler wells */
+:not(#_):not(#_):not(#_) :is(.mv-aa-lbl,.mk-f-head,.mk-inv-lbl,.mk-ruler-lbl,.mk-readout,.mk-step-lbl,.au-meter-lbl,.au-meter-db,.fx-card-head,.fx-card-head strong,.pr-item-top strong,.pr-item-right span){color:var(--text)!important;font-size:13px!important;font-weight:600!important;opacity:1!important}
+:not(#_):not(#_):not(#_) :is(.mk-muted,.mk-readout-sub,.mk-pad-center,.mk-pad-foot,.mk-mode-trigger,.fx-empty-txt,.pr-desc,.mv-axis-btn span,.mv-tick span,.mk-icon-btn,.mk-kf-btn){color:var(--muted)!important;font-size:13px!important;font-weight:600!important;opacity:1!important}
+:not(#_):not(#_):not(#_) .mv-tick span,:not(#_):not(#_):not(#_) .mv-axis-btn span{font-size:11px!important}
+:not(#_):not(#_):not(#_) .mv-axis-btn.active span,:not(#_):not(#_):not(#_) .mk-ruler-lbl.active,:not(#_):not(#_):not(#_) .mk-mode-trigger b,:not(#_):not(#_):not(#_) .mk-kf-btn.on,:not(#_):not(#_):not(#_) .mk-icon-btn.on,:not(#_):not(#_):not(#_) .mk-val-pill{color:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_) .mk-mode-trigger svg polyline{stroke:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_) .mk-pad-foot b{color:var(--text)!important;font-weight:700!important}
+:not(#_):not(#_):not(#_) .mv-dial-label{color:var(--text)!important;font-size:13.5px!important;font-weight:700!important;opacity:1!important}
+:not(#_):not(#_):not(#_) .mv-tick{background:var(--muted)!important;opacity:.75!important}
+:not(#_):not(#_):not(#_) .mv-tick.major{background:var(--text)!important;opacity:.85!important}
+:not(#_):not(#_):not(#_) :is(.au-meter,.au-eq-cvs,.mk-pad,.mk-ruler-track){background:var(--bg)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_) .au-meter-track{height:10px!important;background:color-mix(in srgb,var(--text) 18%,var(--bg))!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_) .au-meter-db.clip{color:var(--danger)!important;font-weight:800!important}
+:not(#_):not(#_):not(#_) :is(.mk-left-rail,.mk-feather-rail){background:var(--bg)!important;border:0!important;box-shadow:4px 0 12px color-mix(in srgb,var(--text) 14%,transparent)!important}
+:not(#_):not(#_):not(#_) .mk-val-pill{background:var(--green)!important;border-radius:999px!important;box-shadow:var(--raise)!important;font-weight:700!important}
+:not(#_):not(#_):not(#_) .mk-ruler-needle{background:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_) :is(#mkRotoSize,.pr-range){accent-color:var(--mint-ink)!important;height:10px!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important}
+
+/* 4. Match "+ Add Effect" and "+ Add Animator" to the exact same k-btn primary style */
+:not(#_):not(#_):not(#_) :is(.fx-add-btn,.tx-anim-add){height:44px!important;border:0!important;border-radius:16px!important;background:var(--green)!important;color:var(--mint-ink)!important;font-size:14px!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 

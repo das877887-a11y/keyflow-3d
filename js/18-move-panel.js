@@ -884,7 +884,7 @@ function auDrawEq(sel) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const midY = h * 0.5;
-  ctx.strokeStyle = 'rgba(126,232,196,0.18)'; ctx.lineWidth = 1;
+  const _cs = getComputedStyle(document.documentElement), _ink = _cs.getPropertyValue('--mint-ink').trim() || '#0F4A3A', _mut = _cs.getPropertyValue('--muted').trim() || '#6B6056', _grn = _cs.getPropertyValue('--green').trim() || '#7EE8C4'; ctx.strokeStyle = _mut; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
   [100, 1000, 4500, 10000].forEach(f => {
     const x = (Math.log10(f / 20) / 3) * w;
@@ -897,10 +897,10 @@ function auDrawEq(sel) {
     const y = clamp(midY - (db[i] / 15) * (h * 0.42), 4, h - 4);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = '#7EE8C4'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.globalAlpha = 1; ctx.strokeStyle = _ink; ctx.lineWidth = 2.2; ctx.stroke();
   ctx.lineTo(w, midY); ctx.lineTo(0, midY); ctx.closePath();
-  ctx.fillStyle = 'rgba(126,232,196,0.15)'; ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '9px ui-monospace,monospace';
+  ctx.globalAlpha = 0.24; ctx.fillStyle = _grn; ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = _mut; ctx.font = '600 10px ui-monospace,monospace';
   ctx.fillText('100', (Math.log10(100 / 20) / 3) * w + 2, h - 4);
   ctx.fillText('1k', (Math.log10(1000 / 20) / 3) * w + 2, h - 4);
   ctx.fillText('4.5k', (Math.log10(4500 / 20) / 3) * w + 2, h - 4);

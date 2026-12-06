@@ -1293,14 +1293,14 @@
       if (rv < min || rv > max) continue;
       const x = center + (rv - value) * pxPerUnit;
       const isMajor = Math.abs(rv % majorStep) === 0;
-      ctx.strokeStyle = isMajor ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.12)';
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim() || '#6B6056'; ctx.globalAlpha = isMajor ? 0.72 : 0.34;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(x, h);
       ctx.lineTo(x, isMajor ? h - 9 : h - 5);
       ctx.stroke();
       if (isMajor) {
-        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.globalAlpha = 0.9; ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#3A332C';
         ctx.fillText(rv + unit, x, 11);
       }
     }
