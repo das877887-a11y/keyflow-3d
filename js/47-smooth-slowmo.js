@@ -76,11 +76,11 @@
       if (layer.smoothMotion) return;
       const mat0 = layer.smoothSlow ? null : findMat(layer);
       if (!layer.smoothSlow) { if (mat0) mat0.uniforms.uSmoothOn.value = 0; return; }
-      live.add(layer.id);
       const entry = runtimeMedia.get(layer.id);
       const el = entry && entry.el;
       const mat = findMat(layer);
       if (!el || !mat) return;
+      live.add(layer.id);
       let st = ST.get(layer.id);
       if (!st) { st = { rt: null, have: false, arr: 0, ivl: 0 }; ST.set(layer.id, st); }
       ensureRT(st, el);

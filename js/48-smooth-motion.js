@@ -222,11 +222,11 @@
         if (m0 && m0.uniforms.uSmoothOn.value === 2) m0.uniforms.uSmoothOn.value = 0;
         return;
       }
-      live.add(layer.id);
       const entry = runtimeMedia.get(layer.id);
       const el = entry && entry.el;
       const mat = findMat(layer);
       if (!el || !mat) return;
+      live.add(layer.id);
       let st = ST.get(layer.id);
       if (!st) { st = window.kfSM.newState(); ST.set(layer.id, st); }
       hook(st, el, layer);
