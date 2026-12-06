@@ -410,7 +410,9 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) #editorScreen.ls-mode>.timeline-area{grid-area:tl;min-height:0!important;margin:0!important;flex:none!important}
 /* left clay tool rail = the same dock, turned vertical */
 :not(#_) #editorScreen.ls-mode>.bottom-dock-wrap{grid-area:rail;display:flex!important;flex-direction:column;width:auto;min-height:0;padding:6px!important;border-radius:var(--r-lg);background:var(--bg-elev)!important;box-shadow:var(--e2)!important}
-:not(#_) #editorScreen.ls-mode .dock-back-chevron{width:100%;height:40px;flex:none}
+:not(#_):not(#_):not(#_) .dock-back-chevron{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:999px!important;box-shadow:var(--e1)!important;transition:transform 220ms var(--spring),box-shadow 180ms ease!important}
+:not(#_):not(#_):not(#_) .dock-back-chevron:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_) #editorScreen.ls-mode .dock-back-chevron{width:calc(100% - 4px)!important;height:40px!important;margin:2px auto 6px!important;flex:none!important}
 :not(#_) #editorScreen.ls-mode .bottom-dock{flex:1;width:100%;min-height:0;height:auto!important;flex-direction:column;align-items:stretch;overflow:hidden auto;padding:2px!important;gap:6px;box-shadow:none!important;background:none!important}
 :not(#_) #editorScreen.ls-mode .dock-item{flex:none!important;min-width:0!important;width:100%;height:52px}
 /* right properties panel: any open panel docks into the side column */
