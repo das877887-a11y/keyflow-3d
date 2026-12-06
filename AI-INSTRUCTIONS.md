@@ -23,9 +23,9 @@ I work from an Android phone using Termux only. My AI token limit runs out fast,
 ## Project facts
 - Folder: ~/myapp. Run: python serve.py (port 8000).
 - Plain HTML/CSS/JS plus Three.js r128 + GLTFLoader, bundled locally in vendor/ (no CDN). Plus Jakarta Sans is local too (vendor/fonts + css/fonts.css). No build step.
-- Scripts in js/ load in numeric order (01 to 48) from index.html. New file = new script tag at the END of the list.
+- Scripts in js/ load in numeric order (01 to 51) from index.html. New file = new script tag at the END of the list.
 - Files 40-48 are IIFEs that expose window.* objects (kfPR, kfPX, kfAR, kfMix, kfSM, kfGuardCanvas). Older files use plain top-level globals.
-- CSS load order (later wins): fonts, style, export, theme-pastel, pre-render, pre-range, theme-clay, ui-kit.
+- CSS load order (later wins): fonts, style, export, theme-pastel, pre-render, pre-range, theme-clay, ui-kit, photo-studio.
 - Helper scripts in the project root: serve.py (dev server, no-cache), bug.sh (bug list), status.sh (STATUS block), resume.sh (prints this file + git log), p3.py (one-off cleanup of typeof guards; dry run by default, 'python3 p3.py apply' writes).
 - Git is set up. I commit after each working change.
 
@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Photo Studio Redesign Step 1: header, single bottom sheet, 30/45/65% snap detents, 44px Clay hygiene
-Next: Photo Studio Redesign Step 2: Add 3 icon cards, Elements cleanup + renames, real font names
-Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
+Working on: Cleanup step 1.1 done
+Next: Cleanup 1.2: stale docs in AI-INSTRUCTIONS.md
+Notes: Removed 2 dead fns in js/50
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -48,7 +48,7 @@ Notes: Patched css/photo-studio.css + js/50-photo-studio.js; awaiting phone test
 
 ## Code map (js/ load order)
 01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/OLD export, 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport), 37 text Flow animator (engine + panel: createFlowAnimator, txEvalFlowUnit, txDrawFlowText, renderFlowAnimatorEditor), 38 text Range animator (shell, add picker, engine: createRangeAnimator, txRangeEvalWeight, txApplyRangeAnim, renderRangeAnimatorEditor, color picker). Text panel (26) opens 37/38 editors from txState.editingAnimIdx; Flow presets list FLOW_PRESETS lives in 37 (the old ANIM_PRESETS is gone).
-39 text preset browser (TX_PRESETS, In/Out/Loop, live tiles), 40 pre-render (window.kfPR: caches frames, Play long-press popup), 41 pre-render range bar + Pre-export (window.kfPX; wraps updatePlayBtnUI and renderRuler, draws the range line on the ruler), 42 Android-style motion (press ripple + haptic), 43 lifecycle (WebGL context lost/restored guard kfGuardCanvas, pause on hide, flushSaveProjects), 44 audio react (kfAR.mul scales a layer), 45 audio mix (kfMix: fade in/out, pan, 3-band EQ, compressor through Web Audio; wraps syncMediaTime), 46 kit dials (turns every range input into a ruler dial; opt out with data-kd-skip; skips s3dScrub and xpRange), 47 smooth slow-mo Blend (+47b scrub settle), 48 smooth motion = optical-flow interpolation (window.kfSM). Shader flag uSmoothOn in js/03: 0 off, 1 Blend, 2 Motion. Layer flags: layer.smoothSlow / layer.smoothMotion (chips in js/13).
+39 text preset browser (TX_PRESETS, In/Out/Loop, live tiles), 40 pre-render (window.kfPR: caches frames, Play long-press popup), 41 pre-render range bar + Pre-export (window.kfPX; wraps updatePlayBtnUI and renderRuler, draws the range line on the ruler), 42 Android-style motion (press ripple + haptic), 43 lifecycle (WebGL context lost/restored guard kfGuardCanvas, pause on hide, flushSaveProjects), 44 audio react (kfAR.mul scales a layer), 45 audio mix (kfMix: fade in/out, pan, 3-band EQ, compressor through Web Audio; wraps syncMediaTime), 46 kit dials (turns every range input into a ruler dial; opt out with data-kd-skip; skips s3dScrub and xpRange), 47 smooth slow-mo Blend (+47b scrub settle), 48 smooth motion = optical-flow interpolation (window.kfSM). 49 color wheel, 50 Photo Studio (photo editor), 51 Photo Studio part 4 (extra fonts, LUT filters, shapes; window.kfPSP4). Shader flag uSmoothOn in js/03: 0 off, 1 Blend, 2 Motion. Layer flags: layer.smoothSlow / layer.smoothMotion (chips in js/13).
 
 ## Export screen (built, needs real-phone testing)
 - Files: js/35-export-screen.js and css/export.css (linked in head). It sets #exportBtn.onclick last, so it overrides js/15.
