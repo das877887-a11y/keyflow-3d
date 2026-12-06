@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Dock resize left 3D view + right panel (js/59, ui-kit.css tail, js/55 + js/58 fixes): patched
+Working on: Hologram camera in Custom View + right panel resize fix (js/59 maxFor)
 Next: Verify on phone, then Text tab (field, font row, weight chips)
-Notes: js/59-dock-resize.js, js/55 stuck-drag heal, js/58 zoom/pan compose, ui-kit.css tail
+Notes: js/60-hologram-camera.js, ui-kit.css tail (.holo-row), index.html tag after js/59; js/59 maxFor 170+60 -> 120+40
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

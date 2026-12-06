@@ -523,3 +523,7 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 .dk-handle{position:fixed;z-index:60;display:none;width:22px;touch-action:none;cursor:col-resize}
 .dk-handle::before{content:"";position:absolute;left:9px;top:50%;width:4px;height:44px;margin-top:-22px;border-radius:999px;background:var(--muted);opacity:.5;transition:background .12s,opacity .12s,box-shadow .12s}
 .dk-handle.on::before{background:var(--green);opacity:1;box-shadow:0 0 10px var(--glow)}
+
+/* ===== LUMA Hologram switch (js/60-hologram-camera.js): WELL row + mini-switch ===== */
+.holo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:4px 12px;border-radius:16px;background:var(--bg);box-shadow:var(--press);font-size:13px;font-weight:700;color:var(--text)}
+.cv-panel[data-view="top"] .holo-row,.cv-panel[data-view="left"] .holo-row{opacity:.45;pointer-events:none}

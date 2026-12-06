@@ -16,7 +16,7 @@
   function reset(k) { ed.style.removeProperty(SIDES[k].v); ed.classList.remove(SIDES[k].cls); try { localStorage.removeItem(SIDES[k].key); } catch (e) {} kick(); }
   function maxFor(k) {
     const o = find(k === 'l' ? 'r' : 'l'), ow = o ? o.getBoundingClientRect().width : 0;
-    return Math.max(SIDES[k].min, Math.min(ed.clientWidth * 0.6, ed.clientWidth - 84 - ow - 170 - 60)); /* rail + other panel + min preview + gaps */
+    return Math.max(SIDES[k].min, Math.min(ed.clientWidth * 0.6, ed.clientWidth - 84 - ow - 120 - 40)); /* rail + other panel + min preview + gaps */
   }
   function place() {
     const on = ed.classList.contains('active') && ed.classList.contains('ls-mode') && (!mq || mq.matches);
@@ -61,7 +61,7 @@
       const now = performance.now();
       if (lastTap.k === k && now - lastTap.t < 320) { lastTap.t = 0; reset(k); return; } /* double tap = default width */
       lastTap = { k: k, t: now };
-      drag = { k: k, id: e.pointerId, x0: e.clientX, x: null, w0: el.getBoundingClientRect().width, max: maxFor(k) };
+      drag = { k: k, id: e.pointerId, x0: e.clientX, x: null, w0: el.getBoundingClientRect().width, max: Math.max(maxFor(k), el.getBoundingClientRect().width) };
       try { h.setPointerCapture(e.pointerId); } catch (err) {}
       h.classList.add('on'); ed.classList.add('dk-drag'); kick();
     });
