@@ -276,3 +276,7 @@
 
 /* 3D studio panel: let a vertical swipe on a dial scroll the panel */
 .s3d-body .mv-dial,.ps-tab-body .mv-dial{touch-action:pan-y}
+
+/* Axis buttons (X/Y/Z position, rotation): make the live number readable on the light theme */
+:not(#_) .mv-axis-btn strong{color:var(--text)!important}
+:not(#_) .mv-axis-btn.active strong{color:var(--mint-ink)!important}
