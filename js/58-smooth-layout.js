@@ -41,6 +41,20 @@
   };
   const _az = window.applyViewportZoomTransform; /* keep our scale when js/23 rewrites the transform */
   if (typeof _az === 'function') window.applyViewportZoomTransform = function () { const r = _az.apply(this, arguments); if (scaled) canvasShell.style.transform = (base() + 'scale(' + curS.toFixed(4) + ')').trim(); return r; };
-  if (window.ResizeObserver) new ResizeObserver(() => window.resizeViewport()).observe(viewportStage); /* runs before paint, once per frame */
+  let pumpRaf = 0, pumpEnd = 0;
+  function pumpTick(now) {
+    pumpRaf = 0;
+    window.resizeViewport();
+    if (now < pumpEnd) pumpRaf = requestAnimationFrame(pumpTick);
+  }
+  function pumpLayout(ms) {
+    pumpEnd = Math.max(pumpEnd, performance.now() + (ms || 260));
+    if (!pumpRaf) pumpRaf = requestAnimationFrame(pumpTick);
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => window.resizeViewport()).observe(viewportStage);
+  if (typeof editorScreen !== 'undefined' && editorScreen) {
+    editorScreen.addEventListener('transitionrun', () => pumpLayout(260));
+    new MutationObserver(() => pumpLayout(260)).observe(editorScreen, { attributes: true, attributeFilter: ['class'], subtree: true });
+  }
   window.addEventListener('pointerup', () => { if (scaled) { clearTimeout(tmr); tmr = setTimeout(settle, 60); } });
 })();

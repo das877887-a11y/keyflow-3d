@@ -535,3 +535,65 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) .kf-view-btn.on{box-shadow:var(--raise),0 0 0 2px var(--green),0 0 14px var(--glow)!important}
 :not(#_) #editorScreen.ls-mode .kf-view-menu.open{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:63;padding:8px;min-width:150px}
 .kf-view-menu .k-btn{min-height:40px;padding:8px 14px;text-align:left;white-space:nowrap}
+
+/* ===== LUMA CLAY UNIFICATION (RAISED / WELL / ACTIVE, 16px controls, 22px menus) ===== */
+:not(#_) :is(.pr-panel,.fx-panel,.bl-panel,.mk-panel,.cv-panel,.s3d-sheet){background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+
+/* RAISED controls (16px) */
+:not(#_) :is(.am-pill,.am-mode-card:not(.active),.am-btn-secondary,.tx-pre-card,.tx-color-pill,.tx-sw.more,.tx-sw.none,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-card,.tx-fl-head,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-clip-card,.bl-grp,.cm-param-btn,.sheet-option,.kcp-actions .k-btn){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--raise)!important}
+:not(#_) .am-pill,:not(#_) .tx-fp-pill{border-radius:999px!important}
+:not(#_) :is(.sl-pal-add,.tx-sw.more,.tx-sw.none){border-radius:50%!important}
+:not(#_) .tx-sw.none{color:var(--danger)!important}
+:not(#_) .tx-pre-card.save{border:1.5px dashed var(--green)!important;color:var(--mint-ink)!important}
+:not(#_) .tx-pre-card.save .tx-pre-lbl,:not(#_) .tx-fp-import,:not(#_) .tx-fl-rand-btn{color:var(--mint-ink)!important}
+:not(#_) .tx-pre-aa{padding:2px 6px;border-radius:8px;text-shadow:0 1px 2px var(--muted)}
+:not(#_) .am-mode-card{border-radius:16px!important}
+
+/* WELL surfaces (16px) */
+:not(#_) :is(.tx-ap-prev,.tx-fl-row,.tx-fl-name-inp,.cv-dial,.sl-sv-box,.mini-switch){background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+:not(#_) .tx-ap-prev{color:var(--mint-ink)!important}
+:not(#_) .tx-fl-body .mv-dial::after{background:linear-gradient(90deg,var(--bg) 0%,transparent 16%,transparent 84%,var(--bg) 100%)!important}
+:not(#_) .mini-switch{border-radius:999px!important}
+:not(#_) .mini-switch::after{background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+
+/* ACTIVE surfaces (mint + glow) */
+:not(#_) :is(.am-pill.active,.am-btn-primary,.tx-pre-card.active,.tx-align-btn.active,.tx-fp-pill.active,.tx-anim-add,.tx-fl-unit.active,.tx-rg-add-btn,.tx-ra-tile.added,.cv-dial-badge,.mini-switch.on){background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_) :is(.am-btn-primary,.tx-anim-add,.tx-rg-add-btn){border-radius:16px!important}
+:not(#_) .mini-switch.on{box-shadow:var(--press),0 0 12px var(--glow)!important}
+:not(#_) .tx-sw.active{box-shadow:0 0 0 2px var(--bg-elev),0 0 0 4px var(--green),0 0 12px var(--glow)!important}
+:not(#_) :is(.tx-sw,.sl-pal-dot,.sl-hex-swatch,.sl-swatch-lg,.tx-rg-dot){border:2px solid var(--bg-elev)!important;box-shadow:var(--raise)!important}
+
+/* Menus & floating popups (22px) */
+:not(#_) :is(.tx-rg-pop,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.kcp-card){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:22px!important;box-shadow:var(--raise)!important}
+:not(#_) .tx-rg-pop-it{color:var(--text)!important}
+:not(#_) .tx-rg-pop-it:active{background:var(--bg)!important;box-shadow:var(--press)!important}
+
+/* Text contrast & dividers on Clay */
+:not(#_) :is(.tx-switch-txt strong,.tx-row-lbl,.tx-fp-name,.tx-ap-head,.tx-ap-card strong,.tx-anim-card strong,.tx-fl-name,.tx-fl-seed-val,.tx-rg-dlbl,.tx-rg-adv-tog,.tx-rg-rgbbtn,.tx-rg-cphead,.tx-rg-cpback,.sl-info-txt strong,.bl-clip-txt strong,.bl-grp-head,.bl-tile,.cv-head,.cv-close,.cv-dial-label){color:var(--text)!important}
+:not(#_) :is(.am-section-lbl,.am-info,.am-foot-note,.tx-pre-lbl,.tx-switch-txt small,.tx-font-meta small,.tx-font-right,.tx-fp-right,.tx-ap-card small,.tx-anim-card small,.tx-fl-tag,.tx-fl-grip,.tx-fl-ibtn,.tx-rg-empty p,.tx-ra-sec,.tx-rg-rm,.tx-rg-expr-lbl,.tx-rg-expr-hint,.sl-info-txt small,.sl-comp-btn small,.sl-pal-hint,.bl-clip-txt small,.cm-param-desc,.cv-tick span){color:var(--muted)!important}
+:not(#_) :is(.tx-fl-sec,.tx-rg-gh){color:var(--mint-ink)!important}
+:not(#_) .tx-fl-ibtn.del{color:var(--danger)!important}
+:not(#_) .cv-tick{background:var(--muted)!important}
+:not(#_) :is(.tx-switch-row,.tx-fl-opt,.tx-fp-row,.tx-rg-cphead){border-color:transparent!important}
+:not(#_) .tx-ra-tile svg{color:var(--text)!important}
+
+/* Unified spring press */
+:not(#_) :is(.am-pill,.am-mode-card,.am-btn-primary,.am-btn-secondary,.tx-pre-card,.tx-color-pill,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-add,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-add-btn,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-grp-head,.cm-param-btn,.sheet-option){transition:transform 220ms var(--spring),box-shadow 180ms ease,background 180ms ease,color 180ms ease!important}
+:not(#_) :is(.am-pill,.am-mode-card,.am-btn-primary,.am-btn-secondary,.tx-pre-card,.tx-color-pill,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-add,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-add-btn,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-grp-head,.cm-param-btn,.sheet-option):active{transform:scale(.96)!important;box-shadow:var(--press)!important}
+
+/* Unified 220ms spring open/close for panels, sheets, menus & color wheel */
+:not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop,.kcp-backdrop,.modal-backdrop){transition:opacity 220ms var(--spring),transform 220ms var(--spring),display 220ms allow-discrete,overlay 220ms allow-discrete}
+:not(#_) #editorScreen:not(.ls-3d) .cv-panel{transition:opacity 220ms var(--spring),transform 220ms var(--spring),display 220ms allow-discrete,overlay 220ms allow-discrete}
+:not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer):not(.open),:not(#_) #editorScreen:not(.ls-3d) .cv-panel:not(.open){opacity:0;transform:translateY(14px)}
+:not(#_) :is(.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop):not(.open){opacity:0;transform:translateY(-8px) scale(.96)}
+:not(#_) :is(.kcp-backdrop,.modal-backdrop):not(.open){opacity:0}
+:not(#_) :is(.kcp-backdrop .kcp-card,.modal-backdrop .modal-card){transition:opacity 220ms var(--spring),transform 220ms var(--spring);animation:none!important}
+:not(#_) :is(.kcp-backdrop:not(.open) .kcp-card,.modal-backdrop:not(.open) .modal-card){opacity:0;transform:translateY(14px) scale(.96)}
+@starting-style{
+  :not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer).open,:not(#_) #editorScreen:not(.ls-3d) .cv-panel.open{opacity:0;transform:translateY(14px)}
+  :not(#_) :is(.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop).open{opacity:0;transform:translateY(-8px) scale(.96)}
+  :not(#_) :is(.kcp-backdrop,.modal-backdrop).open{opacity:0}
+  :not(#_) :is(.kcp-backdrop.open .kcp-card,.modal-backdrop.open .modal-card){opacity:0;transform:translateY(14px) scale(.96)}
+}
+@media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
+
