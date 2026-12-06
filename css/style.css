@@ -156,31 +156,11 @@
     }
     .proj-row:active { background: rgba(255, 255, 255, 0.04); }
 
-    .proj-dots {
-      width: 28px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
+    
 
-    .proj-idx {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #666c76;
-      min-width: 22px;
-      flex-shrink: 0;
-    }
+    
 
-    .proj-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
+    
 
     .proj-title {
       font-size: 16px;
@@ -195,14 +175,7 @@
       color: var(--muted);
     }
 
-    .proj-thumb-slot {
-      width: 52px;
-      height: 44px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      flex-shrink: 0;
-    }
+    
 
     .proj-thumb {
       border-radius: 6px;
@@ -1417,14 +1390,6 @@
 .cv-reset{color:var(--green);font-weight:700;font-size:15px;display:none}
 .cv-reset.show{display:block}
 .cv-dial{position:relative;height:64px;border-radius:14px;background:#1c1e22;overflow:hidden;touch-action:none}
-.cv-dial-label{position:absolute;left:12px;top:9px;font-size:13px;font-weight:700;color:#f4f6f8;z-index:3}
-.cv-dial-badge{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:var(--green);color:#04140a;font-size:13px;font-weight:800;padding:3px 12px;border-radius:9px;z-index:3;min-width:54px;text-align:center}
-.cv-dial-line{position:absolute;left:50%;top:4px;bottom:0;width:2px;background:var(--green);transform:translateX(-50%);z-index:2}
-.cv-ticks{position:absolute;left:0;right:0;bottom:0;height:34px}
-.cv-tick{position:absolute;bottom:0;width:1px;background:#4a4f58}
-.cv-tick.minor{height:6px}
-.cv-tick.major{height:12px;background:#9aa0ab}
-.cv-tick span{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);font-size:10px;color:#9aa0ab;white-space:nowrap}
 
 /* long-press clip */
 .timeline-area, .timeline-area * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -1437,7 +1402,6 @@
   content: '\21BB'; position: absolute; right: -9px; top: -9px;
   font-size: 13px; line-height: 1; color: var(--green); font-weight: 700;
 }
-
 
 /* ===== Move Panel ===== */
 .mv-panel{position:absolute;left:0;right:0;bottom:0;background:#0a0b0d;border-top:1px solid rgba(255,255,255,.1);z-index:54;display:none;max-height:54dvh}
@@ -1456,16 +1420,7 @@
 .mv-body{padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
 .mv-row{display:flex;align-items:stretch;background:#16181c;border-radius:12px;overflow:hidden;min-height:60px}
 .mv-dial{position:relative;flex:1;min-width:0;height:60px;overflow:hidden;touch-action:none}
-.mv-dial-label{position:absolute;left:12px;top:9px;font-size:12.5px;font-weight:700;color:#d6dae0;z-index:3;pointer-events:none}
-.mv-row.focused .mv-dial-label{color:var(--green)}
-.mv-dial-badge{position:absolute;left:50%;top:4px;transform:translateX(-50%);background:var(--green);color:#04140a;font-size:12.5px;font-weight:800;padding:2px 11px;border-radius:8px;z-index:3;min-width:48px;text-align:center;pointer-events:none}
-.mv-dial-line{position:absolute;left:50%;top:22px;bottom:0;width:2px;background:var(--green);transform:translateX(-50%);z-index:2;pointer-events:none}
-.mv-ticks{position:absolute;left:0;right:0;bottom:0;height:32px;pointer-events:none}
-.mv-tick{position:absolute;bottom:0;width:1px;background:#3e434d}
-.mv-tick.minor{height:5px}
-.mv-tick.mid{height:8px;background:#59606d}
-.mv-tick.major{height:11px;background:#8c93a0}
-.mv-tick span{position:absolute;bottom:13px;left:50%;transform:translateX(-50%);font-size:9.5px;color:#8c93a0;white-space:nowrap;font-family:ui-monospace,monospace}
+
 .mv-axes{display:flex;align-items:center;gap:5px;padding:6px 8px 6px 4px;background:#16181c;flex-shrink:0}
 .mv-axis-btn{min-width:44px;height:46px;padding:0 6px;border-radius:9px;background:#0d0f12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent}
 .mv-axis-btn strong{font-size:12px;font-weight:800;color:#e5e7eb;font-family:ui-monospace,monospace}
@@ -1481,7 +1436,6 @@
 .mv-align-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .mv-align-btn{height:42px;border-radius:8px;background:#1a1c20;display:flex;align-items:center;justify-content:center;color:#d1d5db}
 .mv-align-btn:active{background:#25282e}
-
 
 /* ===== Graph Editor & Keyframe Feedback ===== */
 .mv-rail-btn.kf-add{color:var(--green)}
@@ -1514,7 +1468,6 @@
 .ge-preset.active{border-color:var(--green);background:#0d1a11}
 .ge-preset.add-btn{height:34px;font-size:18px;font-weight:600;color:#cfd4dc}
 
-
 /* ===== Layer More Popover ===== */
 .layer-more-menu{position:absolute;top:54px;right:10px;width:296px;max-width:calc(100vw - 20px);background:#141619;border:1px solid rgba(255,255,255,.1);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.72);z-index:65;display:none;overflow:hidden}
 .layer-more-menu.open{display:block}
@@ -1530,7 +1483,6 @@
 .lm-item svg{flex-shrink:0;color:#cfd4dc}
 .lm-item.active svg{color:var(--green)}
 
-
 /* ===== Bottom-Left Property Popover ===== */
 .prop-more-menu{position:absolute;left:12px;bottom:60px;width:274px;max-width:calc(100vw - 24px);background:#1b1d20;border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 16px 38px rgba(0,0,0,.78);z-index:72;display:none;padding:12px 0 8px}
 .prop-more-menu.open{display:block}
@@ -1543,7 +1495,6 @@
 .pm-item.active svg{color:var(--green)}
 .pm-tag{font-size:10.5px;font-weight:700;color:#9ba1ac;text-transform:uppercase}
 
-
 /* ===== Top-Right Parent Popover ===== */
 .parent-menu{position:absolute;top:54px;right:46px;width:238px;max-width:calc(100vw - 24px);max-height:52dvh;overflow-y:auto;background:#111316;border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.78);z-index:66;display:none;padding:6px;flex-direction:column;gap:3px}
 .parent-menu.open{display:flex}
@@ -1554,7 +1505,6 @@
 .par-item.is-null{color:#A8EBD3}
 .par-item.active{border-color:var(--green);background:rgba(143,227,198,.13);color:var(--green)}
 .par-item.disabled{opacity:.42;pointer-events:none}
-
 
 /* ===== Middle Bar Guides & Quality Popovers ===== */
 .guides-overlay-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
@@ -1593,7 +1543,6 @@
 .qm-item:active{background:rgba(255,255,255,.06)}
 .qm-item.active{color:var(--green)}
 
-
 /* ===== Middle Bar Layers & Clipboard Popover ===== */
 .track-clip.multi-selected{border:2px solid var(--green);box-shadow:0 0 0 1px rgba(143,227,198,.45)}
 #layersToggleBtn.menu-open{background:#23262c;border-radius:50%}
@@ -1614,14 +1563,12 @@
 .lym-item.active svg{color:var(--green)}
 .lym-item.disabled{opacity:.38;pointer-events:none}
 
-
 /* ===== Timeline Markers & Beat Marks ===== */
 #markerBtn.has-marker{color:#f59e0b;background:rgba(245,158,11,.16)}
 #markerBtn.has-marker svg{fill:rgba(245,158,11,.28)}
 .ruler-marker{position:absolute;top:1px;bottom:0;width:18px;transform:translateX(-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;z-index:12;cursor:pointer}
 .ruler-marker-pin{width:11px;height:13px;border-radius:2px 2px 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);box-shadow:0 1px 4px rgba(0,0,0,.85);flex-shrink:0}
 .ruler-marker-stem{width:1.5px;flex:1;opacity:.85}
-
 
 /* ===== Text Editor Panel ===== */
 .tx-panel{position:absolute;left:0;right:0;bottom:0;background:#0a0b0d;border-top:1px solid rgba(255,255,255,.1);z-index:54;display:none;max-height:54dvh}
@@ -2137,10 +2084,7 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 .tx-fl-row{flex-shrink:0;min-height:54px;border-radius:11px;background:#14161a;border:1px solid rgba(255,255,255,.04)}
 .tx-fl-body .mv-dial{touch-action:pan-y;height:54px}
 .tx-fl-body .mv-dial::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(90deg,rgba(14,15,18,.68) 0%,transparent 16%,transparent 84%,rgba(14,15,18,.68) 100%)}
-.tx-fl-body .mv-dial-label{top:8px;left:11px;font-size:12.5px;font-weight:600;color:#d6dae0;z-index:4}
-.tx-fl-row.focused .mv-dial-label{color:var(--green);font-weight:700}
-.tx-fl-body .mv-dial-badge{top:3px;min-width:44px;padding:2px 10px;border-radius:7px;font-size:12.5px;z-index:4}
-.tx-fl-body .mv-dial-line{top:20px;z-index:3}
+
 .tx-fl-units{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-shrink:0}
 .tx-fl-unit{height:36px;padding:0 4px;border-radius:10px;background:#1a1c20;border:1px solid rgba(255,255,255,.08);color:#cfd4dc;font-size:11.5px;font-weight:700;white-space:nowrap}
 .tx-fl-unit.active{background:var(--green);border-color:var(--green);color:#04140a;font-weight:800}
@@ -2231,7 +2175,6 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 
 /* ===== Range Viewport Overlay & Long Dial Label Clip ===== */
 .range-overlay-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
-.tx-fl-body .mv-dial-label{max-width:calc(50% - 34px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ===== Inline Tap-to-Rename Animator Name ===== */
 .tx-fl-name.editable{cursor:text;padding:2px 4px;border-radius:6px;border-bottom:1px dashed rgba(255,255,255,.22)}
@@ -2284,7 +2227,7 @@ input[type="range"].pbg-val-range{width:100%;height:12px;border-radius:99px;bord
 .proj-row:active{transform:scale(.982);border-color:rgba(143,227,198,.5);background:linear-gradient(135deg,rgba(143,227,198,.14),rgba(255,255,255,.03))}
 .proj-row:first-child{border-color:rgba(143,227,198,.35);box-shadow:0 8px 26px rgba(143,227,198,.12),inset 0 1px 0 rgba(255,255,255,.08)}
 .proj-row:first-child .proj-meta::after{content:"LATEST";margin-left:8px;padding:2px 7px;border-radius:999px;font-size:9px;font-weight:800;letter-spacing:.9px;color:#052e14;background:var(--green);vertical-align:1px}
-.proj-idx{color:rgba(143,227,198,.75);font-weight:700}
+
 .proj-title{letter-spacing:-.2px}
 .proj-thumb{border-radius:9px;border-color:rgba(255,255,255,.18);box-shadow:0 6px 16px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.03)}
 .wb-footer .kf-green-btn{position:relative;overflow:hidden}

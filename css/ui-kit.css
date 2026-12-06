@@ -8,7 +8,7 @@
 :not(#_) .k-card{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--raise)!important}
 :not(#_) .k-well{background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--press)!important}
 :not(#_) .k-label{color:var(--muted)!important;font-weight:600}
-:not(#_) .sb-card,:not(#_) .pr-btn,:not(#_) .tx-w-btn,:not(#_) .cm-pre-btn,:not(#_) .sl-lock-btn,:not(#_) .tx-font-card,:not(#_) .mv-axis-btn,:not(#_) .mv-aa-btn,:not(#_) .lt-type-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) .sb-card,:not(#_) .pr-btn,:not(#_) .tx-w-btn,:not(#_) .cm-pre-btn,:not(#_) .sl-lock-btn,:not(#_) .tx-font-card,:not(#_) .mv-axis-btn,:not(#_) .lt-type-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
 :not(#_) .sb-card span,:not(#_) .pr-btn span,:not(#_) .tx-font-card *{color:var(--text)!important}
 :not(#_) .sb-card:active,:not(#_) .pr-btn:active,:not(#_) .tx-w-btn:active,:not(#_) .cm-pre-btn:active,:not(#_) .sl-lock-btn:active,:not(#_) .tx-font-card:active{background:var(--bg-elev)!important;box-shadow:var(--press)!important;transform:scale(.96)!important}
 :not(#_) .mv-row,:not(#_) .mv-axes,:not(#_) .tx-case-bar,:not(#_) .tx-aa-badge{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--press)!important}
@@ -19,8 +19,8 @@
 :not(#_) .mv-rail-btn{color:var(--muted)!important}
 :not(#_) .mv-rail-btn:active{background:transparent!important;box-shadow:var(--press)!important}
 :not(#_) .mv-rail-btn.active,:not(#_) .mv-rail-btn.kf-add{color:var(--mint-ink)!important}
-:not(#_) .mv-dial-label,:not(#_) .mv-row .mv-tick,:not(#_) .mv-row span,:not(#_) .mv-row label{color:var(--text)!important}
-:not(#_) .mv-row.focused .mv-dial-label{color:var(--mint-ink)!important}
+:not(#_) .mv-row span,:not(#_) .mv-row label{color:var(--text)!important}
+
 :not(#_) .tx-panel,:not(#_) .mv-panel,:not(#_) .cm-panel,:not(#_) .pr-panel,:not(#_) .fx-panel,:not(#_) .bl-panel,:not(#_) .sl-panel,:not(#_) .vc-panel,:not(#_) .lt-panel,:not(#_) .sc3d-panel,:not(#_) .ge-panel,:not(#_) .cv-panel{color:var(--text)!important}
 :not(#_) .tx-fp-rail{background:var(--bg)!important;border:0!important;box-shadow:6px 0 14px rgba(140,138,128,.28)!important;color:var(--mint-ink)!important}
 :not(#_) .eye-col{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:6px 0 12px rgba(140,138,128,.22)!important}
