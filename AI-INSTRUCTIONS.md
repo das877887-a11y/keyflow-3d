@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Luma redesign step 1 identity
-Next: Step 2 home hero card
-Notes: ui-kit.css orb + glow token, keyflow text renamed
+Working on: Luma feature 1 landscape editor
+Next: Feature 2 Add Media sheet
+Notes: js/52-landscape.js + ui-kit.css ls-mode grid
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: ui-kit.css orb + glow token, keyflow text renamed
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Luma landscape editor (rail left, panel right, save on rotate)
 - [ ] Verify on phone: Luma identity (orb wordmark, Luma Text default, shared mint glow)
 - [ ] Verify on phone: Luma Clay v2 restyle (Home cards + mint +, New Project sheet, Editor frame/timeline/dock) UI matches Move panel
 - [ ] Verify on phone: Photo Studio Redesign Step 1 (header + ⋯ menu, single bottom sheet with title/⋯/Delete/Done, 30/45/65% snaps, 44px targets & Clay rules)
