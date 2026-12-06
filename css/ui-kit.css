@@ -746,7 +746,7 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 /* 3. Wrap chip rows cleanly (8px gap, never half-cut chips) */
 :not(#_):not(#_):not(#_):not(#_) .tx-weights{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important;padding:4px 2px!important;box-sizing:border-box!important}
 :not(#_):not(#_):not(#_):not(#_) .tx-w-btn{flex:0 1 auto!important;min-width:0!important;max-width:100%!important;padding:0 12px!important;white-space:nowrap!important}
-:not(#_):not(#_):not(#_):not(#_) .tx-inline-row{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:not(#_):not(#_):not(#_):not(#_) .tx-inline-row:not(.kd-hide){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 :not(#_):not(#_):not(#_):not(#_) .tx-inline-row > .tx-row-lbl{width:auto!important;min-width:42px!important;flex:0 0 auto!important}
 :not(#_):not(#_):not(#_):not(#_) .tx-case-bar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;flex:1 1 150px!important;min-width:0!important;max-width:100%!important;padding:6px!important;box-sizing:border-box!important;border-radius:16px!important}
 :not(#_):not(#_):not(#_):not(#_) .tx-case-btn{flex:1 0 auto!important;min-width:44px!important;padding:0 10px!important;white-space:nowrap!important}
@@ -770,6 +770,27 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
   :not(#_):not(#_):not(#_):not(#_) :is(.mv-dial-label,.cv-dial-label){max-width:calc(100% - 76px)!important}
   :not(#_):not(#_):not(#_):not(#_) :is(.mv-dial-badge,.cv-dial-badge){left:auto!important;right:8px!important;top:6px!important;transform:none!important}
 }
+
+
+/* ===== LUMA PANEL STACKING, SINGLE DIAL & BODY SCROLL FIX ===== */
+/* 1. Always hide original range rows upgraded by js/46-kit-dials.js (single Size/Spacing/Line dial) */
+:not(#_):not(#_):not(#_):not(#_):not(#_) .kd-hide{display:none!important}
+
+/* 2. Constrain panel shells so ONLY the tab body scrolls to the last row (Text/Style/Layout/Animator + shared panels) */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.tx-panel,.mv-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel).open{overflow:hidden!important;align-items:stretch!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-main,.tx-fp-main,.tx-ap-main,.mv-main,.sl-main,.vc-main,.cm-main,.lt-main,.sc3d-main,.pr-main,.fx-main,.bl-main,.mk-draw-main){display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-body,.ps-tab-body,.s3d-body,.cv-body,.p3d-body){display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;gap:12px!important;padding:12px 14px 44px!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-fp-main,.tx-ap-main){overflow-y:auto!important;padding:12px 14px 44px!important;gap:12px!important;touch-action:pan-y!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .mk-body{padding:0 0 44px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .mk-pad-wrap{padding:12px 14px 44px!important;gap:12px!important;overflow:visible!important}
+
+/* 3. Normal-flow non-shrinking rows (prevents wrapped chips, Case, and Size from ever overlapping) */
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.tx-fp-main,.tx-ap-main,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-pad-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body) > *{flex:0 0 auto!important;position:relative!important;height:auto!important;max-height:none!important;min-width:0!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-weights,.tx-inline-row:not(.kd-hide),.tx-case-bar,.tx-color-row,.tx-swatches,.tx-align-grp,.tx-fl-units){height:auto!important;max-height:none!important;flex-shrink:0!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .tx-presets{flex:0 0 auto!important;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x pan-y!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .tx-fl-head{flex:0 0 auto!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .mv-row{flex:0 0 auto!important;min-height:60px!important;height:auto!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .mv-dial{min-height:58px!important;touch-action:pan-y!important}
 
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 
