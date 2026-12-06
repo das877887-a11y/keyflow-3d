@@ -908,5 +908,23 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
   :not(#_):not(#_) #homeScreen #psHomeView .ps-proj-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 
+
+/* ===== LUMA THEME SWITCHER (Settings k-card previews + smooth cross-fade) ===== */
+.th-section{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.th-head{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:0 2px}
+.th-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:not(#_) .th-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;text-align:left;cursor:pointer}
+.th-prev{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:48px;padding:7px;border-radius:12px;box-sizing:border-box;box-shadow:var(--inset);margin-bottom:2px}
+.th-prev-bar{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:999px}
+.th-prev-bar i{display:block;width:18px;height:6px;border-radius:999px}
+.th-prev-bar b{display:block;width:24px;height:5px;border-radius:999px;opacity:.45}
+.th-prev-dots{display:flex;gap:5px}
+.th-prev-dots i{display:block;flex:1;height:10px;border-radius:999px}
+.th-name{font-size:13.5px;font-weight:700;color:var(--text)}
+.th-sub{font-size:11px;font-weight:500;color:var(--muted)}
+.kf-theme-veil{position:fixed;inset:0;z-index:99999;pointer-events:none;background:var(--bg);opacity:0}
+.kf-theme-veil.run{animation:kfThemeFade 240ms ease-out forwards}
+@keyframes kfThemeFade{0%{opacity:.34}100%{opacity:0}}
+
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 

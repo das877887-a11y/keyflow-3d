@@ -309,5 +309,6 @@ async function downloadProjectJson(proj) {
           app.projects = []; saveProjects(); renderHome();
         }}
       ]);
+      if (window.kfThemes && typeof sheetModalBody !== 'undefined') window.kfThemes.mount(sheetModalBody);
     };
     document.getElementById('freeBadgeBtn').onclick = () => showToast('Luma Local Studio');

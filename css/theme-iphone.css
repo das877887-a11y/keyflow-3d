@@ -1,0 +1,120 @@
+/* Luma Theme: iPhone 27 (Liquid Glass). Loaded LAST; scoped strictly to html[data-theme="iphone"]. */
+html[data-theme="iphone"]{
+  --page:#E6EDF8;
+  --surface:#EFF4FB;
+  --bg:#EAEFF8;
+  --bg-elev:rgba(255,255,255,.86);
+  --card:rgba(255,255,255,.86);
+  --pill:rgba(255,255,255,.86);
+  --border:rgba(15,23,42,.08);
+  --border-strong:rgba(15,23,42,.15);
+  --text:#1C1C1E;
+  --muted:#5B6270;
+  --mint:#0A84FF;
+  --green:#0A84FF;
+  --blue:#0A84FF;
+  --mint-ink:#FFFFFF;
+  --accent-ink:#0066D6;
+  --danger:#FF3B30;
+  --glow:rgba(10,132,255,.32);
+  --sh-d:rgba(15,23,42,.11);
+  --sh-l:rgba(255,255,255,.94);
+  --e1:0 2px 10px rgba(15,23,42,.07),0 0 0 1px rgba(255,255,255,.78),inset 0 1px 0 rgba(255,255,255,.95);
+  --e2:0 8px 22px rgba(15,23,42,.10),0 0 0 1px rgba(255,255,255,.82),inset 0 1px 0 rgba(255,255,255,.96);
+  --e3:0 14px 34px rgba(15,23,42,.14),0 0 0 1px rgba(255,255,255,.85),inset 0 1px 0 rgba(255,255,255,.98);
+  --inset:inset 0 1px 3px rgba(15,23,42,.10),inset 0 0 0 1px rgba(15,23,42,.06);
+  --raise:var(--e2);
+  --press:var(--inset);
+  --r-lg:26px;
+  --r-md:20px;
+  --r-sm:14px;
+  --k-r-lg:26px;
+  --k-r-md:20px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  --orb:radial-gradient(circle at 32% 28%,#FFFFFF 0,#D0E8FF 18%,#0A84FF 56%,#0055CC 100%);
+  --orb-glow:0 0 10px rgba(10,132,255,.34);
+  --glass-bg:rgba(255,255,255,.72);
+  --glass-panel:rgba(246,249,255,.82);
+  --glass-line:1px solid rgba(255,255,255,.82);
+}
+
+/* Light airy iOS gradient backdrops (opaque so stacked screens never bleed through; zero backdrop-filter) */
+html[data-theme="iphone"],
+html[data-theme="iphone"] body,
+:not(#_) html[data-theme="iphone"] #homeScreen,
+html[data-theme="iphone"] #homeScreen,
+html[data-theme="iphone"] #addMediaScreen,
+html[data-theme="iphone"] #editorScreen,
+html[data-theme="iphone"] #exportScreen,
+html[data-theme="iphone"] #psScreen{
+  background:linear-gradient(155deg,#F7FAFF 0%,#EAF1FC 52%,#E3ECF9 100%)!important;
+  color:var(--text)!important;
+}
+html[data-theme="iphone"] #homeScreen .wb-top,
+html[data-theme="iphone"] #homeScreen .wb-sheet,
+html[data-theme="iphone"] #homeScreen .wb-filter-lbl,
+html[data-theme="iphone"] #homeScreen #psHomeView{
+  background:transparent!important;
+}
+
+/* Translucent Liquid Glass panels, menus, tab bars & dock (flat translucent fallback first) */
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel,.s3d-sheet,.modal-card,.kcp-card){
+  background:var(--glass-panel)!important;
+  border:var(--glass-line)!important;
+  border-radius:var(--r-lg)!important;
+  box-shadow:var(--e2)!important;
+}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.bottom-dock,#editorScreen.ls-mode>.bottom-dock-wrap,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop,.mk-mode-pop,.mk-pop,.d3-menu,.quick-trim-bar){
+  background:var(--glass-bg)!important;
+  border:var(--glass-line)!important;
+  box-shadow:var(--e2)!important;
+}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(#psHomeTabs,#wbFilters,.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs,.p3d-seg){
+  background:rgba(218,228,244,.64)!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  box-shadow:var(--inset)!important;
+}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.k-btn,.am-btn-primary,.am-btn-secondary,.am-pill,.tx-anim-add,.fx-add-btn,.tx-rg-add-btn,.btn-create,.btn-cancel,.xp-btn,.xp-chip,.sheet-option){
+  border-radius:999px!important;
+}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.am-mode-card,.tx-ap-card,.tx-pre-card,.fx-card,.bl-clip-card,.bl-grp,.ps-tpl-card,.ps-proj-card,.xp-card,.th-card){
+  border-radius:20px!important;
+}
+
+/* Safe small-surface blur only (NOT full-screen backdrops, NOT over 3D canvas, paused during resize drag) */
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.bottom-dock,#editorScreen.ls-mode>.bottom-dock-wrap,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop,.mk-mode-pop,.mk-pop,.d3-menu,.quick-trim-bar,#psHomeTabs,#wbFilters,.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs,.p3d-seg,.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,#editorScreen.ls-mode.ls-3d>.cv-panel){
+    -webkit-backdrop-filter:blur(20px) saturate(1.6)!important;
+    backdrop-filter:blur(20px) saturate(1.6)!important;
+  }
+  html[data-theme="iphone"] #editorScreen:is(.dk-drag,:has(.mid-handle.is-dragging)) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel,.bottom-dock){
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
+
+/* Contrast guardrails: white checkmark on blue ring, readable iOS blue on light surfaces */
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.mint-ring,.ratio-tile.active,.am-mode-card.active)::after{
+  background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFFFF' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/70% no-repeat!important;
+}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.mv-rail-btn.active,.mv-rail-btn.kf-add,.mv-row.focused .mv-dial-label,.tx-fp-rail,.tx-pre-card.save,.tx-pre-card.save .tx-pre-lbl,.tx-fp-import,.tx-fl-rand-btn,.tx-ap-prev,.tx-fl-sec,.tx-rg-gh,.p3d-reset,.mk-mode-opt.active,.mk-ruler-lbl.active,.mk-mode-trigger b,.mk-kf-btn.on,.mk-icon-btn.on,.is-active,.is-active svg,.is-active span,.is-active b,#cmLensMm){
+  color:var(--accent-ink)!important;
+}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .mk-mode-trigger svg polyline{stroke:var(--accent-ink)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .mk-ruler-needle{background:var(--green)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) input[type="range"].tx-slider::-webkit-slider-thumb,
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) input[type="range"].s3d-range::-webkit-slider-thumb{background:var(--green)!important;box-shadow:0 0 0 3px #FFFFFF,0 2px 6px rgba(15,23,42,.22)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(#mkRotoSize,.pr-range){accent-color:var(--green)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .track-clip .clip-label{color:#0A3670!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.k-btn.danger,.mk-sq-btn.danger,.mv-preset-btn.au-rec-on){background:var(--danger)!important;color:#FFFFFF!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.tx-fl-ibtn.del,.mk-pop button.danger,.tx-sw.none,.au-meter-db.clip){color:#D70015!important}
+
+/* Export screen contrast & glass alignment */
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .xp-head{background:rgba(247,250,255,.86)!important;box-shadow:0 4px 16px rgba(15,23,42,.08)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.xp-card,.xp-ico,.xp-num,.xp-pill){background:var(--bg-elev)!important;color:var(--text)!important;border:var(--glass-line)!important;box-shadow:var(--e1)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) :is(.xp-label,.xp-note,.xp-sub,.xp-stage,.xp-left,.xp-prev p,.xp-meta,.xp-done-s,.xp-numwrap,.xp-card small,.xp-player){color:var(--muted)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) #xpAbort{color:var(--text)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .xp-check svg{stroke:#FFFFFF!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .xp-ring .bg{stroke:rgba(15,23,42,.12)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) .xp-seek{background:rgba(15,23,42,.12)!important}
+html[data-theme="iphone"] :not(#_):not(#_):not(#_) #exportScreen input[type=range]{background:linear-gradient(to right,var(--green) var(--p,20%),rgba(15,23,42,.12) var(--p,20%))!important}

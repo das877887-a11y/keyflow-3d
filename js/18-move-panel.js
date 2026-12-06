@@ -884,7 +884,7 @@ function auDrawEq(sel) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const midY = h * 0.5;
-  const _cs = getComputedStyle(document.documentElement), _ink = _cs.getPropertyValue('--mint-ink').trim() || '#0F4A3A', _mut = _cs.getPropertyValue('--muted').trim() || '#6B6056', _grn = _cs.getPropertyValue('--green').trim() || '#7EE8C4'; ctx.strokeStyle = _mut; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
+  const _cs = getComputedStyle(document.documentElement), _ink = _cs.getPropertyValue('--accent-ink').trim() || _cs.getPropertyValue('--mint-ink').trim() || '#0F4A3A', _mut = _cs.getPropertyValue('--muted').trim() || '#6B6056', _grn = _cs.getPropertyValue('--green').trim() || '#7EE8C4'; ctx.strokeStyle = _mut; ctx.globalAlpha = 0.28; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
   [100, 1000, 4500, 10000].forEach(f => {
     const x = (Math.log10(f / 20) / 3) * w;
