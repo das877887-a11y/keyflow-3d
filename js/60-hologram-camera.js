@@ -1,10 +1,10 @@
 /* Luma Hologram Camera: editor-only wireframe rig of the render camera, shown in Custom View.
    Hidden for every render that uses mainCamera, so it never reaches export or pre-render. Colors come from CSS vars. */
 (function () {
-  if (typeof THREE === 'undefined' || typeof scene === 'undefined' || typeof renderer === 'undefined' || typeof mainCamera === 'undefined' || typeof window.syncHierarchyAndTransforms !== 'function') return;
+  if (typeof THREE === 'undefined' || typeof scene === 'undefined' || typeof renderer === 'undefined' || typeof mainCamera === 'undefined' || typeof orbitCamera === 'undefined' || typeof window.syncHierarchyAndTransforms !== 'function') return;
   const KEY = 'kf.hologram', D = 3; /* D = frame distance in front of the camera */
   let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) {}
-  let vis = 0, want = false, hw = 1, hh = 1, thw = 1, thh = 1, raf = 0, tKey = '', cKey = '';
+  let vis = 0, want = false, fit = 0, fitT = 0, hw = 1, hh = 1, thw = 1, thh = 1, raf = 0, tKey = '', cKey = '';
   const probe = document.createElement('i');
   probe.style.cssText = 'position:fixed;left:-9px;top:-9px;width:1px;height:1px;visibility:hidden;pointer-events:none';
   document.body.appendChild(probe);
@@ -17,7 +17,7 @@
   const mFill = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
   const tc = document.createElement('canvas'), tex = new THREE.CanvasTexture(tc);
   const mText = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-  const mBody = new THREE.MeshLambertMaterial({ transparent: true }), mLens = new THREE.MeshLambertMaterial({ transparent: true });
+  const mBody = new THREE.MeshBasicMaterial({ transparent: true }), mLens = new THREE.MeshBasicMaterial({ transparent: true }), mRing = new THREE.MeshBasicMaterial({ transparent: true });
   const hc = document.createElement('canvas'); hc.width = hc.height = 64;
   const hTex = new THREE.CanvasTexture(hc);
   const mHalo = new THREE.SpriteMaterial({ map: hTex, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -32,10 +32,12 @@
   const rig = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.42, 0.5), mBody); body.position.z = 0.25;
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), mEdge); edges.position.copy(body.position); edges.renderOrder = 13;
-  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.16, 20), mLens); lens.rotation.x = Math.PI / 2; lens.position.z = -0.08;
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.155, 0.34, 24), mLens); lens.rotation.x = Math.PI / 2; lens.position.z = -0.17;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.022, 8, 28), mRing); ring.position.z = -0.34;
+  const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.07, 20), mLens); reel.rotation.z = Math.PI / 2; reel.position.set(0, 0.3, 0.1);
   const finder = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.2), mBody); finder.position.set(0, 0.26, 0.3);
-  const halo = new THREE.Sprite(mHalo); halo.scale.set(1.7, 1.7, 1); halo.position.z = 0.1; halo.renderOrder = 7;
-  rig.add(body, edges, lens, finder, halo);
+  const halo = new THREE.Sprite(mHalo); halo.scale.set(0.45, 0.45, 1); halo.position.z = 0.1; halo.renderOrder = 7;
+  rig.add(body, edges, lens, ring, reel, finder, halo); rig.scale.setScalar(1.3);
   holo.add(fill, txt, glow, lines, rig); scene.add(holo);
 
   function colors() {
@@ -43,8 +45,8 @@
     const k = [G.r, G.g, G.b, L.r, L.g, L.b, L.a, E.r, E.g, E.b].join();
     if (k === cKey) return; cKey = k; tKey = '';
     mLine.color.setRGB(G.r, G.g, G.b); mEdge.color.setRGB(G.r, G.g, G.b); mFill.color.setRGB(G.r, G.g, G.b);
-    mGlow.color.setRGB(L.r, L.g, L.b); mBody.color.setRGB(E.r, E.g, E.b); mBody.emissive.setRGB(E.r * 0.5, E.g * 0.5, E.b * 0.5);
-    mLens.color.setRGB(G.r, G.g, G.b); mLens.emissive.setRGB(G.r * 0.35, G.g * 0.35, G.b * 0.35);
+    mGlow.color.setRGB(L.r, L.g, L.b); mBody.color.setRGB(G.r * 0.5, G.g * 0.5, G.b * 0.5);
+    mLens.color.setRGB(G.r * 0.75, G.g * 0.75, G.b * 0.75); mRing.color.setRGB(G.r, G.g, G.b);
     const x = hc.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
     gr.addColorStop(0, rgba(L, Math.min(1, L.a))); gr.addColorStop(1, rgba(L, 0));
     x.clearRect(0, 0, 64, 64); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); hTex.needsUpdate = true;
@@ -88,28 +90,44 @@
     txt.visible = true;
   }
 
+  const fq = new THREE.Vector3(), FX = 0.4, FY0 = -0.3, FY1 = 0.55, FZ0 = -0.45, FZ1 = 0.65;
+  function fitCam(calc) { /* Custom View camera only: pulls back along its own axis so rig + frame stay in view. mainCamera untouched */
+    const o = app.freeOrbit, place = d => { orbitCamera.position.set(Math.sin(o.yaw) * Math.cos(o.pitch) * d, Math.sin(o.pitch) * d, Math.cos(o.yaw) * Math.cos(o.pitch) * d); orbitCamera.lookAt(0, 0, 0); orbitCamera.updateMatrixWorld(true); };
+    if (calc) {
+      fitT = 0;
+      if (want) {
+        place(o.dist); holo.updateMatrixWorld(true);
+        const tv = Math.tan(orbitCamera.fov * Math.PI / 360) * 0.86, th = tv * orbitCamera.aspect, pts = [[0, thh * 1.25, -D]]; let t = 0;
+        [-1, 1].forEach(a => [-1, 1].forEach(b => { pts.push([a * thw, b * thh, -D]); [FZ0, FZ1].forEach(z => pts.push([a * FX, b > 0 ? FY1 : FY0, z])); }));
+        pts.forEach(q => { fq.set(q[0], q[1], q[2]); holo.localToWorld(fq); orbitCamera.worldToLocal(fq); t = Math.max(t, Math.max(Math.abs(fq.x) / th, Math.abs(fq.y) / tv, 0.6) + fq.z); });
+        fitT = Math.min(Math.max(t, 0), 40);
+        if (!holo.visible) fit = fitT; /* first show: no jump */
+      }
+    } else { fit += (fitT - fit) * 0.2; if (Math.abs(fitT - fit) < 0.002) fit = fitT; }
+    if (fit > 0) place(o.dist + fit);
+  }
   function apply() {
     holo.visible = vis > 0.005; if (!holo.visible) return;
     holo.scale.setScalar(0.9 + 0.1 * vis);
     mLine.opacity = vis; mEdge.opacity = vis; mGlow.opacity = 0.45 * vis * Math.min(1, L.a + 0.3); mFill.opacity = 0.1 * vis; mText.opacity = 0.9 * vis;
-    mBody.opacity = vis; mLens.opacity = vis; mHalo.opacity = vis;
+    mBody.opacity = vis; mLens.opacity = vis; mRing.opacity = vis; mHalo.opacity = 0.3 * vis;
     setLines();
   }
   function step() {
     raf = 0; vis += ((want ? 1 : 0) - vis) * 0.2; if (Math.abs((want ? 1 : 0) - vis) < 0.01) vis = want ? 1 : 0;
     hw += (thw - hw) * 0.25; hh += (thh - hh) * 0.25; if (Math.abs(thw - hw) < 0.001 && Math.abs(thh - hh) < 0.001) { hw = thw; hh = thh; }
-    apply();
-    if (vis !== (want ? 1 : 0) || hw !== thw || hh !== thh) raf = requestAnimationFrame(step);
+    apply(); fitCam(false);
+    if (vis !== (want ? 1 : 0) || hw !== thw || hh !== thh || fit !== fitT) raf = requestAnimationFrame(step);
   }
   function update() {
     want = !!(on && app.free3DMode && typeof cvMode === 'function' && cvMode() === 'custom' && app.project && editorScreen.classList.contains('active'));
-    if (!app.free3DMode || !app.project) { vis = 0; holo.visible = false; return; } /* Camera view / export: gone at once, no fade */
-    if (!want && vis === 0) return;
+    if (!app.free3DMode || !app.project) { vis = 0; fit = fitT = 0; holo.visible = false; return; } /* Camera view / export: gone at once, no fade */
+    if (!want && vis === 0 && fit === 0) return;
     colors();
     const asp = (app.project.ratioW || 16) / (app.project.ratioH || 9);
     thh = D * Math.tan(mainCamera.fov * Math.PI / 360); thw = thh * asp; if (!holo.visible) { hw = thw; hh = thh; }
     mainCamera.updateWorldMatrix(true, false); mainCamera.getWorldPosition(holo.position); mainCamera.getWorldQuaternion(q1); holo.quaternion.copy(q1);
-    drawText(asp); apply();
+    drawText(asp); apply(); fitCam(true);
     if (holo.visible && typeof camGizmo !== 'undefined') camGizmo.visible = false; /* old blue gizmo would double up */
     if (!raf) raf = requestAnimationFrame(step);
   }

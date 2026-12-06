@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Hologram camera in Custom View + right panel resize fix (js/59 maxFor)
+Working on: Hologram camera polish (js/60): no glow blob, mint model, auto-fit
 Next: Verify on phone, then Text tab (field, font row, weight chips)
-Notes: js/60-hologram-camera.js, ui-kit.css tail (.holo-row), index.html tag after js/59; js/59 maxFor 170+60 -> 120+40
+Notes: js/60-hologram-camera.js only; fitCam() moves orbitCamera, never mainCamera
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,8 @@ Notes: js/60-hologram-camera.js, ui-kit.css tail (.holo-row), index.html tag aft
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Hologram camera in Custom View UI matches Move panel
+- [ ] Verify on phone: resize works without collapse tap
 - [ ] Verify on phone: left 3D view + right Move panel docked, all resizable, collapse keeps resize
 - [ ] Verify on phone: landscape 3D panel (Custom/Top/Left, handle, timeline strip)
 - [ ] Verify on phone: Luma 3D flyout in landscape (position, tip, pop animation, close)
