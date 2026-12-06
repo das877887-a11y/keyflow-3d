@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Cleanup 3.5 done (old export check, nothing to delete)
-Next: R3-5 merge the 3 rAF loops (js/16, 47, 48), the riskiest, do last
-Notes: js/15 has no old export code; only the docs line was fixed
+Working on: Cleanup done (R3-1 to R3-4)
+Next: R3-5 skipped on purpose (rAF merge: no gain, timing risk). Back to Photo Studio verify items + Play Store prep
+Notes: rAF order 16,47,48 is relied on: render first, uniforms after
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
