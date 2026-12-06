@@ -1,0 +1,8 @@
+/* Luma: popover menus (Guides, Quality) - clean close, no black chips. Loaded last. */
+:not(#_):not(#_):not(#_) :is(.guides-menu,.quality-menu):not(.open){opacity:0;transform:none;pointer-events:none;transition:opacity 130ms linear,display 130ms allow-discrete,overlay 130ms allow-discrete}
+:not(#_):not(#_):not(#_) :is(.guides-menu,.quality-menu){overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+:not(#_):not(#_) .guides-menu :is(.gm-step-btn,.gm-fit-btn){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:12px!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_) .guides-menu .gm-fit-btn{color:var(--accent-ink,var(--text))!important}
+:not(#_):not(#_) .guides-menu :is(.gm-step-btn,.gm-fit-btn):active{box-shadow:var(--press)!important}
+:not(#_):not(#_) .guides-menu .gm-zoom-val{color:var(--text)!important}
+:not(#_):not(#_) .guides-menu .gm-zoom-grp svg{color:var(--muted)!important}
