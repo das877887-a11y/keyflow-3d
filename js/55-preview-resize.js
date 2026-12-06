@@ -1,0 +1,84 @@
+/* Luma: drag the green line (.mid-handle) to resize preview vs timeline. Pointer events + capture. */
+(function () {
+  const ed = document.getElementById('editorScreen');
+  const stage = document.getElementById('viewportStage');
+  const h = ed && ed.querySelector('.mid-handle');
+  const tl = ed && ed.querySelector('.timeline-area');
+  if (!ed || !stage || !h || !tl) return;
+  const mq = window.matchMedia ? window.matchMedia('(orientation: landscape)') : null;
+  const orient = () => (mq && mq.matches ? 'landscape' : 'portrait');
+  const KEY = o => 'kf.previewRatio.' + o;
+  const MIN = 0.25, MAX = 0.75, TL_MIN = 96, PX_MIN = 136; /* 136px keeps the letterboxed frame >= 100px tall */
+  let drag = null, raf = 0, rfr = 0;
+
+  function load(o) { try { const v = parseFloat(localStorage.getItem(KEY(o))); return v > 0 ? v : null; } catch (e) { return null; } }
+  function save(o, v) { try { localStorage.setItem(KEY(o), v.toFixed(4)); } catch (e) {} }
+  function others() { /* px used by everything except preview + timeline (measured on the default layout) */
+    const had = ed.classList.contains('kf-ph');
+    if (had) ed.classList.remove('kf-ph');
+    const o = ed.clientHeight - stage.getBoundingClientRect().height - tl.getBoundingClientRect().height;
+    if (had) ed.classList.add('kf-ph');
+    mo.takeRecords();
+    return o;
+  }
+  function clampPx(px, H, oth) {
+    const lo = Math.max(H * MIN, PX_MIN);
+    const max = Math.max(lo, Math.min(H * MAX, H - oth - TL_MIN));
+    return Math.round(Math.max(lo, Math.min(max, px)));
+  }
+  function fitCanvas() {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      try {
+        if (typeof resizeViewport === 'function') resizeViewport(); /* setSize + camera.aspect + updateProjectionMatrix, letterboxed */
+        if (typeof renderer !== 'undefined' && typeof scene !== 'undefined') renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
+      } catch (e) {}
+    });
+  }
+  function apply(px) {
+    ed.style.setProperty('--preview-h', px + 'px');
+    if (!ed.classList.contains('kf-ph')) { ed.classList.add('kf-ph'); mo.takeRecords(); }
+    fitCanvas();
+  }
+  function refresh() {
+    rfr = 0;
+    if (drag || !ed.classList.contains('active') || !ed.clientHeight) return;
+    const r = load(orient());
+    if (r == null) { if (ed.classList.contains('kf-ph')) { ed.classList.remove('kf-ph'); ed.style.removeProperty('--preview-h'); mo.takeRecords(); fitCanvas(); } return; }
+    const H = ed.clientHeight;
+    apply(clampPx(r * H, H, others()));
+  }
+  const queue = () => { if (!rfr) rfr = requestAnimationFrame(refresh); };
+  const mo = new MutationObserver(queue);
+  mo.observe(ed, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', queue);
+  if (mq) { if (mq.addEventListener) mq.addEventListener('change', queue); else mq.addListener(queue); }
+
+  h.style.touchAction = 'none';
+  h.addEventListener('pointerdown', e => {
+    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); e.stopPropagation();
+    drag = { id: e.pointerId, y: e.clientY, start: stage.getBoundingClientRect().height, H: ed.clientHeight, oth: others(), o: orient(), last: null };
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+    h.classList.add('is-dragging');
+  });
+  h.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    e.preventDefault();
+    drag.last = clampPx(drag.start + (e.clientY - drag.y), drag.H, drag.oth);
+    apply(drag.last);
+  }, { passive: false });
+  function end(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null;
+    h.classList.remove('is-dragging');
+    try { h.releasePointerCapture(d.id); } catch (err) {}
+    if (d.last != null) save(d.o, d.last / d.H);
+  }
+  h.addEventListener('pointerup', end);
+  h.addEventListener('pointercancel', end);
+  h.addEventListener('lostpointercapture', end);
+  h.addEventListener('contextmenu', e => e.preventDefault());
+  queue();
+})();

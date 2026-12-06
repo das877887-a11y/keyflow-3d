@@ -444,3 +444,14 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
   :not(#_) #editorScreen.ls-mode .d3m-item,:not(#_) #editorScreen.ls-mode .d3-menu.open .d3m-item{opacity:1;transform:none;transition-delay:0ms}
   :not(#_) #editorScreen.ls-mode .dock-item.fly-active{transform:none}
 }
+
+/* ===== LUMA shared .is-active (mint ring + glow) + preview resize handle ===== */
+:not(#_):not(#_) .is-active{background:var(--bg-elev)!important;color:var(--mint)!important;box-shadow:var(--e1),0 0 0 2px var(--mint),0 0 14px var(--glow)!important;transition:box-shadow 120ms ease,color 120ms ease,background-color 120ms ease!important}
+:not(#_):not(#_) .is-active svg,:not(#_):not(#_) .is-active span,:not(#_):not(#_) .is-active b{color:var(--mint)!important}
+:not(#_):not(#_) :is(.is-active,.dock-item,.mid-btn,.full-badge,.play-circle,.mv-tab,.ge-tab,.sc3d-tab,.vc-tab,.tx-tab,.mk-tab):active{transform:scale(.96)!important;transition:transform 120ms ease,box-shadow 120ms ease!important}
+:not(#_) .mid-handle{position:absolute!important;top:-34px!important;left:0!important;right:0!important;width:auto!important;height:44px!important;background:none!important;box-shadow:none!important;border-radius:0!important;touch-action:none!important;z-index:60;cursor:row-resize;-webkit-tap-highlight-color:transparent}
+:not(#_) .mid-handle::before{content:"";position:absolute;left:14px;top:29px;width:24px;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--green),#86efac);box-shadow:0 0 10px rgba(126,232,196,.6);transition:height 120ms ease,top 120ms ease,box-shadow 120ms ease}
+:not(#_) .mid-handle.is-dragging::before{top:28px;height:5px;box-shadow:0 0 0 3px rgba(126,232,196,.28),0 0 18px var(--glow),0 0 34px var(--glow)}
+:not(#_) #editorScreen.kf-ph:not(.ls-mode):not(:has(.viewport-stage[style*="2.2"]))>.viewport-stage{box-sizing:border-box;flex:0 0 var(--preview-h)!important;height:var(--preview-h);min-height:0!important}
+:not(#_) #editorScreen.kf-ph:not(.ls-mode):not(:has(.viewport-stage[style*="2.2"]))>.timeline-area{flex:1 1 0!important;min-height:0!important}
+:not(#_) #editorScreen.kf-ph.ls-mode.active{grid-template-rows:auto var(--preview-h) auto minmax(0,1fr)}
