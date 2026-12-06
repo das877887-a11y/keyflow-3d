@@ -71,12 +71,27 @@
       const adjY = minY - (boxH - rawH) * 0.5;
 
       bboxOverlay.classList.toggle('bbox-text', sel.type === 'text');
+      bboxOverlay.classList.toggle('bbox-3d', Boolean(sel.is3D));
       bboxOverlay.style.left = adjX + 'px';
       bboxOverlay.style.top = adjY + 'px';
       bboxOverlay.style.width = boxW + 'px';
       bboxOverlay.style.height = boxH + 'px';
+      let keptHandle = false;
+      Array.from(bboxOverlay.children).forEach(el => {
+        if (!sel.is3D) { el.style.display = ''; return; }
+        const h = el.dataset && el.dataset.handle;
+        if (h && h !== 'rot' && !keptHandle && (h === 'br' || h === 'se' || h === 'scale')) {
+          el.style.display = ''; keptHandle = true;
+        } else {
+          el.style.display = 'none';
+        }
+      });
+      if (sel.is3D && !keptHandle) {
+        const firstScale = bboxOverlay.querySelector('[data-handle]:not([data-handle="rot"])');
+        if (firstScale) firstScale.style.display = '';
+      }
       const anc = bboxOverlay.querySelector('.bbox-anchor');
-      if (anc) {
+      if (anc && !sel.is3D) {
         obj.getWorldPosition(_v).project(mainCamera);
         anc.style.left = ((_v.x * 0.5 + 0.5) * w - adjX) + 'px';
         anc.style.top = ((-_v.y * 0.5 + 0.5) * h - adjY) + 'px';

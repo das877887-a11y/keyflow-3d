@@ -1,0 +1,43 @@
+/* Luma Liquid Glass. Tokens are CSS vars, set by kfGlass presets (js/61-liquid-glass.js). */
+:root{--g-frost:2px;--g-radius:24px;--g-tint:rgba(255,255,255,.08);--g-rim:rgba(255,255,255,.4);--g-spec:rgba(255,255,255,.75);--g-shadow:rgba(0,0,0,.28);--g-accent:#0a84ff;--g-on:#fff;--g-text:#f4f4f8;--g-muted:#9aa0b4}
+.glass{position:relative;isolation:isolate;border-radius:var(--g-radius);background:var(--g-tint);
+ -webkit-backdrop-filter:var(--g-filter,blur(0px)) blur(var(--g-frost)) saturate(1.5) brightness(1.06);
+ backdrop-filter:var(--g-filter,blur(0px)) blur(var(--g-frost)) saturate(1.5) brightness(1.06);
+ box-shadow:0 10px 28px var(--g-shadow),inset 0 1px 0 var(--g-spec),inset 0 -1px 0 rgba(255,255,255,.1)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(140deg,var(--g-rim),transparent 38%,transparent 62%,var(--g-rim));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.g-pill{--g-radius:999px}
+[data-glass=flat] .glass{-webkit-backdrop-filter:blur(calc(var(--g-frost) + 10px)) saturate(1.5);backdrop-filter:blur(calc(var(--g-frost) + 10px)) saturate(1.5)}
+
+/* button */
+.g-btn{border:0;font:600 14px/1 system-ui,-apple-system,"SF Pro Text",sans-serif;color:var(--g-text);padding:12px 18px;cursor:pointer;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.g-btn:active{transform:scale(.95)}
+.g-btn.primary{background:var(--g-accent);color:var(--g-on)}
+
+/* tab bar with a springy glass bubble (JS: kfGlass.tabs) */
+.g-tabs{display:flex;padding:4px;--g-radius:999px;touch-action:none;-webkit-user-select:none;user-select:none}
+.g-tab{position:relative;z-index:2;flex:1;border:0;background:none;color:var(--g-muted);font:600 12px/1.1 system-ui,-apple-system,sans-serif;padding:10px 6px;border-radius:999px;cursor:pointer;transition:color .2s}
+.g-tab.on{color:var(--g-text)}
+.g-bubble{position:absolute;left:4px;z-index:1;pointer-events:none;will-change:transform;--g-tint:rgba(255,255,255,.14)}
+
+/* switch */
+.g-switch{position:relative;width:64px;height:32px;border:0;padding:0;border-radius:999px;background:rgba(120,120,140,.35);cursor:pointer;transition:background .3s}
+.g-switch.on{background:var(--g-accent)}
+.g-switch .g-thumb{position:absolute;top:2px;left:2px;width:46px;height:28px;--g-radius:999px;transition:transform .38s cubic-bezier(.3,1.6,.5,1)}
+.g-switch.on .g-thumb{transform:translateX(14px)}
+
+/* slider */
+.g-slider{position:relative;height:34px;touch-action:none;cursor:pointer}
+.g-slider .g-track{position:absolute;left:0;right:0;top:13px;height:8px;border-radius:99px;background:rgba(120,120,140,.35);overflow:hidden}
+.g-slider .g-fill{display:block;height:100%;width:0;background:var(--g-accent);border-radius:99px}
+.g-slider .g-thumb{position:absolute;top:2px;left:0;width:46px;height:30px;margin-left:-23px;--g-radius:999px;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.g-slider.drag .g-thumb{transform:scale(1.18,1.12)}
+
+/* studio rows */
+.g-card{padding:16px;--g-radius:28px;color:var(--g-text)}
+.g-row{display:flex;justify-content:space-between;align-items:center;font:600 13px system-ui,-apple-system,sans-serif;color:var(--g-text);margin-top:10px}
+.g-row span:last-child{color:var(--g-accent);font-variant-numeric:tabular-nums}
+.g-chips{display:flex;flex-wrap:wrap;gap:8px}
+.g-chip{border:0;color:var(--g-text);font:600 12px system-ui,-apple-system,sans-serif;padding:8px 12px;--g-radius:999px;cursor:pointer}
+.g-chip.on{background:var(--g-accent);color:var(--g-on)}

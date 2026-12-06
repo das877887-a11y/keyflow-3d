@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Luma Liquid Glass demo</title><link rel="stylesheet" href="css/glass.css">
+<style>
+html{background:var(--g-bg,#0a0c12);transition:background .4s}
+html,body{margin:0;height:100%;color:var(--g-text);font-family:system-ui,-apple-system,"SF Pro Text",sans-serif}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1}
+.bg i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.9;animation:fl 14s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:60vmax;height:60vmax;left:-15vmax;top:-10vmax;background:#ff3b6b}.bg i:nth-child(2){width:55vmax;height:55vmax;right:-15vmax;top:20vh;background:#2f6bff;animation-delay:-4s}.bg i:nth-child(3){width:45vmax;height:45vmax;left:10vw;bottom:-15vmax;background:#18c8a0;animation-delay:-8s}
+@keyframes fl{to{transform:translate(8vmax,-6vmax) scale(1.15)}}
+.bg b{position:absolute;left:0;right:0;top:12%;text-align:center;font:900 22vw/1 system-ui;color:rgba(255,255,255,.12);letter-spacing:-.04em}
+.bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px}
+main{max-width:460px;margin:0 auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
+h1{margin:6px 0 0;font:800 22px system-ui}.sub{color:var(--g-muted);font-size:13px;margin-top:-10px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;--g-radius:26px}
+</style></head><body><div class="bg"><i></i><i></i><i></i><b>LIQUID</b></div>
+<main>
+ <h1>Liquid Glass</h1><div class="sub">Real refraction, tap a preset, drag the dials</div>
+ <div class="glass top"><span style="font-weight:700">Hydro Drop</span><div style="display:flex;gap:10px;align-items:center"><button class="g-btn glass g-pill">Import</button><button class="g-btn primary glass g-pill">+ New</button></div></div>
+ <div class="glass top"><span style="font-weight:700">Dark mode</span><button class="g-switch on" aria-label="switch"></button></div>
+ <div class="g-slider glass-slider" data-min="0" data-max="100" data-value="72"></div>
+ <div class="g-tabs"><button class="g-tab">Home</button><button class="g-tab">Optics</button><button class="g-tab">Studio</button><button class="g-tab">Profile</button></div>
+ <div id="studio"></div>
+</main>
+<script src="js/61-liquid-glass.js"></script><script>kfGlass.studio(document.getElementById('studio'));</script>
+</body></html>

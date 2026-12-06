@@ -34,10 +34,10 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
-Updated: 2026-12-06
-Working on: Left-rail view switcher + 3D text slice fix
-Next: Verify on phone, then Text tab (field, font row, weight chips)
-Notes: js/61-view-switcher.js (new), ui-kit.css tail, index.html tag after js/60; js/04 text depth slices 3x finer
+Updated: 2026-12-07
+Working on: Guides/Quality menu fit + clean close
+Next: Verify on phone
+Notes: css/menu-fix.css, js/64-popover-fit.js
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,17 @@ Notes: js/61-view-switcher.js (new), ui-kit.css tail, index.html tag after js/60
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Guides menu stays on screen in landscape, closes cleanly, no black chips
+- [ ] Verify on phone: theme switcher (Clay / iPhone 27) applies everywhere, persists after reload, no lag, text readable
+- [ ] Verify on phone: Home landscape, side padding, no overlap of Video/Photo bar, ratio row and New Photo Canvas, no dark blob at left edge
+- [ ] Verify on phone: single Size dial, no overlap at narrow widths, panel body scrolls to the last row
+- [ ] Verify on phone: panel body never clipped at narrow widths (Text/Style/Layout/Animator), chips wrap, labels visible
+- [ ] Verify on phone: tab bar wraps to 2 rows when crowded, pill follows, no overlap in any panel
+- [ ] Verify on phone: tab bar never squashes, pill always under active tab, swatch rows not clipped, text sharp after resize
+- [ ] Verify on phone: smoothness (Text dials, panel drag/scroll, open/close, no jank) and Clay timeline clip colour
+- [ ] Verify on phone: Mask/Speed/Volume/Effects panels match Animator top bar, no black buttons, readable text
+- [ ] Verify on phone: UI consistency (Add Media, Text Style, Animator cards, Solid/Color panel all Clay, no black panels, smooth panel animation)
+- [ ] Verify on phone: left-rail view switcher (Camera/Custom/Top/Left) works without exiting, and 3D enable shows a single handle
 - [ ] Verify on phone: hologram camera model, no glow blob, auto-fit at all angles
 - [ ] Verify on phone: Hologram camera in Custom View UI matches Move panel
 - [ ] Verify on phone: resize works without collapse tap
