@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Luma feature 1 landscape editor
+Working on: Luma 3D flyout (landscape)
 Next: Feature 2 Add Media sheet
-Notes: js/52-landscape.js + ui-kit.css ls-mode grid
+Notes: js/53-flyout.js + ui-kit.css flyout, rail dock-item flex fix
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: js/52-landscape.js + ui-kit.css ls-mode grid
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Luma 3D flyout in landscape (position, tip, pop animation, close)
 - [ ] Verify on phone: Luma landscape editor (rail left, panel right, save on rotate)
 - [ ] Verify on phone: Luma identity (orb wordmark, Luma Text default, shared mint glow)
 - [ ] Verify on phone: Luma Clay v2 restyle (Home cards + mint +, New Project sheet, Editor frame/timeline/dock) UI matches Move panel
