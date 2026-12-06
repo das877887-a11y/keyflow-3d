@@ -64,7 +64,7 @@ function buildLight3DVisual(group, layer) {
   // Green sun + target gizmo matching viewport overlay
   const gizmo = new THREE.Group();
   gizmo.name = 'lightVisual';
-  const gMat = new THREE.LineBasicMaterial({ color: 0x8FE3C6, depthTest: false });
+  const gMat = new THREE.LineBasicMaterial({ color: 0x7EE8C4, depthTest: false });
   const circlePts = (r, segs, ox, oy, oz) => {
     const pts = [];
     for (let i = 0; i <= segs; i++) {
@@ -114,7 +114,7 @@ function buildScene3DVisual(group, layer) {
   floor.visible = Boolean(layer.envFloor);
   group.add(floor);
 
-  const fGrid = new THREE.GridHelper(18, 18, 0x8FE3C6, 0x252a33);
+  const fGrid = new THREE.GridHelper(18, 18, 0x7EE8C4, 0x252a33);
   fGrid.name = 'sceneFloorGrid';
   fGrid.position.y = -1.34;
   fGrid.visible = Boolean(layer.envFloor);

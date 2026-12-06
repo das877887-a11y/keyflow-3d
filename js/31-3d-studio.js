@@ -22,7 +22,7 @@ const S3D_LIGHT_PRESETS = {
   dramatic: {
     main: { x: -0.68, y: 0.55, behind: false, intensity: 1.55, color: '#fff1d6' },
     fill: { x: 0.5, y: -0.35, behind: false, intensity: 0.18, color: '#60a5fa' },
-    back: { x: 0.62, y: 0.48, behind: true, intensity: 1.15, color: '#8FE3C6' },
+    back: { x: 0.62, y: 0.48, behind: true, intensity: 1.15, color: '#7EE8C4' },
     overall: 0.06
   },
   soft: {
@@ -43,7 +43,7 @@ const S3D_MAT_LOOKS = {
   clay:        { label: 'Clay',        shine: 0.12, glow: 0,    roughness: 0.88, metalness: 0,    opacity: 1, clearcoat: 0.08, clearcoatRoughness: 0.65, transmission: 0,    ior: 1.40, thickness: 0,    iridescence: 0,    sheen: 0.38, glowColor: '', reflectionStrength: 0.35 },
   chrome:      { label: 'Chrome',      color: '#eef2f6', shine: 0.98, glow: 0,    roughness: 0.02, metalness: 1,    opacity: 1, clearcoat: 0.50, clearcoatRoughness: 0.05, transmission: 0,    ior: 2.00, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 2.00 },
   gold:        { label: 'Gold',        color: '#f3c14b', shine: 0.88, glow: 0,    roughness: 0.12, metalness: 1,    opacity: 1, clearcoat: 0.35, clearcoatRoughness: 0.10, transmission: 0,    ior: 1.80, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 1.80 },
-  neon:        { label: 'Neon',        color: '#8fe3c6', shine: 0.65, glow: 0.90, roughness: 0.25, metalness: 0.05, opacity: 1, clearcoat: 0.40, clearcoatRoughness: 0.15, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 0.80 },
+  neon:        { label: 'Neon',        color: '#7EE8C4', shine: 0.65, glow: 0.90, roughness: 0.25, metalness: 0.05, opacity: 1, clearcoat: 0.40, clearcoatRoughness: 0.15, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0,    glowColor: '', reflectionStrength: 0.80 },
   rubber:      { label: 'Rubber',      shine: 0.20, glow: 0,    roughness: 0.80, metalness: 0,    opacity: 1, clearcoat: 0.10, clearcoatRoughness: 0.55, transmission: 0,    ior: 1.50, thickness: 0,    iridescence: 0,    sheen: 0.45, glowColor: '', reflectionStrength: 0.35 },
   holographic: { label: 'Holographic', color: '#dce8ff', shine: 0.92, glow: 0.15, roughness: 0.08, metalness: 0.82, opacity: 1, clearcoat: 1,    clearcoatRoughness: 0.06, transmission: 0,    ior: 1.75, thickness: 0,    iridescence: 1,    sheen: 0.25, glowColor: '', reflectionStrength: 1.70 }
 };
@@ -932,7 +932,7 @@ function s3dDrawAxisGizmo() {
   const invQ = cam.quaternion.clone().invert();
   const axes = [
     { v: new THREE.Vector3(1, 0, 0), col: '#ef4444', lbl: 'X' },
-    { v: new THREE.Vector3(0, 1, 0), col: '#8FE3C6', lbl: 'Y' },
+    { v: new THREE.Vector3(0, 1, 0), col: '#7EE8C4', lbl: 'Y' },
     { v: new THREE.Vector3(0, 0, 1), col: '#3b82f6', lbl: 'Z' }
   ].map(a => { a.v.applyQuaternion(invQ); return a; }).sort((a, b) => a.v.z - b.v.z);
 
@@ -1282,7 +1282,7 @@ function s3dBindRange(root, id, onVal, fmtFn) {
     if (valEl.querySelector('input')) return;
     const box = document.createElement('input');
     box.type = 'number'; box.inputMode = 'decimal'; box.step = inp.step; box.value = parseFloat(inp.value);
-    box.style.cssText = 'width:100%;background:#0d0e11;border:1px solid #8FE3C6;border-radius:6px;color:#fff;font:inherit;text-align:right;padding:2px 4px';
+    box.style.cssText = 'width:100%;background:#0d0e11;border:1px solid #7EE8C4;border-radius:6px;color:#fff;font:inherit;text-align:right;padding:2px 4px';
     valEl.textContent = ''; valEl.appendChild(box); box.focus(); box.select();
     let done = false;
     const commit = ok => {

@@ -31,7 +31,7 @@ const TX_BUILTIN_PRESETS = [
   { id: 'neon', name: 'Neon', previewBg: 'transparent', previewCol: '#38bdf8', previewBorder: 'none', italic: true, apply: l => { l.color = '#38bdf8'; l.strokeColor = '#0284c7'; l.strokeWidth = 3; l.bgColor = ''; l.glowColor = '#38bdf8'; l.gradient = false; } }
 ];
 
-const TX_SWATCHES = ['#ffffff', '#111316', '#facc15', '#ef4444', '#8FE3C6', '#2563eb'];
+const TX_SWATCHES = ['#ffffff', '#111316', '#facc15', '#ef4444', '#7EE8C4', '#2563eb'];
 
 const txState = {
   tab: 'text',
@@ -199,7 +199,7 @@ function buildStyledTextTexture(layer, isBack) {
   let fillStyle = layer.color || '#ffffff';
   if (!isBack && layer.gradient) {
     const grad = ctx.createLinearGradient(c.width * 0.2, 0, c.width * 0.8, 0);
-    grad.addColorStop(0, layer.color || '#8FE3C6');
+    grad.addColorStop(0, layer.color || '#7EE8C4');
     grad.addColorStop(1, layer.gradientColor2 || '#38bdf8');
     fillStyle = grad;
   } else if (isBack) {

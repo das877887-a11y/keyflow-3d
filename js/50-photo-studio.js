@@ -66,7 +66,7 @@
   }
   let cutoutMode = "off", cutoutSize = 34, cutoutFeather = 30, autoSaveTimer = null;
   const maskCanvases = new Map();
-  const SWATCHES = ['#ffffff', '#111111', '#ffdf3b', '#ff4d4f', '#8FE3C6', '#38bdf8', '#a855f7', '#fb923c'];
+  const SWATCHES = ['#ffffff', '#111111', '#ffdf3b', '#ff4d4f', '#7EE8C4', '#38bdf8', '#a855f7', '#fb923c'];
   const FILTERS = [
     { id: 'none',     label: 'Normal',   css: '' },
     { id: 'vivid',    label: 'Vivid',    css: 'contrast(1.18) saturate(1.4)' },
@@ -100,14 +100,14 @@
   const YT_TEMPLATES = [
     mkModernTpl("Clutch Rank Up", "Gaming", { c1: "#1b0b2e", c2: "#7f1d1d", accent: "#facc15", boxInk: "#090d16", tex: "rays", scene: "glow", side: "right", h1: "IMPOSSIBLE", h2: "1v5 CLUTCH", h3: "ZERO HP LEFT", list: ["01 AIM", "02 IQ PLAY", "03 RANK UP"], activeIdx: 1 }),
     mkModernTpl("Broken Meta", "Gaming", { c1: "#071a2b", c2: "#0f3d5e", accent: "#38bdf8", boxInk: "#04121f", tex: "grid", scene: "rings", side: "left", h1: "NEW PATCH", h2: "META", h3: "INSTANT WINS", list: ["LOADOUT", "PERKS", "SETTINGS"], activeIdx: 0 }),
-    mkModernTpl("2026 Desk Setup", "Tech", { c1: "#0b1320", c2: "#16302b", accent: "#8FE3C6", boxInk: "#042016", tex: "dots", scene: "rings", side: "right", h1: "ULTIMATE", h2: "2026 SETUP", h3: "MINIMAL & FAST", list: ["4K OLED", "PRO CHIP", "NO CABLES"], activeIdx: 1 }),
+    mkModernTpl("2026 Desk Setup", "Tech", { c1: "#0b1320", c2: "#16302b", accent: "#7EE8C4", boxInk: "#042016", tex: "dots", scene: "rings", side: "right", h1: "ULTIMATE", h2: "2026 SETUP", h3: "MINIMAL & FAST", list: ["4K OLED", "PRO CHIP", "NO CABLES"], activeIdx: 1 }),
     mkModernTpl("Wait Before Buy", "Tech", { c1: "#18181b", c2: "#451a03", accent: "#fb923c", boxInk: "#1c0a00", tex: "noise", scene: "glow", side: "left", h1: "STOP!", h2: "DON'T BUY", h3: "WATCH THIS FIRST", list: ["BATTERY", "CAMERA", "REAL PRICE"], activeIdx: 2 }),
     mkModernTpl("24H Solo Trip", "Vlog", { c1: "#3b1d5a", c2: "#c2410c", accent: "#fde047", boxInk: "#1a1004", tex: "noise", scene: "horizon", side: "right", h1: "24 HOURS", h2: "SOLO TRIP", h3: "NO PLAN AT ALL", list: ["06:00 TRAIN", "13:00 FOOD", "22:00 VIEW"], activeIdx: 1 }),
     mkModernTpl("Moving Cities", "Vlog", { c1: "#1e1b4b", c2: "#9d174d", accent: "#f9a8d4", boxInk: "#28071a", tex: "dots", scene: "glow", side: "left", h1: "I MOVED", h2: "NEW CITY", h3: "DAY ONE VLOG", list: ["PACKING", "NEW ROOM", "FIRST NIGHT"], activeIdx: 0 }),
     mkModernTpl("Learn in 7 Days", "Education", { c1: "#0c1e4a", c2: "#1d4ed8", accent: "#fde047", boxInk: "#091126", tex: "grid", scene: "rings", side: "right", h1: "MASTER IT", h2: "IN 7 DAYS", h3: "FULL ROADMAP", list: ["DAY 1 BASICS", "DAY 4 BUILD", "DAY 7 SHIP"], activeIdx: 1 }),
     mkModernTpl("3 Big Mistakes", "Education", { c1: "#052e2b", c2: "#1e293b", accent: "#fb7185", boxInk: "#1f040b", tex: "dots", scene: "horizon", side: "left", h1: "STOP", h2: "3 MISTAKES", h3: "FIX THEM TODAY", list: ["MISTAKE #1", "MISTAKE #2", "MISTAKE #3"], activeIdx: 2 }),
     mkModernTpl("6 Month Lock In", "Motivation", { c1: "#09090b", c2: "#422006", accent: "#facc15", boxInk: "#110d02", tex: "rays", scene: "glow", side: "right", h1: "6 MONTHS", h2: "LOCK IN", h3: "DISAPPEAR & WIN", list: ["5AM WAKE", "DEEP WORK", "ZERO NOISE"], activeIdx: 1 }),
-    mkModernTpl("Quiet Grind", "Motivation", { c1: "#140c29", c2: "#312e81", accent: "#8FE3C6", boxInk: "#042016", tex: "noise", scene: "rings", side: "left", h1: "BUILD IN", h2: "SILENCE", h3: "LET RESULTS TALK", list: ["FOCUS", "CONSISTENCY", "PATIENCE"], activeIdx: 0 }),
+    mkModernTpl("Quiet Grind", "Motivation", { c1: "#140c29", c2: "#312e81", accent: "#7EE8C4", boxInk: "#042016", tex: "noise", scene: "rings", side: "left", h1: "BUILD IN", h2: "SILENCE", h3: "LET RESULTS TALK", list: ["FOCUS", "CONSISTENCY", "PATIENCE"], activeIdx: 0 }),
     mkModernTpl("Deep Talk Ep", "Podcast", { c1: "#1c1010", c2: "#7f1d1d", accent: "#ef4444", boxInk: "#ffffff", tex: "dots", scene: "rings", side: "right", h1: "THE TRUTH", h2: "EXPOSED", h3: "EPISODE 42", list: ["00:00 INTRO", "14:20 REALITY", "41:00 FUTURE"], activeIdx: 1 }),
     mkModernTpl("Unfiltered Show", "Podcast", { c1: "#042f2e", c2: "#0f172a", accent: "#fde047", boxInk: "#091112", tex: "grid", scene: "horizon", side: "left", h1: "WHY MOST", h2: "FAIL EARLY", h3: "RAW CONVERSATION", list: ["MINDSET", "MONEY", "HABITS"], activeIdx: 2 })
   ];
@@ -573,7 +573,7 @@
 
   function drawSelectionOverlay(ctx, w, h) {
     const u = getHandleUnit();
-    const mint = getComputedStyle(document.documentElement).getPropertyValue("--green").trim() || "#8FE3C6";
+    const mint = getComputedStyle(document.documentElement).getPropertyValue("--green").trim() || "#7EE8C4";
     const elev = getComputedStyle(document.documentElement).getPropertyValue("--bg-elev").trim() || "#ffffff";
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--mint-ink").trim() || "#062b1c";
 
@@ -663,7 +663,7 @@
         }
       } else if (l.kind === "photo" && l.placeholder) {
         const pw = w * 0.36, ph = h * 0.82;
-        const rim = (l.fx && l.fx.glowColor) || l.rimColor || "#8FE3C6";
+        const rim = (l.fx && l.fx.glowColor) || l.rimColor || "#7EE8C4";
         ctx.save();
         // Soft studio glow behind silhouette
         ctx.shadowColor = rim;
@@ -798,7 +798,7 @@
         if (l.gradText) {
           const tg = ctx.createLinearGradient(-220, -fs / 2, 220, fs / 2);
           tg.addColorStop(0, l.color || "#ffffff");
-          tg.addColorStop(1, l.color2 || "#8FE3C6");
+          tg.addColorStop(1, l.color2 || "#7EE8C4");
           fillStyle = tg;
         }
         if (l.curve && Math.abs(l.curve) >= 5 && P4().drawCurvedText) {
@@ -824,7 +824,7 @@
           const ry = -lh / 2 + 9 + idx * rowH;
           const active = idx === (l.activeIdx ?? 1);
           if (active) {
-            ctx.fillStyle = l.accent || "#8FE3C6";
+            ctx.fillStyle = l.accent || "#7EE8C4";
             ctx.fillRect(-lw / 2 + 8, ry + 3, lw - 16, rowH - 6);
           }
           ctx.fillStyle = active ? "#090d16" : "#e2e8f0";
@@ -916,7 +916,7 @@
       } else if (l.kind === 'photo' && l.placeholder) {
         tctx.fillStyle = '#1e293b'; tctx.fillRect(0, 0, 48, 48);
         tctx.fillStyle = 'rgba(255,255,255,0.28)';
-        tctx.strokeStyle = l.rimColor || '#8FE3C6'; tctx.lineWidth = 2;
+        tctx.strokeStyle = l.rimColor || '#7EE8C4'; tctx.lineWidth = 2;
         tctx.beginPath(); tctx.arc(24, 16, 7, 0, Math.PI * 2); tctx.fill(); tctx.stroke();
         tctx.beginPath(); tctx.moveTo(10, 44); tctx.quadraticCurveTo(12, 26, 24, 26); tctx.quadraticCurveTo(36, 26, 38, 44); tctx.closePath(); tctx.fill(); tctx.stroke();
       } else if (l.kind === 'gradient') {
@@ -940,7 +940,7 @@
       } else if (l.kind === 'list') {
         tctx.fillStyle = '#0f172a'; tctx.fillRect(0, 0, 48, 48);
         [0, 1, 2].forEach(idx => {
-          tctx.fillStyle = idx === (l.activeIdx ?? 1) ? (l.accent || '#8FE3C6') : '#cbd5e1';
+          tctx.fillStyle = idx === (l.activeIdx ?? 1) ? (l.accent || '#7EE8C4') : '#cbd5e1';
           tctx.fillRect(8, 10 + idx * 11, 32, 7);
         });
       } else if ((l.kind === 'shape' || l.kind === 'sticker') && P4().drawShapeOrSticker) {
@@ -2380,7 +2380,7 @@
           snap();
           const sw = sh.id === "pill" ? 300 : 220, shh = sh.id === "pill" ? 110 : 220;
           const pos = findFreeSpot(sw, shh);
-          const l = makeLayer({ name: nextLayerName(sh.label), kind: "shape", shape: sh.id, x: pos.x, y: pos.y, w: sw, h: shh, color: "#8FE3C6" });
+          const l = makeLayer({ name: nextLayerName(sh.label), kind: "shape", shape: sh.id, x: pos.x, y: pos.y, w: sw, h: shh, color: "#7EE8C4" });
           proj.layers.unshift(l); activeId = l.id; renderLayers(); renderCanvas(); syncLayerProps();
         };
         srow.appendChild(b);
@@ -2467,7 +2467,7 @@
     bindRange("psGrainRange", (l, v) => { (l.adj || (l.adj = defaultAdj())).grain = v; });
 
     // Subject Outline / Glow / Shadow
-    const ensureFx = l => (l.fx || (l.fx = { outline: false, outlineW: 10, outlineColor: "#ffffff", glow: false, glowBlur: 20, glowColor: "#8FE3C6", shadow: false, shadowBlur: 20 }));
+    const ensureFx = l => (l.fx || (l.fx = { outline: false, outlineW: 10, outlineColor: "#ffffff", glow: false, glowBlur: 20, glowColor: "#7EE8C4", shadow: false, shadowBlur: 20 }));
     document.getElementById("psSubOutToggle").onclick = e => {
       const l = getActive(); if (!l || l.kind !== "photo") return;
       snap(); const fx = ensureFx(l); fx.outline = !fx.outline; e.currentTarget.classList.toggle("active", fx.outline); renderCanvas();
@@ -2505,11 +2505,11 @@
     };
     document.getElementById("psGradTextToggle").onclick = e => {
       const l = getActive(); if (!l || l.kind !== "text") return;
-      snap(); l.gradText = !l.gradText; if (!l.color2) l.color2 = "#8FE3C6"; e.currentTarget.classList.toggle("active", !!l.gradText); renderCanvas();
+      snap(); l.gradText = !l.gradText; if (!l.color2) l.color2 = "#7EE8C4"; e.currentTarget.classList.toggle("active", !!l.gradText); renderCanvas();
     };
     document.getElementById("psGradTextCol2Btn").onclick = () => {
       const l = getActive(); if (!l || l.kind !== "text") return;
-      openWheel("Gradient 2nd Colour", l.color2 || "#8FE3C6", (hex, done) => { if (done) snap(); l.gradText = true; l.color2 = hex; dirty = true; renderCanvas(); });
+      openWheel("Gradient 2nd Colour", l.color2 || "#7EE8C4", (hex, done) => { if (done) snap(); l.gradText = true; l.color2 = hex; dirty = true; renderCanvas(); });
     };
     /* New Canvas Modal */
     let selPreset = '16:9';

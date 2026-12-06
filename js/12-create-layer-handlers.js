@@ -76,10 +76,10 @@
         addLayerToProject(defaultLayerProps({
           id, type: 'vector', name: `Path ${count}`, is3D: false,
           points: [], closed: false,
-          strokeEnabled: true, strokeColor: '#8FE3C6', strokeWidth: 6,
+          strokeEnabled: true, strokeColor: '#7EE8C4', strokeWidth: 6,
           strokeCap: 'round', strokeJoin: 'round', strokeDash: 0,
           trimStart: 0, trimEnd: 100,
-          fillEnabled: false, color: '#8FE3C6', fillOpacity: 1,
+          fillEnabled: false, color: '#7EE8C4', fillOpacity: 1,
           start: 0, end: dur
         }), 'edit');
       }

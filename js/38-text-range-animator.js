@@ -812,7 +812,7 @@ function updateRangeViewportOverlay(sel, a) {
     const [tx, ty] = projUV(u, nb.vT);
     const [bx, by] = projUV(u, nb.vB);
     const cap = dir * 10;
-    return `<path d="M ${(tx + cap).toFixed(1)} ${ty.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)} L ${(bx + cap).toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#8FE3C6" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>`;
+    return `<path d="M ${(tx + cap).toFixed(1)} ${ty.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)} L ${bx.toFixed(1)} ${by.toFixed(1)} L ${(bx + cap).toFixed(1)} ${by.toFixed(1)}" fill="none" stroke="#7EE8C4" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"/>`;
   };
 
   svg.innerHTML = Math.abs(u1 - u2) < 0.005

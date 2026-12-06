@@ -12,7 +12,7 @@
     let homeRatioFilter = 'all';
 const KNOWN_RATIOS = ['16:9', '9:16', '1:1', '4:5', '4:3', '3:4', '3:2', '21:9'];
 const WB_PALETTE = [
-  { bg: '#8FE3C6', fg: '#0E4A39' },
+  { bg: '#7EE8C4', fg: '#0E4A39' },
   { bg: '#F3DF8E', fg: '#5C4A05' },
   { bg: '#F0A3A3', fg: '#6B1F1F' },
   { bg: '#CFCFCA', fg: '#2B2B29' }
@@ -23,6 +23,16 @@ function cardColorFor(id) {
   const str = String(id || '');
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
   return WB_PALETTE[Math.abs(h) % WB_PALETTE.length];
+}
+
+function wbDateLabel(id) {
+  const t = +String(id).replace(/\D/g, '');
+  if (!t || t < 1e12) return '';
+  const d = new Date(t), n = new Date();
+  const days = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
 function cardShapeFor(p) {
@@ -170,20 +180,12 @@ function renderHome(skipEnter) {
     card.className = `proj-row proj-card ${shape.cls}` + (coverSrc ? ' has-cover' : '');
     card.dataset.pid = String(p.id);
     card.style.setProperty('--i', Math.min(idx, 12));
-    if (coverSrc) {
-      card.style.backgroundImage = `linear-gradient(180deg,rgba(28,33,48,.14) 0%,rgba(28,33,48,.58) 100%), url(${coverSrc})`;
-      card.style.color = '#FFFFFF';
-    } else {
-      card.style.background = pal.bg;
-      card.style.color = pal.fg;
-    }
+    if (coverSrc) card.style.setProperty('--cover', `url(${coverSrc})`);
 
     const ratioTxt = escapeHtml(p.ratioLabel || '16:9');
     card.innerHTML = `
-      <div class="pc-center">
-        <div class="pc-ratio">${ratioTxt}</div>
-        <div class="pc-sub">${escapeHtml(p.name)}</div>
-      </div>
+      <div class="pc-thumb"><div class="pc-img" style="aspect-ratio:${Number(p.ratioW) || 16}/${Number(p.ratioH) || 9}"><span class="pc-ratio">${ratioTxt}</span></div></div>
+      <div class="pc-meta"><div class="pc-name">${escapeHtml(p.name)}</div><div class="pc-date">${wbDateLabel(p.id)}</div></div>
     `;
 
     // Tactile press ripple + 450ms hold menu + spring tap open

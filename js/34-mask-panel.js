@@ -24,19 +24,19 @@
     }
     .mk-done-btn {
       width: 38px; height: 34px; border: none; background: transparent;
-      color: #8FE3C6; display: flex; align-items: center; justify-content: center;
+      color: #7EE8C4; display: flex; align-items: center; justify-content: center;
       border-radius: 8px; flex-shrink: 0; cursor: pointer;
     }
-    .mk-done-btn:active { background: rgba(143,227,198,0.14); }
+    .mk-done-btn:active { background: rgba(126,232,196,0.14); }
     .mk-tab {
       flex: 1; height: 40px; border: none; background: transparent;
       color: rgba(255,255,255,0.58); font-size: 13px; font-weight: 600;
       position: relative; cursor: pointer;
     }
-    .mk-tab.active { color: #8FE3C6; }
+    .mk-tab.active { color: #7EE8C4; }
     .mk-tab.active::after {
       content: ''; position: absolute; left: 20%; right: 20%; bottom: 0;
-      height: 2px; background: #8FE3C6; border-radius: 2px;
+      height: 2px; background: #7EE8C4; border-radius: 2px;
     }
     .mk-body { display: flex; flex-direction: column; min-height: 158px; max-height: 40vh; overflow-y: auto; }
     .mk-pad-wrap { padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 11px; }
@@ -54,7 +54,7 @@
       font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
       cursor: pointer;
     }
-    .mk-pill.active { background: #8FE3C6; border-color: #8FE3C6; color: #05130a; }
+    .mk-pill.active { background: #7EE8C4; border-color: #7EE8C4; color: #05130a; }
     .mk-pill:active { transform: scale(0.97); }
 
     /* Add shape buttons */
@@ -75,7 +75,7 @@
       color: rgba(255,255,255,0.55); font-size: 12.5px; font-weight: 600;
       display: inline-flex; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0;
     }
-    .mk-mode-trigger b { color: #8FE3C6; font-weight: 700; }
+    .mk-mode-trigger b { color: #7EE8C4; font-weight: 700; }
     .mk-inv-wrap {
       flex: 1; display: flex; align-items: center; justify-content: space-between;
       gap: 10px; padding: 0 4px; min-width: 0;
@@ -90,7 +90,7 @@
       content: ''; position: absolute; left: 2px; top: 2px; width: 20px; height: 20px;
       border-radius: 50%; background: #e5e7eb; transition: transform 0.16s ease;
     }
-    .mk-switch.on { background: #8FE3C6; }
+    .mk-switch.on { background: #7EE8C4; }
     .mk-switch.on::after { transform: translateX(18px); background: #ffffff; }
     .mk-sq-btn {
       width: 34px; height: 32px; border-radius: 9px; flex-shrink: 0;
@@ -116,7 +116,7 @@
       font-size: 13.5px; font-weight: 500; cursor: pointer;
     }
     .mk-mode-opt:active { background: rgba(255,255,255,0.07); }
-    .mk-mode-opt.active { color: #8FE3C6; font-weight: 700; }
+    .mk-mode-opt.active { color: #7EE8C4; font-weight: 700; }
 
     .mk-icon-btn {
       width: 28px; height: 28px; border-radius: 8px; border: none;
@@ -124,7 +124,7 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .mk-icon-btn:active { background: rgba(255,255,255,0.08); }
-    .mk-icon-btn.on { color: #8FE3C6; }
+    .mk-icon-btn.on { color: #7EE8C4; }
 
     /* Draw tab */
     .mk-draw-shell { display: flex; min-height: 222px; }
@@ -137,7 +137,7 @@
       width: 28px; height: 28px; border: none; background: transparent;
       color: rgba(255,255,255,0.52); display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
-    .mk-kf-btn.on { color: #8FE3C6; }
+    .mk-kf-btn.on { color: #7EE8C4; }
     .mk-draw-main { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
     .mk-draw-top {
       display: flex; align-items: center; justify-content: space-between;
@@ -152,7 +152,7 @@
       background: transparent; color: rgba(255,255,255,0.72);
       font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 5px; cursor: pointer;
     }
-    .mk-seg-btn.active { background: #8FE3C6; color: #05130a; }
+    .mk-seg-btn.active { background: #7EE8C4; color: #05130a; }
     .mk-pad {
       flex: 1; min-height: 122px; position: relative; margin: 0 8px;
       border-radius: 10px; background: radial-gradient(circle at center, rgba(255,255,255,0.025), transparent 72%);
@@ -189,7 +189,7 @@
       border: 1px solid rgba(255,255,255,0.08); background: #14181f;
       color: rgba(255,255,255,0.72); font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .mk-mode-btn.active { background: #8FE3C6; border-color: #8FE3C6; color: #05130a; }
+    .mk-mode-btn.active { background: #7EE8C4; border-color: #7EE8C4; color: #05130a; }
 
     .mk-pop {
       position: absolute; right: 10px; top: 38px; z-index: 75;
@@ -217,9 +217,9 @@
     .mk-ruler-col { min-width: 0; }
     .mk-ruler-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
     .mk-ruler-lbl { font-size: 12.5px; font-weight: 600; color: #e5e7eb; }
-    .mk-ruler-lbl.active { color: #8FE3C6; }
+    .mk-ruler-lbl.active { color: #7EE8C4; }
     .mk-val-pill {
-      border: none; background: #8FE3C6; color: #05130a; font-size: 11.5px; font-weight: 700;
+      border: none; background: #7EE8C4; color: #05130a; font-size: 11.5px; font-weight: 700;
       padding: 2px 9px; border-radius: 7px; cursor: pointer;
     }
     .mk-ruler-track {
@@ -229,7 +229,7 @@
     .mk-ruler-canvas { width: 100%; height: 100%; display: block; }
     .mk-ruler-needle {
       position: absolute; left: 50%; top: 0; bottom: 0; width: 2px;
-      transform: translateX(-50%); background: #8FE3C6; pointer-events: none;
+      transform: translateX(-50%); background: #7EE8C4; pointer-events: none;
     }
 
     /* Viewport overlay & hint pill */
@@ -915,7 +915,7 @@
     // Active mask outline (bright green)
     const activeD = mkPathSvgD(mask, sel);
     if (activeD) {
-      html += `<path d="${activeD}" fill="none" stroke="#8FE3C6" stroke-width="1.8" stroke-opacity="0.96"/>`;
+      html += `<path d="${activeD}" fill="none" stroke="#7EE8C4" stroke-width="1.8" stroke-opacity="0.96"/>`;
     }
 
     const pts = mask.points || [];
@@ -1371,7 +1371,7 @@
               <button class="mk-mode-trigger" id="mkModeBtn">
                 <span>Mode</span>
                 <b>${mkModeLabel(mask.mode)}</b>
-                <svg width="12" height="12" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" fill="none" stroke="#8FE3C6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" fill="none" stroke="#7EE8C4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </button>
               <div class="mk-inv-wrap">
                 <span class="mk-inv-lbl">Inverted</span>
@@ -1502,7 +1502,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
               <span class="mk-muted">Brush Size</span>
-              <input type="range" id="mkRotoSize" min="12" max="160" value="${mkState.rotoSize}" style="flex:1;accent-color:#8FE3C6;">
+              <input type="range" id="mkRotoSize" min="12" max="160" value="${mkState.rotoSize}" style="flex:1;accent-color:#7EE8C4;">
               <span class="mk-muted" id="mkRotoSizeLbl">${mkState.rotoSize}px</span>
             </div>
           </div>`;

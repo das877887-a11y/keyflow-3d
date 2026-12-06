@@ -120,8 +120,8 @@ function mvSyncKfBtn() {
     const has = props && kfs.some(k => typeof kfHasProps !== 'function' || kfHasProps(k, props));
     const atNow = has && idx >= 0 && (typeof kfHasProps !== 'function' || kfHasProps(kfs[idx], props));
     dot.style.opacity = has ? '1' : '0';
-    dot.style.background = atNow ? '#8FE3C6' : 'rgba(143,227,198,0.45)';
-    dot.style.boxShadow = atNow ? '0 0 6px #8FE3C6' : 'none';
+    dot.style.background = atNow ? '#7EE8C4' : 'rgba(126,232,196,0.45)';
+    dot.style.boxShadow = atNow ? '0 0 6px #7EE8C4' : 'none';
   });
 }
 
@@ -378,12 +378,12 @@ function openMovePanel() {
     aa.className = 'mv-aa-grid';
     const presets = [['TL',0,0],['TC',50,0],['TR',100,0],['ML',0,50],['C',50,50],['MR',100,50],['BL',0,100],['BC',50,100],['BR',100,100]];
     const aligns = [
-      ['left', '<line x1="5" y1="5" x2="5" y2="19"/><rect x="8" y="9" width="10" height="6" rx="1" fill="#8FE3C6" stroke="none"/>'],
-      ['centerH', '<line x1="12" y1="4" x2="12" y2="20"/><rect x="7" y="9" width="10" height="6" rx="1" fill="#8FE3C6" stroke="none"/>'],
-      ['right', '<line x1="19" y1="5" x2="19" y2="19"/><rect x="6" y="9" width="10" height="6" rx="1" fill="#8FE3C6" stroke="none"/>'],
-      ['top', '<line x1="5" y1="5" x2="19" y2="5"/><rect x="9" y="8" width="6" height="10" rx="1" fill="#8FE3C6" stroke="none"/>'],
-      ['centerV', '<line x1="4" y1="12" x2="20" y2="12"/><rect x="9" y="7" width="6" height="10" rx="1" fill="#8FE3C6" stroke="none"/>'],
-      ['bottom', '<line x1="5" y1="19" x2="19" y2="19"/><rect x="9" y="6" width="6" height="10" rx="1" fill="#8FE3C6" stroke="none"/>']
+      ['left', '<line x1="5" y1="5" x2="5" y2="19"/><rect x="8" y="9" width="10" height="6" rx="1" fill="#7EE8C4" stroke="none"/>'],
+      ['centerH', '<line x1="12" y1="4" x2="12" y2="20"/><rect x="7" y="9" width="10" height="6" rx="1" fill="#7EE8C4" stroke="none"/>'],
+      ['right', '<line x1="19" y1="5" x2="19" y2="19"/><rect x="6" y="9" width="10" height="6" rx="1" fill="#7EE8C4" stroke="none"/>'],
+      ['top', '<line x1="5" y1="5" x2="19" y2="5"/><rect x="9" y="8" width="6" height="10" rx="1" fill="#7EE8C4" stroke="none"/>'],
+      ['centerV', '<line x1="4" y1="12" x2="20" y2="12"/><rect x="9" y="7" width="6" height="10" rx="1" fill="#7EE8C4" stroke="none"/>'],
+      ['bottom', '<line x1="5" y1="19" x2="19" y2="19"/><rect x="9" y="6" width="6" height="10" rx="1" fill="#7EE8C4" stroke="none"/>']
     ];
     aa.innerHTML = `
       <div>
@@ -503,8 +503,8 @@ function spSyncKfBtn() {
   if (dot) {
     const has = kfs.some(k => kfHasProps(k, [prop]));
     dot.style.opacity = has ? '1' : '0';
-    dot.style.background = onKf ? '#8FE3C6' : 'rgba(143,227,198,0.45)';
-    dot.style.boxShadow = onKf ? '0 0 6px #8FE3C6' : 'none';
+    dot.style.background = onKf ? '#7EE8C4' : 'rgba(126,232,196,0.45)';
+    dot.style.boxShadow = onKf ? '0 0 6px #7EE8C4' : 'none';
   }
   const eBtn = movePanel.querySelector('#spEaseBtn');
   if (eBtn) eBtn.classList.toggle('active', kfs.filter(k => kfHasProps(k, [prop])).length >= 2);
@@ -841,7 +841,7 @@ const auState = { tab: 'mix', fadeSide: 'fadeIn', dials: [], sig: '', meterRaf: 
     '.au-meter{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(128,128,128,0.10)}',
     '.au-meter-lbl{font-size:10.5px;font-weight:700;opacity:.75;min-width:34px}',
     '.au-meter-track{position:relative;flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,0.22);overflow:hidden}',
-    '.au-meter-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#22c55e 0%,#8FE3C6 65%,#f59e0b 85%,#ef4444 100%);transition:width 45ms linear}',
+    '.au-meter-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#22c55e 0%,#7EE8C4 65%,#f59e0b 85%,#ef4444 100%);transition:width 45ms linear}',
     '.au-meter-db{font-size:10.5px;font-family:ui-monospace,monospace;min-width:42px;text-align:right;opacity:.85}',
     '.au-meter-db.clip{color:#ef4444;font-weight:800}',
     '.au-eq-cvs{width:100%;height:78px;border-radius:12px;background:rgba(0,0,0,0.16);display:block}',
@@ -884,7 +884,7 @@ function auDrawEq(sel) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
   const midY = h * 0.5;
-  ctx.strokeStyle = 'rgba(143,227,198,0.18)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(126,232,196,0.18)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
   [100, 1000, 4500, 10000].forEach(f => {
     const x = (Math.log10(f / 20) / 3) * w;
@@ -897,9 +897,9 @@ function auDrawEq(sel) {
     const y = clamp(midY - (db[i] / 15) * (h * 0.42), 4, h - 4);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
-  ctx.strokeStyle = '#8FE3C6'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#7EE8C4'; ctx.lineWidth = 2; ctx.stroke();
   ctx.lineTo(w, midY); ctx.lineTo(0, midY); ctx.closePath();
-  ctx.fillStyle = 'rgba(143,227,198,0.15)'; ctx.fill();
+  ctx.fillStyle = 'rgba(126,232,196,0.15)'; ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '9px ui-monospace,monospace';
   ctx.fillText('100', (Math.log10(100 / 20) / 3) * w + 2, h - 4);
   ctx.fillText('1k', (Math.log10(1000 / 20) / 3) * w + 2, h - 4);
@@ -946,8 +946,8 @@ function auSyncKfBtn() {
   if (dot) {
     const has = kfs.some(k => kfHasProps(k, ['volume']));
     dot.style.opacity = has ? '1' : '0';
-    dot.style.background = onKf ? '#8FE3C6' : 'rgba(143,227,198,0.45)';
-    dot.style.boxShadow = onKf ? '0 0 6px #8FE3C6' : 'none';
+    dot.style.background = onKf ? '#7EE8C4' : 'rgba(126,232,196,0.45)';
+    dot.style.boxShadow = onKf ? '0 0 6px #7EE8C4' : 'none';
   }
   const eBtn = movePanel.querySelector('#auEaseBtn');
   if (eBtn) eBtn.classList.toggle('active', kfs.filter(k => kfHasProps(k, ['volume'])).length >= 2);

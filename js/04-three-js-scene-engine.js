@@ -30,12 +30,12 @@
     const keyLight = new THREE.DirectionalLight(0xd1fae5, 1.15);
     keyLight.position.set(5, 8, 10);
     scene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x8FE3C6, 0.55);
+    const rimLight = new THREE.DirectionalLight(0x7EE8C4, 0.55);
     rimLight.position.set(-6, -4, -6);
     scene.add(rimLight);
 
     const guides = new THREE.Group();
-    const grid = new THREE.GridHelper(18, 18, 0x8FE3C6, 0x1c2126);
+    const grid = new THREE.GridHelper(18, 18, 0x7EE8C4, 0x1c2126);
     grid.position.y = -2.2;
     guides.add(grid);
 

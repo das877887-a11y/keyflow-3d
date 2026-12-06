@@ -34,7 +34,7 @@
 
   const STICKERS = [
     { id: 'FIRE', bg: '#ef4444', fg: '#ffffff' },
-    { id: 'NEW',  bg: '#8FE3C6', fg: '#042016' },
+    { id: 'NEW',  bg: '#7EE8C4', fg: '#042016' },
     { id: '100%', bg: '#facc15', fg: '#111111' },
     { id: 'PRO',  bg: '#38bdf8', fg: '#04121f' },
     { id: 'VS',   bg: '#a855f7', fg: '#ffffff' },
@@ -170,7 +170,7 @@
       }
     }
     if (fx.glow && (fx.glowBlur || 0) > 0) {
-      ctx.shadowColor = fx.glowColor || '#8FE3C6';
+      ctx.shadowColor = fx.glowColor || '#7EE8C4';
       ctx.shadowBlur = fx.glowBlur;
       ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
     } else if (fx.shadow && (fx.shadowBlur || 0) > 0) {
@@ -203,7 +203,7 @@
       ctx.restore();
       return;
     }
-    ctx.fillStyle = l.color || '#8FE3C6';
+    ctx.fillStyle = l.color || '#7EE8C4';
     const sh = l.shape || 'rect';
     ctx.beginPath();
     if (sh === 'circle') {
@@ -274,7 +274,7 @@
 
   function drawSafeAreaOverlay(ctx, w, h) {
     ctx.save();
-    ctx.strokeStyle = 'rgba(143,227,198,0.85)';
+    ctx.strokeStyle = 'rgba(126,232,196,0.85)';
     ctx.lineWidth = Math.max(2, w / 400);
     ctx.setLineDash([12, 8]);
     const mx = w * 0.06, my = h * 0.08;

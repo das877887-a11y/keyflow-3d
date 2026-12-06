@@ -244,7 +244,7 @@
         } else {
           const col = document.createElement('div');
           col.className = 'color-box';
-          col.innerHTML = `<span>Color</span><input type="color" value="${safeColor(sel.color, '#8FE3C6')}">`;
+          col.innerHTML = `<span>Color</span><input type="color" value="${safeColor(sel.color, '#7EE8C4')}">`;
           col.querySelector('input').addEventListener('input', e => {
             sel.color = e.target.value;
             if (sel.type !== 'adjustment') buildLayerVisual(sel);

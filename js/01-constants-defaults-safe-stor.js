@@ -79,7 +79,7 @@
         }),
         defaultLayerProps({
           id: 'text-2', type: 'text', name: 'KEYFLOW 3D', is3D: true,
-          text: 'KEYFLOW\n3D', color: '#8FE3C6', glowColor: '#A8EBD3',
+          text: 'KEYFLOW\n3D', color: '#7EE8C4', glowColor: '#A8EBD3',
           font: 'Impact, "Arial Black", sans-serif', depth: 9,
           keyframes: [
             { time: 0.0, px: 0, py: -0.4, pz: -1.4, rx: 32, ry: -40, rz: -6, scale: 0.8, ease: 'easeOut' },
@@ -184,7 +184,7 @@
 
     function kfLoadPalette() {
       try { const a = JSON.parse(localStorage.getItem('keyflow_solid_palette_v1') || 'null'); if (Array.isArray(a) && a.length) return a; } catch {}
-      return ['#8FE3C6', '#0b0c0e'];
+      return ['#7EE8C4', '#0b0c0e'];
     }
     function kfSavePalette(a) {
       try { localStorage.setItem('keyflow_solid_palette_v1', JSON.stringify(a)); } catch {}

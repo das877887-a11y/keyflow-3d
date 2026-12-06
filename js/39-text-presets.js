@@ -12,7 +12,7 @@ const TX_PRESETS = [
   { cat: 'In', id: 'trackingIn', name: 'Tracking In', kind: 'flow', mode: 'in', unit: 'all', delay: 0, dur: 0.9, props: { opacity: 0, tracking: 30 }, pv: { op: 0, track: 10 } },
   { cat: 'In', id: 'flip3d', name: '3D Flip In', kind: 'flow', mode: 'in', unit: 'char', delay: 60, dur: 0.55, props: { opacity: 0, rotX3D: 90 }, pv: { op: 0, rx: 90 } },
   { cat: 'In', id: 'randomFade', name: 'Random Fade', kind: 'range', mode: 'in', dur: 1.2, width: 20, shape: 'rampUp', random: true, props: { opacity: { val: 0 } }, pv: { op: 0, random: true } },
-  { cat: 'In', id: 'colorSweep', name: 'Color Sweep', kind: 'range', mode: 'sweep', dur: 1.3, width: 40, shape: 'round', props: { fillColor: { color: '#8FE3C6', alpha: 1, opacity: 100, rgbOpen: false } }, pv: { color: [143,227,198], pulse: true } },
+  { cat: 'In', id: 'colorSweep', name: 'Color Sweep', kind: 'range', mode: 'sweep', dur: 1.3, width: 40, shape: 'round', props: { fillColor: { color: '#7EE8C4', alpha: 1, opacity: 100, rgbOpen: false } }, pv: { color: [126,232,196], pulse: true } },
 
   { cat: 'Out', id: 'fadeOut', name: 'Fade Out', kind: 'flow', mode: 'out', unit: 'char', delay: 45, dur: 0.4, props: { opacity: 0, posY: -34 }, pv: { op: 0, y: -14 } },
   { cat: 'Out', id: 'blurOut', name: 'Blur Out', kind: 'range', mode: 'out', dur: 0.9, width: 30, shape: 'rampDown', props: { blur: { x: 24, y: 24 }, opacity: { val: 0 } }, pv: { op: 0, blur: 5, sweep: true } },

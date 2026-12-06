@@ -7,7 +7,7 @@ const LM_COLORS = [
   { id: '#ef4444', hex: '#ef4444' },
   { id: '#f97316', hex: '#f97316' },
   { id: '#ca8a04', hex: '#ca8a04' },
-  { id: '#8FE3C6', hex: '#8FE3C6' },
+  { id: '#7EE8C4', hex: '#7EE8C4' },
   { id: '#477b8c', hex: '#477b8c' },
   { id: '#2563eb', hex: '#2563eb' },
   { id: '#6c63ff', hex: '#6c63ff' },
