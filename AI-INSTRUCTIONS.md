@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Clay v2 restyle (warm greige) tokens + 3 screens
-Next: Phone-test, then tune dock/header spacing
-Notes: css/ui-kit.css tokens v2, js/07 card markup
+Working on: Luma redesign step 1 identity
+Next: Step 2 home hero card
+Notes: ui-kit.css orb + glow token, keyflow text renamed
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: css/ui-kit.css tokens v2, js/07 card markup
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Luma identity (orb wordmark, Luma Text default, shared mint glow)
 - [ ] Verify on phone: Luma Clay v2 restyle (Home cards + mint +, New Project sheet, Editor frame/timeline/dock) UI matches Move panel
 - [ ] Verify on phone: Photo Studio Redesign Step 1 (header + ⋯ menu, single bottom sheet with title/⋯/Delete/Done, 30/45/65% snaps, 44px targets & Clay rules)
 - [ ] Photo editor UI layout redesign (header, single bottom sheet 30/45/65%, Add cards, Elements/Fonts polish)

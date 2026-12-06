@@ -31,8 +31,8 @@
       } else if (kind === 'text') {
         const id = 'text-' + app.project.nextLayerId++;
         addLayerToProject(defaultLayerProps({
-          id, type: 'text', name: 'Keyflow Text', is3D: false, start: 0, end: dur,
-          text: 'Keyflow Text', color: '#ffffff', glowColor: '#000000',
+          id, type: 'text', name: 'Luma Text', is3D: false, start: 0, end: dur,
+          text: 'Luma Text', color: '#ffffff', glowColor: '#000000',
           font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           fontName: 'Default', fontKind: 'System', fontWeight: 400, fontSize: 48, depth: 6
         }), 'edit');

@@ -310,4 +310,4 @@ async function downloadProjectJson(proj) {
         }}
       ]);
     };
-    document.getElementById('freeBadgeBtn').onclick = () => showToast('Keyflow 3D Local Studio');
+    document.getElementById('freeBadgeBtn').onclick = () => showToast('Luma Local Studio');

@@ -378,3 +378,23 @@ body,button,input,textarea{font-family:var(--font)}
 :not(#_) .dock-item{border-radius:999px!important;box-shadow:var(--e1)!important}
 :not(#_) .dock-item.active{background:var(--mint)!important;color:var(--mint-ink)!important;box-shadow:var(--e1),0 0 14px var(--glow)!important}
 :not(#_) .dock-item.active span{color:var(--mint-ink)!important}
+
+/* ===== LUMA identity: orb + one shared glow ===== */
+:root{
+  --orb:radial-gradient(circle at 34% 28%,#fff 0,#d9fff0 14%,var(--mint) 46%,#35c89a 100%);
+  --orb-glow:0 0 6px var(--glow),0 0 18px rgba(126,232,196,.38);
+}
+:not(#_) #homeScreen .wb-brand{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800;letter-spacing:-.03em;text-transform:none;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;text-shadow:none}
+.luma-orb{width:24px;height:24px;flex:none;border-radius:50%;background:var(--orb);
+  box-shadow:inset -2px -3px 5px rgba(15,74,58,.28),0 0 0 4px rgba(126,232,196,.16),var(--orb-glow);
+  animation:lumaBreathe 3.2s ease-in-out infinite}
+@keyframes lumaBreathe{
+  0%,100%{box-shadow:inset -2px -3px 5px rgba(15,74,58,.28),0 0 0 4px rgba(126,232,196,.12),0 0 5px var(--glow),0 0 14px rgba(126,232,196,.28)}
+  50%{box-shadow:inset -2px -3px 5px rgba(15,74,58,.28),0 0 0 6px rgba(126,232,196,.2),0 0 8px var(--glow),0 0 24px rgba(126,232,196,.5)}}
+@media (prefers-reduced-motion:reduce){.luma-orb{animation:none}}
+body:has(.modal-backdrop.open) .luma-orb{animation:none}
+/* same glow on playhead, selected layer, active tool */
+:not(#_) .center-playhead{box-shadow:var(--orb-glow)!important}
+:not(#_) .playhead-pill{box-shadow:var(--e1),var(--orb-glow)!important}
+:not(#_) .track-clip.selected{box-shadow:0 0 0 2px var(--mint),var(--orb-glow)!important}
+:not(#_) .dock-item.active{box-shadow:var(--e1),var(--orb-glow)!important}

@@ -86,7 +86,7 @@ function buildStyledTextTexture(layer, isBack) {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
 
-  const rawText = txApplyCase(layer.text || 'Keyflow Text', layer.textCase || 'none');
+  const rawText = txApplyCase(layer.text || 'Luma Text', layer.textCase || 'none');
   const weight = layer.fontWeight || 400;
   const italic = layer.italic ? 'italic ' : '';
   const family = layer.font || SYSTEM_FONTS[0].family;
@@ -487,7 +487,7 @@ function renderTextTab(body, sel) {
   const ta = body.querySelector('#txTextArea');
   ta.addEventListener('input', () => {
     sel.text = ta.value;
-    sel.name = (ta.value.replace(/\n/g, ' ').trim() || 'Keyflow Text').slice(0, 18);
+    sel.name = (ta.value.replace(/\n/g, ' ').trim() || 'Luma Text').slice(0, 18);
     edSelectedLayerName.textContent = sel.name;
     txRebuild(sel);
     renderTimeline();

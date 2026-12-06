@@ -27,7 +27,7 @@ const TX_PRESETS = [
 function txpR2(n) { return Number(n.toFixed(2)); }
 
 function txpCountUnits(sel, unit) {
-  const t = String((sel && sel.text) || 'Keyflow Text');
+  const t = String((sel && sel.text) || 'Luma Text');
   if (unit === 'all') return 1;
   if (unit === 'word') return Math.max(1, t.split(/\s+/).filter(Boolean).length);
   if (unit === 'line') return Math.max(1, t.split(/\n/).length);

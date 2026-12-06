@@ -745,7 +745,7 @@ function renderRangeColorPicker(main, body, sel, a, propId) {
 function txMeasureTextNormBounds(layer) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
-  const rawText = typeof txApplyCase === 'function' ? txApplyCase(layer.text || 'Keyflow Text', layer.textCase || 'none') : (layer.text || 'Keyflow Text');
+  const rawText = typeof txApplyCase === 'function' ? txApplyCase(layer.text || 'Luma Text', layer.textCase || 'none') : (layer.text || 'Luma Text');
   const weight = layer.fontWeight || 400;
   const italic = layer.italic ? 'italic ' : '';
   const family = layer.font || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
