@@ -23,7 +23,8 @@
   }
   function clampPx(px, H, oth) {
     const lo = Math.max(H * MIN, PX_MIN);
-    const max = Math.max(lo, Math.min(H * MAX, H - oth - TL_MIN));
+    const d3 = ed.classList.contains('ls-3d'); /* 3D panel: preview may use the full height above the strip */
+    const max = Math.max(lo, Math.min(d3 ? H : H * MAX, H - oth - (d3 ? 64 : TL_MIN)));
     return Math.round(Math.max(lo, Math.min(max, px)));
   }
   function fitCanvas() {
@@ -37,13 +38,14 @@
     });
   }
   function apply(px) {
+    if (ed.classList.contains('ls-3d')) { ed.style.setProperty('--p3d-h', px + 'px'); ed.style.setProperty('--p3d-tl', 'minmax(64px,1fr)'); fitCanvas(); return; } /* 3D: never touch --preview-h */
     ed.style.setProperty('--preview-h', px + 'px');
     if (!ed.classList.contains('kf-ph')) { ed.classList.add('kf-ph'); mo.takeRecords(); }
     fitCanvas();
   }
   function refresh() {
     rfr = 0;
-    if (drag || !ed.classList.contains('active') || !ed.clientHeight) return;
+    if (drag || !ed.classList.contains('active') || !ed.clientHeight || ed.classList.contains('ls-3d')) return;
     const r = load(orient());
     if (r == null) { if (ed.classList.contains('kf-ph')) { ed.classList.remove('kf-ph'); ed.style.removeProperty('--preview-h'); mo.takeRecords(); fitCanvas(); } return; }
     const H = ed.clientHeight;
@@ -74,7 +76,7 @@
     const d = drag; drag = null;
     h.classList.remove('is-dragging');
     try { h.releasePointerCapture(d.id); } catch (err) {}
-    if (d.last != null) save(d.o, d.last / d.H);
+    if (d.last != null && !ed.classList.contains('ls-3d')) save(d.o, d.last / d.H);
   }
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);

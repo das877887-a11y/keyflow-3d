@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-06
-Working on: Luma Text panel redesign: shell done
-Next: Text tab (field, font row, weight chips, case, size)
-Notes: js/56-text-shell.js, ui-kit.css tail, js/54 tweak
+Working on: Luma landscape 3D view panel: patched
+Next: Verify on phone, then Text tab (field, font row, weight chips)
+Notes: js/57-3d-panel.js, ui-kit.css tail, js/55 handle patch
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: js/56-text-shell.js, ui-kit.css tail, js/54 tweak
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: landscape 3D panel (Custom/Top/Left, handle, timeline strip)
 - [ ] Verify on phone: Luma 3D flyout in landscape (position, tip, pop animation, close)
 - [ ] Verify on phone: Luma landscape editor (rail left, panel right, save on rotate)
 - [ ] Verify on phone: Luma identity (orb wordmark, Luma Text default, shared mint glow)
