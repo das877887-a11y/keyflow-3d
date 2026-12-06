@@ -30,11 +30,16 @@
   }
   function frame(now) {
     raf = 0;
-    if (drag && drag.x != null) {
-      const dx = drag.x - drag.x0;
-      setW(drag.k, Math.max(SIDES[drag.k].min, Math.min(drag.max, drag.w0 + (drag.k === 'l' ? dx : -dx))));
+    if (drag) {
+      if (drag.x != null) {
+        const dx = drag.x - drag.x0;
+        const w = Math.max(SIDES[drag.k].min, Math.min(drag.max, drag.w0 + (drag.k === 'l' ? dx : -dx)));
+        setW(drag.k, w);
+        hs[drag.k].style.left = Math.round(drag.hLeft0 + (drag.k === 'l' ? (w - drag.w0) : (drag.w0 - w))) + 'px';
+      }
+    } else {
+      place();
     }
-    place();
     if (drag || now < until) raf = requestAnimationFrame(frame);
   }
   function kick() { until = performance.now() + 360; if (!raf) raf = requestAnimationFrame(frame); } /* 360ms covers the 220ms grid transition */
@@ -42,7 +47,7 @@
   function end() { /* idempotent: safe to call from every release path */
     if (!drag) return;
     const d = drag; drag = null;
-    ed.classList.remove('dk-drag'); hs[d.k].classList.remove('on');
+    ed.classList.remove('dk-drag'); hs[d.k].classList.remove('on'); window._kfPanelDrag = Math.max(0, (window._kfPanelDrag || 1) - 1); window._kfDirty = true;
     try { hs[d.k].releasePointerCapture(d.id); } catch (e) {}
     const w = parseFloat(ed.style.getPropertyValue(SIDES[d.k].v));
     if (w > 0) { try { localStorage.setItem(SIDES[d.k].key, String(Math.round(w))); } catch (e) {} }
@@ -61,8 +66,10 @@
       const now = performance.now();
       if (lastTap.k === k && now - lastTap.t < 320) { lastTap.t = 0; reset(k); return; } /* double tap = default width */
       lastTap = { k: k, t: now };
-      drag = { k: k, id: e.pointerId, x0: e.clientX, x: null, w0: el.getBoundingClientRect().width, max: Math.max(maxFor(k), el.getBoundingClientRect().width) };
+      const r0 = el.getBoundingClientRect();
+      drag = { k: k, id: e.pointerId, x0: e.clientX, x: null, w0: r0.width, max: Math.max(maxFor(k), r0.width), hLeft0: parseFloat(h.style.left) || 0 };
       try { h.setPointerCapture(e.pointerId); } catch (err) {}
+      window._kfPanelDrag = (window._kfPanelDrag || 0) + 1;
       h.classList.add('on'); ed.classList.add('dk-drag'); kick();
     });
     h.addEventListener('pointermove', e => {
@@ -81,10 +88,11 @@
   ['l', 'r'].forEach(k => { try { const w = parseFloat(localStorage.getItem(SIDES[k].key)); if (w >= SIDES[k].min) setW(k, w); } catch (e) {} });
 
   /* keep handles glued to the panels through open / collapse / switch / rotate */
-  new MutationObserver(kick).observe(ed, { attributes: true, attributeFilter: ['class'], subtree: true });
+  const PANEL_SEL = '.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel';
+  new MutationObserver(ms => { if (ms.some(m => m.target === ed || (m.target.matches && m.target.matches(PANEL_SEL)))) kick(); }).observe(ed, { attributes: true, attributeFilter: ['class'], subtree: true });
   if (window.ResizeObserver) new ResizeObserver(kick).observe(ed);
   window.addEventListener('resize', kick);
-  ed.addEventListener('transitionend', kick, true);
+  ed.addEventListener('transitionend', e => { if (e.target === ed) kick(); });
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', kick); else mq.addListener(kick); }
 
   /* any panel can become a host: kfDock.register('l' | 'r', () => element or null) */

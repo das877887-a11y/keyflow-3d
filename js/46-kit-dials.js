@@ -53,6 +53,15 @@
       set(v) { proto.set.call(this, v); if (dial) dial.render(); }
     });
 
+    let pendingOut = null, setRaf = 0;
+    const flushSet = () => {
+      setRaf = 0;
+      if (pendingOut === null) return;
+      const out = pendingOut; pendingOut = null;
+      if (inp.value === out) return;
+      proto.set.call(inp, out);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    };
     dial = createSmoothDial(dialEl, {
       clsPrefix: 'mv', label: label, ppu: ppu, step: ts, major: major, mid: mid,
       min: lo * k, max: hi * k, int: true, magnets: false,
@@ -60,14 +69,15 @@
       get: () => (parseFloat(inp.value) || 0) * k,
       set: v => {
         const out = String(+(v / k).toFixed(dec + 2));
-        if (inp.value === out) return;
-        proto.set.call(inp, out);
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        if (out === (pendingOut !== null ? pendingOut : inp.value)) return;
+        pendingOut = out;
+        if (!setRaf) setRaf = requestAnimationFrame(flushSet);
       },
       fmt: v => (v / k).toFixed(dec),
       tick: u => String(+(u / k).toFixed(dec)),
       onDown: () => inp.dispatchEvent(new Event('pointerdown', { bubbles: true })),
       onEnd: () => {
+        if (setRaf) { cancelAnimationFrame(setRaf); flushSet(); }
         inp.dispatchEvent(new Event('change', { bubbles: true }));
         saveProjects();
       }

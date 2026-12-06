@@ -53,6 +53,7 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
       mainCamera.aspect = w / h; mainCamera.updateProjectionMatrix();
       orbitCamera.aspect = w / h; orbitCamera.updateProjectionMatrix();
       updateBoundingBoxOverlay();
+      window._kfDirty = true;
     }
     window.addEventListener('resize', resizeViewport);
 
@@ -80,9 +81,13 @@ document.getElementById('closeSheetModalBtn').onclick = () => sheetModal.classLi
           syncDrawerSliders();
           }
         }
-        if (!(window.kfPR && kfPR.tick())) {
+        const panelDrag = Boolean(window._kfPanelDrag);
+        if (!panelDrag && window.kfPR && kfPR.tick()) {
+          window._kfDirty = false;
+        } else if (app.playing || (!panelDrag && window._kfDirty !== false)) {
           renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
-          if (window.kfPR) kfPR.afterRender();
+          window._kfDirty = false;
+          if (!panelDrag && window.kfPR) kfPR.afterRender();
         }
       }
       app.lastTick = now;

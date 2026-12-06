@@ -107,19 +107,22 @@
     if (fit > 0) place(o.dist + fit);
   }
   function apply() {
-    holo.visible = vis > 0.005; if (!holo.visible) return;
+    holo.visible = vis > 0.005; window._kfDirty = true; if (!holo.visible) return;
     holo.scale.setScalar(0.9 + 0.1 * vis);
     mLine.opacity = vis; mEdge.opacity = vis; mGlow.opacity = 0.45 * vis * Math.min(1, L.a + 0.3); mFill.opacity = 0.1 * vis; mText.opacity = 0.9 * vis;
     mBody.opacity = vis; mLens.opacity = vis; mRing.opacity = vis; mHalo.opacity = 0.3 * vis;
     setLines();
   }
   function step() {
-    raf = 0; vis += ((want ? 1 : 0) - vis) * 0.2; if (Math.abs((want ? 1 : 0) - vis) < 0.01) vis = want ? 1 : 0;
+    raf = 0;
+    if (window._kfPanelDrag) { raf = requestAnimationFrame(step); return; }
+    vis += ((want ? 1 : 0) - vis) * 0.2; if (Math.abs((want ? 1 : 0) - vis) < 0.01) vis = want ? 1 : 0;
     hw += (thw - hw) * 0.25; hh += (thh - hh) * 0.25; if (Math.abs(thw - hw) < 0.001 && Math.abs(thh - hh) < 0.001) { hw = thw; hh = thh; }
     apply(); fitCam(false);
     if (vis !== (want ? 1 : 0) || hw !== thw || hh !== thh || fit !== fitT) raf = requestAnimationFrame(step);
   }
   function update() {
+    if (window._kfPanelDrag) return;
     want = !!(on && app.free3DMode && typeof cvMode === 'function' && cvMode() === 'custom' && app.project && editorScreen.classList.contains('active'));
     if (!app.free3DMode || !app.project) { vis = 0; fit = fitT = 0; holo.visible = false; return; } /* Camera view / export: gone at once, no fade */
     if (!want && vis === 0 && fit === 0) return;

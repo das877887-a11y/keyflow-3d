@@ -54,7 +54,7 @@
   if (window.ResizeObserver) new ResizeObserver(() => window.resizeViewport()).observe(viewportStage);
   if (typeof editorScreen !== 'undefined' && editorScreen) {
     editorScreen.addEventListener('transitionrun', () => pumpLayout(260));
-    new MutationObserver(() => pumpLayout(260)).observe(editorScreen, { attributes: true, attributeFilter: ['class'], subtree: true });
+    new MutationObserver(ms => { if (ms.some(m => m.target === editorScreen || (m.target.matches && m.target.matches('.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel')))) pumpLayout(240); }).observe(editorScreen, { attributes: true, attributeFilter: ['class'], subtree: true });
   }
   window.addEventListener('pointerup', () => { if (scaled) { clearTimeout(tmr); tmr = setTimeout(settle, 60); } });
 })();

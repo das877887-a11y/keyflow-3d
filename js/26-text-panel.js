@@ -351,6 +351,23 @@ function txRebuild(sel) {
   saveProjects();
 }
 
+function txUpdateLive(sel) {
+  const obj = typeof objectMap !== 'undefined' && objectMap.get(sel.id);
+  if (!obj) { buildLayerVisual(sel); syncHierarchyAndTransforms(); return; }
+  const tex = buildStyledTextTexture(sel, false);
+  const disposed = new Set();
+  obj.traverse(ch => {
+    const u = ch.material && ch.material.uniforms;
+    if (u && u.uMap) {
+      const old = u.uMap.value;
+      u.uMap.value = tex;
+      if (old && old !== tex && old.dispose && !disposed.has(old.uuid)) { disposed.add(old.uuid); old.dispose(); }
+    }
+  });
+  obj.userData.textBounds = tex && tex.userData ? (tex.userData.textBounds || null) : null;
+  syncHierarchyAndTransforms();
+}
+
 function txSyncSliderFill(inp) {
   if (!inp) return;
   const min = Number.isFinite(parseFloat(inp.min)) ? parseFloat(inp.min) : 0;
@@ -527,8 +544,9 @@ function renderTextTab(body, sel) {
     sel.fontSize = parseInt(sizeInp.value, 10);
     sizeVal.textContent = sel.fontSize;
     txSyncSliderFill(sizeInp);
-    txRebuild(sel);
+    txUpdateLive(sel);
   });
+  sizeInp.addEventListener('change', () => saveProjects());
 }
 
 function renderFontPickerView(sel) {
@@ -855,8 +873,9 @@ function renderLayoutTab(body, sel) {
     sel.letterSpacing = parseInt(spInp.value, 10);
     spVal.textContent = sel.letterSpacing;
     txSyncSliderFill(spInp);
-    txRebuild(sel);
+    txUpdateLive(sel);
   });
+  spInp.addEventListener('change', () => saveProjects());
 
   const lnInp = body.querySelector('#txLineSlider');
   const lnVal = body.querySelector('#txLineVal');
@@ -866,8 +885,9 @@ function renderLayoutTab(body, sel) {
     sel.lineHeight = parseFloat(lnInp.value);
     lnVal.textContent = sel.lineHeight.toFixed(1);
     txSyncSliderFill(lnInp);
-    txRebuild(sel);
+    txUpdateLive(sel);
   });
+  lnInp.addEventListener('change', () => saveProjects());
 
   body.querySelector('#txPathBtn').onclick = () => {
     openSheetModal('Text Path', [

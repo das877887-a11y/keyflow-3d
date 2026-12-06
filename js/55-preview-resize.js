@@ -32,8 +32,8 @@
     raf = requestAnimationFrame(() => {
       raf = 0;
       try {
-        if (typeof resizeViewport === 'function') resizeViewport(); /* setSize + camera.aspect + updateProjectionMatrix, letterboxed */
-        if (typeof renderer !== 'undefined' && typeof scene !== 'undefined') renderer.render(scene, app.free3DMode ? orbitCamera : mainCamera);
+        if (typeof resizeViewport === 'function') resizeViewport();
+        window._kfDirty = true;
       } catch (e) {}
     });
   }
@@ -65,6 +65,7 @@
     drag = { id: e.pointerId, y: e.clientY, start: stage.getBoundingClientRect().height, H: ed.clientHeight, oth: others(), o: orient(), last: null };
     try { h.setPointerCapture(e.pointerId); } catch (err) {}
     h.classList.add('is-dragging');
+    window._kfPanelDrag = (window._kfPanelDrag || 0) + 1;
   });
   h.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -76,6 +77,8 @@
     if (!drag || (e && e.pointerId !== drag.id)) return;
     const d = drag; drag = null;
     h.classList.remove('is-dragging');
+    window._kfPanelDrag = Math.max(0, (window._kfPanelDrag || 1) - 1);
+    window._kfDirty = true;
     try { h.releasePointerCapture(d.id); } catch (err) {}
     if (d.last != null && !ed.classList.contains('ls-3d')) save(d.o, d.last / d.H);
   }

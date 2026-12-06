@@ -69,7 +69,7 @@
 
   function tick() {
     requestAnimationFrame(tick);
-    if (!app.project || typeof objectMap === 'undefined') return;
+    if (!app.project || typeof objectMap === 'undefined' || window._kfPanelDrag) return;
     const live = new Set();
     app.project.layers.forEach(layer => {
       if (layer.type !== 'video') return;

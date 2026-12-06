@@ -10,7 +10,7 @@
     scene.background = new THREE.Color('#090b0e');
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     canvasClip.appendChild(renderer.domElement);
@@ -190,6 +190,7 @@
           if (entry.dirtyFrame) {
             entry.dirtyFrame = false;
             this.needsUpdate = true;
+            window._kfDirty = true;
           } else if (app.playing && !el.requestVideoFrameCallback) {
             const now = performance.now();
             if (now - (entry.lastUpload || 0) >= 32) {
@@ -209,6 +210,7 @@
       }
       const onSeeked = () => {
         entry.dirtyFrame = true;
+        window._kfDirty = true;
         if (layer.type === 'video' && el.readyState >= 2) kfCapFrame(entry, el.currentTime);
         if (app.playing) {
           if (!app._waitingMediaSeek && el.paused && !el.seeking) el.play().catch(() => {});
@@ -271,7 +273,7 @@
       const A = entry.texture, B = entry.cacheTex;
       scene.traverse(o => {
         const u = o.material && o.material.uniforms;
-        if (u && u.uMap && (u.uMap.value === A || u.uMap.value === B)) u.uMap.value = tex;
+        if (u && u.uMap && (u.uMap.value === A || u.uMap.value === B)) { u.uMap.value = tex; window._kfDirty = true; }
       });
     }
     function kfShowLive(entry, el) {
@@ -408,28 +410,12 @@
         const frontTex = typeof buildStyledTextTexture === 'function'
           ? buildStyledTextTexture(layer, false)
           : createTextTexture(layer.text, layer.font, layer.color, layer.glowColor, false);
-        const sideCol = new THREE.Color(layer.color || '#ffffff').multiplyScalar(0.4);
-        const backTex = typeof buildStyledTextTexture === 'function'
-          ? buildStyledTextTexture(layer, true)
-          : createTextTexture(layer.text, layer.font, '#' + sideCol.getHexString(), '#000', true);
-
-        const dN = Math.max(2, Math.round(layer.depth || 7)); /* same thickness as before, 3x finer slices (max 24) so rotated 3D text reads as one solid block, not ghost copies */
-        const slices = layer.is3D ? Math.min(24, dN * 3 - 2) : 1;
-        const step = layer.is3D ? ((dN - 1) * 0.036) / (slices - 1) : 0.036;
-        const startZ = ((slices - 1) * step) / 2;
-
-        if (slices > 1) {
-          const backMat = makeFxShaderMaterial(backTex, '#ffffff');
-          for (let i = 1; i < slices; i++) {
-            const m = new THREE.Mesh(geo, backMat);
-            m.userData.isBack = true;
-            m.position.z = startZ - i * step;
-            group.add(m);
-          }
-        }
         const frontMat = makeFxShaderMaterial(frontTex, '#ffffff');
+        frontMat.depthWrite = true;
+        if (frontMat.fragmentShader && !frontMat.fragmentShader.includes('discard')) {
+          frontMat.fragmentShader = frontMat.fragmentShader.replace(/}\s*$/, 'if (gl_FragColor.a < 0.02) discard;\n}');
+        }
         const front = new THREE.Mesh(geo, frontMat);
-        front.position.z = startZ;
         group.add(front);
         group.userData.textBounds = frontTex && frontTex.userData ? (frontTex.userData.textBounds || null) : null;
 
@@ -450,6 +436,7 @@
             runtimeMedia.set(layer.id, { texture: tex });
             mat.uniforms.uMap.value = tex;
             mat.uniforms.uHasMap.value = 1;
+            window._kfDirty = true;
           };
           img.src = layer.mediaSrc;
         }
@@ -871,4 +858,5 @@
       syncScene3DEnvironments();
       syncAdjustmentCanvasFilter();
       updateBoundingBoxOverlay();
+      window._kfDirty = true;
     }

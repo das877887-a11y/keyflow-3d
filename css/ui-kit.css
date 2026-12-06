@@ -655,5 +655,42 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_) .qt-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:999px!important;box-shadow:var(--e1)!important;height:100%!important;transition:transform 220ms var(--spring),box-shadow 180ms ease!important}
 :not(#_):not(#_):not(#_) .qt-btn:active{background:var(--bg-elev)!important;transform:scale(.95)!important;box-shadow:var(--press)!important}
 
+
+/* ===== LUMA PERF PASS (mobile-smooth Clay: <=2 shadow layers, no blur, transform/opacity only) ===== */
+:root{
+  --e1:2px 2px 6px var(--sh-d),-2px -2px 6px var(--sh-l);
+  --e2:4px 4px 10px var(--sh-d),-4px -4px 10px var(--sh-l);
+  --e3:7px 7px 16px var(--sh-d),-6px -6px 14px var(--sh-l);
+  --inset:inset 3px 3px 6px var(--sh-d),inset -3px -3px 6px var(--sh-l);
+  --raise:var(--e2);
+  --press:var(--inset);
+  --orb-glow:0 0 10px var(--glow);
+}
+/* Kill infinite box-shadow repaints & expensive backdrop/filter blurs over canvas */
+:not(#_):not(#_):not(#_) #homeScreen .wb-footer #openNewProjBtn,
+:not(#_):not(#_):not(#_) .luma-orb{animation:none!important}
+:not(#_):not(#_):not(#_) :is(.modal-backdrop,.kcp-backdrop,.dp-backdrop,.toast,.quick-trim-bar,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.pbg-wheel-box::before){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;filter:none!important}
+:not(#_):not(#_):not(#_) :is(.modal-backdrop,.kcp-backdrop,.dp-backdrop){background:color-mix(in srgb,var(--page) 78%,transparent)!important}
+:not(#_):not(#_):not(#_) .pbg-wheel-box::before{display:none!important}
+
+/* Transition only transform + opacity on interactive controls (no box-shadow/border-radius/all) */
+:not(#_):not(#_):not(#_) :is(.kf-green-btn,.btn-create,.btn-cancel,.am-btn-primary,.am-btn-secondary,.am-pill,.am-mode-card,.circle-icon-btn,.ed-icon-btn,.mid-btn,.dock-item,.wb-chip,.seg-btn,.ratio-tile,.ps-btn,.xp-btn,.xp-chip,.drawer-mini-btn,.chip-opt,.k-btn,.clay-card,.clay-btn,.clay-pill,.clay-inset,.mint-btn,.mint-ring,.is-active,.tx-pre-card,.tx-color-pill,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-add,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-add-btn,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-grp-head,.cm-param-btn,.sheet-option,.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.mk-seg-btn,.fx-add-btn,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab,.dock-back-chevron,.qt-btn){transition:transform 180ms var(--spring),opacity 160ms ease!important}
+
+/* Containment on panels + will-change: transform ONLY on moving panels & dials */
+:not(#_):not(#_):not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel){contain:layout paint}
+:not(#_):not(#_):not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel).open,
+:not(#_):not(#_):not(#_) :is(.mv-dial,.cv-dial){will-change:transform}
+:not(#_):not(#_):not(#_) .track-clip{will-change:auto!important}
+
+
+/* ===== LUMA CLAY TIMELINE CLIPS (no blue/dark stripes) ===== */
+:not(#_):not(#_):not(#_) .track-clip{background:var(--bg-elev)!important;border:1px solid var(--border-strong)!important;box-shadow:var(--e1)!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_) .track-clip:is(.type-text,.type-audio,.type-adjustment,.type-light3d,.type-video,.type-media,.type-solid,.type-shape,.type-vector,.type-3d,.type-scene3d,.type-cameraNull,.type-null){background:color-mix(in srgb,var(--green) 24%,var(--bg-elev))!important;border-color:color-mix(in srgb,var(--green) 55%,var(--bg-elev))!important}
+:not(#_):not(#_):not(#_) .track-clip:is(.type-adjustment,.type-light3d){background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mint-ink) 10%,transparent) 0 1px,transparent 1px 7px),color-mix(in srgb,var(--green) 32%,var(--bg-elev))!important}
+:not(#_):not(#_):not(#_) .track-clip.sub-clip{background:var(--bg)!important;border:0!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_) .track-sublane.active .track-clip.sub-clip{background:color-mix(in srgb,var(--green) 26%,var(--bg-elev))!important}
+:not(#_):not(#_):not(#_) .track-clip .clip-label{color:var(--mint-ink)!important;text-shadow:none!important;font-weight:700!important}
+:not(#_):not(#_):not(#_) .track-clip.selected{border:0!important;background:color-mix(in srgb,var(--green) 40%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),var(--orb-glow)!important}
+
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 
