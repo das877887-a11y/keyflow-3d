@@ -792,5 +792,121 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_):not(#_):not(#_) .mv-row{flex:0 0 auto!important;min-height:60px!important;height:auto!important}
 :not(#_):not(#_):not(#_):not(#_):not(#_) .mv-dial{min-height:58px!important;touch-action:pan-y!important}
 
+
+/* ===== LUMA HOME SCREEN CLAY LAYOUT & COMPACT LANDSCAPE FIX ===== */
+:not(#_):not(#_) #homeScreen{
+  --home-pl:calc(16px + env(safe-area-inset-left,0px));
+  --home-pr:calc(16px + env(safe-area-inset-right,0px));
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+:not(#_):not(#_) #homeScreen .wb-top{
+  position:sticky!important;top:0!important;z-index:10!important;
+  flex:0 0 auto!important;
+  background:var(--bg)!important;
+  padding:calc(12px + env(safe-area-inset-top,0px)) var(--home-pr) 10px var(--home-pl)!important;
+  margin:0!important;border-radius:0!important;
+}
+:not(#_):not(#_) #homeScreen .wb-top-right{margin-right:0!important;gap:8px!important}
+
+/* Video | Photo pill bar: sticky, padded with safe-area, shared Clay pill look */
+:not(#_):not(#_) #homeScreen #psHomeTabs{
+  position:sticky!important;top:0!important;z-index:9!important;
+  flex:0 0 auto!important;
+  display:flex!important;align-items:center!important;gap:4px!important;
+  margin:0 var(--home-pr) 12px var(--home-pl)!important;
+  padding:4px!important;
+  border:0!important;border-radius:999px!important;
+  background:var(--bg)!important;box-shadow:var(--press)!important;
+  box-sizing:border-box!important;
+}
+:not(#_):not(#_) #homeScreen #psHomeTabs .ps-tab-btn{
+  flex:1 1 0!important;min-width:0!important;height:36px!important;padding:0 14px!important;
+  border:0!important;border-radius:999px!important;
+  background:transparent!important;color:var(--muted)!important;
+  font-size:13px!important;font-weight:600!important;box-shadow:none!important;
+}
+:not(#_):not(#_) #homeScreen #psHomeTabs .ps-tab-btn.active{
+  background:var(--green)!important;color:var(--mint-ink)!important;
+  font-weight:800!important;box-shadow:var(--e1),0 0 10px var(--glow)!important;
+}
+
+/* Video sheet: kill legacy -20px overlap, pin ratio row cleanly above scrolling project list */
+:not(#_):not(#_) #homeScreen .wb-sheet{
+  flex:1 1 0!important;min-height:0!important;
+  margin-top:0!important;padding-top:0!important;
+  border-radius:0!important;background:var(--bg)!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+:not(#_):not(#_) #homeScreen .wb-filter-lbl{
+  position:sticky!important;top:0!important;z-index:7!important;
+  flex:0 0 auto!important;background:var(--bg)!important;
+  padding:0 var(--home-pr) 6px var(--home-pl)!important;
+  margin:0!important;color:var(--muted)!important;
+}
+:not(#_):not(#_) #homeScreen #wbFilters{
+  position:sticky!important;top:0!important;z-index:7!important;
+  flex:0 0 auto!important;
+  margin:0 var(--home-pr) 12px var(--home-pl)!important;
+  padding:4px!important;gap:4px!important;
+  background:var(--bg)!important;border:0!important;border-radius:999px!important;
+  box-shadow:var(--press)!important;box-sizing:border-box!important;
+}
+/* Remove dark/off-color half-circle sticky scroll-hint blobs next to the "All" chip */
+:not(#_):not(#_) #homeScreen .wb-filters::before,
+:not(#_):not(#_) #homeScreen .wb-filters::after{display:none!important;content:none!important}
+:not(#_):not(#_) #homeScreen #projectList.wb-list{
+  flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  border-top:0!important;
+  padding:8px var(--home-pr) calc(96px + env(safe-area-inset-bottom,0px)) var(--home-pl)!important;
+  box-sizing:border-box!important;touch-action:pan-y!important;
+}
+:not(#_):not(#_) #homeScreen .wb-footer{
+  right:var(--home-pr)!important;
+  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+}
+
+/* Photo Home view: side padding + safe-area, clean 12px vertical rhythm, no overlap */
+:not(#_):not(#_) #homeScreen #psHomeView{
+  flex:1 1 0!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  padding:2px var(--home-pr) calc(28px + env(safe-area-inset-bottom,0px)) var(--home-pl)!important;
+  gap:12px!important;box-sizing:border-box!important;
+  background:var(--bg)!important;touch-action:pan-y!important;
+}
+:not(#_):not(#_) #homeScreen #psHomeView:not(.active){display:none!important}
+:not(#_):not(#_) #homeScreen #psHomeView.active{display:flex!important;flex-direction:column!important}
+:not(#_):not(#_) #homeScreen #psHomeView > *{flex:0 0 auto!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:not(#_):not(#_) #homeScreen #psHomeView .ps-row{display:flex!important;width:100%!important;margin:0!important;padding:2px 0!important}
+:not(#_):not(#_) #homeScreen #psNewCanvasBtn{width:100%!important;min-height:44px!important;border-radius:16px!important;font-size:14px!important;font-weight:700!important}
+:not(#_):not(#_) #homeScreen #psHomeView .ps-sec-head{margin:6px 0 0!important;padding:0 2px!important;font-size:13px!important;font-weight:700!important;color:var(--muted)!important}
+:not(#_):not(#_) #homeScreen #psHomeView .ps-cat-row{padding:4px 2px 6px!important;gap:8px!important;min-height:40px!important}
+:not(#_):not(#_) #homeScreen #psHomeView .ps-tpl-strip{padding:6px 2px 10px!important;gap:12px!important}
+
+/* Compact landscape Home variant so content has generous scroll space */
+@media (orientation: landscape){
+  :not(#_):not(#_) #homeScreen .wb-top{padding:calc(6px + env(safe-area-inset-top,0px)) var(--home-pr) 6px var(--home-pl)!important}
+  :not(#_):not(#_) #homeScreen .wb-brand{font-size:22px!important;gap:8px!important}
+  :not(#_):not(#_) #homeScreen .luma-orb{width:18px!important;height:18px!important}
+  :not(#_):not(#_) #homeScreen .circle-icon-btn{width:34px!important;height:34px!important}
+  :not(#_):not(#_) #homeScreen .free-pill{min-height:30px!important;padding:0 10px!important;font-size:11px!important}
+  :not(#_):not(#_) #homeScreen #psHomeTabs{margin:2px var(--home-pr) 10px var(--home-pl)!important;padding:3px!important}
+  :not(#_):not(#_) #homeScreen #psHomeTabs .ps-tab-btn{height:30px!important;font-size:12.5px!important}
+  :not(#_):not(#_) #homeScreen .wb-filter-lbl{font-size:10.5px!important;padding:0 var(--home-pr) 4px var(--home-pl)!important}
+  :not(#_):not(#_) #homeScreen #wbFilters{margin:0 var(--home-pr) 10px var(--home-pl)!important;padding:3px!important}
+  :not(#_):not(#_) #homeScreen .wb-chip{min-width:62px!important;min-height:28px!important;padding:4px 12px!important;font-size:12px!important}
+  :not(#_):not(#_) #homeScreen #projectList.wb-list{padding:6px var(--home-pr) calc(76px + env(safe-area-inset-bottom,0px)) var(--home-pl)!important}
+  :not(#_):not(#_) #homeScreen .wb-footer{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;gap:10px!important}
+  :not(#_):not(#_) #homeScreen .wb-footer .file-btn-wrap{height:38px!important;padding:0 14px!important;font-size:13px!important}
+  :not(#_):not(#_) #homeScreen .wb-footer #openNewProjBtn{width:52px!important;height:52px!important}
+  :not(#_):not(#_) #homeScreen #psHomeView{gap:10px!important;padding:2px var(--home-pr) calc(22px + env(safe-area-inset-bottom,0px)) var(--home-pl)!important}
+  :not(#_):not(#_) #homeScreen #psNewCanvasBtn{min-height:38px!important;padding:8px 14px!important;font-size:13px!important}
+  :not(#_):not(#_) #homeScreen #psHomeView .ps-sec-head{margin-top:2px!important;font-size:12px!important}
+  :not(#_):not(#_) #homeScreen #psHomeView .ps-tpl-strip{min-height:112px!important}
+  :not(#_):not(#_) #homeScreen #psHomeView .ps-tpl-card{flex:0 0 132px!important}
+  :not(#_):not(#_) #homeScreen #psHomeView .ps-proj-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 
