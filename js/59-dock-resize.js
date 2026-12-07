@@ -10,7 +10,7 @@
   };
   const find = k => { for (const f of SIDES[k].finders) { try { const el = f(); if (el) return el; } catch (e) {} } return null; };
   const hs = {};
-  let drag = null, raf = 0, until = 0, lastTap = { k: '', t: 0 };
+  let drag = null, raf = 0, until = 0, placed = false, lastTap = { k: '', t: 0 };
 
   function setW(k, px) { ed.style.setProperty(SIDES[k].v, Math.round(px) + 'px'); ed.classList.add(SIDES[k].cls); }
   function reset(k) { ed.style.removeProperty(SIDES[k].v); ed.classList.remove(SIDES[k].cls); try { localStorage.removeItem(SIDES[k].key); } catch (e) {} kick(); }
@@ -37,12 +37,10 @@
         setW(drag.k, w);
         hs[drag.k].style.left = Math.round(drag.hLeft0 + (drag.k === 'l' ? (w - drag.w0) : (drag.w0 - w))) + 'px';
       }
-    } else {
-      place();
-    }
+    } else if (!placed || now >= until - 20) { placed = true; place(); }
     if (drag || now < until) raf = requestAnimationFrame(frame);
   }
-  function kick() { until = performance.now() + 360; if (!raf) raf = requestAnimationFrame(frame); } /* 360ms covers the 220ms grid transition */
+  function kick() { until = performance.now() + 360; placed = false; if (!raf) raf = requestAnimationFrame(frame); } /* 360ms covers the 220ms grid transition */
 
   function end() { /* idempotent: safe to call from every release path */
     if (!drag) return;

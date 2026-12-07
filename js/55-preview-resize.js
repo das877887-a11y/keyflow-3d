@@ -52,8 +52,9 @@
     apply(clampPx(r * H, H, others()));
   }
   const queue = () => { if (!rfr) rfr = requestAnimationFrame(refresh); };
-  const mo = new MutationObserver(queue);
-  mo.observe(ed, { attributes: true, attributeFilter: ['class'] });
+  const sig = (s, ign) => String(s || '').split(/\s+/).filter(c => c && c !== ign).sort().join(' ');
+  const mo = new MutationObserver(ms => { const ign = mq && mq.matches ? 'panel-open' : ''; if (ms.some(m => sig(m.oldValue, ign) !== sig(m.target.className, ign))) queue(); });
+  mo.observe(ed, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   window.addEventListener('resize', queue);
   if (mq) { if (mq.addEventListener) mq.addEventListener('change', queue); else mq.addListener(queue); }
 

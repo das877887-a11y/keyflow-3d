@@ -306,7 +306,7 @@ window.addEventListener('pointercancel', clearVpPointer, true);
 
 /* Preview Quality */
 function applyPreviewQuality(forceFull = false) {
-  const baseDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const baseDpr = Math.min(window.devicePixelRatio || 1, (window.matchMedia && matchMedia('(orientation: landscape)').matches) ? 1.5 : 2);
   let mult = 1;
   if (!forceFull) {
     if (guidesState.quality === 'auto') {

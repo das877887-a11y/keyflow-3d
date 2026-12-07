@@ -927,4 +927,4 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 /* Luma timeline: selected row + eye glow mint while selected (not tied to dragging) */
 :not(#_):not(#_):not(#_) .eye-col.eye-sel{background:color-mix(in srgb,var(--green) 58%,var(--bg))!important;color:var(--mint-ink)!important;box-shadow:0 0 0 2px var(--green),0 0 14px 2px var(--glow)!important}
 :not(#_):not(#_):not(#_) .eye-col.eye-sel svg{filter:none}
-:not(#_):not(#_):not(#_) .track-lane.row-sel:not(.reordering){border-radius:12px;background:color-mix(in srgb,var(--green) 18%,transparent);box-shadow:0 0 0 1.5px var(--green),0 0 12px var(--glow)}
+:not(#_):not(#_):not(#_) .track-clip.multi-selected{border:0!important;background:color-mix(in srgb,var(--green) 40%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),var(--orb-glow)!important}

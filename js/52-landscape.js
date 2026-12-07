@@ -9,7 +9,7 @@
   function apply() { ed.classList.toggle('ls-mode', mq.matches); }
   function onChange() {
     try { if (typeof flushSaveProjects === 'function') flushSaveProjects(); if (typeof saveProjectsNow === 'function') saveProjectsNow(); } catch (e) { console.warn(e); }
-    apply(); fit();
+    apply(); try { if (typeof applyPreviewQuality === 'function') { applyPreviewQuality(); window._kfDirty = true; } } catch (e) {} fit();
   }
   if (mq.addEventListener) mq.addEventListener('change', onChange); else mq.addListener(onChange);
   new MutationObserver(() => fit()).observe(ed, { attributes: true, attributeFilter: ['class'] });
