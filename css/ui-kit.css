@@ -928,3 +928,7 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_) .eye-col.eye-sel{background:color-mix(in srgb,var(--green) 58%,var(--bg))!important;color:var(--mint-ink)!important;box-shadow:0 0 0 2px var(--green),0 0 14px 2px var(--glow)!important}
 :not(#_):not(#_):not(#_) .eye-col.eye-sel svg{filter:none}
 :not(#_):not(#_):not(#_) .track-clip.multi-selected{border:0!important;background:color-mix(in srgb,var(--green) 40%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),var(--orb-glow)!important}
+
+/* Landscape panel swap/close: no ghost at the bottom, opacity-only 140ms fade in (portrait untouched) */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer):not(.open){transition:none!important;opacity:0;pointer-events:none}
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer).open{transition:opacity 140ms linear!important}

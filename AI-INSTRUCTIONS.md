@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Landscape panel lag + clip/eye-only glow
+Working on: Landscape panel swap flash
 Next: Verify on phone, then Text tab
-Notes: js/55 skip panel-open in landscape, js/59 place first/last frame, js/23+52 landscape dpr 1.5, removed row-sel (js/10, ui-kit.css tail)
+Notes: css/ui-kit.css tail: landscape closed panels hide instantly, open panels fade 140ms opacity only
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: js/55 skip panel-open in landscape, js/59 place first/last frame, js/23+5
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: landscape panel swap (Text/Move) and close show no bottom ghost, new panel fades in 140ms, portrait unchanged
 - [ ] Verify on phone: landscape Parameters/other panels open smooth; only eye + clip glow when selected (single, multi, Select All), empty row stays plain
 - [ ] Verify on phone: selected rows + eyes glow; plain drag only scrolls; hold 450ms on selected clip = move mode, releases back to normal
 - [ ] Verify on phone: eyes glow for selected layers (all on Select All); hold+drag with 3 selected moves all, under 9px moves nothing, dragged clips lift then return to normal
