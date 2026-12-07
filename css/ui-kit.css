@@ -1045,3 +1045,46 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
   :not(#_):not(#_):not(#_):not(#_) .layers-menu,:not(#_):not(#_):not(#_):not(#_) .layers-menu.open{transform:none!important;transition:opacity 120ms linear,visibility 0s!important}
   :not(#_):not(#_):not(#_):not(#_) .layers-menu :is(.lym-act,.lym-item),:not(#_):not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-act,.lym-item){transform:none!important;transition:none!important;transition-delay:0ms!important}
 }
+
+/* 3D Text Studio (#studio3dScreen): full Clay restyle (surfaces, overlays, color row, light dome, subtabs) */
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen{background:var(--bg)!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-top{background:var(--bg)!important;border-bottom:1px solid var(--border)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-cancel{height:34px!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-modes{gap:4px!important;padding:3px!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode{padding:6px 11px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode.active::after{display:none!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done{border:0!important;border-radius:12px!important;background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vp{background:color-mix(in srgb,var(--bg) 85%,var(--text))!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-badge,.s3d-pill,.s3d-cir){border:0!important;border-radius:999px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-pill.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu button{background:transparent!important;color:var(--text)!important;border-radius:10px!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu button.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dLhLines line:not(.st){stroke:color-mix(in srgb,var(--text) 35%,transparent)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh span{border:0!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important;text-shadow:none!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh.stretch span{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 10px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-scrub{background:var(--bg)!important;border-top:1px solid var(--border)!important;border-bottom:1px solid var(--border)!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-play{border:0!important;border-radius:10px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-scrub span{color:var(--muted)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sheet{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-grip::before{background:color-mix(in srgb,var(--muted) 45%,transparent)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-sec,.s3d-swrow,.s3d-slbl,.s3d-sval,.s3d-arow strong){color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-empty,.s3d-arow){color:var(--muted)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-about{border-top:1px solid var(--border)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-inp,.s3d-srow){border:0!important;border-radius:16px!important;background:var(--bg)!important;color:var(--text)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-rowbox{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-colpick{border:2px solid var(--bg-elev)!important;border-radius:9px!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dome{border:0!important;background:radial-gradient(circle at 32% 28%,var(--bg-elev) 0%,var(--bg) 58%,color-mix(in srgb,var(--bg) 82%,var(--text)) 100%)!important;box-shadow:var(--press),var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="main"]{background:var(--mint,var(--green))!important;border:2px solid var(--bg-elev)!important;box-shadow:var(--e1),0 0 8px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="back"]{background:var(--bg-elev)!important;border:2px solid var(--border-strong)!important;box-shadow:var(--e1)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="fill"]{background:var(--muted)!important;border:2px solid var(--bg-elev)!important;box-shadow:var(--e1)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot.active{border-color:var(--mint,var(--green))!important;box-shadow:0 0 0 2px var(--mint,var(--green)),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot span{color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dResetViewBtn{color:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-subtabs{padding:6px 10px!important;gap:8px!important;box-sizing:border-box!important;background:var(--bg)!important;border-top:1px solid var(--border)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sub{height:42px!important;border:0!important;border-radius:14px!important;background:var(--bg-elev)!important;color:var(--muted)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sub.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-cancel,.s3d-done,.s3d-pill,.s3d-cir,.s3d-play,.s3d-look,.s3d-sub):active{transform:scale(.96)!important;box-shadow:var(--press)!important}

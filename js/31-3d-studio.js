@@ -794,7 +794,8 @@ function s3dInitThree(host) {
     return;
   }
   s3d.scene = new THREE.Scene();
-  s3d.scene.background = new THREE.Color('#090a0c');
+  const _s3dBg = new THREE.Color((getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim() || '#e4ddd3').multiplyScalar(0.85);
+  s3d.scene.background = _s3dBg;
   s3d.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   if (typeof kfGuardCanvas === 'function') kfGuardCanvas(s3d.renderer.domElement, 's3d');
   s3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -807,7 +808,7 @@ function s3dInitThree(host) {
   s3d.perspCam = new THREE.PerspectiveCamera(42, 1.6, 0.05, 120);
   s3d.orthoCam = new THREE.OrthographicCamera(-3, 3, 2, -2, 0.05, 120);
 
-  s3d.gridObj = new THREE.GridHelper(16, 20, 0x2a313b, 0x191d23);
+  s3d.gridObj = new THREE.GridHelper(16, 20, _s3dBg.clone().multiplyScalar(0.82).getHex(), _s3dBg.clone().multiplyScalar(0.88).getHex());
   s3d.gridObj.position.y = -1.2;
   s3d.scene.add(s3d.gridObj);
 
