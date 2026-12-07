@@ -952,3 +952,11 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) #editorScreen:not(.ls-mode) #bottomDock:has(.dock-item.create-mode){gap:6px!important;padding-left:10px!important;padding-right:10px!important}
 :not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode{flex:1 1 0!important;min-width:0!important;width:auto!important;box-sizing:border-box!important;padding:0 1px!important}
 :not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode span{display:block!important;font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;max-width:100%!important}
+
+/* Bottom dock (create-mode portrait): match middle-bar rounded-square tiles, no pill wrapper */
+:not(#_) #editorScreen:not(.ls-mode) .bottom-dock-wrap:has(#bottomDock .dock-item.create-mode){background:transparent!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock:has(.dock-item.create-mode){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding-top:0!important;padding-bottom:0!important;align-items:center!important;overflow:visible!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode{height:42px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border:0!important;border-radius:12px!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode:not(.active):not(.is-active){background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode:active{box-shadow:var(--press)!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode span{line-height:1.1!important}

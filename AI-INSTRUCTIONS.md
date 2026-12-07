@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Even bottom dock
+Working on: Bottom dock matches mid bar
 Next: Verify on phone
-Notes: css/ui-kit.css tail, js/11 label
+Notes: css/ui-kit.css tail
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
