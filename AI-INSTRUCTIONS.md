@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Landscape Custom View: single Hologram
+Working on: Custom View panel restyled to shared Move components
 Next: Verify on phone, then Text tab
-Notes: css/ui-kit.css tail rule hides .cv-body/.cv-close in ls-3d
+Notes: js/57 rebuilt with mv-tabs/mv-row/mv-dial/k-btn; one-off p3d css removed from ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,8 @@ Notes: css/ui-kit.css tail rule hides .cv-body/.cv-close in ls-3d
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Custom View panel (tabs, ruler dials, Hologram, Reset) matches Move panel in portrait and landscape, rotate refits
+- [ ] Verify on phone: Custom View has one Hologram in portrait and landscape, panel refits on rotate, UI matches Move panel
 - [ ] Verify on phone: landscape Custom View shows one Hologram and the dials fit like portrait, UI matches Move panel
 - [ ] Verify on phone: Back button (editor/panels/sheets/export/3D), CSP no blank screen, import, Clear All confirm
 - [ ] Verify on phone: elastic switch animation (Guides menu, text Gradient, Mask invert, Auto-Key)

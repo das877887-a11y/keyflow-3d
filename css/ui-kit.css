@@ -484,33 +484,17 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) #editorScreen.ls-mode.ls-3d>.timeline-area{overflow:hidden}
 :not(#_) #editorScreen.ls-mode.ls-3d>.viewport-stage{animation:p3dIn 220ms cubic-bezier(.3,.9,.3,1) backwards}
 @keyframes p3dIn{from{opacity:0;transform:translateX(-18px)}}
-:not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel{grid-area:p3d;position:relative;inset:auto;z-index:1;display:flex;flex-direction:column;gap:14px;width:auto;min-height:0;padding:12px;overflow-y:auto;overscroll-behavior:contain;border:0!important;border-radius:var(--r-lg)!important;background:var(--bg-elev)!important;box-shadow:var(--e1)!important;animation:p3dIn 220ms cubic-bezier(.3,.9,.3,1) backwards}
+:not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel{grid-area:p3d;position:relative;inset:auto;z-index:1;display:flex;flex-direction:column;gap:0;width:auto;min-height:0;padding:0;overflow-y:auto;overscroll-behavior:contain;border:0!important;border-radius:var(--r-lg)!important;background:var(--bg-elev)!important;box-shadow:var(--e1)!important;animation:p3dIn 220ms cubic-bezier(.3,.9,.3,1) backwards}
 :not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel>:is(.cv-close,.cv-body){display:none}
 .p3d-body{display:none}
 :not(#_) #editorScreen.ls-mode.ls-3d .p3d-body{display:flex;flex-direction:column;gap:14px}
-.p3d-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:4px;border-radius:999px;background:var(--bg);box-shadow:var(--inset)}
-.p3d-seg button{height:30px;padding:0 2px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:11px;font-weight:600;white-space:nowrap}
-.p3d-seg button.on{background:var(--mint);color:var(--mint-ink);font-weight:800;box-shadow:var(--e1),0 0 12px var(--glow)}
-.p3d-row{display:flex;flex-direction:column;gap:8px}
-.p3d-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}
-.p3d-pill{min-width:54px;padding:3px 10px;border-radius:999px;background:var(--bg);box-shadow:var(--inset);color:var(--text);font-size:12px;font-weight:800;text-align:center}
-.p3d-ctl{display:flex;align-items:center;gap:8px}
-.p3d-step{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:var(--bg-elev);box-shadow:var(--e1);color:var(--text);font-size:18px;font-weight:700;line-height:1}
-.p3d-step:active{box-shadow:var(--inset);transform:scale(.96)}
-.p3d-range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:14px;margin:0;border-radius:999px;outline:0;touch-action:pan-y;background:linear-gradient(90deg,rgba(126,232,196,.55) var(--p,50%),transparent var(--p,50%)),var(--bg);box-shadow:var(--inset)}
-.p3d-range::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border:0;border-radius:50%;background:var(--mint);box-shadow:var(--e1),0 0 10px var(--glow)}
-.p3d-range::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--mint);box-shadow:var(--e1),0 0 10px var(--glow)}
-.p3d-reset{height:38px;border:0;border-radius:999px;background:transparent;color:var(--mint-ink);font-size:13px;font-weight:700;box-shadow:inset 0 0 0 2px var(--mint);transition:opacity 150ms,box-shadow 150ms}
-.p3d-reset:active{box-shadow:inset 0 0 0 2px var(--mint),0 0 14px var(--glow)}
 .p3d-reset.is-idle,.cv-panel[data-view="top"] .p3d-reset,.cv-panel[data-view="left"] .p3d-reset{opacity:.45;pointer-events:none}
-.cv-panel[data-view="top"] .p3d-row,.cv-panel[data-view="left"] .p3d-row{opacity:.45;pointer-events:none}
 .p3d-tl-chev{display:none}
 :not(#_) #editorScreen.ls-mode.ls-3d .p3d-tl-chev{display:grid;place-items:center;position:absolute;top:4px;right:8px;z-index:6;width:30px;height:22px;padding:0;border:0;border-radius:999px;background:var(--bg-elev);box-shadow:var(--e1);color:var(--text)}
 :not(#_) #editorScreen.p3d-tl-open .p3d-tl-chev svg{transform:rotate(180deg)}
 :not(#_) .view-chip.is-3d{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border:0!important;border-radius:999px;background:var(--bg-elev)!important;color:var(--muted)!important;box-shadow:var(--e1)!important;font-size:11px;font-weight:600;white-space:nowrap}
 :not(#_) .view-chip.is-3d::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--glow)}
 :not(#_) .view-chip.is-3d strong{color:var(--text)!important;font-weight:800}
-@media (max-height:440px){:not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel{gap:6px;padding:6px 10px}:not(#_) #editorScreen.ls-mode.ls-3d .p3d-body{gap:6px}.p3d-row{gap:3px}.p3d-top{font-size:11px}.p3d-pill{padding:1px 8px;font-size:11px}.p3d-ctl{gap:6px}.p3d-step{width:24px;height:24px;font-size:15px}.p3d-range{height:12px}.p3d-range::-webkit-slider-thumb{width:20px;height:20px}.p3d-range::-moz-range-thumb{width:20px;height:20px}.p3d-reset{height:28px;font-size:12px}.p3d-seg{padding:3px}.p3d-seg button{height:24px;font-size:10.5px}}
 
 /* Luma smooth landscape layout (js/58): animate side panel open/close, freeze while dragging the green line */
 :not(#_):not(#_) #editorScreen.ls-mode.active:not(.ls-3d){transition:grid-template-columns 220ms cubic-bezier(.3,.9,.3,1),grid-template-rows 220ms cubic-bezier(.3,.9,.3,1)}
@@ -931,3 +915,6 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 
 /* Luma landscape 3D panel: one Hologram + one control set (old .cv-body duplicate hidden; beats the forced-flex body rule) */
 :not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel>:is(.cv-close,.cv-body){display:none!important}
+
+/* Luma Custom View panel: one control set in both orientations (old .cv-body hidden; beats the forced-flex body rule) */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen .cv-panel>.cv-body{display:none!important}
