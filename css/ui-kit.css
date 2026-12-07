@@ -928,3 +928,6 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 
 @media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
 
+
+/* Luma landscape 3D panel: one Hologram + one control set (old .cv-body duplicate hidden; beats the forced-flex body rule) */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel>:is(.cv-close,.cv-body){display:none!important}
