@@ -213,7 +213,8 @@
   }
   function tick() {
     requestAnimationFrame(tick);
-    if (!app.project || typeof objectMap === 'undefined') return;
+    if (!app.project) { ST.forEach(st => { disposeRTs(st); if (st.tex) st.tex.dispose(); }); ST.clear(); return; }
+    if (typeof objectMap === 'undefined') return;
     const live = new Set();
     app.project.layers.forEach(layer => {
       if (layer.type !== 'video') return;

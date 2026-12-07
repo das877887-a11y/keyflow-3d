@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Guides/Quality menu fix + glass on iPhone theme
-Next: Verify on phone, then tune glass presets
-Notes: css/menu-fix.css, js/64-popover-fit.js, theme-glass.css, js/63
+Working on: Security+QA audit round 4
+Next: Verify on phone, then Text tab
+Notes: js/64-back-button.js new (tag after js/62), CSP meta in index.html, import clamps + Clear All confirm in js/07, escapeHtml js/50, RT cleanup js/47+48, serve.py binds 127.0.0.1, BUG-AUDIT R3-1..4 marked done
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,8 @@ Notes: css/menu-fix.css, js/64-popover-fit.js, theme-glass.css, js/63
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Back button (editor/panels/sheets/export/3D), CSP no blank screen, import, Clear All confirm
+- [ ] Verify on phone: elastic switch animation (Guides menu, text Gradient, Mask invert, Auto-Key)
 - [ ] Verify on phone: Guides menu stays open on toggle, fits on screen, closes cleanly; iPhone theme glass no lag
 - [ ] Verify on phone: Guides menu stays on screen in landscape, closes cleanly, no black chips
 - [ ] Verify on phone: theme switcher (Clay / iPhone 27) applies everywhere, persists after reload, no lag, text readable

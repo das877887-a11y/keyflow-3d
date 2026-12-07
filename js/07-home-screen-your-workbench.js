@@ -288,6 +288,8 @@ async function downloadProjectJson(proj) {
           const data = JSON.parse(r.result);
           if (!data || !Array.isArray(data.layers)) throw new Error();
           data.id = 'proj-' + Date.now(); data.layers = data.layers.filter(l => l && typeof l === 'object' && l.id); sanitizeParentLinks(data.layers);
+          data.fps = Math.min(120, Math.max(1, +data.fps || 30)); data.duration = Math.min(3600, Math.max(0.1, +data.duration || 10));
+          data.ratioW = Math.min(100, Math.max(1, +data.ratioW || 16)); data.ratioH = Math.min(100, Math.max(1, +data.ratioH || 9));
           await restoreImportedMedia(data);
           app.projects.unshift(data); saveProjects(); renderHome();
           showToast('Imported ' + (data.name || 'Project'));
@@ -306,7 +308,7 @@ async function downloadProjectJson(proj) {
           app.projects.unshift(d); saveProjects(); renderHome();
         }},
         { label: 'Clear All Projects', sub: 'Reset storage', danger: true, fn: () => {
-          app.projects = []; saveProjects(); renderHome();
+          if (!confirm('Delete ALL projects? This cannot be undone.')) return; app.projects = []; saveProjects(); renderHome();
         }}
       ]);
       if (window.kfThemes && typeof sheetModalBody !== 'undefined') window.kfThemes.mount(sheetModalBody);

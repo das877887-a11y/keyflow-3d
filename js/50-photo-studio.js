@@ -1405,7 +1405,7 @@
       meta.className = 'ps-proj-meta';
       const txt = document.createElement('div');
       txt.style.minWidth = '0';
-      txt.innerHTML = `<div class="ps-proj-title">${item.title}</div><div class="ps-proj-sub">${item.w}x${item.h}</div>`;
+      txt.innerHTML = `<div class="ps-proj-title">${escapeHtml(String(item.title))}</div><div class="ps-proj-sub">${item.w}x${item.h}</div>`;
       const delBtn = makeIconBtn(ICONS.del, 'Delete project', 'danger', e => {
         e.stopPropagation();
         writeSaved(loadSaved().filter(x => x.id !== item.id));
