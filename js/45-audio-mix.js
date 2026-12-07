@@ -423,7 +423,7 @@
     const wav = encodeWav(rendered);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(wav);
-    a.download = ((app.project.name || 'keyflow').replace(/[^\w-]+/g, '_') + '_mix.wav');
+    a.download = ((app.project.name || 'luma').replace(/[^\w-]+/g, '_') + '_mix.wav');
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 15000);
     showToast('Exported mixed WAV');

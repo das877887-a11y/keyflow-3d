@@ -1132,3 +1132,9 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
   :not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-cap,:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dock .s3d-sub span,:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body.s3d-swap{transition:none!important;animation:none!important}
 }
 
+/* Luma identity Stage A: home wordmark & 28px clay logo */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #homeScreen .wb-brand{display:flex!important;align-items:center!important;gap:8px!important;font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important;letter-spacing:-0.02em!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;text-shadow:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #homeScreen .wb-brand .luma-logo{width:28px!important;height:28px!important;flex:none!important;display:block!important;overflow:visible!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #homeScreen .wb-brand .luma-word{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important;letter-spacing:-0.02em!important;line-height:1!important}
+
+

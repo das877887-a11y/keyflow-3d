@@ -868,7 +868,7 @@
     }
     drawLayersToCtx(ctx, off.width, off.height, false, false);
     const a = document.createElement('a');
-    a.download = (proj.title || 'keyflow-photo').replace(/[^a-z0-9_-]+/gi, '-') + '.' + ext;
+    a.download = (proj.title || 'luma-photo').replace(/[^a-z0-9_-]+/gi, '-') + '.' + ext;
     a.href = off.toDataURL(mime, 0.92);
     a.click();
     showToast('Exported ' + ext.toUpperCase());
