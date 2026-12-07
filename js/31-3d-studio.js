@@ -1034,11 +1034,13 @@ function renderStudio3DShell() {
       <div class="s3d-badge">Editing at ${tc} · ${s3d.playing ? 'playing' : 'playhead paused'}</div>
       <div class="s3d-vp-right">
         <canvas id="s3dGizmo" width="64" height="64"></canvas>
-        <button class="s3d-pill" id="s3dProjBtn">${s3d.ortho ? 'Orthographic' : 'Perspective'} ▾</button>
-        <button class="s3d-pill" id="s3dResetCam">↻ Reset view</button>
-        <button class="s3d-pill ${s3d.grid ? 'on' : ''}" id="s3dGridBtn">Grid</button>
-        <button class="s3d-pill ${s3d.xray ? 'on' : ''}" id="s3dXrayBtn">X-ray</button>
-        <button class="s3d-pill" id="s3dHideBtn">${s3d.panelHidden ? '⌃ Show panel' : '⌄ Hide panel'}</button>
+        <div class="s3d-vbar">
+          <button class="s3d-pill kf-press" id="s3dProjBtn" aria-label="Projection"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="s3d-tip">${s3d.ortho ? 'Orthographic' : 'Perspective'}</span></button>
+          <button class="s3d-pill kf-press" id="s3dResetCam" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="s3d-tip">Reset view</span></button>
+          <button class="s3d-pill kf-press ${s3d.grid ? 'on' : ''}" id="s3dGridBtn" aria-label="Grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="s3d-tip">Grid</span></button>
+          <button class="s3d-pill kf-press ${s3d.xray ? 'on' : ''}" id="s3dXrayBtn" aria-label="X-ray"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="10" rx="2"/><rect x="10" y="10" width="10" height="10" rx="2" stroke-dasharray="3 2"/></svg><span class="s3d-tip">X-ray</span></button>
+          <button class="s3d-pill kf-press ${s3d.panelHidden ? 'is-panel-hidden' : ''}" id="s3dHideBtn" aria-label="Toggle panel"><svg class="s3d-hide-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="s3d-tip">${s3d.panelHidden ? 'Show panel' : 'Hide panel'}</span></button>
+        </div>
       </div>
       <div class="s3d-vp-left">
         <button class="s3d-cir" id="s3dUndo" title="Undo">↶</button>
@@ -1173,7 +1175,7 @@ function renderStudio3DShell() {
       else if (it[1] === 'o') s3d.ortho = true;
       else { if (it[1] !== null) s3d.orbit.rot = it[1]; s3d.orbit.tilt = it[2]; }
       s3dSyncTransformAndCam();
-      studio3dScreen.querySelector('#s3dProjBtn').textContent = (s3d.ortho ? 'Orthographic' : 'Perspective') + ' \u25be';
+      const _pt = studio3dScreen.querySelector('#s3dProjBtn .s3d-tip'); if (_pt) _pt.textContent = s3d.ortho ? 'Orthographic' : 'Perspective';
       menu.remove(); document.removeEventListener('pointerdown', close, true);
       if (s3d.topMode === 'model' && s3d.subTab === 'view') renderStudio3DBody();
     };
@@ -1196,7 +1198,12 @@ function renderStudio3DShell() {
   studio3dScreen.querySelector('#s3dHideBtn').onclick = () => {
     s3d.panelHidden = !s3d.panelHidden;
     studio3dScreen.querySelector('#s3dSheet').classList.toggle('hidden', s3d.panelHidden);
-    studio3dScreen.querySelector('#s3dHideBtn').textContent = s3d.panelHidden ? '⌃ Show panel' : '⌄ Hide panel';
+    const hb = studio3dScreen.querySelector('#s3dHideBtn');
+    if (hb) {
+      hb.classList.toggle('is-panel-hidden', s3d.panelHidden);
+      const ht = hb.querySelector('.s3d-tip');
+      if (ht) ht.textContent = s3d.panelHidden ? 'Show panel' : 'Hide panel';
+    }
     requestAnimationFrame(s3dResize);
   };
 
@@ -1374,7 +1381,7 @@ function renderStudio3DBody() {
     body.innerHTML = `
       <div class="s3d-sec">Embedded Animations</div>
       <div class="s3d-chips">
-        ${clips.map((c, i) => `<button class="s3d-chip ${s3d.draft.activeClip === i ? 'active' : ''}" data-clip="${i}">${escapeHtml(c.name || ('Clip ' + (i + 1)))}</button>`).join('')}
+        ${clips.map((c, i) => `<button class="s3d-chip kf-press ${s3d.draft.activeClip === i ? 'active' : ''}" data-clip="${i}">${escapeHtml(c.name || ('Clip ' + (i + 1)))}</button>`).join('')}
       </div>
     `;
     body.querySelectorAll('[data-clip]').forEach(b => b.onclick = () => {
@@ -1388,6 +1395,7 @@ function renderStudio3DBody() {
   else if (s3d.subTab === 'material') renderS3DMaterialTab(body);
   else if (s3d.subTab === 'lights') renderS3DLightsTab(body);
   else renderS3DViewTab(body);
+  body.querySelectorAll('.s3d-chip,.s3d-look').forEach(el => el.classList.add('kf-press'));
 }
 
 function renderS3DTextTab(body) {
@@ -1409,6 +1417,7 @@ function renderS3DTextTab(body) {
       ${['left', 'center', 'right'].map(a => `<button class="s3d-chip ${(d.align3d || 'center') === a ? 'active' : ''}" data-al="${a}">${a[0].toUpperCase() + a.slice(1)}</button>`).join('')}
     </div>
 
+    <div class="s3d-sec">Shape</div>
     ${s3dSliderHtml('s3dSize', 'Size', 32, 240, 1, d.size3d || 135, Math.round(d.size3d || 135) + ' px')}
     ${s3dSliderHtml('s3dDepth', 'Depth', 1, 100, 0.25, d.depth3d ?? 33.75, Number(d.depth3d ?? 33.75).toFixed(2))}
     ${s3dSliderHtml('s3dBevel', 'Bevel', 0, 20, 1, d.bevel3d || 0, String(Math.round(d.bevel3d || 0)))}
@@ -1514,6 +1523,7 @@ function renderS3DMaterialTab(body) {
       ${cur.img ? `<button class="s3d-chip" id="s3dClearImg">Clear</button>` : ''}
     </div>
 
+    <div class="s3d-sec">Surface</div>
     ${[['s3dShine', 'Shine', 'shine', 0], ['s3dGlow', 'Glow', 'glow', 0], ['s3dRough', 'Roughness', 'roughness', 0], ['s3dMetal', 'Metalness', 'metalness', 0], ['s3dOpac', 'Opacity', 'opacity', 5]].map(([id, l, k, mn]) =>
       s3dSliderHtml(id, l, mn, 100, 1, Math.round(rv[k] * 100), Math.round(rv[k] * 100) + '%')).join('')}
 
@@ -1592,6 +1602,7 @@ function renderS3DLightsTab(body) {
   const cur = L[s3d.lightSel];
 
   body.innerHTML = `
+    <div class="s3d-sec">Lighting</div>
     <div class="s3d-chips">
       ${[['studio', 'Studio'], ['dramatic', 'Dramatic'], ['soft', 'Soft']].map(([k, l]) =>
         `<button class="s3d-chip ${L.preset === k ? 'active' : ''}" data-lp="${k}">${l}</button>`
@@ -1620,6 +1631,7 @@ function renderS3DLightsTab(body) {
       ).join('')}
     </div>
 
+    <div class="s3d-sec">Selected light</div>
     ${s3dSliderHtml('s3dLBright', 'Brightness', 0, 2.5, 0.05, cur.intensity, Number(cur.intensity).toFixed(2))}
     ${s3dSliderHtml('s3dLDist', 'Distance', 0.3, 1.6, 0.05, cur.dist ?? 1, Number(cur.dist ?? 1).toFixed(2) + 'x')}
     <div class="s3d-rowbox">
@@ -1721,10 +1733,12 @@ function renderS3DViewTab(body) {
   const entry = runtimeMedia.get(d.id);
 
   body.innerHTML = `
+    <div class="s3d-sec">Camera</div>
     ${s3dSliderHtml('s3dRot', 'Rotate', -180, 180, 1, Math.round(s3d.orbit.rot), Math.round(s3d.orbit.rot) + '°')}
     ${s3dSliderHtml('s3dTilt', 'Tilt', -89, 89, 1, Math.round(s3d.orbit.tilt), Math.round(s3d.orbit.tilt) + '°')}
     ${s3dSliderHtml('s3dZoom', 'Zoom', 0.3, 3.0, 0.05, s3d.orbit.zoom, '×' + s3d.orbit.zoom.toFixed(1))}
     ${s3dSliderHtml('s3dLens', 'Lens', 0.5, 2.2, 0.05, s3d.orbit.lens, 'Normal ×' + s3d.orbit.lens.toFixed(1))}
+    <div class="s3d-sec">Position</div>
     ${s3dSliderHtml('s3dPosX', 'Position X', -250, 250, 1, px, String(px))}
     ${s3dSliderHtml('s3dPosY', 'Position Y', -250, 250, 1, py, String(py))}
     ${s3dSliderHtml('s3dPosZ', 'Position Z', -250, 250, 1, pz, String(pz))}

@@ -30,7 +30,7 @@
     const dec = Math.min(3, (String(step).split('.')[1] || '').length);
     const R = Math.max(1, (hi - lo) * k);
     const ppu = Math.max(0.6, Math.min(12, 560 / R));
-    const ts = Math.max(1, Math.ceil(4 / ppu));
+    const ts = Math.max(1, Math.ceil((inp.closest('#studio3dScreen') ? 8 : 4) / ppu));
     const major = NICE.find(m => m >= ts && m % ts === 0 && m * ppu >= 45) || ts * 10;
     const mid = major % 2 === 0 && (major / 2) % ts === 0 ? major / 2 : 0;
 

@@ -1137,4 +1137,37 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_):not(#_):not(#_) #homeScreen .wb-brand .luma-logo{width:28px!important;height:28px!important;flex:none!important;display:block!important;overflow:visible!important}
 :not(#_):not(#_):not(#_):not(#_):not(#_) #homeScreen .wb-brand .luma-word{font-family:'Plus Jakarta Sans',sans-serif!important;font-weight:800!important;letter-spacing:-0.02em!important;line-height:1!important}
 
-
+/* 3D Studio Redesign Stage 2: vertical right toolbar, Clay dial cards (28px thumb, thicker track), 40px chips & spacing */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vp-right{align-items:center!important;gap:8px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px;border-radius:999px;background:var(--bg);box-shadow:var(--e2)}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar .s3d-pill{position:relative!important;width:40px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important;overflow:visible!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar .s3d-pill.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar .s3d-pill .s3d-hide-ico{transition:transform 200ms var(--spring)}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar .s3d-pill.is-panel-hidden .s3d-hide-ico{transform:rotate(180deg)}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar .s3d-tip{position:absolute;right:calc(100% + 10px);top:50%;transform:translate3d(4px,-50%,0);padding:5px 10px;border-radius:999px;background:var(--bg-elev);color:var(--text);font-size:11px;font-weight:700;white-space:nowrap;box-shadow:var(--raise);opacity:0;pointer-events:none;transition:opacity 120ms ease,transform 140ms var(--spring)}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar .s3d-pill:is(:active,.is-pressed) .s3d-tip{opacity:1;transform:translate3d(0,-50%,0)}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu{top:calc(126px + env(safe-area-inset-top,0px))!important;right:68px!important;border-radius:20px!important;padding:6px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body{gap:12px!important;padding:10px 14px 24px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sec{margin:4px 0 -4px!important;padding:0 4px!important;font-size:11.5px!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--muted)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row{padding:16px!important;min-height:0!important;border:0!important;border-radius:20px!important;background:var(--bg-elev)!important;box-shadow:var(--raise)!important;overflow:visible!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial{position:relative!important;height:74px!important;overflow:hidden!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial::before{content:"";position:absolute;left:0;right:0;bottom:14px;height:12px;border-radius:999px;background:var(--bg);box-shadow:var(--press);pointer-events:none;z-index:1}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial-label{position:absolute!important;left:0!important;top:2px!important;font-size:15px!important;font-weight:700!important;line-height:1.2!important;color:var(--text)!important;z-index:4!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial-badge{position:absolute!important;left:auto!important;right:0!important;top:0!important;transform:none!important;min-width:56px!important;padding:4px 12px!important;border-radius:999px!important;background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;font-size:13.5px!important;font-weight:800!important;box-shadow:var(--e1),0 0 10px var(--glow)!important;z-index:4!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-ticks{position:absolute!important;left:0!important;right:0!important;bottom:14px!important;height:12px!important;z-index:2!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-tick{bottom:2px!important;width:1.5px!important;border-radius:99px!important;opacity:.55!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-tick.minor{height:4px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-tick.mid{height:6px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-tick.major{height:8px!important;opacity:.8!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-tick span{display:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial-line{position:absolute!important;left:50%!important;top:auto!important;bottom:6px!important;width:28px!important;height:28px!important;transform:translateX(-50%)!important;border-radius:50%!important;border:2px solid var(--mint,var(--green))!important;background:var(--bg-elev)!important;box-shadow:var(--raise),0 0 10px var(--glow)!important;z-index:3!important;transition:box-shadow 120ms ease,transform 140ms var(--spring)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row:is(:active,.focused) .mv-dial-line{transform:translateX(-50%) scale(.92)!important;box-shadow:var(--press),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-chips{gap:8px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-chip{height:40px!important;padding:0 15px!important;border:0!important;border-radius:14px!important;background:var(--bg-elev)!important;color:var(--text)!important;font-size:13px!important;font-weight:700!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-chip.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-rowbox,.s3d-swrow,.s3d-dome-wrap,.s3d-about){padding:16px!important;border:0!important;border-radius:20px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-inp{height:46px!important;padding:0 16px!important;border-radius:20px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look{border-radius:20px!important}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar :is(.s3d-hide-ico,.s3d-tip),:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial-line{transition:none!important}
+}
