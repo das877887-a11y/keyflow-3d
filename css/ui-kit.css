@@ -1171,3 +1171,20 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 @media (prefers-reduced-motion:reduce){
   :not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vbar :is(.s3d-hide-ico,.s3d-tip),:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-body .mv-row.kd-row .mv-dial-line{transition:none!important}
 }
+
+/* 3D Studio Redesign Stage 3: Clay axis cube & light gizmos with mint outline + slow Done float */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dGizmo{width:52px!important;height:52px!important;border-radius:50%!important;background:var(--bg-elev)!important;box-shadow:var(--raise),0 0 0 2px var(--mint,var(--green)),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dLhLines line{stroke:color-mix(in srgb,var(--mint,var(--green)) 65%,var(--text))!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dLhLines line.st{stroke:var(--mint,var(--green))!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh{width:40px!important;height:40px!important;margin:-20px 0 0 -20px!important;border-radius:50%!important;background:var(--bg-elev)!important;color:var(--text)!important;border:2px solid var(--mint,var(--green))!important;box-shadow:var(--raise),0 0 10px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 16px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh svg circle[fill="#fff"]{fill:currentColor!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh svg :is(g,circle)[stroke="#fff"]{stroke:currentColor!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh i{filter:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh.stretch::before{border-color:var(--mint,var(--green))!important}
+@keyframes s3dDoneFloat{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done{animation:s3dDoneFloat 6s ease-in-out infinite}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done:active{animation:none!important;transform:scale(.96)!important;box-shadow:var(--press)!important}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done{animation:none!important}
+}

@@ -14,10 +14,10 @@ const S3D_FONTS = [
 
 const S3D_LIGHT_PRESETS = {
   studio: {
-    main: { x: -0.48, y: 0.42, behind: false, intensity: 1.0, color: '#ffffff' },
-    fill: { x: 0.04, y: -0.45, behind: false, intensity: 0.45, color: '#dbeafe' },
-    back: { x: 0.52, y: 0.36, behind: true, intensity: 0.65, color: '#ffffff' },
-    overall: 0.15
+    main: { x: -0.45, y: 0.52, behind: false, intensity: 1.05, color: '#fffaf2' },
+    fill: { x: 0.42, y: -0.25, behind: false, intensity: 0.38, color: '#efe9df' },
+    back: { x: 0.55, y: 0.42, behind: true, intensity: 0.95, color: '#7EE8C4' },
+    overall: 0.22
   },
   dramatic: {
     main: { x: -0.68, y: 0.55, behind: false, intensity: 1.55, color: '#fff1d6' },
@@ -110,8 +110,8 @@ function defaultStudioLights() {
   return {
     preset: 'studio',
     ...JSON.parse(JSON.stringify(S3D_LIGHT_PRESETS.studio)),
-    shadows: false,
-    ao: false,
+    shadows: true,
+    ao: true,
     envImg: ''
   };
 }
@@ -137,9 +137,9 @@ function defaultText3DLayer() {
     depth3d: 33.75,
     bevel3d: 0,
     bevelStyle3d: 'flat',
-    matFront: Object.assign(defaultMatCfg('#3a332c'), { glowColor: '#7ee8c4', glow: 0.107 }),
-    matSide: Object.assign(defaultMatCfg('#3a332c'), { glowColor: '#7ee8c4', glow: 0.107 }),
-    matBack: Object.assign(defaultMatCfg('#3a332c'), { glowColor: '#7ee8c4', glow: 0.107 }),
+    matFront: Object.assign(defaultMatCfg('#f6f3ed'), { look: 'clay', shine: 0.22, glowColor: '#7EE8C4', glow: 0.06 }),
+    matSide: Object.assign(defaultMatCfg('#ece7de'), { look: 'clay', shine: 0.20, glowColor: '#7EE8C4', glow: 0.08 }),
+    matBack: Object.assign(defaultMatCfg('#f6f3ed'), { look: 'clay', shine: 0.22, glowColor: '#7EE8C4', glow: 0.06 }),
     studioLights: defaultStudioLights()
   });
 }
@@ -794,8 +794,21 @@ function s3dInitThree(host) {
     return;
   }
   s3d.scene = new THREE.Scene();
-  const _s3dBg = new THREE.Color((getComputedStyle(document.documentElement).getPropertyValue('--bg') || '').trim() || '#e4ddd3').multiplyScalar(0.85);
-  s3d.scene.background = _s3dBg;
+  const _cs = getComputedStyle(document.documentElement);
+  const _s3dBase = new THREE.Color((_cs.getPropertyValue('--bg') || '').trim() || '#e4ddd3');
+  const _s3dCenter = _s3dBase.clone().multiplyScalar(0.88);
+  const _s3dEdge = _s3dBase.clone().multiplyScalar(0.76);
+  const _bgCvs = document.createElement('canvas');
+  _bgCvs.width = 256; _bgCvs.height = 256;
+  const _bgCtx = _bgCvs.getContext('2d');
+  const _bgGrad = _bgCtx.createRadialGradient(128, 102, 14, 128, 128, 176);
+  _bgGrad.addColorStop(0, '#' + _s3dCenter.getHexString());
+  _bgGrad.addColorStop(1, '#' + _s3dEdge.getHexString());
+  _bgCtx.fillStyle = _bgGrad;
+  _bgCtx.fillRect(0, 0, 256, 256);
+  const _bgTex = new THREE.CanvasTexture(_bgCvs);
+  _bgTex.minFilter = THREE.LinearFilter;
+  s3d.scene.background = _bgTex;
   s3d.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   if (typeof kfGuardCanvas === 'function') kfGuardCanvas(s3d.renderer.domElement, 's3d');
   s3d.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -808,19 +821,50 @@ function s3dInitThree(host) {
   s3d.perspCam = new THREE.PerspectiveCamera(42, 1.6, 0.05, 120);
   s3d.orthoCam = new THREE.OrthographicCamera(-3, 3, 2, -2, 0.05, 120);
 
-  s3d.gridObj = new THREE.GridHelper(16, 20, _s3dBg.clone().multiplyScalar(0.82).getHex(), _s3dBg.clone().multiplyScalar(0.88).getHex());
+  s3d.gridObj = new THREE.GridHelper(16, 20, _s3dEdge.clone().multiplyScalar(0.78).getHex(), _s3dEdge.clone().multiplyScalar(0.86).getHex());
   s3d.gridObj.position.y = -1.2;
+  s3d.gridObj.material.transparent = true;
+  s3d.gridObj.material.opacity = 0.55;
+  s3d.gridObj.material.depthWrite = false;
+  s3d.gridObj.material.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying vec3 vS3dGridPos;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n  vS3dGridPos = position;'
+    );
+    sh.fragmentShader = 'varying vec3 vS3dGridPos;\n' + sh.fragmentShader.replace(
+      'gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a );',
+      'float gFade = smoothstep(7.6, 1.4, length(vS3dGridPos.xz));\n  gl_FragColor = vec4( diffuseColor.rgb, diffuseColor.a * gFade );'
+    );
+  };
   s3d.scene.add(s3d.gridObj);
 
-  // shortcut: ambient occlusion uses soft shadow-receiving ground plane + hemi fill, upgrade to SSAOPass if post-processing is added
+  // shortcut: ambient occlusion uses soft shadow-receiving ground plane + radial contact shadow + hemi fill, upgrade to SSAOPass if post-processing is added
   s3d.aoPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(16, 16),
-    new THREE.ShadowMaterial({ opacity: 0.38 })
+    new THREE.ShadowMaterial({ opacity: 0.22 })
   );
   s3d.aoPlane.rotation.x = -Math.PI / 2;
   s3d.aoPlane.position.y = -1.19;
   s3d.aoPlane.receiveShadow = true;
   s3d.scene.add(s3d.aoPlane);
+
+  const _shCvs = document.createElement('canvas');
+  _shCvs.width = 128; _shCvs.height = 128;
+  const _shCtx = _shCvs.getContext('2d');
+  const _shGrad = _shCtx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  _shGrad.addColorStop(0, 'rgba(43,43,41,0.22)');
+  _shGrad.addColorStop(0.55, 'rgba(43,43,41,0.09)');
+  _shGrad.addColorStop(1, 'rgba(43,43,41,0)');
+  _shCtx.fillStyle = _shGrad;
+  _shCtx.fillRect(0, 0, 128, 128);
+  const _shTex = new THREE.CanvasTexture(_shCvs);
+  s3d.contactShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.4, 2.4),
+    new THREE.MeshBasicMaterial({ map: _shTex, transparent: true, depthWrite: false })
+  );
+  s3d.contactShadow.rotation.x = -Math.PI / 2;
+  s3d.contactShadow.position.y = -1.185;
+  s3d.scene.add(s3d.contactShadow);
 
   const mkSpot = (c, i) => { const l = new THREE.SpotLight(c, i, 0, Math.PI / 2.3, 0.5, 0); return l; };
   const mainL = mkSpot('#ffffff', 1.0);
@@ -856,6 +900,7 @@ function s3dSyncLights() {
   });
   s3d.lights.main.castShadow = Boolean(L.shadows);
   s3d.aoPlane.visible = Boolean(L.shadows || L.ao);
+  if (s3d.contactShadow) s3d.contactShadow.visible = Boolean(L.shadows || L.ao);
   s3d.lights.amb.intensity = L.overall ?? 0.15;
   s3d.lights.hemi.intensity = L.ao ? 0.35 : 0;
   s3d.gridObj.visible = s3d.grid;
@@ -899,6 +944,7 @@ function s3dRefreshMaterials() {
 function s3dSyncTransformAndCam() {
   if (!s3d.modelGroup || !s3d.draft) return;
   s3d.modelGroup.position.set(s3d.draft.px || 0, s3d.draft.py || 0, s3d.draft.pz || 0);
+  if (s3d.contactShadow) s3d.contactShadow.position.set(s3d.draft.px || 0, -1.185, s3d.draft.pz || 0);
 
   const yaw = s3d.orbit.rot * DEG;
   const pitch = clamp(s3d.orbit.tilt, -89, 89) * DEG;
@@ -944,7 +990,7 @@ function s3dDrawAxisGizmo() {
     ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
     ctx.fillStyle = a.col;
     ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#050506'; ctx.font = 'bold 9px sans-serif';
+    ctx.fillStyle = (getComputedStyle(document.documentElement).getPropertyValue('--bg-elev') || '').trim() || '#F4F3EF'; ctx.font = '800 9px "Plus Jakarta Sans",sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(a.lbl, ex, ey + 0.5);
   });
