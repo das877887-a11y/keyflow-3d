@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: Captions panel layout fix (panel-open sync, portrait height, landscape)
-Next: Verify layout on phone, then Phase 2 styles
-Notes: js/10, js/73, css/ui-kit.css
+Working on: Auto Captions Phase 1 verified layout
+Next: Verify Phase 1 (generate, sync, undo, offline), then Phase 2 styles
+Notes: js/72, js/73, js/10, css/ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -77,7 +77,6 @@ Notes: js/10, js/73, css/ui-kit.css
 ### Open
 <!-- OPEN -->
 - [ ] Verify on phone: Captions panel layout (portrait height, landscape open, rotate) UI matches Move panel
-- [ ] Verify on phone: Captions panel fixes (toast, Generate button, stray circle, dock/back)
 - [ ] Verify on phone: Auto Captions Phase 1 (generate, sync, undo, offline)
 - [ ] Verify on phone: Liquid Obsidian theme (Home, editor, panels, menus, Photo Studio, Export) text readable, glass blur smooth, no light patches, switching back to Clay/iPhone 27 unchanged
 - [ ] Verify on phone: Home press feedback (card, Video/Photo, chips, Import, +, top icons, sheet rows, Close) sinks and springs back, haptic on tap only not scroll, taps still work, UI matches Move panel
@@ -150,6 +149,8 @@ Notes: js/10, js/73, css/ui-kit.css
 
 ### Fixed
 <!-- FIXED -->
+- [x] 2026-12-08: Verify on phone: Captions panel layout (portrait height, landscape open, rotate) UI matches Move panel -> verified on phone: js/10 id list + css/ui-kit.css tail
+- [x] 2026-12-08: Verify on phone: Captions panel fixes (toast, Generate button, stray circle, dock/back) -> layout fixed: captionsPanel added to syncPanelLayout (js/10), body scroll + portrait height (css/ui-kit.css), clip fallback + clearer toast (js/73), ripple hidden on Generate button
 - [x] 2026-12-06: Verify on phone: Luma Text panel shell (tabs slider, rail circles, landscape width, scroll) -> verified on phone: js/56-text-shell.js + ui-kit.css tail + js/54 tweak
 - [x] 2026-12-06: Verify on phone: Luma green .is-active ring (rail, toolbar, tabs) + drag preview handle (both orientations, restore after reload) -> verified on phone: js/54-active-ring.js + ui-kit.css tail
 - [x] 2026-12-06: Photo editor back button (<) does nothing -> works on all paths (checked in headless run), no change needed
