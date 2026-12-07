@@ -211,6 +211,7 @@
     if (!p || !(p.duration > 0)) { showToast('Add a layer before exporting'); return; }
     if (typeof MediaRecorder === 'undefined' || !renderer.domElement.captureStream) { showToast('Video export not supported here'); return; }
     if (window.kfPX && kfPX.wants() && await kfPX.run()) return;
+    if (window.kfSnapshots) kfSnapshots.autoSave('Before Export');
     const { w, h } = outSize(), fps = st.fps, bps = Math.round(mbps() * 1e6), dur = p.duration;
     getExportAudioBus(); // unlock AudioContext synchronously inside tap gesture
     st.running = true; st.cancel = false; st.w = w; st.h = h;

@@ -464,11 +464,13 @@
               const dt = (ev.clientX - startX) / PX_PER_SEC;
               group.forEach(item => {
                 if (side === 'left') {
-                  const nextStart = clamp(Number((item.origStart + dt).toFixed(2)), 0, item.origEnd - 0.25);
+                  let nextStart = clamp(Number((item.origStart + dt).toFixed(2)), 0, item.origEnd - 0.25);
+                  if (window.kfBeatSync && kfBeatSync.isSnapOn()) nextStart = clamp(kfBeatSync.snapTime(nextStart), 0, item.origEnd - 0.25);
                   item.l.mediaOffset = Math.max(0, item.origOffset + (nextStart - item.origStart));
                   item.l.start = nextStart;
                 } else {
-                  const nextEnd = clamp(Number((item.origEnd + dt).toFixed(2)), item.origStart + 0.25, 120);
+                  let nextEnd = clamp(Number((item.origEnd + dt).toFixed(2)), item.origStart + 0.25, 120);
+                  if (window.kfBeatSync && kfBeatSync.isSnapOn()) nextEnd = clamp(kfBeatSync.snapTime(nextEnd), item.origStart + 0.25, 120);
                   item.l.end = nextEnd;
                 }
                 if (item.el) {

@@ -3,7 +3,7 @@
   const ed = document.getElementById('editorScreen');
   const menu = document.getElementById('d3Menu');
   if (!ed || !menu) return;
-  const HINTS = { import: 'GLB, GLTF or OBJ model', text3d: 'Extruded text with depth', light: 'Casts shadows on 3D layers', scene: 'Floor, fog and bloom' };
+  const HINTS = { import: 'GLB, GLTF or OBJ model', text3d: 'Extruded type with depth', light: 'Casts shadows on 3D layers', scene: 'Floor, fog and stage look' };
   let anchor = null, lastTap = null;
   document.addEventListener('pointerdown', e => {
     lastTap = e.target.closest ? e.target.closest('#bottomDock .dock-item') : null;
@@ -15,7 +15,7 @@
   window.kfClampTip = clampTip;
   function findAnchor() {
     const items = [...ed.querySelectorAll('#bottomDock .dock-item')];
-    const btn3d = items.find(b => /^\s*3D\s*$/.test(b.textContent));
+    const btn3d = items.find(b => /^\s*(3D|Type in 3D)\s*$/.test(b.textContent));
     return (lastTap && lastTap.isConnected && /3D/i.test(lastTap.textContent)) ? lastTap : (btn3d || lastTap);
   }
   function decorate() {

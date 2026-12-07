@@ -161,6 +161,19 @@ function openMarkersSheet() {
   }
 
   rows.push({
+    label: 'Beat Sync (Detect from Audio)',
+    sub: 'Analyze audio/video track and drop beat markers',
+    fn: () => { if (window.kfBeatSync) kfBeatSync.analyze(); }
+  });
+
+  const beatSnapOn = !!(window.kfBeatSync && kfBeatSync.isSnapOn());
+  rows.push({
+    label: 'Snap to Beats: ' + (beatSnapOn ? 'ON' : 'OFF'),
+    sub: 'Magnetically snap keyframes & clip edges to beat markers',
+    fn: () => { if (window.kfBeatSync) kfBeatSync.setSnapOn(!beatSnapOn); }
+  });
+
+  rows.push({
     label: 'Auto Beat Marks (BPM)...',
     sub: 'Place rhythmic markers across timeline',
     fn: generateBeatMarkers

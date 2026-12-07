@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Premium sound + material polish stage A
-Next: Verify on phone
-Notes: js/67, index.html, js/65
+Working on: Luma identity complete (A, B, C1-C3)
+Next: Live test & tweak as needed
+Notes: js/00, js/68-71, index.html, css/ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)

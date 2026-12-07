@@ -663,11 +663,11 @@ function toggle3DMenu() {
   d3Menu.innerHTML = `
     <button class="d3m-item" data-d3="import">
       <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 21v-9m8-4.5L12 12 4 7.5"/></svg>
-      <span>Import model</span>
+      <span>Bring in model</span>
     </button>
     <button class="d3m-item" data-d3="text3d">
       <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><path d="M8 8h8M12 8v9"/></svg>
-      <span>3D Text</span>
+      <span>Type in 3D</span>
     </button>
     <button class="d3m-item" data-d3="light">
       <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
@@ -675,7 +675,7 @@ function toggle3DMenu() {
     </button>
     <button class="d3m-item" data-d3="scene">
       <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12 3 21 8 12 13 3 8"/><polyline points="3 12 12 17 21 12"/><polyline points="3 16 12 21 21 16"/></svg>
-      <span>3D Scene</span>
+      <span>Stage</span>
     </button>
   `;
   d3Menu.querySelectorAll('[data-d3]').forEach(btn => {
@@ -1068,24 +1068,24 @@ function renderStudio3DShell() {
       <button class="s3d-cancel" id="s3dCancel">✕ Cancel</button>
       <div class="s3d-modes">
         <span class="s3d-cap" aria-hidden="true"></span>
-        <button class="s3d-mode ${s3d.topMode === 'model' ? 'active' : ''}" data-s3d-mode="model">Model</button>
-        <button class="s3d-mode ${s3d.topMode === 'rig' ? 'active' : ''}" data-s3d-mode="rig">Rig</button>
-        <button class="s3d-mode ${s3d.topMode === 'anim' ? 'active' : ''}" data-s3d-mode="anim">Animation</button>
+        <button class="s3d-mode ${s3d.topMode === 'model' ? 'active' : ''}" data-s3d-mode="model">Shape</button>
+        <button class="s3d-mode ${s3d.topMode === 'rig' ? 'active' : ''}" data-s3d-mode="rig">Pose</button>
+        <button class="s3d-mode ${s3d.topMode === 'anim' ? 'active' : ''}" data-s3d-mode="anim">Motion</button>
       </div>
       <button class="s3d-done" id="s3dDone">✓ Done</button>
     </header>
 
     <div class="s3d-vp" id="s3dViewport">
       <div class="s3d-canvas-host" id="s3dCanvasHost"></div>
-      <div class="s3d-badge">Editing at ${tc} · ${s3d.playing ? 'playing' : 'playhead paused'}</div>
+      <div class="s3d-badge">Frame ${tc} · ${s3d.playing ? 'playing' : 'paused'}</div>
       <div class="s3d-vp-right">
         <canvas id="s3dGizmo" width="64" height="64"></canvas>
         <div class="s3d-vbar">
           <button class="s3d-pill kf-press" id="s3dProjBtn" aria-label="Projection"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="s3d-tip">${s3d.ortho ? 'Orthographic' : 'Perspective'}</span></button>
-          <button class="s3d-pill kf-press" id="s3dResetCam" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="s3d-tip">Reset view</span></button>
+          <button class="s3d-pill kf-press" id="s3dResetCam" aria-label="Reset view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="s3d-tip">Recenter</span></button>
           <button class="s3d-pill kf-press ${s3d.grid ? 'on' : ''}" id="s3dGridBtn" aria-label="Grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="s3d-tip">Grid</span></button>
-          <button class="s3d-pill kf-press ${s3d.xray ? 'on' : ''}" id="s3dXrayBtn" aria-label="X-ray"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="10" rx="2"/><rect x="10" y="10" width="10" height="10" rx="2" stroke-dasharray="3 2"/></svg><span class="s3d-tip">X-ray</span></button>
-          <button class="s3d-pill kf-press ${s3d.panelHidden ? 'is-panel-hidden' : ''}" id="s3dHideBtn" aria-label="Toggle panel"><svg class="s3d-hide-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="s3d-tip">${s3d.panelHidden ? 'Show panel' : 'Hide panel'}</span></button>
+          <button class="s3d-pill kf-press ${s3d.xray ? 'on' : ''}" id="s3dXrayBtn" aria-label="X-ray"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="10" height="10" rx="2"/><rect x="10" y="10" width="10" height="10" rx="2" stroke-dasharray="3 2"/></svg><span class="s3d-tip">See-through</span></button>
+          <button class="s3d-pill kf-press ${s3d.panelHidden ? 'is-panel-hidden' : ''}" id="s3dHideBtn" aria-label="Toggle panel"><svg class="s3d-hide-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg><span class="s3d-tip">${s3d.panelHidden ? 'Show panel' : 'Focus'}</span></button>
         </div>
       </div>
       <div class="s3d-vp-left">
@@ -1105,10 +1105,10 @@ function renderStudio3DShell() {
       <div class="s3d-body" id="s3dBody"></div>
       ${s3d.topMode === 'model' ? `
         <nav class="s3d-subtabs s3d-dock"><span class="s3d-cap" aria-hidden="true"></span>
-          ${isText ? `<button class="s3d-sub ${s3d.subTab === 'text' ? 'active' : ''}" data-s3d-sub="text"><span>Tt</span><small>Text</small></button>` : ''}
-          <button class="s3d-sub ${s3d.subTab === 'material' ? 'active' : ''}" data-s3d-sub="material"><span>◐</span><small>Material</small></button>
-          <button class="s3d-sub ${s3d.subTab === 'lights' ? 'active' : ''}" data-s3d-sub="lights"><span>☀</span><small>Lights</small></button>
-          <button class="s3d-sub ${s3d.subTab === 'view' ? 'active' : ''}" data-s3d-sub="view"><span>◉</span><small>View</small></button>
+          ${isText ? `<button class="s3d-sub ${s3d.subTab === 'text' ? 'active' : ''}" data-s3d-sub="text"><span>Tt</span><small>Type</small></button>` : ''}
+          <button class="s3d-sub ${s3d.subTab === 'material' ? 'active' : ''}" data-s3d-sub="material"><span>◐</span><small>Surface</small></button>
+          <button class="s3d-sub ${s3d.subTab === 'lights' ? 'active' : ''}" data-s3d-sub="lights"><span>☀</span><small>Light</small></button>
+          <button class="s3d-sub ${s3d.subTab === 'view' ? 'active' : ''}" data-s3d-sub="view"><span>◉</span><small>Frame</small></button>
         </nav>
       ` : ''}
     </div>
@@ -1248,7 +1248,7 @@ function renderStudio3DShell() {
     if (hb) {
       hb.classList.toggle('is-panel-hidden', s3d.panelHidden);
       const ht = hb.querySelector('.s3d-tip');
-      if (ht) ht.textContent = s3d.panelHidden ? 'Show panel' : 'Hide panel';
+      if (ht) ht.textContent = s3d.panelHidden ? 'Show panel' : 'Focus';
     }
     requestAnimationFrame(s3dResize);
   };
@@ -1398,7 +1398,7 @@ function renderStudio3DBody() {
     const entry = runtimeMedia.get(s3d.draft.id);
     const bones = (entry && entry.bones) || [];
     if (!bones.length) {
-      body.innerHTML = `<div class="s3d-empty">This model has no bones to pose.</div>`;
+      body.innerHTML = `<div class="s3d-empty">No skeleton in this model yet.</div>`;
       return;
     }
     s3d.draft.bonePoses = s3d.draft.bonePoses || {};
@@ -1421,7 +1421,7 @@ function renderStudio3DBody() {
     const entry = runtimeMedia.get(s3d.draft.id);
     const clips = (entry && entry.animations) || [];
     if (!clips.length) {
-      body.innerHTML = `<div class="s3d-empty">This model has no animation of its own.</div>`;
+      body.innerHTML = `<div class="s3d-empty">This model brings no motion of its own.</div>`;
       return;
     }
     body.innerHTML = `
@@ -1789,7 +1789,7 @@ function renderS3DViewTab(body) {
     ${s3dSliderHtml('s3dPosY', 'Position Y', -250, 250, 1, py, String(py))}
     ${s3dSliderHtml('s3dPosZ', 'Position Z', -250, 250, 1, pz, String(pz))}
 
-    <button class="s3d-chip" id="s3dResetViewBtn" style="align-self:flex-start;color:var(--green)">Reset view</button>
+    <button class="s3d-chip" id="s3dResetViewBtn" style="align-self:flex-start;color:var(--green)">Recenter</button>
 
     <div class="s3d-about">
       <div class="s3d-sec">About this model</div>

@@ -495,11 +495,11 @@ function renderSceneObjectsTab(body, sel) {
     <div class="sc3d-add-row">
       <button class="sc3d-add-btn" data-sc-add="import">
         <svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg>
-        <span>Import model</span>
+        <span>Bring in model</span>
       </button>
       <button class="sc3d-add-btn" data-sc-add="text3d">
         <svg width="15" height="15" viewBox="0 0 24 24"><path d="M8 7h8M12 7v10"/></svg>
-        <span>3D Text</span>
+        <span>Type in 3D</span>
       </button>
       <button class="sc3d-add-btn" data-sc-add="light">
         <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>

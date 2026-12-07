@@ -64,7 +64,7 @@
         ensureProjectDuration(end);
         const id = 'adj-' + app.project.nextLayerId++;
         addLayerToProject(defaultLayerProps({
-          id, type: 'adjustment', name: `Adjustment Layer ${count}`, color: '#ffffff',
+          id, type: 'adjustment', name: `Grade Layer ${count}`, color: '#ffffff',
           brightness: 1.0, contrast: 1.0, saturation: 1.0, blendStrength: 1.0,
           clippingMask: false, effectsList: [], customParams: [], start, end
         }), null);

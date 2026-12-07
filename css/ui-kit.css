@@ -1188,3 +1188,94 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 @media (prefers-reduced-motion:reduce){
   :not(#_):not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done{animation:none!important}
 }
+
+/* Material Polish Stage B: motion tokens, layered --raise, tabular-nums, specular tilt & surface grain */
+:root{
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --t-fast:120ms;
+  --t-mid:220ms;
+  --t-slow:360ms;
+  --hx:0%;
+  --hy:0%;
+  --raise:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(80,64,50,.18),0 8px 20px rgba(80,64,50,.16);
+}
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.ed-time,.ed-dur,.ps-dur,.xp-dur,.s3d-sval,.mv-dial-badge,#s3dTimeTxt,#xpDoneS,[id*="Time"],[id*="Dur"],[class*="time"],[class*="dur"])
+{font-variant-numeric:tabular-nums!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.k-btn,.k-card,.mid-btn,.dock-item,.s3d-chip,.s3d-look,.s3d-sub,.s3d-cancel,.s3d-done,.s3d-pill)
+{background-image:radial-gradient(circle at calc(50% + var(--hx,0%)) calc(22% + var(--hy,0%)),rgba(255,255,255,.22),transparent 62%);transition:transform var(--t-mid) var(--ease-spring),opacity var(--t-fast) var(--ease-out)}
+body::after{content:"";position:fixed;inset:0;z-index:55;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-repeat:repeat;background-size:120px 120px;opacity:.035;mix-blend-mode:multiply}
+body:has(#studio3dScreen.open)::after{display:none}
+@media (prefers-reduced-motion:reduce){
+  :root{--hx:0%;--hy:0%}
+  :not(#_):not(#_):not(#_):not(#_):not(#_) :is(.k-btn,.k-card,.mid-btn,.dock-item,.s3d-chip,.s3d-look,.s3d-sub,.s3d-cancel,.s3d-done,.s3d-pill){transition:none!important}
+}
+
+/* Luma Identity Stage B: Add Orb + Arc Fan (portrait centered above timeline, landscape top of rail -> right fan) */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen:not(.ls-mode) .bottom-dock-wrap:has(#bottomDock.luma-add-mode){position:relative!important;height:56px!important;padding:0 14px calc(8px + env(safe-area-inset-bottom,0px))!important;display:flex!important;align-items:center!important;justify-content:center!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;z-index:52!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen:not(.ls-mode) #bottomDock.luma-add-mode{position:relative!important;flex:0 0 auto!important;width:54px!important;height:54px!important;margin-top:-16px!important;padding:0!important;display:grid!important;place-items:center!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode>.bottom-dock-wrap:has(#bottomDock.luma-add-mode){overflow:visible!important;z-index:52!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode #bottomDock.luma-add-mode{position:relative!important;overflow:visible!important;justify-content:flex-start!important;align-items:center!important;padding-top:4px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-orb{position:relative!important;z-index:54!important;width:54px!important;height:54px!important;padding:0!important;border:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--orb,var(--mint,var(--green)))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 0 3px color-mix(in srgb,var(--mint,var(--green)) 28%,transparent),var(--orb-glow,0 0 18px var(--glow))!important;cursor:pointer;transition:transform var(--t-mid,220ms) var(--ease-spring,var(--spring)),box-shadow var(--t-fast,120ms) var(--ease-out,ease)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode .luma-add-orb{width:48px!important;height:48px!important;flex:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-orb:active{transform:scale(.93)!important;box-shadow:var(--press),var(--orb-glow,0 0 18px var(--glow))!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-glow{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:.22;color:var(--bg-elev);filter:blur(1.5px);transition:opacity var(--t-fast,120ms) var(--ease-out,ease)}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-orb.open .luma-add-glow{opacity:.1}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-plus{position:relative;z-index:1;display:block;transition:transform var(--t-mid,220ms) var(--ease-spring,var(--spring))!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-orb.open .luma-add-plus{transform:rotate(45deg)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan{position:absolute!important;left:50%!important;top:50%!important;width:0!important;height:0!important;z-index:53!important;pointer-events:none!important;overflow:visible!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode .luma-add-fan{left:24px!important;top:28px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan .dock-item.create-mode{position:absolute!important;left:-25px!important;top:-25px!important;width:50px!important;height:50px!important;min-width:50px!important;flex:none!important;padding:3px 2px!important;margin:0!important;border:0!important;border-radius:16px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translate3d(0,0,0) scale(.55)!important;transition:transform var(--t-fast,120ms) cubic-bezier(.4,0,1,1),opacity var(--t-fast,120ms) var(--ease-out,ease),visibility 0s linear var(--t-fast,120ms)!important;transition-delay:0ms!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan.open .dock-item.create-mode{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translate3d(var(--fx,0px),var(--fy,0px),0) scale(1)!important;transition:transform var(--t-mid,220ms) var(--ease-spring,var(--spring)),opacity 160ms var(--ease-out,ease),visibility 0s!important;transition-delay:calc(35ms + var(--i,0)*26ms)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan.open .dock-item.create-mode:active{transform:translate3d(var(--fx,0px),var(--fy,0px),0) scale(.92)!important;box-shadow:var(--press),0 0 14px var(--glow)!important;transition-delay:0ms!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan .dock-item.create-mode svg{width:19px!important;height:19px!important;flex:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan .dock-item.create-mode span{display:block!important;max-width:46px!important;font-size:9.5px!important;font-weight:700!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:var(--text)!important}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-orb,:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-plus,:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan .dock-item.create-mode,:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-add-fan.open .dock-item.create-mode{transition:none!important;transition-delay:0ms!important}
+}
+
+/* Luma Identity Stage C1: Beat Sync active snap ring */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #markerBtn.beat-snap-on{box-shadow:var(--raise),0 0 0 2px var(--mint,var(--green)),0 0 12px var(--glow)!important;color:var(--mint-ink)!important}
+
+/* Luma Identity Stage C2: Snapshots Clay flyout */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #snapshotsBtn.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop{position:fixed!important;z-index:88!important;max-height:66dvh!important;display:flex!important;flex-direction:column!important;gap:10px!important;padding:12px!important;border:0!important;border-radius:22px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--e3,var(--raise))!important;opacity:0!important;pointer-events:none!important;transform:translate3d(0,-8px,0) scale(.96)!important;transition:transform var(--t-mid,220ms) var(--ease-spring,var(--spring)),opacity var(--t-fast,120ms) var(--ease-out,ease)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop.open{opacity:1!important;pointer-events:auto!important;transform:translate3d(0,0,0) scale(1)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-head strong{font-size:14px!important;font-weight:800!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-new{height:32px!important;padding:0 12px!important;border:0!important;border-radius:999px!important;background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;font-size:12px!important;font-weight:800!important;box-shadow:var(--raise),0 0 10px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-list{display:flex!important;flex-direction:column!important;gap:8px!important;overflow-y:auto!important;padding:2px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-row{display:flex!important;align-items:center!important;gap:8px!important;padding:8px!important;border-radius:16px!important;background:var(--bg)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-thumb{width:52px!important;height:34px!important;border-radius:8px!important;object-fit:cover!important;flex:none!important;background:var(--bg-elev)!important;box-shadow:var(--e1)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-meta{flex:1!important;min-width:0!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-name{font-size:12.5px!important;font-weight:700!important;color:var(--text)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:flex!important;align-items:center!important;gap:5px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-auto{padding:1px 6px!important;border-radius:999px!important;background:var(--bg-elev)!important;color:var(--muted)!important;font-size:9.5px!important;font-weight:700!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-time{font-size:11px!important;color:var(--muted)!important;font-variant-numeric:tabular-nums!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-acts{display:flex!important;gap:4px!important;flex:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-act{width:28px!important;height:28px!important;padding:0!important;border:0!important;border-radius:10px!important;display:grid!important;place-items:center!important;background:var(--bg-elev)!important;color:var(--text)!important;font-size:12px!important;font-weight:700!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-restore{color:var(--mint-ink)!important;background:var(--mint,var(--green))!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-del{color:#8f2d2d!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop .lsn-empty{padding:14px 8px!important;text-align:center!important;font-size:12px!important;color:var(--muted)!important}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_):not(#_):not(#_):not(#_) .luma-snap-pop{transition:none!important}
+}
+
+/* Luma Identity Stage C3: Looks Clay flyout with live frame thumbnails */
+:not(#_):not(#_):not(#_):not(#_):not(#_) #looksBtn.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop{position:fixed!important;z-index:88!important;max-height:70dvh!important;display:flex!important;flex-direction:column!important;gap:10px!important;padding:12px!important;border:0!important;border-radius:22px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--e3,var(--raise))!important;opacity:0!important;pointer-events:none!important;transform:translate3d(0,-8px,0) scale(.96)!important;transition:transform var(--t-mid,220ms) var(--ease-spring,var(--spring)),opacity var(--t-fast,120ms) var(--ease-out,ease)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop.open{opacity:1!important;pointer-events:auto!important;transform:translate3d(0,0,0) scale(1)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-head{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:8px!important;padding:0 2px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-head strong{font-size:14px!important;font-weight:800!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-head span{font-size:11px!important;font-weight:600!important;color:var(--muted)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;overflow-y:auto!important;padding:2px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-card{display:flex!important;flex-direction:column!important;gap:6px!important;padding:6px!important;border:0!important;border-radius:16px!important;background:var(--bg)!important;color:var(--text)!important;box-shadow:var(--raise)!important;text-align:left!important;cursor:pointer}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-card:active{box-shadow:var(--press)!important;transform:scale(.96)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-thumb{position:relative!important;width:100%!important;aspect-ratio:16/9!important;border-radius:11px!important;overflow:hidden!important;background:#1D1E1C!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-img{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-tint{position:absolute!important;inset:0!important;pointer-events:none!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-info{display:flex!important;flex-direction:column!important;gap:1px!important;padding:0 2px 2px!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-info strong{font-size:12px!important;font-weight:800!important;color:var(--text)!important;line-height:1.2!important}
+:not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop .llk-info small{font-size:10px!important;font-weight:600!important;color:var(--muted)!important;line-height:1.2!important}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop{transition:none!important}
+}

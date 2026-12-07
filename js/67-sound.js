@@ -463,6 +463,30 @@
   }
   new MutationObserver(wireObservers).observe(document.body || document.documentElement, { childList: true, subtree: true });
 
+  // Specular tilt (--hx, --hy in +-6% range, rAF throttled)
+  var tiltRm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var tiltRaf = 0, targetHx = 0, targetHy = 0;
+  function flushTilt() {
+    tiltRaf = 0;
+    if (!document.documentElement) return;
+    document.documentElement.style.setProperty('--hx', targetHx.toFixed(2) + '%');
+    document.documentElement.style.setProperty('--hy', targetHy.toFixed(2) + '%');
+  }
+  if (typeof window.DeviceOrientationEvent !== 'undefined') {
+    window.addEventListener('deviceorientation', function (e) {
+      if (tiltRm && tiltRm.matches) {
+        targetHx = 0; targetHy = 0;
+        if (!tiltRaf) tiltRaf = requestAnimationFrame(flushTilt);
+        return;
+      }
+      var g = typeof e.gamma === 'number' ? e.gamma : 0;
+      var b = typeof e.beta === 'number' ? (e.beta - 45) : 0;
+      targetHx = Math.max(-6, Math.min(6, (g / 30) * 6));
+      targetHy = Math.max(-6, Math.min(6, (b / 30) * 6));
+      if (!tiltRaf) tiltRaf = requestAnimationFrame(flushTilt);
+    }, { passive: true });
+  }
+
   window.kfSound = {
     play: play,
     roleFor: roleFor
