@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Eye button animation + shape
+Working on: Layer eye + handle tiles
 Next: Verify on phone
-Notes: js/10 eye, css/ui-kit.css tail
+Notes: css/ui-kit.css tail, js/10 cleanup
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
