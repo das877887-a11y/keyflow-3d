@@ -1,0 +1,139 @@
+/* Luma Theme: Liquid Obsidian (aurora glass, dark). Scoped strictly to html[data-theme="liquid"]. Load after theme-iphone / theme-glass.
+   Look from the Liquid Glass demo: obsidian base, aurora washes, hairline grid, mint accent, translucent glass with a bright top rim.
+   Pure CSS: it uses the demo's CSS fallback path (tint + backdrop blur + inset rim), no WebGL. */
+html[data-theme="liquid"]{
+  color-scheme:dark;
+  --page:#05060A;
+  --surface:#0B0D14;
+  --bg:#0A0C12;
+  --bg-elev:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.09);
+  --pill:rgba(255,255,255,.09);
+  --border:rgba(255,255,255,.11);
+  --border-strong:rgba(255,255,255,.18);
+  --text:rgba(255,255,255,.96);
+  --muted:rgba(255,255,255,.62);
+  --mint:#34D399;
+  --green:#34D399;
+  --blue:#34D399;
+  --mint-ink:#04150D;
+  --accent-ink:#6EE7B7;
+  --danger:#FB7185;
+  --glow:rgba(52,211,153,.45);
+  --sh-d:rgba(0,0,0,.55);
+  --sh-l:rgba(255,255,255,.12);
+  --e1:0 4px 14px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.10);
+  --e2:0 10px 28px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.30),inset 0 0 0 1px rgba(255,255,255,.12);
+  --e3:0 22px 48px rgba(0,0,0,.56),inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.14);
+  --inset:inset 0 2px 7px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07);
+  --raise:var(--e2);
+  --press:var(--inset);
+  --r-lg:26px;
+  --r-md:20px;
+  --r-sm:14px;
+  --k-r-lg:26px;
+  --k-r-md:20px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Plus Jakarta Sans",Inter,system-ui,sans-serif;
+  --orb:radial-gradient(circle at 34% 28%,#FFFFFF 0,#D1FAE5 16%,#34D399 52%,#059669 100%);
+  --orb-glow:0 0 12px rgba(52,211,153,.5);
+  --glass-bg:rgba(16,20,30,.54);
+  --glass-panel:rgba(12,15,24,.66);
+  --glass-line:1px solid rgba(255,255,255,.18);
+}
+
+/* Aurora + hairline grid backdrop (opaque base so stacked screens never bleed through; zero backdrop-filter here) */
+html[data-theme="liquid"],
+html[data-theme="liquid"] body,
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(#homeScreen,#addMediaScreen,#editorScreen,#exportScreen,#psScreen){
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/34px 34px,
+    radial-gradient(60% 46% at 14% 12%,rgba(190,24,78,.40),transparent 72%),
+    radial-gradient(56% 44% at 84% 32%,rgba(37,99,235,.32),transparent 72%),
+    radial-gradient(50% 40% at 50% 54%,rgba(99,102,241,.20),transparent 72%),
+    radial-gradient(58% 44% at 24% 90%,rgba(16,185,129,.28),transparent 72%),
+    radial-gradient(48% 38% at 90% 80%,rgba(139,92,246,.26),transparent 72%),
+    #05060A !important;
+  color:var(--text)!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(#homeScreen .wb-top,#homeScreen .wb-sheet,#homeScreen .wb-filter-lbl,#homeScreen #psHomeView){
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) #homeScreen .wb-footer{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_) .modal-backdrop{background:rgba(3,4,8,.58)!important}
+
+/* Translucent glass panels, menus, tab bars & dock (flat tint first, blur added below) */
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel,.s3d-sheet,.modal-card,.kcp-card){
+  background:var(--glass-panel)!important;
+  border:var(--glass-line)!important;
+  border-radius:var(--r-lg)!important;
+  box-shadow:var(--e3)!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.bottom-dock,#editorScreen.ls-mode>.bottom-dock-wrap,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop,.mk-mode-pop,.mk-pop,.d3-menu,.quick-trim-bar){
+  background:var(--glass-bg)!important;
+  border:var(--glass-line)!important;
+  box-shadow:var(--e2)!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(#psHomeTabs,#wbFilters,.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs,.p3d-seg){
+  background:rgba(0,0,0,.30)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  box-shadow:var(--inset)!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_) :is(.k-btn,.am-btn-primary,.am-btn-secondary,.am-pill,.tx-anim-add,.fx-add-btn,.tx-rg-add-btn,.btn-create,.btn-cancel,.xp-btn,.xp-chip,.sheet-option){
+  border-radius:999px!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.am-mode-card,.tx-ap-card,.tx-pre-card,.fx-card,.bl-clip-card,.bl-grp,.ps-tpl-card,.ps-proj-card,.xp-card,.th-card){
+  border-radius:20px!important;
+}
+
+/* Mint gradient on primary actions (same gradient as the demo's progress bar) */
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.k-btn.primary,.k-btn.active,.btn-create,.am-btn-primary,.xp-btn.primary,.export-pill,.wb-chip.active){
+  background:linear-gradient(135deg,#10B981,#34D399)!important;
+  color:var(--mint-ink)!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) #openNewProjBtn{
+  background:linear-gradient(135deg,#10B981,#34D399)!important;
+  color:var(--mint-ink)!important;
+}
+
+/* Small-surface blur only (NOT full-screen backdrops, NOT over 3D canvas, paused during resize drag) */
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.bottom-dock,#editorScreen.ls-mode>.bottom-dock-wrap,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.tx-rg-pop,.mk-mode-pop,.mk-pop,.d3-menu,.quick-trim-bar,#psHomeTabs,#wbFilters,.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs,.p3d-seg,.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,#editorScreen.ls-mode.ls-3d>.cv-panel){
+    -webkit-backdrop-filter:blur(20px) saturate(1.6)!important;
+    backdrop-filter:blur(20px) saturate(1.6)!important;
+  }
+  html[data-theme="liquid"] #editorScreen:is(.dk-drag,:has(.mid-handle.is-dragging)) :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer,.cv-panel,.bottom-dock){
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+}
+
+/* Contrast guardrails: dark ink on the mint fill, light mint text on dark glass */
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.mv-rail-btn.active,.mv-rail-btn.kf-add,.mv-row.focused .mv-dial-label,.tx-fp-rail,.tx-pre-card.save,.tx-pre-card.save .tx-pre-lbl,.tx-fp-import,.tx-fl-rand-btn,.tx-ap-prev,.tx-fl-sec,.tx-rg-gh,.p3d-reset,.mk-mode-opt.active,.mk-ruler-lbl.active,.mk-mode-trigger b,.mk-kf-btn.on,.mk-icon-btn.on,.is-active,.is-active svg,.is-active span,.is-active b,#cmLensMm){
+  color:var(--accent-ink)!important;
+}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .mk-mode-trigger svg polyline{stroke:var(--accent-ink)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .mk-ruler-needle{background:var(--green)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) input[type="range"].tx-slider::-webkit-slider-thumb,
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) input[type="range"].s3d-range::-webkit-slider-thumb{background:#FFFFFF!important;box-shadow:0 0 0 3px rgba(52,211,153,.45),0 2px 8px rgba(0,0,0,.5)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(#mkRotoSize,.pr-range){accent-color:var(--green)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .track-clip .clip-label{color:var(--mint-ink)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.k-btn.danger,.mk-sq-btn.danger,.mv-preset-btn.au-rec-on){background:var(--danger)!important;color:#3A0A14!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.tx-fl-ibtn.del,.mk-pop button.danger,.tx-sw.none,.au-meter-db.clip){color:#FDA4AF!important}
+
+/* Export screen: dark glass alignment */
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .xp-head{background:rgba(8,10,16,.86)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.12)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.xp-card,.xp-ico,.xp-num,.xp-pill){background:var(--bg-elev)!important;color:var(--text)!important;border:var(--glass-line)!important;box-shadow:var(--e1)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) :is(.xp-label,.xp-note,.xp-sub,.xp-stage,.xp-left,.xp-prev p,.xp-meta,.xp-done-s,.xp-numwrap,.xp-card small,.xp-player){color:var(--muted)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) #xpAbort{color:var(--text)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .xp-check svg{stroke:var(--mint-ink)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .xp-ring .bg{stroke:rgba(255,255,255,.14)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .xp-seek{background:rgba(255,255,255,.14)!important}
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) #exportScreen input[type=range]{background:linear-gradient(to right,var(--green) var(--p,20%),rgba(255,255,255,.14) var(--p,20%))!important}
+
+/* Sheets over Home: more opaque so cards behind never show through */
+html[data-theme="liquid"] :not(#_):not(#_):not(#_) .modal-card{background:rgba(10,12,20,.93)!important}

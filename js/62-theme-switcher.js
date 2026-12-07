@@ -4,7 +4,8 @@
   const KEY = 'kf.theme';
   const THEMES = [
     { id: 'clay', name: 'Clay', sub: 'Warm tactile studio', bg: '#E2DAD0', card: '#E7E0D6', accent: '#7EE8C4', ink: '#3A332C' },
-    { id: 'iphone', name: 'iPhone 27', sub: 'Liquid Glass', bg: '#EAF0FA', card: '#FFFFFF', accent: '#0A84FF', ink: '#1C1C1E' }
+    { id: 'iphone', name: 'iPhone 27', sub: 'Liquid Glass', bg: '#EAF0FA', card: '#FFFFFF', accent: '#0A84FF', ink: '#1C1C1E' },
+    { id: 'liquid', name: 'Liquid Obsidian', sub: 'Aurora glass, dark', bg: '#05060A', card: '#1B2230', accent: '#34D399', ink: '#F2F6FF' }
   ];
 
   function valid(id) {
