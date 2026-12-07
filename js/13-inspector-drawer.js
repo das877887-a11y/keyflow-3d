@@ -6,6 +6,7 @@
       ['closeMovePanel', 'closeTextPanel', 'closeSolidPanel', 'closeVectorPanel', 'closeCameraPanel', 'closeLightPanel', 'closeScene3DPanel', 'closeParamsPanel', 'closeEffectsPanel', 'closeBlendingPanel', 'closeMaskPanel'].forEach(fn => {
         if (typeof window[fn] === 'function') window[fn]();
       });
+      if (app.activeTool !== 'captions' && typeof closeCaptionsPanel === 'function') closeCaptionsPanel();
       if (!sel || !app.activeTool) {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
@@ -14,6 +15,12 @@
         closeSolidPanel();
       closeVectorPanel();
       closeCameraPanel();
+        return;
+      }
+      if (app.activeTool === 'captions' && (sel.type === 'video' || sel.type === 'audio') && typeof openCaptionsPanel === 'function') {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        openCaptionsPanel();
         return;
       }
       if (app.activeTool === 'mask' && typeof openMaskPanel === 'function') {

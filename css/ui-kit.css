@@ -1256,3 +1256,33 @@ body:has(#studio3dScreen.open)::after{display:none}
 @media (prefers-reduced-motion:reduce){
   :not(#_):not(#_):not(#_):not(#_):not(#_) .luma-looks-pop{transition:none!important}
 }
+
+/* ===== AUTO CAPTIONS PANEL (CLAY / MOVE-PANEL MATCH) ===== */
+#captionsPanel { background: var(--bg); border-top: none; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); }
+#captionsPanel .cap-main { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#captionsPanel .cap-tabs { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 6px; flex: 0 0 auto; }
+#captionsPanel .cap-tab { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+#captionsPanel .cap-badge { font-size: 12px; font-weight: 600; color: var(--muted); }
+#captionsPanel .cap-body { padding: 6px 12px 10px !important; gap: 8px !important; }
+#captionsPanel .cap-clip-row { padding: 8px 12px; border-radius: 16px; display: flex; flex-direction: column; gap: 2px; }
+#captionsPanel .cap-clip-name { font-size: 13.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#captionsPanel .cap-clip-meta { font-size: 12px; color: var(--muted); }
+#captionsPanel .cap-group { display: flex; flex-direction: column; gap: 5px; }
+#captionsPanel .cap-seg { display: flex; gap: 6px; padding: 4px; border-radius: 16px; background: var(--bg); box-shadow: var(--press); }
+#captionsPanel .cap-seg .seg-btn { flex: 1; padding: 7px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; border: none; background: transparent; color: var(--muted); }
+#captionsPanel .cap-seg .seg-btn.active { background: var(--green); color: var(--mint-ink); box-shadow: var(--glow); }
+#captionsPanel .cap-dial-wrap { display: flex; flex-direction: column; gap: 4px; }
+#captionsPanel .cap-dial-wrap > label { font-size: 13px; font-weight: 600; color: var(--text); }
+#captionsPanel .mv-row.kd-row { position: relative; overflow: hidden; border-radius: 16px; background: var(--bg-elev); box-shadow: var(--raise); }
+#captionsPanel .mv-row.kd-row .mv-dial { overflow: hidden; }
+#captionsPanel .cap-footer { flex: 0 0 auto; padding: 6px 12px 10px; display: flex; flex-direction: column; gap: 6px; background: var(--bg); }
+#captionsPanel .cap-prog { padding: 8px 12px; border-radius: 16px; display: flex; flex-direction: column; gap: 6px; }
+#captionsPanel .cap-prog-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+#captionsPanel .cap-prog-pct { color: var(--mint-ink); background: var(--green); padding: 2px 8px; border-radius: 999px; font-size: 12px; box-shadow: var(--glow); }
+#captionsPanel .cap-bar-track { width: 100%; height: 8px; border-radius: 999px; background: var(--bg); box-shadow: var(--press); overflow: hidden; }
+#captionsPanel .cap-bar-fill { height: 100%; border-radius: 999px; background: var(--green); box-shadow: var(--glow); transition: width .2s ease; }
+#captionsPanel .cap-hint { font-size: 11.5px; color: var(--muted); }
+#captionsPanel .cap-err { padding: 8px 12px; border-radius: 16px; font-size: 12.5px; font-weight: 600; color: var(--danger); }
+#captionsPanel .cap-actions { display: flex; gap: 8px; }
+#captionsPanel .cap-act-btn { flex: 1; min-height: 42px; border-radius: 16px; font-size: 14px; font-weight: 700; position: relative; overflow: hidden; }
+#captionsPanel .cap-act-btn::before, #captionsPanel .cap-act-btn::after { content: none !important; display: none !important; }

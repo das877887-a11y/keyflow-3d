@@ -34,10 +34,10 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
-Updated: 2026-12-07
-Working on: Luma identity complete (A, B, C1-C3)
-Next: Live test & tweak as needed
-Notes: js/00, js/68-71, index.html, css/ui-kit.css
+Updated: 2026-12-08
+Working on: Auto Captions Phase 1 (customCache offline load + Move-matched layout)
+Next: Verify Phase 1 on phone, then Phase 2 styles
+Notes: js/72, js/73, js/11, js/13, js/64, index.html, serve.py, css/ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,8 @@ Notes: js/00, js/68-71, index.html, css/ui-kit.css
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Captions panel fixes (toast, Generate button, stray circle, dock/back)
+- [ ] Verify on phone: Auto Captions Phase 1 (generate, sync, undo, offline)
 - [ ] Verify on phone: Liquid Obsidian theme (Home, editor, panels, menus, Photo Studio, Export) text readable, glass blur smooth, no light patches, switching back to Clay/iPhone 27 unchanged
 - [ ] Verify on phone: Home press feedback (card, Video/Photo, chips, Import, +, top icons, sheet rows, Close) sinks and springs back, haptic on tap only not scroll, taps still work, UI matches Move panel
 - [ ] Verify on phone: landscape panel swap (Text/Move) and close show no bottom ghost, new panel fades in 140ms, portrait unchanged

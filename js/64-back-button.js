@@ -8,6 +8,7 @@
     if (open($('studio3dScreen'))) { closeStudio3D(); return true; }
     if (open($('sheetModal'))) { $('sheetModal').classList.remove('open'); return true; }
     if (open($('inspectorDrawer'))) { app.activeTool = null; renderInspectorDrawer(); return true; }
+    if (open($('captionsPanel'))) { if (window.kfCap) kfCap.close(); app.activeTool = null; if (typeof renderEditor === 'function') renderEditor(); return true; }
     if ($('editorScreen').classList.contains('active')) { $('backWorkbenchBtn').click(); return true; }
     return false;
   }

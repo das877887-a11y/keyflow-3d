@@ -76,7 +76,9 @@
               ? ADJ_TOOLS
               : (sel.type === 'null'
                 ? LAYER_TOOLS.filter(t => ['edit', 'move', 'parameters', 'effects', 'blending', 'speed'].includes(t.id))
-                : (sel.type === 'text' ? TEXT_TOOLS : LAYER_TOOLS)))));
+                : (sel.type === 'text' ? TEXT_TOOLS : ((sel.type === 'video' || sel.type === 'audio')
+                  ? [LAYER_TOOLS[0], { id: 'captions', label: 'Captions', svg: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h6M15 15h2"/>' }, ...LAYER_TOOLS.slice(1)]
+                  : LAYER_TOOLS))))));
       tools.forEach(t => {
         const isActive = app.activeTool === t.id;
         const btn = document.createElement('button');

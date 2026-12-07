@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Ezy+EtX45+bm59DJdzq7rA/QBZPW3ziMPgpRQnnlLbw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-Ezy+EtX45+bm59DJdzq7rA/QBZPW3ziMPgpRQnnlLbw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>Luma</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <script>try{var t=localStorage.getItem('kf.theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -406,6 +406,7 @@
     <div class="sl-panel" id="solidPanel"></div>
     <div class="vc-panel" id="vectorPanel"></div>
     <div class="cm-panel" id="cameraPanel"></div>
+    <div class="mv-panel" id="captionsPanel"></div>
     <div class="lt-panel" id="lightPanel"></div>
     <div class="sc3d-panel" id="scene3dPanel"></div>
     <div class="pr-panel" id="paramsPanel"></div>
@@ -585,5 +586,6 @@
   <script src="js/69-beat-sync.js"></script>
   <script src="js/70-snapshots.js"></script>
   <script src="js/71-looks.js"></script>
+  <script src="js/73-captions.js"></script>
 </body>
 </html>
