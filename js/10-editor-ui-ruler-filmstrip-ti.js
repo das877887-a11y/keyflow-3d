@@ -319,7 +319,7 @@
 
         const isMultiEye = typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(layer.id);
         const eyeBtn = document.createElement('button');
-        eyeBtn.className = 'eye-col' + (layer.visible === false ? ' hidden-layer' : '') + (isMultiEye ? ' multi-eye' : '');
+        eyeBtn.className = 'eye-col' + (layer.visible === false ? ' hidden-layer' : '') + (isMultiEye ? ' multi-eye' : '') + (lmIsLayerSelected(layer.id) ? ' eye-sel' : '');
         eyeBtn.dataset.eyeLayerId = layer.id;
         eyeBtn.innerHTML = layer.visible === false
           ? '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>'

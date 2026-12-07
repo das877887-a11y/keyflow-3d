@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Custom View panel restyled to shared Move components
+Working on: Timeline multi-select feedback: eye glow + drag threshold/lift
 Next: Verify on phone, then Text tab
-Notes: js/57 rebuilt with mv-tabs/mv-row/mv-dial/k-btn; one-off p3d css removed from ui-kit.css
+Notes: js/10 eye-sel class, js/14 CLIP_DRAG_PX=9 + activateClipDrag, ui-kit.css tail
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: js/57 rebuilt with mv-tabs/mv-row/mv-dial/k-btn; one-off p3d css removed 
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: eyes glow for selected layers (all on Select All); hold+drag with 3 selected moves all, under 9px moves nothing, dragged clips lift then return to normal
 - [ ] Verify on phone: Custom View panel (tabs, ruler dials, Hologram, Reset) matches Move panel in portrait and landscape, rotate refits
 - [ ] Verify on phone: Custom View has one Hologram in portrait and landscape, panel refits on rotate, UI matches Move panel
 - [ ] Verify on phone: landscape Custom View shows one Hologram and the dials fit like portrait, UI matches Move panel

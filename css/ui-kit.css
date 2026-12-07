@@ -918,3 +918,8 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 
 /* Luma Custom View panel: one control set in both orientations (old .cv-body hidden; beats the forced-flex body rule) */
 :not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen .cv-panel>.cv-body{display:none!important}
+
+/* Luma timeline: selected layers' eye glows mint (Select All = every eye); clips being dragged get a stronger fill + lift */
+:not(#_):not(#_) .eye-col.eye-sel{color:var(--green)!important}
+:not(#_):not(#_) .eye-col.eye-sel svg{filter:drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 8px var(--glow))}
+:not(#_):not(#_):not(#_):not(#_) .track-clip.dragging{background:color-mix(in srgb,var(--green) 62%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),0 10px 22px var(--glow)!important;translate:0 -3px;outline:0!important;filter:none!important;z-index:5}

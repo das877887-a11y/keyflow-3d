@@ -80,6 +80,7 @@
 
     let tlRaf = 0, tlGlideRaf = 0, tlScrollGlideRaf = 0, tlVel = 0, tlVelY = 0, tlLastX = 0, tlLastY = 0, tlLastT = 0;
     const CLIP_HOLD_MS = 280;
+    const CLIP_DRAG_PX = 9;
     const KF_HOLD_MS = 220;
     let holdTimer = 0, holdLayerId = null, tlPointerId = 0, clipDrag = null;
     let kfHoldTimer = 0, kfHoldInfo = null, kfDrag = null;
@@ -170,7 +171,6 @@
       scrubbingTimeline = false;
       timelineMoved = true;
       tlStopGlide();
-      pushHistory();
       const isGroup = typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(id) && lmGetSelectedLayers().length > 1;
       const items = (isGroup ? lmGetSelectedLayers() : [layer]).map(l => ({
         id: l.id,
@@ -181,16 +181,23 @@
         propKfs: (l.animators || []).map(a => (a && a.propKfs && typeof a.propKfs === 'object') ? Object.fromEntries(Object.entries(a.propKfs).map(([key, arr]) => [key, Array.isArray(arr) ? arr.map(k => k.time) : null])) : null),
         maskKfs: (l.masks || []).map(m => (m && Array.isArray(m.kf)) ? m.kf.map(k => k.time) : null)
       }));
-      clipDrag = { id, x: originX ?? tlLastX, items };
+      clipDrag = { id, x: originX ?? tlLastX, items, active: false, isGroup };
       try { timelineArea.setPointerCapture(tlPointerId); } catch (err) {}
       if (navigator.vibrate) navigator.vibrate(18);
-      if (!isGroup && app.selectedId !== id) { app.selectedId = id; renderEditor(); syncHierarchyAndTransforms(); }
-      items.forEach(it => { const el = clipElFor(it.id); if (el) el.classList.add('dragging'); });
       showToast(items.length > 1 ? `Drag to move ${items.length} clips` : 'Drag left or right to move');
     }
 
+    function activateClipDrag(x) { /* runs only after the finger moved CLIP_DRAG_PX; before that nothing changes */
+      clipDrag.active = true; clipDrag.x = x;
+      pushHistory();
+      if (!clipDrag.isGroup && app.selectedId !== clipDrag.id) { app.selectedId = clipDrag.id; renderEditor(); syncHierarchyAndTransforms(); }
+      clipDrag.items.forEach(it => { const el = clipElFor(it.id); if (el) el.classList.add('dragging'); });
+    }
+
     function endClipDrag() {
+      const moved = clipDrag && clipDrag.active;
       clipDrag = null;
+      if (!moved) return; /* released or cancelled under the threshold: nothing changed */
       fitProjectDuration();
       renderTimeline();
       evaluateAll();
@@ -450,6 +457,10 @@
         return;
       }
       if (clipDrag) {
+        if (!clipDrag.active) {
+          if (Math.abs(e.clientX - clipDrag.x) < CLIP_DRAG_PX) return;
+          activateClipDrag(e.clientX);
+        }
         const rawDelta = Number(((e.clientX - clipDrag.x) / PX_PER_SEC).toFixed(2));
         const minStart = Math.min(...clipDrag.items.map(it => it.start));
         const delta = Math.max(-minStart, rawDelta);
