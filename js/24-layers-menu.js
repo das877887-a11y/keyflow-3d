@@ -270,19 +270,21 @@ function renderLayersMenu() {
   const kfPathSvg = '<svg width="20" height="20" viewBox="0 0 24 24"><polyline points="4 16 9 10 14 14 20 7"/></svg>';
 
   layersMenu.innerHTML = `
-    <div class="lym-head">${clipLabel}</div>
-    <div class="lym-bar">
-      <button class="lym-act ${hasSel ? '' : 'disabled'}" data-lym-act="copy">${copySvg}<span>Copy</span></button>
-      <button class="lym-act ${hasClip ? '' : 'disabled'}" data-lym-act="paste">${pasteSvg}<span>Paste</span></button>
-      <button class="lym-act ${(hasClip && hasSel) ? '' : 'disabled'}" data-lym-act="props">${propSvg}<span>Properties</span></button>
-      <button class="lym-act ${hasSel ? '' : 'disabled'}" data-lym-act="dup">${dupSvg}<span>Duplicate</span></button>
-      <button class="lym-act ${(hasSel || lmMenuState.presets.length) ? '' : 'disabled'}" data-lym-act="preset">${presetSvg}<span>Preset</span></button>
-    </div>
-    <div class="lym-list">
-      <button class="lym-item ${app.project.layers.length ? '' : 'disabled'}" data-lym-act="selAll">${selAllSvg}<span>Select All Layers</span></button>
-      <button class="lym-item ${lmMenuState.multiSelect ? 'active' : ''}" data-lym-act="selMulti">${selMultiSvg}<span>Select Multiple Layers</span></button>
-      <button class="lym-item ${hasSel ? '' : 'disabled'}" data-lym-act="group">${groupSvg}<span>Group Layers</span></button>
-      <button class="lym-item ${lmMenuState.showAllKeyframes ? 'active' : ''}" data-lym-act="showKfs">${kfPathSvg}<span>Show All Keyframes</span></button>
+    <div class="lym-scroll">
+      <div class="lym-head">${clipLabel}</div>
+      <div class="lym-bar">
+        <button class="lym-act ${hasSel ? '' : 'disabled'}" data-lym-act="copy"><i class="fly-tile">${copySvg}</i><span>Copy</span></button>
+        <button class="lym-act ${hasClip ? '' : 'disabled'}" data-lym-act="paste"><i class="fly-tile">${pasteSvg}</i><span>Paste</span></button>
+        <button class="lym-act ${(hasClip && hasSel) ? '' : 'disabled'}" data-lym-act="props"><i class="fly-tile">${propSvg}</i><span>Properties</span></button>
+        <button class="lym-act ${hasSel ? '' : 'disabled'}" data-lym-act="dup"><i class="fly-tile">${dupSvg}</i><span>Duplicate</span></button>
+        <button class="lym-act ${(hasSel || lmMenuState.presets.length) ? '' : 'disabled'}" data-lym-act="preset"><i class="fly-tile">${presetSvg}</i><span>Preset</span></button>
+      </div>
+      <div class="lym-list">
+        <button class="lym-item ${app.project.layers.length ? '' : 'disabled'}" data-lym-act="selAll"><i class="fly-tile">${selAllSvg}</i><span class="fly-txt"><b>Select All Layers</b><small>Pick every layer</small></span></button>
+        <button class="lym-item ${lmMenuState.multiSelect ? 'active' : ''}" data-lym-act="selMulti"><i class="fly-tile">${selMultiSvg}</i><span class="fly-txt"><b>Select Multiple Layers</b><small>Tap layers to add or remove</small></span></button>
+        <button class="lym-item ${hasSel ? '' : 'disabled'}" data-lym-act="group"><i class="fly-tile">${groupSvg}</i><span class="fly-txt"><b>Group Layers</b><small>Combine selected layers</small></span></button>
+        <button class="lym-item ${lmMenuState.showAllKeyframes ? 'active' : ''}" data-lym-act="showKfs"><i class="fly-tile">${kfPathSvg}</i><span class="fly-txt"><b>Show All Keyframes</b><small>See every keyframe on the timeline</small></span></button>
+      </div>
     </div>
   `;
 
@@ -337,46 +339,62 @@ function positionLayersMenu() {
   const bar = layersToggleBtnEl.closest('.mid-bar');
   const bRect = layersToggleBtnEl.getBoundingClientRect();
   const barRect = bar ? bar.getBoundingClientRect() : bRect;
-  const margin = 10;
+  const margin = 10, tipGap = 10, tipPad = 18;
   const safeBottom = parseFloat(getComputedStyle(layersMenu).scrollMarginBottom) || 0;
   const minTop = margin;
-  const maxBottom = Math.max(minTop + 80, edRect.height - margin - safeBottom);
-  const availH = Math.max(80, maxBottom - minTop);
-  const availW = Math.max(160, edRect.width - margin * 2);
+  const maxBottom = Math.max(minTop + 80, Math.floor(edRect.height - margin - safeBottom));
+  const availW = Math.max(220, Math.floor(edRect.width - margin * 2));
 
   layersMenu.style.bottom = 'auto';
   layersMenu.style.maxHeight = '';
-  const menuW = Math.min(layersMenu.offsetWidth || 300, availW);
-  const natH = Math.max(layersMenu.scrollHeight, layersMenu.offsetHeight, 120);
+  const scrollBox = layersMenu.querySelector('.lym-scroll');
+  const menuW = Math.min(layersMenu.offsetWidth || 340, availW);
+  const natH = Math.max(scrollBox ? scrollBox.scrollHeight + 16 : layersMenu.scrollHeight, 120);
 
-  const belowTop = Math.round(barRect.bottom - edRect.top + 4);
-  const spaceBelow = maxBottom - belowTop;
-  const aboveBottom = Math.round(barRect.top - edRect.top - 4);
-  const spaceAbove = aboveBottom - minTop;
+  const belowTop = Math.round(barRect.bottom - edRect.top + tipGap);
+  const spaceBelow = Math.max(0, maxBottom - belowTop);
+  const aboveBottom = Math.round(barRect.top - edRect.top - tipGap);
+  const spaceAbove = Math.max(0, aboveBottom - minTop);
 
-  let top;
+  let dir, top, maxH;
   if (natH <= spaceBelow) {
+    dir = 'down';
     top = belowTop;
+    maxH = spaceBelow;
   } else if (natH <= spaceAbove) {
+    dir = 'up';
     top = aboveBottom - natH;
+    maxH = spaceAbove;
+  } else if (spaceAbove >= spaceBelow && spaceAbove >= 80) {
+    dir = 'up';
+    top = minTop;
+    maxH = spaceAbove;
+  } else if (spaceBelow >= 80) {
+    dir = 'down';
+    top = belowTop;
+    maxH = spaceBelow;
   } else {
-    top = Math.max(minTop, Math.round(maxBottom - natH));
+    dir = 'up';
+    top = minTop;
+    maxH = Math.max(80, maxBottom - minTop);
   }
-  const maxH = Math.max(80, Math.floor(Math.min(availH, maxBottom - top)));
+
+  const cx = (bRect.left + bRect.width / 2) - edRect.left;
   const left = clamp(
-    Math.round(bRect.right - edRect.left - menuW + 55),
+    Math.round(cx - menuW / 2),
     margin,
     Math.max(margin, Math.round(edRect.width - menuW - margin))
   );
+  const tipX = typeof window.kfClampTip === 'function'
+    ? window.kfClampTip(cx - left, menuW, tipPad)
+    : clamp(Math.round(cx - left), tipPad, Math.max(tipPad, Math.round(menuW - tipPad)));
 
+  layersMenu.dataset.dir = dir;
   layersMenu.style.top = top + 'px';
   layersMenu.style.left = left + 'px';
-  layersMenu.style.maxHeight = maxH + 'px';
-
-  const renderedH = Math.min(natH, maxH);
-  const ox = clamp(Math.round((bRect.left + bRect.width / 2) - (edRect.left + left)), 12, Math.max(12, menuW - 12));
-  const oy = clamp(Math.round((bRect.top + bRect.height / 2) - (edRect.top + top)), 12, Math.max(12, renderedH - 12));
-  layersMenu.style.transformOrigin = ox + 'px ' + oy + 'px';
+  layersMenu.style.maxHeight = Math.floor(maxH) + 'px';
+  layersMenu.style.setProperty('--tip-x', tipX + 'px');
+  layersMenu.style.transformOrigin = tipX + 'px ' + (dir === 'up' ? 'bottom' : 'top');
 }
 
 if (layersToggleBtnEl) {

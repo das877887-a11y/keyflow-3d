@@ -9,6 +9,10 @@
     lastTap = e.target.closest ? e.target.closest('#bottomDock .dock-item') : null;
   }, true);
 
+  function clampTip(offset, size, pad = 18) {
+    return Math.max(pad, Math.min(Math.round(offset), Math.max(pad, Math.round(size - pad))));
+  }
+  window.kfClampTip = clampTip;
   function findAnchor() {
     const items = [...ed.querySelectorAll('#bottomDock .dock-item')];
     const btn3d = items.find(b => /^\s*3D\s*$/.test(b.textContent));
@@ -56,7 +60,7 @@
       const cy = (A.top + A.height / 2) - E.top;
       const top = Math.max(minTop, Math.min(Math.round(cy - h / 2), maxBottom - h));
       const left = Math.max(margin, Math.min(Math.round(R.right - E.left + 14), Math.round(E.width - w - margin)));
-      const tipY = Math.max(tipPad, Math.min(Math.round(cy - top), Math.max(tipPad, h - tipPad)));
+      const tipY = clampTip(cy - top, h, tipPad);
       menu.style.left = left + 'px';
       menu.style.top = top + 'px';
       menu.style.bottom = 'auto';
@@ -71,7 +75,7 @@
       const top = Math.max(minTop, maxBottom - h);
       const cx = (A.left + A.width / 2) - E.left;
       const left = Math.max(margin, Math.min(Math.round(cx - w / 2), Math.round(E.width - w - margin)));
-      const tipX = Math.max(tipPad, Math.min(Math.round(cx - left), Math.max(tipPad, w - tipPad)));
+      const tipX = clampTip(cx - left, w, tipPad);
       menu.style.left = left + 'px';
       menu.style.top = top + 'px';
       menu.style.bottom = 'auto';

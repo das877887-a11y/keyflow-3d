@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: 3D flyout tip tracks + same in normal layout
+Working on: Layers popup styled like 3D flyout
 Next: Verify on phone
-Notes: js/53, css/ui-kit.css tail
+Notes: js/24, css/ui-kit.css tail
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
