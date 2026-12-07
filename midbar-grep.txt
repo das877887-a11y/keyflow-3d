@@ -1,0 +1,451 @@
+=== GREP ===
+css/theme-clay.css:1::root{--bg:#E9E8E3;--bg-elev:#F4F3EF;--card:#F4F3EF;--pill:#F4F3EF;--border:rgba(60,60,50,.1);--border-strong:rgba(60,60,50,.16);--text:#2B2B29;--muted:#6F6F6A;--green:#7EE8C4;--blue:#7EE8C4;--gold:#F3DF8E;--danger:#F0A3A3;--mint-ink:#0E4A39;--glow:rgba(120,235,195,.7);--raise:6px 6px 14px rgba(122,104,88,.38),-6px -6px 14px rgba(255,255,255,.95),inset 1px 1px 2px rgba(255,255,255,.9);--press:inset 4px 4px 9px rgba(122,104,88,.38),inset -4px -4px 9px rgba(255,255,255,.95)}
+css/theme-clay.css-2-:root{--navy:#2B2B29;--navy-stage:#1D1E1C;--blush:#F4F3EF;--peach:#CFCFCA;--sage:#7EE8C4;--cream:#E9E8E3;--peach-head:#E9E8E3;--shadow-sm:0 4px 14px rgba(122,104,88,.3);--shadow-md:0 10px 28px rgba(122,104,88,.35)}
+css/theme-clay.css-3-html,body,:not(#_) #homeScreen,:not(#_) #addMediaScreen,:not(#_) #editorScreen,:not(#_) #exportScreen{background:var(--bg)!important}
+--
+css/theme-clay.css-6-:not(#_) #homeScreen .wb-filter-lbl,:not(#_) #homeScreen .wb-sub{color:var(--muted)!important}
+css/theme-clay.css-7-:not(#_) #homeScreen .wb-sheet{background:var(--bg)!important;box-shadow:none!important}
+css/theme-clay.css:8::not(#_) #homeScreen .free-pill,:not(#_) #homeScreen .circle-icon-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:9::not(#_) #homeScreen #wbFilters{background:var(--bg)!important;border:0!important;border-radius:999px!important;box-shadow:var(--press)!important}
+css/theme-clay.css-10-:not(#_) #homeScreen .wb-chip{background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+css/theme-clay.css:11::not(#_) #homeScreen .wb-chip.active{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/theme-clay.css:12::not(#_) #homeScreen .proj-row.proj-card{box-shadow:var(--raise)!important}
+css/theme-clay.css-13-:not(#_) #homeScreen .wb-footer{background:var(--bg)!important;border:0!important;box-shadow:0 -10px 22px rgba(122,104,88,.28)!important}
+css/theme-clay.css:14::not(#_) #homeScreen .wb-footer .file-btn-wrap{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:15::not(#_) #homeScreen .wb-footer #openNewProjBtn{background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:16::not(#_) #homeScreen .wb-footer #openNewProjBtn:hover{box-shadow:var(--raise),0 0 20px var(--glow)!important}
+css/theme-clay.css:17::not(#_) #homeScreen .wb-footer #openNewProjBtn:active,:not(#_) #homeScreen .wb-footer .file-btn-wrap:active{box-shadow:var(--press)!important}
+css/theme-clay.css-18-:not(#_) .modal-title{color:var(--text)!important}
+css/theme-clay.css:19::not(#_) .ed-header,:not(#_) .mid-bar,:not(#_) .timeline-area,:not(#_) .bottom-dock-wrap{background:var(--bg)!important;border:0!important}
+css/theme-clay.css-20-:not(#_) .ed-header{box-shadow:0 8px 18px rgba(122,104,88,.25)!important}
+css/theme-clay.css-21-:not(#_) .ed-name,:not(#_) .ed-time{color:var(--text)!important}
+css/theme-clay.css:22::not(#_) .btn-create,:not(#_) .am-btn-primary{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:23::not(#_) .btn-cancel{background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:24::not(#_) .kf-green-btn,:not(#_) .export-pill,:not(#_) .xp-btn.primary{background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;border-radius:999px!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:25::not(#_) .circle-icon-btn,:not(#_) .ed-icon-btn,:not(#_) .mid-btn,:not(#_) .am-btn-secondary,:not(#_) .xp-chip,:not(#_) .ratio-tile,:not(#_) .ps-btn,:not(#_) .drawer-mini-btn,:not(#_) .dock-item,:not(#_) .cm-pill-btn,:not(#_) .lt-type-btn,:not(#_) .sc3d-add-btn,:not(#_) .tx-case-btn,:not(#_) .tx-fl-pill{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:26::not(#_) .seg-bar{background:var(--bg)!important;border:0!important;box-shadow:var(--press)!important}
+css/theme-clay.css-27-:not(#_) .seg-btn{background:transparent!important;color:var(--muted)!important;border:0!important;box-shadow:none!important}
+css/theme-clay.css:28::not(#_) .seg-btn.active,:not(#_) .ratio-tile.active,:not(#_) .ps-btn.active,:not(#_) .dock-item.active,:not(#_) .mv-tab.active,:not(#_) .ge-tab.active,:not(#_) .sc3d-tab.active,:not(#_) .xp-chip.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/theme-clay.css:29::not(#_) .btn-create:active,:not(#_) .btn-cancel:active,:not(#_) .kf-green-btn:active,:not(#_) .circle-icon-btn:active,:not(#_) .ed-icon-btn:active,:not(#_) .mid-btn:active,:not(#_) .dock-item:active,:not(#_) .ratio-tile:active,:not(#_) .ps-btn:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/theme-clay.css:30::not(#_) .modal-card,:not(#_) .wb-sheet{background:var(--bg)!important;border:0!important;box-shadow:var(--raise)!important}
+css/theme-clay.css-31-:not(#_) .modal-card{border-radius:28px!important}
+css/theme-clay.css-32-:not(#_) .inspector-drawer,:not(#_) .bottom-dock,:not(#_) .mv-panel,:not(#_) .ge-panel,:not(#_) .tx-panel,:not(#_) .sl-panel,:not(#_) .vc-panel,:not(#_) .cm-panel,:not(#_) .lt-panel,:not(#_) .sc3d-panel{background:var(--bg)!important;border:0!important;box-shadow:0 -8px 24px rgba(122,104,88,.3),inset 0 1px 0 rgba(255,255,255,.9)!important}
+css/theme-clay.css:33::not(#_) .kf-input,:not(#_) .kf-textarea,:not(#_) .kf-select,:not(#_) .mini-num,:not(#_) .tx-input-box,:not(#_) .tx-num-box,:not(#_) .sl-hex-inp,:not(#_) .tx-fp-search,:not(#_) .fps-ruler-box,:not(#_) .res-summary,:not(#_) .ps-info,:not(#_) input[type=text],:not(#_) input[type=number],:not(#_) input[type=search]{background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+css/theme-clay.css:34::not(#_) .kf-input:focus,:not(#_) .mini-num:focus,:not(#_) input[type=text]:focus,:not(#_) input[type=number]:focus,:not(#_) input[type=search]:focus{box-shadow:var(--press),0 0 0 3px var(--green),0 0 20px var(--glow)!important}
+css/theme-clay.css-35-:not(#_) .track-clip.selected{border:0!important;box-shadow:0 0 0 2px var(--green),0 0 14px var(--glow)!important}
+css/theme-clay.css:36::not(#_) .toast{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/theme-clay.css:37::root{--raise:6px 6px 14px rgba(122,104,88,.38),-6px -6px 14px rgba(255,255,255,.95),inset 2px 2px 4px rgba(255,255,255,.8),inset -3px -3px 6px rgba(0,0,0,.07)}
+css/theme-clay.css-38-:not(#_) #homeScreen::before,:not(#_) #homeScreen::after,:not(#_) #homeScreen .wb-top::before,:not(#_) #homeScreen .wb-top::after{display:none!important;background:none!important}
+css/theme-clay.css-39-@keyframes clayIn{from{opacity:0;transform:translateY(20px) scale(.95)}}
+css/theme-clay.css-40-@keyframes clayPop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+css/theme-clay.css:41:@keyframes clayBreathe{50%{box-shadow:var(--raise),0 0 28px var(--glow)}}
+css/theme-clay.css-42-:not(#_) #homeScreen .wb-list{animation:clayIn .6s cubic-bezier(.34,1.4,.64,1) backwards}
+css/theme-clay.css-43-:not(#_) #homeScreen .wb-chip.active,:not(#_) .dock-item.active,:not(#_) .seg-btn.active,:not(#_) .ratio-tile.active{animation:clayPop .45s cubic-bezier(.34,1.56,.64,1)}
+css/theme-clay.css-44-:not(#_) #homeScreen .wb-footer #openNewProjBtn{animation:clayBreathe 3s ease-in-out infinite}
+css/theme-clay.css-45-:not(#_) .modal-card{animation:clayIn .5s cubic-bezier(.34,1.4,.64,1) backwards}
+css/theme-clay.css:46::not(#_) .kf-green-btn,:not(#_) .btn-create,:not(#_) .btn-cancel,:not(#_) .circle-icon-btn,:not(#_) .ed-icon-btn,:not(#_) .mid-btn,:not(#_) .dock-item,:not(#_) .wb-chip,:not(#_) .seg-btn,:not(#_) .ratio-tile,:not(#_) .ps-btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s,color .25s!important}
+css/theme-clay.css-47-@media (prefers-reduced-motion:reduce){:not(#_) *{animation:none!important}}
+css/theme-clay.css-48-:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+--
+css/theme-clay.css-52-@keyframes kBlurIn{from{opacity:0;filter:blur(8px)}}
+css/theme-clay.css-53-.k-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.2;transform:scale(0);animation:kRip .65s cubic-bezier(.2,.7,.2,1) forwards}
+css/theme-clay.css:54::not(#_) .kf-green-btn,:not(#_) .btn-create,:not(#_) .btn-cancel,:not(#_) .am-btn-primary,:not(#_) .am-btn-secondary,:not(#_) .circle-icon-btn,:not(#_) .ed-icon-btn,:not(#_) .mid-btn,:not(#_) .dock-item,:not(#_) .wb-chip,:not(#_) .seg-btn,:not(#_) .ratio-tile,:not(#_) .ps-btn,:not(#_) .xp-btn,:not(#_) .xp-chip,:not(#_) .drawer-mini-btn{transition:transform .5s var(--spring),border-radius .45s var(--spring),box-shadow .3s,background .25s,color .25s!important}
+css/theme-clay.css:55::not(#_) .kf-green-btn:active,:not(#_) .btn-create:active,:not(#_) .btn-cancel:active,:not(#_) .am-btn-primary:active,:not(#_) .circle-icon-btn:active,:not(#_) .ed-icon-btn:active,:not(#_) .mid-btn:active,:not(#_) .xp-btn:active,:not(#_) .drawer-mini-btn:active{border-radius:16px!important}
+css/theme-clay.css-56-:not(#_) .wb-list:has(.proj-card:active) .proj-card:not(:active){transform:scale(.97)!important}
+css/theme-clay.css-57-:not(#_) .modal-backdrop{background:rgba(233,232,227,.55)!important;-webkit-backdrop-filter:blur(16px) saturate(120%)!important;backdrop-filter:blur(16px) saturate(120%)!important;animation:kFade .3s ease-out backwards}
+css/theme-clay.css-58-:not(#_) .toast{animation:kBlurIn .45s ease-out backwards}
+css/theme-clay.css-59-:root{--shadow-sm:0 4px 14px rgba(35,43,62,.06);--shadow-md:0 10px 28px rgba(35,43,62,.09)}
+css/theme-clay.css:60::not(#_) .mid-bar .mid-btn,:not(#_) .mid-bar .ed-icon-btn,:not(#_) .mid-bar .circle-icon-btn{box-shadow:4px 5px 10px rgba(122,104,88,.38),inset 2px 2px 4px rgba(255,255,255,.8),inset -3px -3px 6px rgba(0,0,0,.07)!important}
+css/theme-clay.css:61::not(#_) .ed-back{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:50%!important;box-shadow:var(--raise)!important}
+css/theme-clay.css-62-:not(#_) .bottom-dock{gap:4px!important;padding:6px 6px 10px!important}
+css/theme-clay.css-63-:not(#_) .dock-item.create-mode{flex:1 1 0!important;min-width:0!important;padding:0 1px!important}
+--
+css/theme-clay.css-73-
+css/theme-clay.css-74-/* export: selected option = mint */
+css/theme-clay.css:75::not(#_) #xpSettings .xp-chip.on{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+--
+css/ui-kit.css-1-/* KEYFLOW UI KIT - the ONE style (Clay). Load LAST. Use tokens + k- classes for new UI.
+css/ui-kit.css:2:   RAISED = bg-elev + --raise | WELL = --bg + --press | ACTIVE = --green + --mint-ink */
+css/ui-kit.css-3-:root{--k-r-md:16px;--k-r-lg:22px}
+css/ui-kit.css:4::not(#_) .k-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--raise)!important;font-weight:600}
+css/ui-kit.css:5::not(#_) .k-btn.primary,:not(#_) .k-btn.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/ui-kit.css-6-:not(#_) .k-btn.danger{background:var(--danger)!important;color:#5A1F1F!important}
+css/ui-kit.css:7::not(#_) .k-btn:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/ui-kit.css:8::not(#_) .k-card{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--raise)!important}
+css/ui-kit.css:9::not(#_) .k-well{background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-10-:not(#_) .k-label{color:var(--muted)!important;font-weight:600}
+css/ui-kit.css:11::not(#_) .sb-card,:not(#_) .pr-btn,:not(#_) .tx-w-btn,:not(#_) .cm-pre-btn,:not(#_) .sl-lock-btn,:not(#_) .tx-font-card,:not(#_) .mv-axis-btn,:not(#_) .mv-aa-btn,:not(#_) .lt-type-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-12-:not(#_) .sb-card span,:not(#_) .pr-btn span,:not(#_) .tx-font-card *{color:var(--text)!important}
+css/ui-kit.css:13::not(#_) .sb-card:active,:not(#_) .pr-btn:active,:not(#_) .tx-w-btn:active,:not(#_) .cm-pre-btn:active,:not(#_) .sl-lock-btn:active,:not(#_) .tx-font-card:active{background:var(--bg-elev)!important;box-shadow:var(--press)!important;transform:scale(.96)!important}
+css/ui-kit.css:14::not(#_) .mv-row,:not(#_) .mv-axes,:not(#_) .tx-case-bar,:not(#_) .tx-aa-badge{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--press)!important}
+css/ui-kit.css-15-:not(#_) .mv-row{border-radius:18px!important}
+css/ui-kit.css-16-:not(#_) .mv-axes{box-shadow:none!important;background:transparent!important}
+css/ui-kit.css:17::not(#_) .tx-w-btn.active,:not(#_) .cm-pre-btn.active,:not(#_) .sl-lock-btn.active,:not(#_) .mv-axis-btn.active,:not(#_) .tx-case-btn.active,:not(#_) .pr-btn.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/ui-kit.css-18-:not(#_) .mv-rail{background:var(--bg)!important;border:0!important;box-shadow:6px 0 14px rgba(122,104,88,.28)!important}
+css/ui-kit.css-19-:not(#_) .mv-rail-btn{color:var(--muted)!important}
+css/ui-kit.css:20::not(#_) .mv-rail-btn:active{background:transparent!important;box-shadow:var(--press)!important}
+css/ui-kit.css-21-:not(#_) .mv-rail-btn.active,:not(#_) .mv-rail-btn.kf-add{color:var(--mint-ink)!important}
+css/ui-kit.css-22-:not(#_) .mv-dial-label,:not(#_) .mv-row .mv-tick,:not(#_) .mv-row span,:not(#_) .mv-row label{color:var(--text)!important}
+--
+css/ui-kit.css-27-:not(#_) .eye-col.hidden-layer{color:var(--muted)!important}
+css/ui-kit.css-28-:not(#_) .pr-title,:not(#_) .txp-name,:not(#_) .txp-cat{color:var(--text)!important}
+css/ui-kit.css:29::not(#_) .txp-prev{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--press)!important}
+css/ui-kit.css-30-:not(#_) .txp-cell:active .txp-prev{outline:2px solid var(--green)!important}
+css/ui-kit.css:31::not(#_) input[type="range"].tx-slider,:not(#_) input[type="range"].s3d-range{background:linear-gradient(to right,var(--green) 0 var(--p),var(--bg) var(--p) 100%)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-32-:not(#_) input[type="range"].tx-slider::-webkit-slider-thumb,:not(#_) input[type="range"].s3d-range::-webkit-slider-thumb{background:var(--mint-ink)!important;box-shadow:0 0 0 4px var(--bg-elev)!important}
+css/ui-kit.css-33-:not(#_) textarea{color:var(--text)!important}
+--
+css/ui-kit.css-36-:not(#_) .xp-head *{color:var(--text)!important}
+css/ui-kit.css-37-:not(#_) .xp-head svg{stroke:var(--text)!important}
+css/ui-kit.css:38::not(#_) .xp-card,:not(#_) .xp-ico{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--press)!important}
+css/ui-kit.css-39-:not(#_) .xp-card *{color:var(--text)!important}
+css/ui-kit.css:40::not(#_) .xp-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-41-:not(#_) .xp-btn.primary{background:var(--green)!important;color:var(--mint-ink)!important}
+css/ui-kit.css-42-:not(#_) .sb-card canvas{filter:invert(1) opacity(.7)}
+css/ui-kit.css:43::not(#_) .d3-menu,:not(#_) .guides-menu,:not(#_) .layer-more-menu,:not(#_) .layers-menu,:not(#_) .parent-menu,:not(#_) .prop-more-menu,:not(#_) .lt-type-menu,:not(#_) .ge-mode-menu,:not(#_) .view-menu{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-lg)!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-44-:not(#_) .d3m-item,:not(#_) .lm-item,:not(#_) .lym-item,:not(#_) .par-item,:not(#_) .pm-item,:not(#_) .ge-mm-item{color:var(--text)!important}
+css/ui-kit.css:45::not(#_) .d3m-item:active,:not(#_) .lm-item:active,:not(#_) .lym-item:active,:not(#_) .par-item:active,:not(#_) .pm-item:active,:not(#_) .ge-mm-item:active{background:var(--bg)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-46-
+css/ui-kit.css-47-/* chips used in drawers (Speed smooth, Volume mute, etc) */
+css/ui-kit.css:48::not(#_) .chip-opt{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--k-r-md)!important;box-shadow:var(--raise)!important;font-weight:600}
+css/ui-kit.css:49::not(#_) .chip-opt.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/ui-kit.css:50::not(#_) .chip-opt:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-51-
+css/ui-kit.css-52-/* Tight text bbox: 4 corner handles only + 32px touch hit target */
+--
+css/ui-kit.css-81-  background: var(--bg);
+css/ui-kit.css-82-  color: var(--muted);
+css/ui-kit.css:83:  box-shadow: var(--raise);
+css/ui-kit.css-84-  border-radius: 12px 0 0 12px;
+css/ui-kit.css-85-  touch-action: none;
+--
+css/ui-kit.css-90-  background: var(--bg-elev);
+css/ui-kit.css-91-  border-radius: 12px;
+css/ui-kit.css:92:  box-shadow: var(--raise), 0 0 0 2px var(--green);
+css/ui-kit.css-93-}
+css/ui-kit.css-94-:not(#_) .track-lane.reordering .drag-col {
+css/ui-kit.css-95-  background: var(--green);
+css/ui-kit.css-96-  color: var(--mint-ink);
+css/ui-kit.css:97:  box-shadow: var(--press), 0 0 12px var(--glow);
+css/ui-kit.css-98-  cursor: grabbing;
+css/ui-kit.css-99-}
+--
+css/ui-kit.css-141-  border-radius: 999px;
+css/ui-kit.css-142-  background: var(--bg);
+css/ui-kit.css:143:  box-shadow: var(--press);
+css/ui-kit.css-144-}
+css/ui-kit.css-145-.kcp-prev-old, .kcp-prev-new {
+--
+css/ui-kit.css-162-  padding: 0;
+css/ui-kit.css-163-  background: var(--bg);
+css/ui-kit.css:164:  box-shadow: var(--raise);
+css/ui-kit.css-165-  touch-action: none;
+css/ui-kit.css-166-  user-select: none;
+--
+css/ui-kit.css-180-  border-radius: 50%;
+css/ui-kit.css-181-  border: 3px solid var(--bg-elev);
+css/ui-kit.css:182:  box-shadow: var(--raise);
+css/ui-kit.css-183-  transform: translate(-50%, -50%);
+css/ui-kit.css-184-  pointer-events: none;
+--
+css/ui-kit.css-202-  font-size: 12px;
+css/ui-kit.css-203-  font-weight: 700;
+css/ui-kit.css:204:  box-shadow: var(--raise);
+css/ui-kit.css-205-}
+css/ui-kit.css-206-:not(#_) .kcp-val-bar {
+--
+css/ui-kit.css-226-  border-radius: 50%;
+css/ui-kit.css-227-  border: 3px solid var(--bg-elev);
+css/ui-kit.css:228:  box-shadow: var(--raise);
+css/ui-kit.css-229-  transform: translate(-50%, -50%);
+css/ui-kit.css-230-  pointer-events: none;
+--
+css/ui-kit.css-301-  --e3:12px 12px 28px var(--sh-d),-10px -10px 24px var(--sh-l);
+css/ui-kit.css-302-  --inset:inset 4px 4px 9px var(--sh-d),inset -4px -4px 9px var(--sh-l);
+css/ui-kit.css:303:  --raise:var(--e2); --press:var(--inset);
+css/ui-kit.css-304-  --r-lg:28px; --r-md:20px; --r-sm:14px;
+css/ui-kit.css-305-  --k-r-lg:var(--r-lg); --k-r-md:var(--r-md);
+--
+css/ui-kit.css-370-:not(#_) .playhead-pill{background:var(--mint)!important;color:var(--mint-ink)!important;box-shadow:var(--e1),0 0 12px var(--glow)!important}
+css/ui-kit.css-371-:not(#_) .ruler-strip{background:transparent!important}
+css/ui-kit.css:372::not(#_) .play-circle{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:var(--r-md)!important;box-shadow:var(--e1)!important}
+css/ui-kit.css-373-:not(#_) .clip-wave{opacity:.9}
+css/ui-kit.css-374-:not(#_) .clip-wave i{background:var(--muted)!important}
+--
+css/ui-kit.css-407-:not(#_) #editorScreen.ls-mode>.ed-header{grid-area:head;height:46px}
+css/ui-kit.css-408-:not(#_) #editorScreen.ls-mode>.viewport-stage{grid-area:stage;min-height:0!important;margin:0!important;padding:6px!important}
+css/ui-kit.css:409::not(#_) #editorScreen.ls-mode>.mid-bar{grid-area:bar;min-width:0}
+css/ui-kit.css-410-:not(#_) #editorScreen.ls-mode>.timeline-area{grid-area:tl;min-height:0!important;margin:0!important;flex:none!important}
+css/ui-kit.css-411-/* left clay tool rail = the same dock, turned vertical */
+css/ui-kit.css-412-:not(#_) #editorScreen.ls-mode>.bottom-dock-wrap{grid-area:rail;display:flex!important;flex-direction:column;width:auto;min-height:0;padding:6px!important;border-radius:var(--r-lg);background:var(--bg-elev)!important;box-shadow:var(--e2)!important}
+css/ui-kit.css-413-:not(#_):not(#_):not(#_) .dock-back-chevron{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:999px!important;box-shadow:var(--e1)!important;transition:transform 220ms var(--spring),box-shadow 180ms ease!important}
+css/ui-kit.css:414::not(#_):not(#_):not(#_) .dock-back-chevron:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-415-:not(#_):not(#_):not(#_) #editorScreen.ls-mode .dock-back-chevron{width:calc(100% - 4px)!important;height:40px!important;margin:2px auto 6px!important;flex:none!important}
+css/ui-kit.css-416-:not(#_) #editorScreen.ls-mode .bottom-dock{flex:1;width:100%;min-height:0;height:auto!important;flex-direction:column;align-items:stretch;overflow:hidden auto;padding:2px!important;gap:6px;box-shadow:none!important;background:none!important}
+--
+css/ui-kit.css-431-  opacity:0;transform:translateX(-12px);transition:transform 140ms ease,opacity 120ms ease,box-shadow .12s;transition-delay:calc((3 - var(--i,0))*20ms)}
+css/ui-kit.css-432-:not(#_) #editorScreen.ls-mode .d3-menu.open .d3m-item{opacity:1;transform:none;transition:transform 240ms cubic-bezier(.34,1.56,.64,1),opacity 180ms ease,box-shadow .12s;transition-delay:calc(70ms + var(--i,0)*30ms)}
+css/ui-kit.css:433::not(#_) #editorScreen.ls-mode .d3-menu.open .d3m-item:active{transform:scale(.96);transition-delay:0ms;box-shadow:var(--press),0 0 16px var(--glow)!important}
+css/ui-kit.css-434-:not(#_) #editorScreen.ls-mode .fly-tile{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;background:var(--bg-elev);box-shadow:var(--e1);color:var(--text);transition:background .12s,box-shadow .12s,color .12s}
+css/ui-kit.css-435-:not(#_) #editorScreen.ls-mode .d3m-item:active .fly-tile{background:var(--mint);color:var(--mint-ink);box-shadow:0 0 14px var(--glow)}
+--
+css/ui-kit.css-451-:not(#_):not(#_) .is-active{background:var(--bg-elev)!important;color:var(--mint)!important;box-shadow:var(--e1),0 0 0 2px var(--mint),0 0 14px var(--glow)!important;transition:box-shadow 120ms ease,color 120ms ease,background-color 120ms ease!important}
+css/ui-kit.css-452-:not(#_):not(#_) .is-active svg,:not(#_):not(#_) .is-active span,:not(#_):not(#_) .is-active b{color:var(--mint)!important}
+css/ui-kit.css:453::not(#_):not(#_) :is(.is-active,.dock-item,.mid-btn,.full-badge,.play-circle,.mv-tab,.ge-tab,.sc3d-tab,.vc-tab,.tx-tab,.mk-tab):active{transform:scale(.96)!important;transition:transform 120ms ease,box-shadow 120ms ease!important}
+css/ui-kit.css-454-:not(#_) .mid-handle{position:absolute!important;top:-34px!important;left:0!important;right:0!important;width:auto!important;height:44px!important;background:none!important;box-shadow:none!important;border-radius:0!important;touch-action:none!important;z-index:60;cursor:row-resize;-webkit-tap-highlight-color:transparent}
+css/ui-kit.css-455-:not(#_) .mid-handle::before{content:"";position:absolute;left:14px;top:29px;width:24px;height:3px;border-radius:99px;background:linear-gradient(90deg,var(--green),#86efac);box-shadow:0 0 10px rgba(126,232,196,.6);transition:height 120ms ease,top 120ms ease,box-shadow 120ms ease}
+--
+css/ui-kit.css-512-
+css/ui-kit.css-513-/* ===== LUMA Hologram switch (js/60-hologram-camera.js): WELL row + mini-switch ===== */
+css/ui-kit.css:514:.holo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:4px 12px;border-radius:16px;background:var(--bg);box-shadow:var(--press);font-size:13px;font-weight:700;color:var(--text)}
+css/ui-kit.css-515-.cv-panel[data-view="top"] .holo-row,.cv-panel[data-view="left"] .holo-row{opacity:.45;pointer-events:none}
+css/ui-kit.css-516-
+--
+css/ui-kit.css-519-.kf-view-btn svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+css/ui-kit.css-520-:not(#_) #editorScreen.ls-mode .kf-view-btn{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:6px auto 0;padding:0;border-radius:50%!important}
+css/ui-kit.css:521::not(#_) .kf-view-btn.on{box-shadow:var(--raise),0 0 0 2px var(--green),0 0 14px var(--glow)!important}
+css/ui-kit.css-522-:not(#_) #editorScreen.ls-mode .kf-view-menu.open{display:flex;flex-direction:column;gap:6px;position:absolute;z-index:63;padding:8px;min-width:150px}
+css/ui-kit.css-523-.kf-view-menu .k-btn{min-height:40px;padding:8px 14px;text-align:left;white-space:nowrap}
+css/ui-kit.css-524-
+css/ui-kit.css-525-/* ===== LUMA CLAY UNIFICATION (RAISED / WELL / ACTIVE, 16px controls, 22px menus) ===== */
+css/ui-kit.css:526::not(#_) :is(.pr-panel,.fx-panel,.bl-panel,.mk-panel,.cv-panel,.s3d-sheet){background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-527-
+css/ui-kit.css-528-/* RAISED controls (16px) */
+css/ui-kit.css:529::not(#_) :is(.am-pill,.am-mode-card:not(.active),.am-btn-secondary,.tx-pre-card,.tx-color-pill,.tx-sw.more,.tx-sw.none,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-card,.tx-fl-head,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-clip-card,.bl-grp,.cm-param-btn,.sheet-option,.kcp-actions .k-btn){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-530-:not(#_) .am-pill,:not(#_) .tx-fp-pill{border-radius:999px!important}
+css/ui-kit.css-531-:not(#_) :is(.sl-pal-add,.tx-sw.more,.tx-sw.none){border-radius:50%!important}
+--
+css/ui-kit.css-537-
+css/ui-kit.css-538-/* WELL surfaces (16px) */
+css/ui-kit.css:539::not(#_) :is(.tx-ap-prev,.tx-fl-row,.tx-fl-name-inp,.cv-dial,.sl-sv-box,.mini-switch){background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+css/ui-kit.css-540-:not(#_) .tx-ap-prev{color:var(--mint-ink)!important}
+css/ui-kit.css-541-:not(#_) .tx-fl-body .mv-dial::after{background:linear-gradient(90deg,var(--bg) 0%,transparent 16%,transparent 84%,var(--bg) 100%)!important}
+css/ui-kit.css-542-:not(#_) .mini-switch{border-radius:999px!important}
+css/ui-kit.css:543::not(#_) .mini-switch::after{background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-544-
+css/ui-kit.css-545-/* ACTIVE surfaces (mint + glow) */
+css/ui-kit.css:546::not(#_) :is(.am-pill.active,.am-btn-primary,.tx-pre-card.active,.tx-align-btn.active,.tx-fp-pill.active,.tx-anim-add,.tx-fl-unit.active,.tx-rg-add-btn,.tx-ra-tile.added,.cv-dial-badge,.mini-switch.on){background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/ui-kit.css-547-:not(#_) :is(.am-btn-primary,.tx-anim-add,.tx-rg-add-btn){border-radius:16px!important}
+css/ui-kit.css:548::not(#_) .mini-switch.on{box-shadow:var(--press),0 0 12px var(--glow)!important}
+css/ui-kit.css-549-:not(#_) .tx-sw.active{box-shadow:0 0 0 2px var(--bg-elev),0 0 0 4px var(--green),0 0 12px var(--glow)!important}
+css/ui-kit.css:550::not(#_) :is(.tx-sw,.sl-pal-dot,.sl-hex-swatch,.sl-swatch-lg,.tx-rg-dot){border:2px solid var(--bg-elev)!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-551-
+css/ui-kit.css-552-/* Menus & floating popups (22px) */
+css/ui-kit.css:553::not(#_) :is(.tx-rg-pop,.view-menu,.guides-menu,.layer-more-menu,.layers-menu,.parent-menu,.prop-more-menu,.lt-type-menu,.ge-mode-menu,.kf-view-menu,.kcp-card){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:22px!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-554-:not(#_) .tx-rg-pop-it{color:var(--text)!important}
+css/ui-kit.css:555::not(#_) .tx-rg-pop-it:active{background:var(--bg)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-556-
+css/ui-kit.css-557-/* Text contrast & dividers on Clay */
+--
+css/ui-kit.css-566-/* Unified spring press */
+css/ui-kit.css-567-:not(#_) :is(.am-pill,.am-mode-card,.am-btn-primary,.am-btn-secondary,.tx-pre-card,.tx-color-pill,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-add,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-add-btn,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-grp-head,.cm-param-btn,.sheet-option){transition:transform 220ms var(--spring),box-shadow 180ms ease,background 180ms ease,color 180ms ease!important}
+css/ui-kit.css:568::not(#_) :is(.am-pill,.am-mode-card,.am-btn-primary,.am-btn-secondary,.tx-pre-card,.tx-color-pill,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-add,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-add-btn,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-grp-head,.cm-param-btn,.sheet-option):active{transform:scale(.96)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-569-
+css/ui-kit.css-570-/* Unified 220ms spring open/close for panels, sheets, menus & color wheel */
+--
+css/ui-kit.css-585-/* ===== LUMA CLAY FINAL PASS: UNIFIED TOP TABS, K-BTN CHIPS, READABLE METERS/TEXT & FX PRIMARY ===== */
+css/ui-kit.css-586-/* 1. Unified pill top tab bar (matches Animator .tx-tabs) */
+css/ui-kit.css:587::not(#_):not(#_):not(#_) :is(.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs){display:flex!important;align-items:center!important;gap:4px!important;margin:12px 12px 0!important;padding:4px!important;border:0!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important;flex:none!important}
+css/ui-kit.css-588-:not(#_):not(#_):not(#_) .vc-tabbar{border:0!important;padding:12px 12px 0!important;gap:8px!important;align-items:center!important}
+css/ui-kit.css-589-:not(#_):not(#_):not(#_) .vc-tabbar .vc-tabs{margin:0!important;flex:1 1 auto!important}
+--
+css/ui-kit.css-591-:not(#_):not(#_):not(#_) :is(.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab){position:relative!important;flex:1 1 0!important;min-width:0!important;height:36px!important;padding:0 10px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-size:13px!important;font-weight:600!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;transition:background 180ms ease,color 180ms ease,box-shadow 180ms ease,transform 160ms var(--spring)!important}
+css/ui-kit.css-592-:not(#_):not(#_):not(#_) :is(.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab)::after{display:none!important}
+css/ui-kit.css:593::not(#_):not(#_):not(#_) :is(.mv-tab.active,.mv-tab.is-active,.mk-tab.active,.mk-tab.is-active,.vc-tab.active,.vc-tab.is-active,.sc3d-tab.active,.sc3d-tab.is-active,.ge-tab.active,.ge-tab.is-active){background:var(--green)!important;color:var(--mint-ink)!important;font-weight:800!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+css/ui-kit.css:594::not(#_):not(#_):not(#_) .mk-done-btn{flex:none!important;width:34px!important;height:34px!important;border-radius:50%!important;border:0!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+css/ui-kit.css:595::not(#_):not(#_):not(#_) .mk-done-btn:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-596-
+css/ui-kit.css-597-/* 2. Replace all black buttons in Mask, Speed, Volume/EQ, Move & Effects with Clay k-btn chips */
+css/ui-kit.css:598::not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.vc-mode-btn,.sc3d-enter-btn,.ge-mode-btn,.ge-preset,.s3d-chip,.fx-card){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--raise)!important;font-weight:600!important}
+css/ui-kit.css-599-:not(#_):not(#_):not(#_) .mk-pill{border-radius:999px!important}
+css/ui-kit.css:600::not(#_):not(#_):not(#_) :is(.mk-seg,.mk-stepper,.mk-switch){background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+css/ui-kit.css-601-:not(#_):not(#_):not(#_) .mk-switch{border-radius:999px!important}
+css/ui-kit.css:602::not(#_):not(#_):not(#_) .mk-switch::after{background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-603-:not(#_):not(#_):not(#_) .mk-seg-btn{background:transparent!important;color:var(--muted)!important;border:0!important;border-radius:12px!important;font-weight:600!important}
+css/ui-kit.css:604::not(#_):not(#_):not(#_) :is(.mv-preset-btn.active,.mv-preset-btn.is-active,.mk-pill.active,.mk-seg-btn.active,.mk-mode-btn.active,.mk-switch.on,.vc-mode-btn.active,.ge-preset.active,.s3d-chip.active){background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/ui-kit.css:605::not(#_):not(#_):not(#_) .mk-switch.on{box-shadow:var(--press),0 0 12px var(--glow)!important}
+css/ui-kit.css:606::not(#_):not(#_):not(#_) :is(.mk-sq-btn.danger,.mv-preset-btn.au-rec-on){background:var(--danger)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-607-:not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.mk-seg-btn,.fx-add-btn,.tx-anim-add){transition:transform 220ms var(--spring),box-shadow 180ms ease,background 180ms ease,color 180ms ease!important}
+css/ui-kit.css:608::not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.fx-add-btn,.tx-anim-add):active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/ui-kit.css:609::not(#_):not(#_):not(#_) :is(.mk-mode-pop,.mk-pop){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:22px!important;box-shadow:var(--raise)!important}
+css/ui-kit.css-610-:not(#_):not(#_):not(#_) :is(.mk-mode-opt,.mk-pop button){color:var(--text)!important;font-size:13px!important;font-weight:600!important}
+css/ui-kit.css-611-:not(#_):not(#_):not(#_) :is(.mk-mode-opt.active){color:var(--mint-ink)!important;font-weight:800!important}
+--
+css/ui-kit.css-622-:not(#_):not(#_):not(#_) .mv-tick{background:var(--muted)!important;opacity:.75!important}
+css/ui-kit.css-623-:not(#_):not(#_):not(#_) .mv-tick.major{background:var(--text)!important;opacity:.85!important}
+css/ui-kit.css:624::not(#_):not(#_):not(#_) :is(.au-meter,.au-eq-cvs,.mk-pad,.mk-ruler-track){background:var(--bg)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+css/ui-kit.css:625::not(#_):not(#_):not(#_) .au-meter-track{height:10px!important;background:color-mix(in srgb,var(--text) 18%,var(--bg))!important;box-shadow:var(--press)!important}
+css/ui-kit.css-626-:not(#_):not(#_):not(#_) .au-meter-db.clip{color:var(--danger)!important;font-weight:800!important}
+css/ui-kit.css-627-:not(#_):not(#_):not(#_) :is(.mk-left-rail,.mk-feather-rail){background:var(--bg)!important;border:0!important;box-shadow:4px 0 12px color-mix(in srgb,var(--text) 14%,transparent)!important}
+css/ui-kit.css:628::not(#_):not(#_):not(#_) .mk-val-pill{background:var(--green)!important;border-radius:999px!important;box-shadow:var(--raise)!important;font-weight:700!important}
+css/ui-kit.css-629-:not(#_):not(#_):not(#_) .mk-ruler-needle{background:var(--mint-ink)!important}
+css/ui-kit.css:630::not(#_):not(#_):not(#_) :is(#mkRotoSize,.pr-range){accent-color:var(--mint-ink)!important;height:10px!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-631-
+css/ui-kit.css-632-/* 4. Match "+ Add Effect" and "+ Add Animator" to the exact same k-btn primary style */
+css/ui-kit.css:633::not(#_):not(#_):not(#_) :is(.fx-add-btn,.tx-anim-add){height:44px!important;border:0!important;border-radius:16px!important;background:var(--green)!important;color:var(--mint-ink)!important;font-size:14px!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+css/ui-kit.css-634-
+css/ui-kit.css-635-
+css/ui-kit.css-636-/* Quick trim bar (Clay pill + raised buttons, compact in landscape) */
+css/ui-kit.css:637::not(#_):not(#_):not(#_) .quick-trim-bar{background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:999px!important;box-shadow:var(--raise)!important;padding:5px!important;gap:6px!important;overflow:visible!important}
+css/ui-kit.css-638-:not(#_):not(#_):not(#_) #editorScreen.ls-mode .quick-trim-bar{left:0!important;right:0!important;margin-inline:auto!important;width:min(320px,calc(100% - 96px))!important;height:38px!important;bottom:4px!important}
+css/ui-kit.css-639-:not(#_):not(#_):not(#_) .qt-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:999px!important;box-shadow:var(--e1)!important;height:100%!important;transition:transform 220ms var(--spring),box-shadow 180ms ease!important}
+css/ui-kit.css:640::not(#_):not(#_):not(#_) .qt-btn:active{background:var(--bg-elev)!important;transform:scale(.95)!important;box-shadow:var(--press)!important}
+css/ui-kit.css-641-
+css/ui-kit.css-642-
+--
+css/ui-kit.css-647-  --e3:7px 7px 16px var(--sh-d),-6px -6px 14px var(--sh-l);
+css/ui-kit.css-648-  --inset:inset 3px 3px 6px var(--sh-d),inset -3px -3px 6px var(--sh-l);
+css/ui-kit.css:649:  --raise:var(--e2);
+css/ui-kit.css:650:  --press:var(--inset);
+css/ui-kit.css-651-  --orb-glow:0 0 10px var(--glow);
+css/ui-kit.css-652-}
+--
+css/ui-kit.css-659-
+css/ui-kit.css-660-/* Transition only transform + opacity on interactive controls (no box-shadow/border-radius/all) */
+css/ui-kit.css:661::not(#_):not(#_):not(#_) :is(.kf-green-btn,.btn-create,.btn-cancel,.am-btn-primary,.am-btn-secondary,.am-pill,.am-mode-card,.circle-icon-btn,.ed-icon-btn,.mid-btn,.dock-item,.wb-chip,.seg-btn,.ratio-tile,.ps-btn,.xp-btn,.xp-chip,.drawer-mini-btn,.chip-opt,.k-btn,.clay-card,.clay-btn,.clay-pill,.clay-inset,.mint-btn,.mint-ring,.is-active,.tx-pre-card,.tx-color-pill,.tx-align-btn,.tx-select-pill,.tx-fp-import,.tx-fp-pill,.tx-ap-card,.tx-ap-presets,.tx-anim-add,.tx-fl-unit,.tx-fl-rand-btn,.tx-ra-tile,.tx-rg-add-btn,.tx-rg-dbtn,.sl-comp-btn,.sl-drop-btn,.sl-pal-add,.bl-grp-head,.cm-param-btn,.sheet-option,.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.mk-seg-btn,.fx-add-btn,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab,.dock-back-chevron,.qt-btn){transition:transform 180ms var(--spring),opacity 160ms ease!important}
+css/ui-kit.css-662-
+css/ui-kit.css-663-/* Containment on panels + will-change: transform ONLY on moving panels & dials */
+--
+css/ui-kit.css-672-:not(#_):not(#_):not(#_) .track-clip:is(.type-text,.type-audio,.type-adjustment,.type-light3d,.type-video,.type-media,.type-solid,.type-shape,.type-vector,.type-3d,.type-scene3d,.type-cameraNull,.type-null){background:color-mix(in srgb,var(--green) 24%,var(--bg-elev))!important;border-color:color-mix(in srgb,var(--green) 55%,var(--bg-elev))!important}
+css/ui-kit.css-673-:not(#_):not(#_):not(#_) .track-clip:is(.type-adjustment,.type-light3d){background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--mint-ink) 10%,transparent) 0 1px,transparent 1px 7px),color-mix(in srgb,var(--green) 32%,var(--bg-elev))!important}
+css/ui-kit.css:674::not(#_):not(#_):not(#_) .track-clip.sub-clip{background:var(--bg)!important;border:0!important;box-shadow:var(--press)!important}
+css/ui-kit.css-675-:not(#_):not(#_):not(#_) .track-sublane.active .track-clip.sub-clip{background:color-mix(in srgb,var(--green) 26%,var(--bg-elev))!important}
+css/ui-kit.css-676-:not(#_):not(#_):not(#_) .track-clip .clip-label{color:var(--mint-ink)!important;text-shadow:none!important;font-weight:700!important}
+--
+css/ui-kit.css-802-  padding:4px!important;
+css/ui-kit.css-803-  border:0!important;border-radius:999px!important;
+css/ui-kit.css:804:  background:var(--bg)!important;box-shadow:var(--press)!important;
+css/ui-kit.css-805-  box-sizing:border-box!important;
+css/ui-kit.css-806-}
+--
+css/ui-kit.css-835-  padding:4px!important;gap:4px!important;
+css/ui-kit.css-836-  background:var(--bg)!important;border:0!important;border-radius:999px!important;
+css/ui-kit.css:837:  box-shadow:var(--press)!important;box-sizing:border-box!important;
+css/ui-kit.css-838-}
+css/ui-kit.css-839-/* Remove dark/off-color half-circle sticky scroll-hint blobs next to the "All" chip */
+--
+css/ui-kit.css-935-
+css/ui-kit.css-936-/* Press feedback (js/65-press-feedback.js): scale spring is animated in JS, the pressed-in shadow lives here */
+css/ui-kit.css:937::not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .kf-press.is-pressed{box-shadow:var(--press)!important;transform:none!important}
+css/ui-kit.css-938-
+css/ui-kit.css-939-/* Luma spring tab pill (js/66-tab-spring.js): the spring drives --px/--py/--pw/--ph, speed drives the squash/stretch --sx/--sy */
+--
+css/style.css-708-    }
+css/style.css-709-
+css/style.css:710:    .ed-icon-btn {
+css/style.css-711-      width: 34px;
+css/style.css-712-      height: 34px;
+--
+css/style.css-717-      color: #e5e7eb;
+css/style.css-718-    }
+css/style.css:719:    .ed-icon-btn.active {
+css/style.css-720-      color: var(--green);
+css/style.css-721-      background: rgba(126,232,196, 0.16);
+--
+css/style.css-866-
+css/style.css-867-    /* MID BAR */
+css/style.css:868:    .mid-bar {
+css/style.css-869-      height: 44px;
+css/style.css-870-      padding: 0 8px;
+--
+css/style.css-889-    }
+css/style.css-890-
+css/style.css:891:    .mid-btn {
+css/style.css-892-      width: 34px;
+css/style.css-893-      height: 34px;
+--
+css/style.css-898-      color: #e5e7eb;
+css/style.css-899-    }
+css/style.css:900:    .mid-btn.active { color: var(--green); }
+css/style.css:901:    .mid-btn:disabled { opacity: 0.3; pointer-events: none; }
+css/style.css-902-
+css/style.css:903:    .full-badge {
+css/style.css-904-      padding: 3px 8px;
+css/style.css-905-      border-radius: 6px;
+--
+css/style.css-909-      color: #d1d5db;
+css/style.css-910-    }
+css/style.css:911:    .full-badge.active { border-color: var(--green); color: var(--green); }
+css/style.css-912-
+css/style.css:913:    .play-circle {
+css/style.css-914-      width: 32px;
+css/style.css-915-      height: 32px;
+--
+css/style.css-920-      justify-content: center;
+css/style.css-921-    }
+css/style.css:922:    .play-circle.playing { border-color: var(--green); color: var(--green); }
+css/style.css-923-
+css/style.css-924-    /* TIMELINE */
+--
+css/style.css-1432-
+css/style.css-1433-/* loop badge */
+css/style.css:1434:.play-circle { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+css/style.css:1435:.play-circle.looping { border-color: var(--green); }
+css/style.css:1436:.play-circle.looping::after {
+css/style.css-1437-  content: '\21BB'; position: absolute; right: -9px; top: -9px;
+css/style.css-1438-  font-size: 13px; line-height: 1; color: var(--green); font-weight: 700;
+--
+css/style.css-2396-.ed-header{background:transparent;border-bottom:1px solid rgba(255,255,255,.06)}
+css/style.css-2397-.ed-back{border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--border);transition:transform .12s}
+css/style.css:2398:.ed-back:active,.ed-icon-btn:active,.mid-btn:active{transform:scale(.92)}
+css/style.css:2399:.ed-icon-btn{border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);transition:transform .12s,background .2s}
+css/style.css:2400:.ed-icon-btn.active{background:rgba(126,232,196,.18);border-color:rgba(126,232,196,.5);box-shadow:0 0 14px rgba(126,232,196,.25)}
+css/style.css-2401-.ed-name{letter-spacing:-.2px}
+css/style.css-2402-.export-pill{border-radius:12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 4px 16px rgba(126,232,196,.4);transition:transform .12s}
+--
+css/style.css-2404-.viewport-stage{background:radial-gradient(circle at 50% 42%,rgba(126,232,196,.08),transparent 62%),#09090b}
+css/style.css-2405-.canvas-shell{box-shadow:0 12px 40px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.09),0 0 60px rgba(126,232,196,.08)}
+css/style.css:2406:.mid-bar{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border-color:rgba(255,255,255,.07)}
+css/style.css-2407-.mid-handle{background:linear-gradient(90deg,var(--green),#86efac);box-shadow:0 0 10px rgba(126,232,196,.6)}
+css/style.css:2408:.mid-btn{transition:transform .12s,color .2s}
+css/style.css:2409:.full-badge{border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
+css/style.css:2410:.full-badge.active{background:rgba(126,232,196,.16);box-shadow:0 0 12px rgba(126,232,196,.25)}
+css/style.css:2411:.play-circle{background:rgba(255,255,255,.07);box-shadow:0 0 18px rgba(126,232,196,.22);transition:transform .12s,box-shadow .2s}
+css/style.css:2412:.play-circle:active{transform:scale(.92)}
+css/style.css:2413:.play-circle.playing{background:rgba(126,232,196,.18);box-shadow:0 0 22px rgba(126,232,196,.55)}
+css/style.css-2414-.timeline-area{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 60%)}
+css/style.css-2415-.timeline-empty{color:#59606b;letter-spacing:.2px}
+--
+css/style.css-2421-.dock-item.active{background:linear-gradient(180deg,rgba(126,232,196,.2),rgba(126,232,196,.06));box-shadow:inset 0 0 0 1px rgba(126,232,196,.35),0 0 14px rgba(126,232,196,.18)}
+css/style.css-2422-#editorScreen.active .ed-header{animation:kfRise .45s cubic-bezier(.2,.9,.25,1) backwards}
+css/style.css:2423:#editorScreen.active .mid-bar{animation:kfRise .45s cubic-bezier(.2,.9,.25,1) .08s backwards}
+css/style.css-2424-#editorScreen.active .bottom-dock-wrap{animation:kfRise .45s cubic-bezier(.2,.9,.25,1) .14s backwards}
+css/style.css:2425:@media (prefers-reduced-motion:reduce){#editorScreen.active .ed-header,#editorScreen.active .mid-bar,#editorScreen.active .bottom-dock-wrap{animation:none}}
+css/style.css-2426-
+css/style.css-2427-/* Active 3D layer toggle — match theme green */
+=== UI-KIT TAIL ===
+.th-prev-dots i{display:block;flex:1;height:10px;border-radius:999px}
+.th-name{font-size:13.5px;font-weight:700;color:var(--text)}
+.th-sub{font-size:11px;font-weight:500;color:var(--muted)}
+.kf-theme-veil{position:fixed;inset:0;z-index:99999;pointer-events:none;background:var(--bg);opacity:0}
+.kf-theme-veil.run{animation:kfThemeFade 240ms ease-out forwards}
+@keyframes kfThemeFade{0%{opacity:.34}100%{opacity:0}}
+
+@media (prefers-reduced-motion:reduce){:not(#_) *{transition-duration:.01ms!important}}
+
+
+/* Luma landscape 3D panel: one Hologram + one control set (old .cv-body duplicate hidden; beats the forced-flex body rule) */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.ls-3d>.cv-panel>:is(.cv-close,.cv-body){display:none!important}
+
+/* Luma Custom View panel: one control set in both orientations (old .cv-body hidden; beats the forced-flex body rule) */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen .cv-panel>.cv-body{display:none!important}
+
+/* Luma timeline: selected layers' eye glows mint (Select All = every eye); clips being dragged get a stronger fill + lift */
+:not(#_):not(#_) .eye-col.eye-sel{color:var(--green)!important}
+:not(#_):not(#_) .eye-col.eye-sel svg{filter:drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 8px var(--glow))}
+:not(#_):not(#_):not(#_):not(#_) .track-clip.dragging{background:color-mix(in srgb,var(--green) 62%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),0 10px 22px var(--glow)!important;translate:0 -3px;outline:0!important;filter:none!important;z-index:5}
+
+/* Luma timeline: selected row + eye glow mint while selected (not tied to dragging) */
+:not(#_):not(#_):not(#_) .eye-col.eye-sel{background:color-mix(in srgb,var(--green) 58%,var(--bg))!important;color:var(--mint-ink)!important;box-shadow:0 0 0 2px var(--green),0 0 14px 2px var(--glow)!important}
+:not(#_):not(#_):not(#_) .eye-col.eye-sel svg{filter:none}
+:not(#_):not(#_):not(#_) .track-clip.multi-selected{border:0!important;background:color-mix(in srgb,var(--green) 40%,var(--bg-elev))!important;box-shadow:0 0 0 2px var(--green),var(--orb-glow)!important}
+
+/* Landscape panel swap/close: no ghost at the bottom, opacity-only 140ms fade in (portrait untouched) */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer):not(.open){transition:none!important;opacity:0;pointer-events:none}
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer).open{transition:opacity 140ms linear!important}
+
+/* Press feedback (js/65-press-feedback.js): scale spring is animated in JS, the pressed-in shadow lives here */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .kf-press.is-pressed{box-shadow:var(--press)!important;transform:none!important}
+
+/* Luma spring tab pill (js/66-tab-spring.js): the spring drives --px/--py/--pw/--ph, speed drives the squash/stretch --sx/--sy */
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs).kf-spring::before{width:var(--pw,var(--w,0px))!important;height:var(--ph,var(--h,36px))!important;transform:translate3d(var(--px,var(--x,4px)),var(--py,var(--y,4px)),0) scale(var(--sx,1),var(--sy,1))!important;transition:none!important}

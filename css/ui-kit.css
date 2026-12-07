@@ -935,3 +935,15 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 
 /* Press feedback (js/65-press-feedback.js): scale spring is animated in JS, the pressed-in shadow lives here */
 :not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .kf-press.is-pressed{box-shadow:var(--press)!important;transform:none!important}
+
+/* Luma spring tab pill (js/66-tab-spring.js): the spring drives --px/--py/--pw/--ph, speed drives the squash/stretch --sx/--sy */
+:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-tabs,.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs).kf-spring::before{width:var(--pw,var(--w,0px))!important;height:var(--ph,var(--h,36px))!important;transform:translate3d(var(--px,var(--x,4px)),var(--py,var(--y,4px)),0) scale(var(--sx,1),var(--sy,1))!important;transition:none!important}
+
+/* Middle bar Clay parity: match top-bar .ed-icon-btn size, radius, --raise / --press */
+:not(#_) .mid-bar .mid-btn{width:34px!important;height:34px!important;border-radius:12px!important;background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) .mid-bar .full-badge{height:34px!important;padding:0 11px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important;background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) .mid-bar .full-badge.active{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_) .mid-bar .play-circle{width:38px!important;height:38px!important;border-radius:50%!important;background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) .mid-bar .play-circle.playing{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_) .mid-bar :is(.mid-btn,.full-badge,.play-circle):active{box-shadow:var(--press)!important}
+:not(#_) .mid-bar .mid-btn:disabled{opacity:.3!important;pointer-events:none!important;box-shadow:var(--raise)!important}

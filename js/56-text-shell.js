@@ -88,6 +88,7 @@
       bar.classList.remove('kf-pill-snap');
     }
     mem.set(key, cur);
+    if (window.kfTabSpring) kfTabSpring.move(bar, cur, shouldSlide ? prev : null);
   }
 
   function setMode(bar, twoRow, cols, animateHeight) {

@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Liquid Obsidian theme
-Next: Verify on phone, then Text tab
-Notes: css/theme-liquid.css + liquid entry in js/62 + link in index.html
+Working on: Middle bar matches top bar
+Next: Verify on phone
+Notes: css/ui-kit.css tail
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
