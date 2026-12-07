@@ -286,6 +286,10 @@ function renderLayersMenu() {
     </div>
   `;
 
+  layersMenu.querySelectorAll('.lym-bar .lym-act, .lym-list .lym-item').forEach((el, idx) => {
+    el.style.setProperty('--i', idx);
+  });
+
   layersMenu.querySelectorAll('[data-lym-act]').forEach(btn => {
     btn.onclick = e => {
       e.stopPropagation();
@@ -325,6 +329,56 @@ function renderLayersMenu() {
   });
 }
 
+function positionLayersMenu() {
+  if (!layersMenu || !layersToggleBtnEl) return;
+  const ed = document.getElementById('editorScreen') || editorScreen;
+  if (!ed) return;
+  const edRect = ed.getBoundingClientRect();
+  const bar = layersToggleBtnEl.closest('.mid-bar');
+  const bRect = layersToggleBtnEl.getBoundingClientRect();
+  const barRect = bar ? bar.getBoundingClientRect() : bRect;
+  const margin = 10;
+  const safeBottom = parseFloat(getComputedStyle(layersMenu).scrollMarginBottom) || 0;
+  const minTop = margin;
+  const maxBottom = Math.max(minTop + 80, edRect.height - margin - safeBottom);
+  const availH = Math.max(80, maxBottom - minTop);
+  const availW = Math.max(160, edRect.width - margin * 2);
+
+  layersMenu.style.bottom = 'auto';
+  layersMenu.style.maxHeight = '';
+  const menuW = Math.min(layersMenu.offsetWidth || 300, availW);
+  const natH = Math.max(layersMenu.scrollHeight, layersMenu.offsetHeight, 120);
+
+  const belowTop = Math.round(barRect.bottom - edRect.top + 4);
+  const spaceBelow = maxBottom - belowTop;
+  const aboveBottom = Math.round(barRect.top - edRect.top - 4);
+  const spaceAbove = aboveBottom - minTop;
+
+  let top;
+  if (natH <= spaceBelow) {
+    top = belowTop;
+  } else if (natH <= spaceAbove) {
+    top = aboveBottom - natH;
+  } else {
+    top = Math.max(minTop, Math.round(maxBottom - natH));
+  }
+  const maxH = Math.max(80, Math.floor(Math.min(availH, maxBottom - top)));
+  const left = clamp(
+    Math.round(bRect.right - edRect.left - menuW + 55),
+    margin,
+    Math.max(margin, Math.round(edRect.width - menuW - margin))
+  );
+
+  layersMenu.style.top = top + 'px';
+  layersMenu.style.left = left + 'px';
+  layersMenu.style.maxHeight = maxH + 'px';
+
+  const renderedH = Math.min(natH, maxH);
+  const ox = clamp(Math.round((bRect.left + bRect.width / 2) - (edRect.left + left)), 12, Math.max(12, menuW - 12));
+  const oy = clamp(Math.round((bRect.top + bRect.height / 2) - (edRect.top + top)), 12, Math.max(12, renderedH - 12));
+  layersMenu.style.transformOrigin = ox + 'px ' + oy + 'px';
+}
+
 if (layersToggleBtnEl) {
   layersToggleBtnEl.onclick = e => {
     e.stopPropagation();
@@ -334,18 +388,20 @@ if (layersToggleBtnEl) {
       closeLayersMenu();
     } else {
       renderLayersMenu();
-      const bar = layersToggleBtnEl.closest('.mid-bar');
-      const edRect = editorScreen.getBoundingClientRect();
-      const barRect = bar ? bar.getBoundingClientRect() : layersToggleBtnEl.getBoundingClientRect();
-      const bRect = layersToggleBtnEl.getBoundingClientRect();
-      layersMenu.style.top = Math.round(barRect.bottom - edRect.top + 4) + 'px';
-      const maxLeft = Math.max(10, edRect.width - 310);
-      layersMenu.style.left = clamp(Math.round(bRect.right - edRect.left - 245), 10, maxLeft) + 'px';
+      positionLayersMenu();
+      void layersMenu.offsetWidth;
       layersMenu.classList.add('open');
       layersToggleBtnEl.classList.add('menu-open');
     }
   };
 }
+
+window.addEventListener('resize', () => {
+  if (layersMenu && layersMenu.classList.contains('open')) positionLayersMenu();
+});
+window.addEventListener('orientationchange', () => {
+  if (layersMenu && layersMenu.classList.contains('open')) setTimeout(positionLayersMenu, 60);
+});
 
 document.addEventListener('click', e => {
   if (

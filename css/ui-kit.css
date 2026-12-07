@@ -978,3 +978,14 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_) .eye-col .eye-svg-in{animation:eyeIconIn 180ms ease both}
 :not(#_):not(#_):not(#_) .eye-col .eye-svg-out{position:absolute;pointer-events:none;animation:eyeIconOut 180ms ease both}
 @media (prefers-reduced-motion:reduce){:not(#_):not(#_):not(#_) :is(.eye-col,.drag-col){transition:none!important}:not(#_):not(#_):not(#_) .eye-col :is(.eye-svg-in,.eye-svg-out){animation:none!important}}
+
+/* Layers popup (.layers-menu): viewport scroll clamp + 3D-menu flyout animation & item stagger */
+:not(#_):not(#_):not(#_) .layers-menu{display:flex!important;flex-direction:column;box-sizing:border-box!important;max-width:calc(100% - 20px)!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;scroll-margin-bottom:env(safe-area-inset-bottom,0px);transform:perspective(800px) rotateY(-35deg) scale(.85)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:transform 120ms cubic-bezier(.4,0,1,1),opacity 120ms ease,visibility 0s linear 120ms!important}
+:not(#_):not(#_):not(#_) .layers-menu::-webkit-scrollbar{display:none}
+:not(#_):not(#_):not(#_) .layers-menu.open{transform:perspective(800px) rotateY(0) scale(1)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transition:transform 220ms cubic-bezier(.34,1.56,.64,1),opacity 160ms ease,visibility 0s!important}
+:not(#_):not(#_):not(#_) .layers-menu :is(.lym-bar .lym-act,.lym-list .lym-item){opacity:0;transform:translateX(-12px);transition:transform 120ms ease,opacity 120ms ease,box-shadow .12s;transition-delay:0ms}
+:not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-bar .lym-act,.lym-list .lym-item){opacity:1;transform:none;transition:transform 240ms cubic-bezier(.34,1.56,.64,1),opacity 180ms ease,box-shadow .12s;transition-delay:calc(70ms + var(--i,0)*30ms)}
+:not(#_):not(#_):not(#_) .layers-menu.open .lym-bar .lym-act.disabled{opacity:.34}
+:not(#_):not(#_):not(#_) .layers-menu.open .lym-list .lym-item.disabled{opacity:.38}
+:not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-bar .lym-act,.lym-list .lym-item):active{transform:scale(.96);transition-delay:0ms}
+@media (prefers-reduced-motion:reduce){:not(#_):not(#_):not(#_) .layers-menu,:not(#_):not(#_):not(#_) .layers-menu.open,:not(#_):not(#_):not(#_) .layers-menu :is(.lym-bar .lym-act,.lym-list .lym-item),:not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-bar .lym-act,.lym-list .lym-item){transform:none!important;transition:none!important;transition-delay:0ms!important}}
