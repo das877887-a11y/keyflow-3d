@@ -947,3 +947,8 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_) .mid-bar .play-circle.playing{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
 :not(#_) .mid-bar :is(.mid-btn,.full-badge,.play-circle):active{box-shadow:var(--press)!important}
 :not(#_) .mid-bar .mid-btn:disabled{opacity:.3!important;pointer-events:none!important;box-shadow:var(--raise)!important}
+
+/* Even bottom dock (create-mode portrait): equal widths, 6px gap, 10px side padding, clipped 10px labels */
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock:has(.dock-item.create-mode){gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode{flex:1 1 0!important;min-width:0!important;width:auto!important;box-sizing:border-box!important;padding:0 1px!important}
+:not(#_) #editorScreen:not(.ls-mode) #bottomDock .dock-item.create-mode span{display:block!important;font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;max-width:100%!important}

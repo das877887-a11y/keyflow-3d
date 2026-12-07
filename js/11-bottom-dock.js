@@ -6,7 +6,7 @@
       { id: '3d', label: '3D', svg: '<path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 22V12M20.5 7L12 12 3.5 7"/>' },
       { id: 'text', label: 'Text', svg: '<path d="M9 5h10M14 5v14M10 19h8M4 9h4M4 13h3M4 17h4"/>' },
       { id: 'solid', label: 'Solid', svg: '<path d="M4 10l6-6M4 16L16 4M6 20L20 6M12 20l8-8M18 20l2-2"/>' },
-      { id: 'adjustment', label: 'Adjustment', svg: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 6a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/>' },
+      { id: 'adjustment', label: 'Adjust', svg: '<circle cx="12" cy="12" r="6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><path d="M12 6a6 6 0 0 1 0 12z" fill="currentColor" stroke="none"/>' },
       { id: 'null', label: 'Null', svg: '<path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M12 9v6M9 12h6"/>' },
       { id: 'shape', label: 'Shape', svg: '<circle cx="9.5" cy="9" r="3.5"/><path d="M11 19h9l-4.5-8z"/>' },
       { id: 'vector', label: 'Vector', svg: '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14 6l4 4"/>' },
