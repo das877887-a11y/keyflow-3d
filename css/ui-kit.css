@@ -932,3 +932,6 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 /* Landscape panel swap/close: no ghost at the bottom, opacity-only 140ms fade in (portrait untouched) */
 :not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer):not(.open){transition:none!important;opacity:0;pointer-events:none}
 :not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.mv-panel,.ge-panel,.tx-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel,.inspector-drawer).open{transition:opacity 140ms linear!important}
+
+/* Press feedback (js/65-press-feedback.js): scale spring is animated in JS, the pressed-in shadow lives here */
+:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .kf-press.is-pressed{box-shadow:var(--press)!important;transform:none!important}

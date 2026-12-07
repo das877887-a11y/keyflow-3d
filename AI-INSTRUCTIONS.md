@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Landscape panel swap flash
+Working on: Home press feedback
 Next: Verify on phone, then Text tab
-Notes: css/ui-kit.css tail: landscape closed panels hide instantly, open panels fade 140ms opacity only
+Notes: js/65-press-feedback.js + ui-kit.css tail (.kf-press), js/42 skips its buzz on home, js/07 card click vibrate removed
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: css/ui-kit.css tail: landscape closed panels hide instantly, open panels 
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Home press feedback (card, Video/Photo, chips, Import, +, top icons, sheet rows, Close) sinks and springs back, haptic on tap only not scroll, taps still work, UI matches Move panel
 - [ ] Verify on phone: landscape panel swap (Text/Move) and close show no bottom ghost, new panel fades in 140ms, portrait unchanged
 - [ ] Verify on phone: landscape Parameters/other panels open smooth; only eye + clip glow when selected (single, multi, Select All), empty row stays plain
 - [ ] Verify on phone: selected rows + eyes glow; plain drag only scrolls; hold 450ms on selected clip = move mode, releases back to normal

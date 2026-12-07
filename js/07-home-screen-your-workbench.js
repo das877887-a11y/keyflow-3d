@@ -229,7 +229,6 @@ function renderHome(skipEnter) {
     card.addEventListener('click', () => {
       if (longPressed || opening) { longPressed = false; return; }
       opening = true;
-      if (navigator.vibrate) navigator.vibrate(8);
       card.classList.add('popping');
       setTimeout(() => {
         card.classList.remove('popping');
