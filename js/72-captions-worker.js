@@ -2,8 +2,8 @@ import { pipeline, env } from '../vendor/transformers/transformers.min.js';
 
 const baseUrl = new URL('../', import.meta.url).href;
 env.allowRemoteModels = false;
-env.allowLocalModels = false;
-env.localModelPath = '/vendor/models/';
+env.allowLocalModels = true;
+env.localModelPath = baseUrl + 'vendor/models/';
 env.useBrowserCache = false;
 env.useCustomCache = true;
 env.customCache = {

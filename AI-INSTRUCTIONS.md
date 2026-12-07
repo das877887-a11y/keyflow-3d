@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: Auto Captions Phase 1 verified layout
-Next: Verify Phase 1 (generate, sync, undo, offline), then Phase 2 styles
-Notes: js/72, js/73, js/10, css/ui-kit.css
+Working on: Auto Captions Phase 1: fixed local model config error
+Next: Verify generate, sync, undo, offline; then Phase 2 styles
+Notes: js/72
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
