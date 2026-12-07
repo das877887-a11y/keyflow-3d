@@ -78,9 +78,9 @@
     const urls = [
       'vendor/transformers/transformers.min.js',
       'vendor/transformers/ort-wasm-simd-threaded.jsep.wasm',
-      'vendor/models/Xenova/whisper-tiny.en/config.json',
-      'vendor/models/Xenova/whisper-tiny.en/onnx/encoder_model_quantized.onnx',
-      'vendor/models/Xenova/whisper-tiny.en/onnx/decoder_model_merged_quantized.onnx'
+      'vendor/models/Xenova/whisper-small.en/config.json',
+      'vendor/models/Xenova/whisper-small.en/onnx/encoder_model_quantized.onnx',
+      'vendor/models/Xenova/whisper-small.en/onnx/decoder_model_merged_quantized.onnx'
     ];
     for (const u of urls) {
       let ok = false;
@@ -227,7 +227,7 @@
         const msg = e.data || {};
         if (msg.type === 'status') {
           const pct = Math.min(15, Math.round((msg.pct || 0) * 0.15));
-          setProgress('model', pct, msg.label || 'Loading Whisper Tiny…');
+          setProgress('model', pct, msg.label || 'Loading Whisper Small…');
         } else if (msg.type === 'ready') {
           sendNext();
         } else if (msg.type === 'chunkDone') {
@@ -245,17 +245,24 @@
         reject(new Error((err && err.message) || 'Worker failed while transcribing.'));
       };
 
-      setProgress('model', 3, 'Loading Whisper Tiny…');
+      setProgress('model', 3, 'Loading Whisper Small…');
       w.postMessage({ type: 'init' });
     });
   }
 
   function normalizeWords(rawWords, clipStart, clipEnd, speed) {
     const merged = [];
+    let inTag = false, tagN = 0;
     for (const rw of rawWords) {
       const raw = String(rw.raw || '');
-      const trimmed = raw.trim();
+      const trimmed = raw.replace(/[\u266a\u266b]/g, '').trim();
       if (!trimmed) continue;
+      if (!inTag && /^[\[(*]/.test(trimmed)) { inTag = true; tagN = 0; }
+      if (inTag) {
+        tagN++;
+        if (/[\])*]$/.test(trimmed) || tagN >= 5) inTag = false;
+        continue;
+      }
       if (/^\[?\s*(blank_audio|silence|inaudible)\s*\]?$/i.test(trimmed)) continue;
 
       const tStart = Math.max(clipStart, Math.min(clipEnd, clipStart + (rw.start / speed)));
@@ -453,6 +460,96 @@
     }
   }
 
+  function parseCaptionFile(text) {
+    const t = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    const rows = [];
+    const tc = /(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/;
+    if (tc.test(t)) {
+      t.split(/\n{2,}/).forEach(block => {
+        const ls = block.split('\n');
+        const i = ls.findIndex(l => tc.test(l));
+        if (i < 0) return;
+        const m = ls[i].match(tc);
+        const a = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number('0.' + m[4]);
+        const b = Number(m[5]) * 3600 + Number(m[6]) * 60 + Number(m[7]) + Number('0.' + m[8]);
+        const txt = ls.slice(i + 1).join(' ').replace(/<[^>]+>/g, '').replace(/\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim();
+        if (txt && b > a) rows.push({ text: txt, start: a, end: b });
+      });
+      return rows;
+    }
+    let offset = 0;
+    const raw = [];
+    t.split('\n').forEach(line => {
+      const off = line.match(/^\s*\[offset:\s*([+-]?\d+)\s*\]/i);
+      if (off) { offset = Number(off[1]) / 1000; return; }
+      const tags = [...line.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+      if (!tags.length) return;
+      const txt = line.replace(/\[[^\]]*\]/g, '').replace(/<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>/g, '').replace(/\s+/g, ' ').trim();
+      tags.forEach(g => raw.push({ text: txt, start: Number(g[1]) * 60 + Number(g[2]) + (g[3] ? Number('0.' + g[3]) : 0) }));
+    });
+    raw.sort((x, y) => x.start - y.start);
+    for (let i = 0; i < raw.length; i++) {
+      if (!raw[i].text) continue;
+      const nxt = raw[i + 1];
+      const st = Math.max(0, raw[i].start - offset);
+      let en = nxt ? Math.max(0, nxt.start - offset) : st + 3;
+      if (en - st > 8) en = st + 8;
+      if (en > st) rows.push({ text: raw[i].text, start: st, end: en });
+    }
+    return rows;
+  }
+
+  function importCaptionLines(clip, rows) {
+    const clipStart = Number(clip.start) || 0;
+    const clipEnd = Number(clip.end) || Number(clip.duration) || (app.project && app.project.duration) || 5;
+    const speed = Math.max(0.0625, Number(clip.speed) || 1);
+    const srcStart = Math.max(0, Number(clip.mediaOffset) || 0);
+    const lines = [];
+    for (const r of rows) {
+      const s0 = clipStart + (r.start - srcStart) / speed;
+      const e0 = clipStart + (r.end - srcStart) / speed;
+      if (e0 <= clipStart || s0 >= clipEnd) continue;
+      const st = Math.max(clipStart, s0);
+      const en = Math.min(clipEnd, Math.max(st + 0.15, e0));
+      const toks = r.text.split(' ').filter(Boolean);
+      if (!toks.length) continue;
+      const total = toks.reduce((n, w) => n + w.length, 0) || 1;
+      let cur = st;
+      const words = toks.map(w => {
+        const d = (en - st) * w.length / total;
+        const o = { text: w, start: cur, end: cur + d };
+        cur += d;
+        return o;
+      });
+      lines.push({
+        text: wrapTwoLines(words, state.maxChars),
+        start: st,
+        end: en,
+        words: words.map(w => ({ text: w.text, start: Number(w.start.toFixed(3)), end: Number(w.end.toFixed(3)) }))
+      });
+    }
+    return lines;
+  }
+
+  async function importFromFile(file) {
+    if (state.running) return;
+    const clip = getClip();
+    if (!clip) { showToast('Select a video or audio clip first'); return; }
+    let rows;
+    try { rows = parseCaptionFile(await file.text()); } catch (e) { showToast('Could not read that file'); return; }
+    const lines = importCaptionLines(clip, rows);
+    if (!lines.length) { showToast(rows.length ? 'No lines fall inside this clip range' : 'No timed lines found (use .lrc, .srt or .vtt)'); return; }
+    const prev = existingCaptionsFor(clip.id);
+    if (prev.length && !window.confirm('Replace ' + prev.length + ' existing caption' + (prev.length === 1 ? '' : 's') + ' for "' + clip.name + '"?')) return;
+    try {
+      const n = commitCaptionLayers(clip.id, lines);
+      showToast('Imported ' + n + ' caption' + (n === 1 ? '' : 's') + ' (1 undo step)');
+    } catch (e) {
+      showToast((e && e.message) || 'Import failed');
+    }
+    renderPanel();
+  }
+
   function cancel() {
     if (!state.running) return;
     state.aborted = true;
@@ -483,7 +580,7 @@
       <div class="mv-main cap-main">
         <div class="cap-tabs">
           <button class="k-btn active cap-tab" type="button">Generate</button>
-          <span class="cap-badge">Whisper Tiny · Offline</span>
+          <span class="cap-badge">Whisper Small · Offline</span>
         </div>
         <div class="mv-body cap-body">
           <div class="k-well cap-clip-row">
@@ -492,9 +589,15 @@
           </div>
 
           <div class="cap-group">
+            <div class="k-label">Lyrics file (LRC / SRT / VTT)</div>
+            <button class="k-btn cap-imp-btn" id="capImportBtn" type="button" ${state.running ? 'disabled' : ''}>Import lyrics file</button>
+            <input type="file" id="capFileInp" hidden>
+          </div>
+
+          <div class="cap-group">
             <div class="k-label">Language</div>
             <div class="seg-bar cap-seg">
-              <button class="seg-btn active" type="button" data-cap-lang="en">English (Tiny)</button>
+              <button class="seg-btn active" type="button" data-cap-lang="en">English (Small)</button>
             </div>
           </div>
 
@@ -541,6 +644,12 @@
 
     const goBtn = panel.querySelector('#capGoBtn');
     if (goBtn) goBtn.onclick = runGenerate;
+    const impBtn = panel.querySelector('#capImportBtn');
+    const fileInp = panel.querySelector('#capFileInp');
+    if (impBtn && fileInp) {
+      impBtn.onclick = () => fileInp.click();
+      fileInp.onchange = () => { const f = fileInp.files && fileInp.files[0]; fileInp.value = ''; if (f) importFromFile(f); };
+    }
 
     const cancelBtn = panel.querySelector('#capCancelBtn');
     if (cancelBtn) cancelBtn.onclick = cancel;
@@ -594,5 +703,5 @@
 
   window.openCaptionsPanel = () => open();
   window.closeCaptionsPanel = close;
-  window.kfCap = { open, close, isOpen, cancel };
+  window.kfCap = { open, close, isOpen, cancel, importFile: importFromFile, parse: parseCaptionFile };
 })();

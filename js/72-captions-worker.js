@@ -9,7 +9,7 @@ env.useCustomCache = true;
 env.customCache = {
   match: async (key) => {
     const k = String(key || '');
-    const m = k.match(/(?:\/|^)(Xenova\/whisper-tiny\.en\/.+)$/);
+    const m = k.match(/(?:\/|^)(Xenova\/whisper-small\.en\/.+)$/);
     if (!m) return undefined;
     const res = await fetch(baseUrl + 'vendor/models/' + m[1], { cache: 'no-store' });
     return res.ok ? res : undefined;
@@ -26,9 +26,9 @@ let asr = null;
 
 async function ensureModel() {
   if (asr) return asr;
-  self.postMessage({ type: 'status', phase: 'model', pct: 5, label: 'Loading Whisper Tiny…' });
+  self.postMessage({ type: 'status', phase: 'model', pct: 5, label: 'Loading Whisper Small…' });
   const seen = new Map();
-  asr = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+  asr = await pipeline('automatic-speech-recognition', 'Xenova/whisper-small.en', {
     dtype: 'q8',
     local_files_only: true,
     device: 'wasm',
@@ -39,7 +39,7 @@ async function ensureModel() {
         let sum = 0;
         seen.forEach(v => { sum += v; });
         const pct = Math.min(98, Math.round(sum / Math.max(1, seen.size)));
-        self.postMessage({ type: 'status', phase: 'model', pct, label: 'Loading Whisper Tiny…' });
+        self.postMessage({ type: 'status', phase: 'model', pct, label: 'Loading Whisper Small…' });
       }
     }
   });

@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: Auto Captions Phase 1: fixed local model config error
-Next: Verify generate, sync, undo, offline; then Phase 2 styles
-Notes: js/72
+Working on: Captions: Whisper Small + lyrics import; model kept out of git
+Next: Verify Small accuracy on a speech clip + lyrics import, then Phase 2 styles
+Notes: js/72, js/73, css/ui-kit.css, AI-INSTRUCTIONS.md, .gitignore
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -67,6 +67,17 @@ Notes: js/72
 - s3dResize: must render right after setSize (setSize clears the canvas, otherwise one black frame shows).
 - Text geometry (js/31 geometry builder): glyph traced from a bitmap, smoothed, simplified with rdp (eps 0.2), then ExtrudeGeometry. Side-wall normals are smoothed with a ~45 degree crease so curves look smooth and corners stay sharp.
 
+## Auto Captions (js/72 worker, js/73 panel) - notes
+- Panel is #captionsPanel (class mv-panel). It MUST be in the syncPanelLayout id list (js/10) or portrait squashes and landscape is blank. Same for any new panel.
+- Flow (js/73): verifyVendorAssets -> extractMono16k -> splitIntoSmartChunks -> module worker js/72 (transformers.js) -> normalizeWords (drops [..] (..) *..* sound tags, strips music notes) -> groupWordsToLines -> commitCaptionLayers (one undo step). Import: parseCaptionFile (LRC/SRT/VTT) -> importCaptionLines -> commitCaptionLayers.
+- Model: Whisper Small English in vendor/models/Xenova/whisper-small.en (about 250 MB: encoder 92 MB, decoder 157 MB). NOT in git: GitHub rejects files over 100 MB, so that folder is in .gitignore. On a new device or fresh clone, re-download it (command below). For the Play wrap, copy it into the Capacitor assets at build time.
+- Worker config must be env.allowLocalModels = true and env.localModelPath = baseUrl + 'vendor/models/'. With allowLocalModels false plus local_files_only it throws 'Invalid configuration detected'.
+- Accuracy: clear speech is good. Songs with a beat are poor on every Whisper size, so for songs use Import lyrics file (LRC/SRT). Not built yet: lyrics shift dial, cloud provider, native whisper.cpp Capacitor plugin.
+- Never commit files over 100 MB. Check with: find . -path ./.git -prune -o -size +90M -print
+- Re-download command:
+    cd ~/myapp; D=vendor/models/Xenova/whisper-small.en; mkdir -p $D/onnx; B=https://huggingface.co/Xenova/whisper-small.en/resolve/main
+    for f in config.json tokenizer.json tokenizer_config.json added_tokens.json normalizer.json special_tokens_map.json preprocessor_config.json generation_config.json onnx/encoder_model_quantized.onnx onnx/decoder_model_merged_quantized.onnx; do curl -fL -C - "$B/$f" -o "$D/$f" || echo "FAILED: $f"; done
+
 ## Bug list (AI maintains this, keep it short)
 - When I report a bug, add it to Open: bash bug.sh open "short description"
 - When a fix works and I confirm, move it to Fixed: bash bug.sh fix "words from the open bug" "what fixed it + file"
@@ -76,6 +87,7 @@ Notes: js/72
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Captions lyrics file import (LRC/SRT/VTT) UI matches Move panel
 - [ ] Verify on phone: Captions panel layout (portrait height, landscape open, rotate) UI matches Move panel
 - [ ] Verify on phone: Auto Captions Phase 1 (generate, sync, undo, offline)
 - [ ] Verify on phone: Liquid Obsidian theme (Home, editor, panels, menus, Photo Studio, Export) text readable, glass blur smooth, no light patches, switching back to Clay/iPhone 27 unchanged
@@ -254,3 +266,4 @@ Goal: every new panel must look like it was made together with the Move panel. N
 10. Every new class gets its look in css/ui-kit.css (mapped to RAISED / WELL / ACTIVE), never in style.css.
 11. Before saying done, AI must check: (a) is every number a dial? (b) any hardcoded color? (c) text readable on its background? (d) does it match the Move panel side by side? If not, fix it first.
 12. At the end of the reply add: bash bug.sh open "Verify on phone: <feature> UI matches Move panel"
+13. A new bottom panel must be added to the panel id list in syncPanelLayout (js/10), otherwise its portrait height and landscape side column do not apply (this broke the Captions panel).
