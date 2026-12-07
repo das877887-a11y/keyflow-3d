@@ -32,6 +32,10 @@
         c = sel;
       }
     }
+    if (!c && typeof lmGetSelectedLayers === 'function') {
+      const m = lmGetSelectedLayers().find(l => l.type === 'video' || l.type === 'audio');
+      if (m) { state.clipId = m.id; c = m; }
+    }
     return c || null;
   }
 
@@ -383,7 +387,7 @@
   async function runGenerate() {
     if (state.running) return;
     const clip = getClip();
-    if (!clip) { showToast('Select a video or audio clip first'); return; }
+    if (!clip) { const sl = (typeof getSelectedLayer === 'function') ? getSelectedLayer() : null; showToast(sl ? 'Captions need a video or audio clip (selected: ' + sl.type + ')' : 'No clip selected - tap a clip on the timeline'); return; }
 
     const prevCaps = existingCaptionsFor(clip.id);
     if (prevCaps.length) {

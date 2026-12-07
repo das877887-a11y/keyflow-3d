@@ -1286,3 +1286,8 @@ body:has(#studio3dScreen.open)::after{display:none}
 #captionsPanel .cap-actions { display: flex; gap: 8px; }
 #captionsPanel .cap-act-btn { flex: 1; min-height: 42px; border-radius: 16px; font-size: 14px; font-weight: 700; position: relative; overflow: hidden; }
 #captionsPanel .cap-act-btn::before, #captionsPanel .cap-act-btn::after { content: none !important; display: none !important; }
+
+/* Captions panel layout */
+#captionsPanel .cap-body { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+@media (orientation: portrait) { #editorScreen.panel-open #captionsPanel.open { flex: 0 0 40dvh; height: 40dvh; max-height: 44dvh; min-height: 260px; } }
+#captionsPanel .cap-act-btn .k-rip { display: none !important; }
