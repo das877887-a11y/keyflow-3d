@@ -306,6 +306,11 @@
       }
       timelineEmpty.style.display = 'none';
 
+      const _eyeMultiNow = typeof lmMenuState !== 'undefined' && !!lmMenuState.multiSelect;
+      const _eyeMultiJustOn = _eyeMultiNow && !window._eyePrevMultiOn;
+      window._eyePrevMultiOn = _eyeMultiNow;
+      const _eyeReduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
       [...app.project.layers].reverse().forEach(layer => {
         const start = layer.start || 0;
         const end = layer.end ?? (app.project.duration || 5);
@@ -321,9 +326,11 @@
         const eyeBtn = document.createElement('button');
         eyeBtn.className = 'eye-col' + (layer.visible === false ? ' hidden-layer' : '') + (isMultiEye ? ' multi-eye' : '') + (lmIsLayerSelected(layer.id) ? ' eye-sel' : '');
         eyeBtn.dataset.eyeLayerId = layer.id;
-        eyeBtn.innerHTML = layer.visible === false
-          ? '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/></svg>'
-          : '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
+        const eyeOffPaths = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/>';
+        const eyeOnPaths = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
+        const eyeTargetPaths = layer.visible === false ? eyeOffPaths : eyeOnPaths;
+        const isEyeBlink = !_eyeReduceMotion && window._eyeAnimId === layer.id && window._eyeAnimKind === 'blink';
+        eyeBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24">' + (isEyeBlink ? (layer.visible === false ? eyeOnPaths : eyeOffPaths) : eyeTargetPaths) + '</svg>';
 
         let eyeHoldTimer = 0, eyeHoldFired = false;
         eyeBtn.addEventListener('pointerdown', e => {
@@ -359,15 +366,48 @@
             const rem = Array.from(lmMenuState.selectedIds);
             app.selectedId = rem.length ? rem[rem.length - 1] : null;
             if (!rem.length) lmClearSelection();
+            window._eyeAnimId = layer.id;
+            window._eyeAnimKind = 'pop';
             renderEditor();
             syncHierarchyAndTransforms();
             return;
           }
           layer.visible = layer.visible === false ? true : false;
+          window._eyeAnimId = layer.id;
+          window._eyeAnimKind = 'blink';
           syncHierarchyAndTransforms();
           renderTimeline();
           saveProjects();
         };
+
+        if (window._eyeAnimId === layer.id && (window._eyeAnimKind === 'blink' || window._eyeAnimKind === 'pop')) {
+          if (_eyeReduceMotion) {
+            window._eyeAnimId = null;
+            window._eyeAnimKind = null;
+          } else if (window._eyeAnimKind === 'blink') {
+            eyeBtn.classList.add('eye-anim-blink');
+            const eyeSvg = eyeBtn.querySelector('svg');
+            setTimeout(() => { if (eyeSvg) eyeSvg.innerHTML = eyeTargetPaths; }, 110);
+            eyeBtn.addEventListener('animationend', function onEyeEnd(ev) {
+              if (ev.target !== eyeBtn) return;
+              if (eyeSvg) eyeSvg.innerHTML = eyeTargetPaths;
+              eyeBtn.classList.remove('eye-anim-blink');
+              if (window._eyeAnimId === layer.id) { window._eyeAnimId = null; window._eyeAnimKind = null; }
+              eyeBtn.removeEventListener('animationend', onEyeEnd);
+            });
+          } else {
+            eyeBtn.classList.add('eye-anim-pop', isMultiEye ? 'eye-anim-ring-in' : 'eye-anim-ring-out');
+            eyeBtn.addEventListener('animationend', function onEyeEnd(ev) {
+              if (ev.target !== eyeBtn || ev.animationName !== 'eyeTilePop') return;
+              eyeBtn.classList.remove('eye-anim-pop', 'eye-anim-ring-in', 'eye-anim-ring-out');
+              if (window._eyeAnimId === layer.id) { window._eyeAnimId = null; window._eyeAnimKind = null; }
+              eyeBtn.removeEventListener('animationend', onEyeEnd);
+            });
+          }
+        } else if (_eyeMultiJustOn && isMultiEye && !_eyeReduceMotion) {
+          eyeBtn.classList.add('eye-anim-pulse');
+          eyeBtn.addEventListener('animationend', () => eyeBtn.classList.remove('eye-anim-pulse'), { once: true });
+        }
 
         const isPrimarySel = layer.id === app.selectedId;
         const isMultiSel = lmIsLayerSelected(layer.id);
