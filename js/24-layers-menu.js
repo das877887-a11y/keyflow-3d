@@ -384,6 +384,8 @@ if (layersToggleBtnEl) {
     e.stopPropagation();
     closeGuidesMenu();
     closeQualityMenu();
+    if (typeof close3DMenu === 'function') close3DMenu();
+    if (typeof closeShapeBar === 'function') closeShapeBar();
     if (layersMenu.classList.contains('open')) {
       closeLayersMenu();
     } else {

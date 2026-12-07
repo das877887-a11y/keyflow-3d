@@ -989,3 +989,28 @@ body:has(.modal-backdrop.open) .luma-orb{animation:none}
 :not(#_):not(#_):not(#_) .layers-menu.open .lym-list .lym-item.disabled{opacity:.38}
 :not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-bar .lym-act,.lym-list .lym-item):active{transform:scale(.96);transition-delay:0ms}
 @media (prefers-reduced-motion:reduce){:not(#_):not(#_):not(#_) .layers-menu,:not(#_):not(#_):not(#_) .layers-menu.open,:not(#_):not(#_):not(#_) .layers-menu :is(.lym-bar .lym-act,.lym-list .lym-item),:not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-bar .lym-act,.lym-list .lym-item){transform:none!important;transition:none!important;transition-delay:0ms!important}}
+
+/* 3D flyout (#d3Menu): inner scroll (keeps ::before tip visible) + same Clay card & animation in normal layout */
+:not(#_):not(#_) .d3-menu{box-sizing:border-box!important;overflow:visible!important}
+:not(#_):not(#_) .d3-menu .fly-scroll{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+:not(#_):not(#_) .d3-menu .fly-scroll::-webkit-scrollbar{display:none}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu{display:flex!important;flex-direction:column;width:236px!important;max-width:calc(100% - 20px)!important;padding:8px!important;bottom:auto!important;border:0!important;border-radius:20px!important;background:var(--bg-elev)!important;box-shadow:var(--e2),0 10px 22px -12px var(--glow)!important;transform:perspective(800px) rotateX(28deg) scale(.85);opacity:0;visibility:hidden;pointer-events:none;transition:transform 180ms cubic-bezier(.4,0,1,1),opacity 140ms ease,visibility 0s linear 180ms}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open{transform:perspective(800px) rotateX(0) scale(1);opacity:1;visibility:visible;pointer-events:auto;transition:transform 220ms cubic-bezier(.34,1.56,.64,1),opacity 160ms ease,visibility 0s}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu::before{content:"";position:absolute;left:var(--tip-x,40px);bottom:-7px;top:auto;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);border-radius:0 0 4px 0;background:var(--bg-elev);box-shadow:3px 3px 6px -2px var(--sh-d),0 6px 14px -8px var(--glow);pointer-events:none}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3m-item{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;padding:7px 10px 7px 7px!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;text-align:left!important;opacity:0;transform:translateX(-12px);transition:transform 140ms ease,opacity 120ms ease,box-shadow .12s;transition-delay:calc((3 - var(--i,0))*20ms)}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open .d3m-item{opacity:1;transform:none;transition:transform 240ms cubic-bezier(.34,1.56,.64,1),opacity 180ms ease,box-shadow .12s;transition-delay:calc(70ms + var(--i,0)*30ms)}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open .d3m-item:active{transform:scale(.96);transition-delay:0ms;background:var(--bg)!important;box-shadow:var(--press),0 0 16px var(--glow)!important}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .fly-tile{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;background:var(--bg-elev);box-shadow:var(--e1);color:var(--text);transition:background .12s,box-shadow .12s,color .12s}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3m-item:active .fly-tile{background:var(--mint);color:var(--mint-ink);box-shadow:0 0 14px var(--glow)}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3m-item svg{color:inherit!important}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .fly-txt{display:flex;flex-direction:column;min-width:0}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .fly-txt b{font-size:14.5px;font-weight:700;color:var(--text);line-height:1.2}
+:not(#_):not(#_) #editorScreen:not(.ls-mode) .fly-txt small{font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@starting-style{
+  :not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open{transform:perspective(800px) rotateX(28deg) scale(.85);opacity:0}
+  :not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open .d3m-item{opacity:0;transform:translateX(-12px)}
+}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu,:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open{transform:none!important;transition:opacity 120ms linear,visibility 0s!important}
+  :not(#_):not(#_) #editorScreen:not(.ls-mode) .d3m-item,:not(#_):not(#_) #editorScreen:not(.ls-mode) .d3-menu.open .d3m-item{opacity:1;transform:none!important;transition:none!important;transition-delay:0ms!important}
+}

@@ -9,9 +9,21 @@
     lastTap = e.target.closest ? e.target.closest('#bottomDock .dock-item') : null;
   }, true);
 
+  function findAnchor() {
+    const items = [...ed.querySelectorAll('#bottomDock .dock-item')];
+    const btn3d = items.find(b => /^\s*3D\s*$/.test(b.textContent));
+    return (lastTap && lastTap.isConnected && /3D/i.test(lastTap.textContent)) ? lastTap : (btn3d || lastTap);
+  }
   function decorate() {
+    let wrap = menu.querySelector('.fly-scroll');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'fly-scroll';
+      menu.appendChild(wrap);
+    }
     menu.querySelectorAll('.d3m-item').forEach((b, i) => {
       b.style.setProperty('--i', i);
+      if (b.parentNode !== wrap) wrap.appendChild(b);
       if (b.dataset.fly) return;
       b.dataset.fly = '1';
       const svg = b.querySelector('svg'), sp = b.querySelector('span');
@@ -22,32 +34,77 @@
     });
   }
   function place() {
+    if (!anchor || !anchor.isConnected) anchor = findAnchor();
     if (!anchor || !anchor.isConnected) return;
+    const margin = 10, tipPad = 18;
     const E = ed.getBoundingClientRect();
-    const R = ed.querySelector('.bottom-dock-wrap').getBoundingClientRect();
     const A = anchor.getBoundingClientRect();
-    const hd = [...ed.querySelectorAll('.ed-header')].find(h => h.offsetParent);
-    const top0 = (hd ? hd.getBoundingClientRect().bottom : E.top) + 6;
-    const h = menu.offsetHeight, cy = A.top + A.height / 2;
-    let top = cy - h / 2;
-    top = Math.max(top0, Math.min(top, E.bottom - h - 8));
-    menu.style.left = (R.right - E.left + 14) + 'px';
-    menu.style.top = (top - E.top) + 'px';
-    menu.style.setProperty('--tip-y', Math.max(22, Math.min(cy - top, h - 22)) + 'px');
+    const isLs = ed.classList.contains('ls-mode');
+    const scrollBox = menu.querySelector('.fly-scroll');
+    const availW = Math.max(180, E.width - margin * 2);
+    const w = Math.min(menu.offsetWidth || 236, availW);
+    const natH = Math.max(scrollBox ? scrollBox.scrollHeight + 16 : menu.scrollHeight, 80);
+
+    if (isLs) {
+      const rail = ed.querySelector('.bottom-dock-wrap');
+      const R = rail ? rail.getBoundingClientRect() : A;
+      const hd = [...ed.querySelectorAll('.ed-header')].find(h => h.offsetParent);
+      const minTop = Math.max(margin, hd ? Math.round(hd.getBoundingClientRect().bottom - E.top + 6) : margin);
+      const maxBottom = Math.max(minTop + 80, Math.round(E.height - margin));
+      const availH = Math.max(80, maxBottom - minTop);
+      const h = Math.min(natH, availH);
+      const cy = (A.top + A.height / 2) - E.top;
+      const top = Math.max(minTop, Math.min(Math.round(cy - h / 2), maxBottom - h));
+      const left = Math.max(margin, Math.min(Math.round(R.right - E.left + 14), Math.round(E.width - w - margin)));
+      const tipY = Math.max(tipPad, Math.min(Math.round(cy - top), Math.max(tipPad, h - tipPad)));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      menu.style.bottom = 'auto';
+      menu.style.maxHeight = availH + 'px';
+      menu.style.setProperty('--tip-y', tipY + 'px');
+      menu.style.transformOrigin = 'left ' + tipY + 'px';
+    } else {
+      const minTop = margin;
+      const maxBottom = Math.max(minTop + 80, Math.round(A.top - E.top - 12));
+      const availH = Math.max(80, maxBottom - minTop);
+      const h = Math.min(natH, availH);
+      const top = Math.max(minTop, maxBottom - h);
+      const cx = (A.left + A.width / 2) - E.left;
+      const left = Math.max(margin, Math.min(Math.round(cx - w / 2), Math.round(E.width - w - margin)));
+      const tipX = Math.max(tipPad, Math.min(Math.round(cx - left), Math.max(tipPad, w - tipPad)));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      menu.style.bottom = 'auto';
+      menu.style.maxHeight = availH + 'px';
+      menu.style.setProperty('--tip-x', tipX + 'px');
+      menu.style.transformOrigin = tipX + 'px bottom';
+    }
+    anchor.classList.toggle('fly-active', isLs);
+  }
+  function closeOtherPopups() {
+    if (typeof closeLayersMenu === 'function') closeLayersMenu();
+    if (typeof closeGuidesMenu === 'function') closeGuidesMenu();
+    if (typeof closeQualityMenu === 'function') closeQualityMenu();
+    if (typeof closeLayerMoreMenu === 'function') closeLayerMoreMenu();
+    if (typeof closePropMoreMenu === 'function') closePropMoreMenu();
+    if (typeof closeParentMenu === 'function') closeParentMenu();
+    if (typeof closeShapeBar === 'function') closeShapeBar();
   }
   new MutationObserver(() => {
     if (menu.classList.contains('open')) {
-      if (!ed.classList.contains('ls-mode')) return;
-      const items = [...ed.querySelectorAll('#bottomDock .dock-item')];
-      anchor = (lastTap && lastTap.isConnected) ? lastTap : items.find(b => /^\s*3D\s*$/.test(b.textContent));
-      decorate(); place();
-      if (anchor) anchor.classList.add('fly-active');
-      if (typeof closeShapeBar === 'function') closeShapeBar();
+      closeOtherPopups();
+      anchor = findAnchor();
+      decorate();
+      place();
     } else if (anchor) { anchor.classList.remove('fly-active'); anchor = null; }
   }).observe(menu, { attributes: true, attributeFilter: ['class'] });
   const sb = document.getElementById('shapeBar');
   if (sb) new MutationObserver(() => {
     if (sb.classList.contains('open') && menu.classList.contains('open') && typeof close3DMenu === 'function') close3DMenu();
   }).observe(sb, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('resize', () => { if (menu.classList.contains('open')) place(); });
+  const onMove = () => { if (menu.classList.contains('open')) place(); };
+  const dock = ed.querySelector('#bottomDock');
+  if (dock) dock.addEventListener('scroll', onMove, { passive: true });
+  window.addEventListener('resize', onMove);
+  window.addEventListener('orientationchange', () => { if (menu.classList.contains('open')) setTimeout(place, 60); });
 })();
