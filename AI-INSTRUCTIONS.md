@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-07
-Working on: Timeline multi-select feedback: eye glow + drag threshold/lift
+Working on: Timeline glow + hold-to-move
 Next: Verify on phone, then Text tab
-Notes: js/10 eye-sel class, js/14 CLIP_DRAG_PX=9 + activateClipDrag, ui-kit.css tail
+Notes: js/14 hold 450ms only on selected, removed instant multi-select drag; js/10 row-sel; ui-kit.css tail
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -76,6 +76,7 @@ Notes: js/10 eye-sel class, js/14 CLIP_DRAG_PX=9 + activateClipDrag, ui-kit.css 
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: selected rows + eyes glow; plain drag only scrolls; hold 450ms on selected clip = move mode, releases back to normal
 - [ ] Verify on phone: eyes glow for selected layers (all on Select All); hold+drag with 3 selected moves all, under 9px moves nothing, dragged clips lift then return to normal
 - [ ] Verify on phone: Custom View panel (tabs, ruler dials, Hologram, Reset) matches Move panel in portrait and landscape, rotate refits
 - [ ] Verify on phone: Custom View has one Hologram in portrait and landscape, panel refits on rotate, UI matches Move panel

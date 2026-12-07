@@ -79,7 +79,7 @@
     let tlStartScrollTop = 0, tlScrollMode = null;
 
     let tlRaf = 0, tlGlideRaf = 0, tlScrollGlideRaf = 0, tlVel = 0, tlVelY = 0, tlLastX = 0, tlLastY = 0, tlLastT = 0;
-    const CLIP_HOLD_MS = 280;
+    const CLIP_HOLD_MS = 450;
     const CLIP_DRAG_PX = 9;
     const KF_HOLD_MS = 220;
     let holdTimer = 0, holdLayerId = null, tlPointerId = 0, clipDrag = null;
@@ -184,6 +184,7 @@
       clipDrag = { id, x: originX ?? tlLastX, items, active: false, isGroup };
       try { timelineArea.setPointerCapture(tlPointerId); } catch (err) {}
       if (navigator.vibrate) navigator.vibrate(18);
+      items.forEach(it => { const el = clipElFor(it.id); if (el) el.classList.add('dragging'); });
       showToast(items.length > 1 ? `Drag to move ${items.length} clips` : 'Drag left or right to move');
     }
 
@@ -196,6 +197,7 @@
 
     function endClipDrag() {
       const moved = clipDrag && clipDrag.active;
+      if (clipDrag && !moved) clipDrag.items.forEach(it => { const el = clipElFor(it.id); if (el) el.classList.remove('dragging'); });
       clipDrag = null;
       if (!moved) return; /* released or cancelled under the threshold: nothing changed */
       fitProjectDuration();
@@ -392,7 +394,7 @@
         const clipEl = e.target.closest('.track-clip');
         if (clipEl && clipEl.dataset.layerId) {
           holdLayerId = clipEl.dataset.layerId;
-          holdTimer = setTimeout(startClipDrag, CLIP_HOLD_MS);
+          if (lmIsLayerSelected(holdLayerId)) holdTimer = setTimeout(startClipDrag, CLIP_HOLD_MS);
         }
       }
       app.playing = false; stopAllMediaPlayback(); updatePlayBtnUI();
@@ -512,10 +514,6 @@
           timelineMoved = true;
           try { timelineArea.setPointerCapture(e.pointerId); } catch (err) {}
         } else {
-          if (holdLayerId && typeof lmMenuState !== 'undefined' && lmMenuState.multiSelect && lmMenuState.selectedIds.has(holdLayerId)) {
-            startClipDrag(tlStartX);
-            return;
-          }
           cancelHold();
           tlScrollMode = 'x';
           timelineMoved = true;
