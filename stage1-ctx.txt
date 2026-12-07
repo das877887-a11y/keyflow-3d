@@ -1,0 +1,875 @@
+=== INITIAL GREP ===
+(no matches)
+=== AI-INSTRUCTIONS ===
+# AI Workflow Instructions (KEYFLOW 3D)
+
+I work from an Android phone using Termux only. My AI token limit runs out fast, so follow this strictly.
+
+## Rules for your replies
+- NEVER output a whole file. Only the specific edits.
+- Give targeted Termux commands I can paste directly (sed, python3 one-liners, or cat heredocs).
+- Anchor every edit on a unique string from the existing code and name the exact file.
+- For a new file, create it with cat and also give the command that adds its script tag to index.html in the right load order.
+- Group the commands for one change into one paste-ready block.
+- Include a quick grep check if an edit could fail silently.
+- Keep explanations short. Do not change anything I didn't ask for.
+- If you need to see code, ask for a grep -n or sed -n output instead of the whole file.
+- [GEMINI-ONLY] For file/grep inspection, output a command saving to /sdcard/Download/<name>.txt so I can attach it instead of screenshots.
+
+## When I send a video and ask to add a function
+1. Analyze the video first. Say in 3-5 short lines what the feature is: its name, what it does, controls/UI, animation and timing, and any states.
+2. Say which existing files/functions it touches (use the code map). If unsure, ask me for a grep -n instead of whole files.
+3. Then give the patch commands as usual (targeted edits only, anchored, one paste-ready block).
+4. Add a "Verify on phone" line to Open: bash bug.sh open "Verify on phone: <feature>"
+5. If you cannot read the video, ask me for 3-4 screenshots of the key moments. Do not guess.
+
+## Project facts
+- Folder: ~/myapp. Run: python serve.py (port 8000).
+- Plain HTML/CSS/JS plus Three.js r128 + GLTFLoader, bundled locally in vendor/ (no CDN). Plus Jakarta Sans is local too (vendor/fonts + css/fonts.css). No build step.
+- Scripts in js/ load in numeric order (01 to 51) from index.html. New file = new script tag at the END of the list.
+- Files 40-48 are IIFEs that expose window.* objects (kfPR, kfPX, kfAR, kfMix, kfSM, kfGuardCanvas). Older files use plain top-level globals.
+- CSS load order (later wins): fonts, style, export, theme-pastel, pre-render, pre-range, theme-clay, ui-kit, photo-studio.
+- Helper scripts in the project root: serve.py (dev server, no-cache), bug.sh (bug list), status.sh (STATUS block), resume.sh (prints this file + git log), p3.py (one-off cleanup of typeof guards; dry run by default, 'python3 p3.py apply' writes).
+- Git is set up. I commit after each working change.
+
+## Goal
+Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacitor. Needs: reliable video export, media/gallery plugins. (Three.js is already bundled locally in vendor/.) New Play account needs a closed test (12 testers, 14 days).
+
+## STATUS (read this first, update after every change)
+<!-- STATUS:START -->
+Updated: 2026-12-07
+Working on: 3D studio redesign stage 1
+Next: Verify on phone
+Notes: css/ui-kit.css tail
+<!-- STATUS:END -->
+
+## How to resume (for any AI)
+1. Read this file. The STATUS block above is the source of truth.
+2. Do not ask for whole files. Ask for grep -n or sed -n output.
+3. After each change, end your reply with: bash status.sh "working on" "next" "notes"
+4. Remind me to commit and push when it works: git add -A && git commit -m "msg" && git push
+
+## Code map (js/ load order)
+01 constants/storage, 02 app state + showToast, 03 GLSL shaders, 04 Three.js engine (renderer, scene, mainCamera, evaluateAll), 05 bbox, 06 keyframes, 07 home screen (downloadProjectJson), 08 add media, 09 new project, 10 editor UI/timeline (renderEditor), 11 bottom dock, 12 create layer, 13 inspector, 14 viewport bbox, 15 transport/settings/fullscreen (old export code already removed; export lives in 35), 16 openSheetModal + resizeViewport + tick() loop, 17 view menu, 18 move, 19 graph editor, 20-22 layer/prop/parent menus, 23 guides + applyPreviewQuality, 24 layers menu, 25 markers, 26 text, 27 solid, 28 vector, 29 shape bar, 30 camera, 31 3D studio, 32 3D light scene, 33 adjustment/FX/blend, 34 mask panel, 35 export screen, 36 light handles (draggable suns in the 3D studio viewport), 37 text Flow animator (engine + panel: createFlowAnimator, txEvalFlowUnit, txDrawFlowText, renderFlowAnimatorEditor), 38 text Range animator (shell, add picker, engine: createRangeAnimator, txRangeEvalWeight, txApplyRangeAnim, renderRangeAnimatorEditor, color picker). Text panel (26) opens 37/38 editors from txState.editingAnimIdx; Flow presets list FLOW_PRESETS lives in 37 (the old ANIM_PRESETS is gone).
+39 text preset browser (TX_PRESETS, In/Out/Loop, live tiles), 40 pre-render (window.kfPR: caches frames, Play long-press popup), 41 pre-render range bar + Pre-export (window.kfPX; wraps updatePlayBtnUI and renderRuler, draws the range line on the ruler), 42 Android-style motion (press ripple + haptic), 43 lifecycle (WebGL context lost/restored guard kfGuardCanvas, pause on hide, flushSaveProjects), 44 audio react (kfAR.mul scales a layer), 45 audio mix (kfMix: fade in/out, pan, 3-band EQ, compressor through Web Audio; wraps syncMediaTime), 46 kit dials (turns every range input into a ruler dial; opt out with data-kd-skip; skips s3dScrub and xpRange), 47 smooth slow-mo Blend (+47b scrub settle), 48 smooth motion = optical-flow interpolation (window.kfSM). 49 color wheel, 50 Photo Studio (photo editor), 51 Photo Studio part 4 (extra fonts, LUT filters, shapes; window.kfPSP4). Shader flag uSmoothOn in js/03: 0 off, 1 Blend, 2 Motion. Layer flags: layer.smoothSlow / layer.smoothMotion (chips in js/13).
+
+## Export screen (built, needs real-phone testing)
+- Files: js/35-export-screen.js and css/export.css (linked in head). It sets #exportBtn.onclick last, so it overrides js/15.
+- Full-screen overlay #exportScreen with views xpSettings, xpProgress, xpPreview, xpDone.
+- Engine: real-time MediaRecorder on renderer.domElement.captureStream (not frame-by-frame). Audio comes through the Web Audio mix node (js/35, js/04, js/45); the done screen says 'audio OK' or 'audio was silent'. mp4 preferred (PREFER_MP4 flag), else webm.
+- Pre-export On/Off (js/41, window.kfPX): On = frames are pre-rendered first (uses Pre-render In/Out if set, limited by PX_MAX size), then recorded smooth with sound. Too long for the size = falls back to live export. Off = old live export.
+- Resolution = short side (720/1080/2160), shape follows project ratioW:ratioH. Auto bitrate = pixels x fps x 0.16 bits.
+- Capture Frame renders the current frame at export size to PNG.
+- Save to Gallery = browser download for now (real gallery save needs a Capacitor plugin).
+- The old recordVideoExport() in js/15 was removed.
+
+## 3D studio notes (js/31, js/36)
+- Lights: 3 SpotLights (main, fill, back) pointed at the model. Per-light config in draft.studioLights: x, y (dial position), behind (bool), intensity, dist (0.3-1.6, default 1). Position = direction * 7 * dist; intensity is multiplied by a falloff of (1/dist)^1.5 (clamped 0.3-2.5). Only the main light casts shadows (1024 map).
+- Light handles (js/36-light-handles.js): little suns drawn in #s3dLightLayer inside #s3dViewport, only on the Lights tab. Drag = move around the model. Hold 350ms = stretch mode, then drag away/toward the model to change dist. Handle icon size shows distance. Drag also updates the dial.
+- Reset button (id s3dLReset) restores defaultStudioLights() and keeps the reflection image.
+- s3dResize: must render right after setSize (setSize clears the canvas, otherwise one black frame shows).
+- Text geometry (js/31 geometry builder): glyph traced from a bitmap, smoothed, simplified with rdp (eps 0.2), then ExtrudeGeometry. Side-wall normals are smoothed with a ~45 degree crease so curves look smooth and corners stay sharp.
+
+## Bug list (AI maintains this, keep it short)
+- When I report a bug, add it to Open: bash bug.sh open "short description"
+- When a fix works and I confirm, move it to Fixed: bash bug.sh fix "words from the open bug" "what fixed it + file"
+- Put these bug.sh lines in the save block when they apply.
+- bug.sh fix needs words that really appear in an Open line. If nothing matches it writes your words as a new Fixed line (that is how a junk 'words from the open bug' entry got in once). Check the Open list first.
+- Before debugging, read Open first. Do not re-fix things listed in Fixed; if one comes back, reopen it.
+
+### Open
+<!-- OPEN -->
+- [ ] Verify on phone: Liquid Obsidian theme (Home, editor, panels, menus, Photo Studio, Export) text readable, glass blur smooth, no light patches, switching back to Clay/iPhone 27 unchanged
+- [ ] Verify on phone: Home press feedback (card, Video/Photo, chips, Import, +, top icons, sheet rows, Close) sinks and springs back, haptic on tap only not scroll, taps still work, UI matches Move panel
+- [ ] Verify on phone: landscape panel swap (Text/Move) and close show no bottom ghost, new panel fades in 140ms, portrait unchanged
+- [ ] Verify on phone: landscape Parameters/other panels open smooth; only eye + clip glow when selected (single, multi, Select All), empty row stays plain
+- [ ] Verify on phone: selected rows + eyes glow; plain drag only scrolls; hold 450ms on selected clip = move mode, releases back to normal
+- [ ] Verify on phone: eyes glow for selected layers (all on Select All); hold+drag with 3 selected moves all, under 9px moves nothing, dragged clips lift then return to normal
+- [ ] Verify on phone: Custom View panel (tabs, ruler dials, Hologram, Reset) matches Move panel in portrait and landscape, rotate refits
+- [ ] Verify on phone: Custom View has one Hologram in portrait and landscape, panel refits on rotate, UI matches Move panel
+- [ ] Verify on phone: landscape Custom View shows one Hologram and the dials fit like portrait, UI matches Move panel
+- [ ] Verify on phone: Back button (editor/panels/sheets/export/3D), CSP no blank screen, import, Clear All confirm
+- [ ] Verify on phone: elastic switch animation (Guides menu, text Gradient, Mask invert, Auto-Key)
+- [ ] Verify on phone: Guides menu stays open on toggle, fits on screen, closes cleanly; iPhone theme glass no lag
+- [ ] Verify on phone: Guides menu stays on screen in landscape, closes cleanly, no black chips
+- [ ] Verify on phone: theme switcher (Clay / iPhone 27) applies everywhere, persists after reload, no lag, text readable
+- [ ] Verify on phone: Home landscape, side padding, no overlap of Video/Photo bar, ratio row and New Photo Canvas, no dark blob at left edge
+- [ ] Verify on phone: single Size dial, no overlap at narrow widths, panel body scrolls to the last row
+- [ ] Verify on phone: panel body never clipped at narrow widths (Text/Style/Layout/Animator), chips wrap, labels visible
+- [ ] Verify on phone: tab bar wraps to 2 rows when crowded, pill follows, no overlap in any panel
+- [ ] Verify on phone: tab bar never squashes, pill always under active tab, swatch rows not clipped, text sharp after resize
+- [ ] Verify on phone: smoothness (Text dials, panel drag/scroll, open/close, no jank) and Clay timeline clip colour
+- [ ] Verify on phone: Mask/Speed/Volume/Effects panels match Animator top bar, no black buttons, readable text
+- [ ] Verify on phone: UI consistency (Add Media, Text Style, Animator cards, Solid/Color panel all Clay, no black panels, smooth panel animation)
+- [ ] Verify on phone: left-rail view switcher (Camera/Custom/Top/Left) works without exiting, and 3D enable shows a single handle
+- [ ] Verify on phone: hologram camera model, no glow blob, auto-fit at all angles
+- [ ] Verify on phone: Hologram camera in Custom View UI matches Move panel
+- [ ] Verify on phone: resize works without collapse tap
+- [ ] Verify on phone: left 3D view + right Move panel docked, all resizable, collapse keeps resize
+- [ ] Verify on phone: landscape 3D panel (Custom/Top/Left, handle, timeline strip)
+- [ ] Verify on phone: Luma 3D flyout in landscape (position, tip, pop animation, close)
+- [ ] Verify on phone: Luma landscape editor (rail left, panel right, save on rotate)
+- [ ] Verify on phone: Luma identity (orb wordmark, Luma Text default, shared mint glow)
+- [ ] Verify on phone: Luma Clay v2 restyle (Home cards + mint +, New Project sheet, Editor frame/timeline/dock) UI matches Move panel
+- [ ] Verify on phone: Photo Studio Redesign Step 1 (header + ⋯ menu, single bottom sheet with title/⋯/Delete/Done, 30/45/65% snaps, 44px targets & Clay rules)
+- [ ] Photo editor UI layout redesign (header, single bottom sheet 30/45/65%, Add cards, Elements/Fonts polish)
+- [ ] Verify on phone: Photo Studio dial vertical scroll (no accidental value change), panel drag handle up to 60% / collapse, bottom dial reachable in Adjust/Text/Elements/Layers
+- [ ] Verify on phone: Photo Studio 1-2 (Text tabs + working Size dial + bundled font preview tiles; Solid/Gradient BG replaces Base 1 immediately & opens colour controls)
+- [ ] Photo editor 1-3: reset selection/panels on open, Size dial leak, Text tabs (Edit/Font/Colour/Stroke/Shadow/Size)
+- [ ] Photo editor: 7 polish bugs (Home tpl collapse, BG order, placeholder fill, Size dial leak, one panel at a time, taller Layers, size error/empty save/dup names)
+- [ ] Verify on phone: Photo Studio Step 5 (own photo: filters, Adjust, cutout, PNG/JPG export, save & reopen)
+- [ ] Verify on phone: Photo Studio Step 4 (custom canvas 320-4096 message + clear thumbnails for all layer types)
+- [ ] Verify on phone: Photo Studio Step 2 UI matches Move panel (fixed bottom bar, contextual panel above with pinned Delete, Elements tabs/tiles, no canvas jump)
+- [ ] Verify on phone: Photo Studio Step 1 (template replace confirm + autosave, Text Edit/Font/Size/Colour/Stroke/Shadow/Style, free-spot placement)
+- [ ] Verify on phone: Photo Studio Phase 3 (12 categorized modern templates with real previews, editable cutout/headline/box/list layers)
+- [ ] Verify on phone: Photo Studio Phase 2 UI matches Move panel (contextual toolbars, quick actions, top-bar Export, colour wheel)
+- [ ] Verify on phone: Photo Studio Phase 1 filters & Adjust dials update live, thumbnails, saves, and PNG/JPG export
+- [ ] Verify on phone: 3D studio panel scrolls when swiping up/down on a dial; sideways drag still changes value
+- [ ] Verify on phone: custom Clay color wheel UI matches Move panel
+- [ ] Verify on phone: timeline drag-to-reorder (≡ handle, top=front on canvas, vertical + auto-scroll, undo/redo, Clay style)
+- [ ] Verify on phone: tight text selection box (descenders, multi-line, 4 corners, 32px hit area)
+- [ ] Code audit 2026-12-05 (js/01 saveMediaBlob): IndexedDB write errors are swallowed, so if storage is full a new clip/photo loses its media after reload with no warning. Fix idea: toast on put failure
+- [ ] Code audit 2026-12-05 (js/08 ~108,126 and js/01 restoreProjectMedia ~173): blob: URLs for added video/audio and re-opened projects are never revoked, memory grows in long sessions (BUG-AUDIT #13 only cleaned the probe elements)
+- [ ] Code audit 2026-12-05 (js/47, js/48 tick): returns early when no project is open, so smooth render targets/textures are only freed after the next project opens. Move the cleanup before the early return
+- [ ] Verify on phone: video at Speed 0.3x with Smooth: Motion plays smoother than Blend (no ghosting on moving subject, no stutter, no lag on phone)
+- [ ] Verify on phone: speed stretches/shrinks the clip; scrub then stop shows sharp frame; Smooth Blend plays glide
+- [ ] Verify on phone: all sliders are ruler dials (Text size/spacing/line, Vector, Guides, 3D Scene, Parameters)
+- [ ] Verify on phone: unified style on Text, Move, Camera, Presets, Export, shape bar, menus
+- [ ] Verify on phone: audio react (scale)
+- [ ] Verify on phone: export selected chips turn mint
+- [ ] Verify on phone: export fixes - chip labels readable, preview not cropped, Cancel/Discard readable, Back to Editor normal size, labels correct
+- [ ] Export: preview black box before load; size estimate ~2x too high
+- [ ] Export: Back to Editor button stretches full screen
+- [ ] Export: Cancel/Discard black on black, faint grey texts
+- [ ] Export: wrong labels (Smooth 30 FPS at 60, Rendering frames while live)
+- [ ] Export: preview box square, crops bottom of 4:5 video
+- [ ] Export: unselected chips (res/fps/bitrate/pre-export) labels invisible
+- [ ] Verify on phone: lock the screen / background the app for a minute during editing, return - canvas is not black (or shows 'Graphics restored')
+- [ ] Verify on phone: edit a layer then switch to another app and back - change is kept; play a video then switch app - it pauses; dragging sliders/keyframes feels smoother
+- [ ] Reference-style extras not built yet: keyframe diamonds on light brightness, info icons
+
+### Fixed
+<!-- FIXED -->
+- [x] 2026-12-06: Verify on phone: Luma Text panel shell (tabs slider, rail circles, landscape width, scroll) -> verified on phone: js/56-text-shell.js + ui-kit.css tail + js/54 tweak
+- [x] 2026-12-06: Verify on phone: Luma green .is-active ring (rail, toolbar, tabs) + drag preview handle (both orientations, restore after reload) -> verified on phone: js/54-active-ring.js + ui-kit.css tail
+- [x] 2026-12-06: Photo editor back button (<) does nothing -> works on all paths (checked in headless run), no change needed
+- [x] 2026-12-06: Code audit 2026-12-05 (js/42): press ripple sets inline overflow:hidden and position:relative on the tapped button for good; can clip badges/glows or shift absolute children. Check on phone, or put the ripple in an overlay -> restore inline position/overflow after ripple ends (js/42)
+- [x] 2026-12-06: Blob URLs never revoked -> releaseProjectBlobUrls in js/10 on project close
+- [x] 2026-12-06: Silent media loss -> toast on mediaDB.put failure in js/01
+- [x] 2026-12-06: Photo editor: Adjust/panel dials hard to scroll vertically; add panel drag handle -> Enabled allowVerticalScroll + touch-action:pan-y for .ps-tab-body, added resizable top drag handle (up to 60%), fixed tabs & 44px bottom scroll padding (js/46, css/ui-kit.css, css/photo-studio.css, js/50)
+- [x] 2026-12-06: Photo editor 3-6: free-space placement, selection bar + More, typing canvas focus, checkerboard project thumb -> BBox free-space placement avoiding text, 6-button non-scrolling action row + More tray, ps-typing compact input bar, checkerboard thumbnails for transparent designs (css/photo-studio.css, js/50-photo-studio.js)
+- [x] 2026-12-06: Photo editor 1-2: text tabs/Size dial/font previews + Solid/Gradient BG replace & open colour controls -> Hoisted syncContextBar, added bundled font preview tiles, replaced single BG layer & opened colour controls (css/photo-studio.css, js/50-photo-studio.js)
+- [x] 2026-12-06: Photo editor: filters and Brightness/Contrast/Saturation/Blur don't affect photo -> Replaced ctx.filter with pixel ImageData + box blur pipeline cached per layer (js/50-photo-studio.js)
+- [x] 2026-12-04: Verify on phone: bundle -> Three.js r128 + GLTFLoader + Plus Jakarta Sans now local in vendor/, css/fonts.css (index.html)
+- [x] 2026-12-04: Verify on phone: airplane mode, app loads with no CDN, font + 3D text + GLB import work (vendor/) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Export Project File on a project with a photo + video, delete the project, Import the .json - media shows and plays, even after Chrome restart -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: add a big PNG photo, reload the page, re-open project - photo still shows (not blank); delete project frees it -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: delete a project with a video, then re-open Chrome storage - space comes back; undo/redo still works with 5+ photos, no lag; deleting a camera focus target layer resets focus -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: 3D studio projection menu - tap button again closes it -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: mask with 2+ keyframes - at a time between them the handles sit on the visible mask, dragging a point or slider there adds a keyframe without a jump, and curve set in mask graph survives editing at a keyframe -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: mask keyframes show on clip and can be dragged; mask curve icon opens graph, curve changes mask motion, close returns to mask panel -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: drag a Flow/Range keyframe with Show All Keyframes on - clip-row and sub-row diamonds move together live, no diamonds vanish while dragging -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: text clip with Range/Flow animator keyframes + a mask keyframe - drag it, Move Clip to Playhead, copy/paste at another time - animator and mask diamonds move with the clip -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: tap blank timeline space clears multi-select; Select All + 3D toggle enables 3D on every selected layer (camera/adjustment/audio skipped) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Diamond stays visible after parenting Null 1 to Null 2 (out-of-range or hidden Null no longer hides its children) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Null parenting - Parent drawer hides Nulls that are already children of this layer, importing a json with circular/self parents loads without crash and links are cleaned -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: no glow on preview edge or Camera View pill, dock icons equal size and spacing, back button clay -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Android 17 style motion (spring press, shape morph on press, tap ripple + haptic, neighbour cards shrink, blurred modal backdrop, blur-in toast) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: clay texture + animations (list entrance, chip pop, breathing New Project, modal spring), orange header glow gone -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: clay colours on Home, New Project modal, Add Media, Editor header/timeline/dock; cards mint/yellow/rose/gray -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: mint #8FE3C6 replaces old green everywhere (buttons, timeline, bbox, panels, 3D handles) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Clay UI theme (mint, raised/inset shadows, glow) across Home, Editor, panels, Export -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Soft UI theme (soft shadows, mint primary, rounded pills) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Text Style custom color wheel (Fill/Stroke/Background) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: Export screen has Pre-export On/Off; On = frames saved first then smooth recording with sound (uses Pre-render In/Out if set, ~36s max at 1080p/30), Off = old live export -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: long-press Play > Pre-render opens range bar (In/Out/Full/Go In/Go Out/Loop/Clear/X); tap Play renders only that range (ring + stop square), then plays saved frames inside In-Out, Loop repeats the range, ruler shows green range line -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: long-press Play shows Play / Pre-render / Loop popup; Pre-render shows % pill, then Play uses saved frames (smooth with 4 videos), sound still plays, any edit goes back to live -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: smooth-preview prep is faster, pill alternates percent text and 'Please wait a little...' message, scrubbing smooth after it says ready -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: pill 'Preparing smooth preview' shows % after opening a video, then 'Smooth preview ready' and hides; scrub is smooth after that -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrub is instant right after loading a clip (no need to play first), no black flash while scrubbing, sharp frame ~0.15s after you stop -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrub a video you already played once - preview follows finger instantly (low-res), sharp frame after you stop, playback still smooth -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrubbing follows finger with no black (scrub cache), sharp frame after you stop, playback still smooth -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: no black frames while scrubbing timeline backwards/forwards -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: scrubbing timeline updates the preview frame live (not stuck) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: video survives reload + re-enter (IndexedDB), no black/lag at loop wrap, no Optimizing pill -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: video re-opens (no blank), smooth loop wrap, sharper preview -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: video keeps sound + no freeze while looping, no flip on stop, sharp when paused, full canvas smooth -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: deep text colour on dock, menus, 3D menu, grid panel, export sheet -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: fullscreen no black strip on top + footer (Import/New Project) stays visible -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: auto 3D cover thumbnails on Home cards + ratio bar right-edge fade -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: warm pastel minimalist theme across Home, Editor, Panels, Export -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: modal lag fixed + editor theme matches home -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: new preset browser (In/Out/Loop, 18 presets, live tiles, Out presets end at layer end) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: smoother 3D text side walls (curved letters like e and t should shade smoothly) -> verified on phone, works
+- [x] 2026-12-04: Verify on phone: shadow map 1024 does not lag (drop back to 512 if it does) -> verified on phone, works
+- [x] 2026-12-04: Export screen needs real-phone testing -> verified on phone, works
+- [x] 2026-12-04: R2-11 remove dead code (see BUG-AUDIT.md Round 2) -> removed 9 dead functions incl. duplicate updateViewChip in js/10 (js/04,06,10,12,15,19,33)
+- [x] 2026-12-04: R2-7 Export Project File has no media inside (js/07) -> export embeds media as _media, import restores to IndexedDB with new keys (js/07)
+- [x] 2026-12-04: R2-6 photos not saved to IndexedDB; big PNG blank after reload (js/08, js/01) -> photo layers now get mediaKey via saveMediaBlob (js/08)
+- [x] 2026-12-04: Verify on phone: new Null starts at the playhead and lasts 5s like Adjustment layer (project length grows if needed) -> Null created at app.time, 5s long, ensureProjectDuration like Adjustment (js/12)
+- [x] 2026-12-03: Verify on phone: export a video with sound, preview says 'audio OK' and you hear it, saved file has sound -> unmuted preview + mix node + mime order (js/35, js/04)
+- [x] 2026-12-03: Verify on phone: ratio bar fades on both edges, no fade over last chip at scroll end -> scroll-aware ::before/::after fades (js/07, theme-pastel.css)
+- [x] 2026-12-03: Verify on phone: reference typography tune (wordmark tracking, 15px card subtitle, Import vs New Project weight, card heights 116/160/258) -> superseded by spec: reverted heights/subtitle/Import, wordmark 21px bold, press 0.95 (theme-pastel.css, index.html)
+- [x] 2026-12-03: Verify on phone: hold-to-stretch light distance feels right (350ms hold, 150px per 1.0 distance) -> verified on phone, works fine (js/36-light-handles.js)
+- [x] 2026-12-03: Light handle labels overlap the model or each other when lights are close -> labels only on selected/stretching light + pill bg (css/style.css)
+- [x] 2026-12-02: black screen flash when dragging the bottom panel -> s3dResize renders right after setSize and skips setSize when size is unchanged (js/31-3d-studio.js)
+- [x] 2026-12-02: no lights visible in the viewport -> draggable suns added (js/36-light-handles.js)
+- [x] 2026-12-02: light distance did nothing (directional lights) -> SpotLights + dist slider + hold-to-stretch
+- [x] 2026-12-02: no way to reset lighting -> Reset chip next to In front / Behind
+- [x] 2026-12-02: 3D text side walls looked faceted -> smoothed side normals and rdp eps 0.5 to 0.2 (js/31-3d-studio.js)
+- [x] earlier: 3D text contour winding and smoothing (commit aea037c)
+
+## AI: always end every code-change reply with this save block
+Fill in the quotes. Tell me to run it only after I tested and it works. Do this every time, without me asking.
+
+    cd ~/myapp
+    bash status.sh "working on" "next" "notes"
+    git add -A && git commit -m "short message" && git push
+
+- If STATUS above is "(not set)" or does not match what we just did, give the status.sh line first.
+- If I say I lost the chat, refreshed, or switched AI, tell me to run: cd ~/myapp && bash resume.sh, then paste the output.
+- When I paste resume output: read STATUS, say in 2 short lines where we are, then ask what to do next.
+
+## UI STYLE GUIDE (ONE style: Clay) - AI: follow this for EVERY new UI, no exceptions
+- Single source of truth: css/ui-kit.css (loaded LAST in index.html). Tokens: --bg, --bg-elev, --text, --muted, --green, --mint-ink, --danger, --raise, --press, --glow.
+- Three surfaces only: RAISED (buttons, cards, menus) = bg-elev + --raise. WELL (inputs, rows, slider tracks) = --bg + --press. ACTIVE = --green bg + --mint-ink text + glow.
+- New UI uses kit classes: k-btn (+ .primary/.active/.danger), k-card, k-well, k-label. Radius 16px controls, 22px menus, 999px pills.
+- NEVER hardcode colors (#fff, #1a1c20...), dark backgrounds or custom box-shadows in new CSS or inline JS. Only the video viewport and 3D canvas are dark.
+- A new panel class gets its look in css/ui-kit.css by mapping it to RAISED / WELL / ACTIVE, not in style.css.
+- After building UI, check text is readable and it matches the other panels.
+- SLIDERS: js/46-kit-dials.js auto-converts every <input type="range"> into the Move-style ruler dial (hidden input stays as source of truth). For new features just write a normal range input with a label element before it; add data-kd-skip to opt out.
+
+## NEW FEATURE UI RULES (reference look = the Move panel). AI: obey these on EVERY new feature, before writing any UI code.
+Goal: every new panel must look like it was made together with the Move panel. No one-off styles.
+1. Panel layout: same bottom panel as Move/Camera: left icon rail (close, keyframe, graph, more), top tabs (mint pill = active), body with rows. Copy the structure of openMovePanel / openCameraPanel (js/18, js/30) instead of inventing a new one.
+2. Numbers/sliders: ALWAYS the ruler dial (mv-row + mv-dial + createSmoothDial, label top-left, mint value badge, tick ruler). Never a plain slider, stepper or bare number box. A plain <input type="range"> is auto-converted by js/46-kit-dials.js, so it is acceptable only if it has a label element before it.
+3. Choices: segmented bar (seg-bar/seg-btn) or chip row (k-btn). Selected = mint with dark green text. Never a native <select> or a checkbox.
+4. On/off: the mini-switch (mint when on), same as the other panels.
+5. Buttons: k-btn (raised). Main action = k-btn primary (mint). Delete = k-btn danger. Icons only from the same line-icon style (24px viewBox, stroke 2, round caps).
+6. Inputs: k-well (inset). Cards/menus: k-card (raised), 22px radius on menus.
+7. Colors: ONLY css variables (--bg, --bg-elev, --text, --muted, --green, --mint-ink, --danger, --raise, --press, --glow). Zero hardcoded hex, zero dark panels, zero custom shadows. Dark is only for the video viewport.
+8. Text: Plus Jakarta Sans only. Labels 13-14px semibold, sub text --muted. No monospace except the dial ticks.
+9. Motion: use the existing spring press (scale .95 + --press shadow). No new animation styles.
+10. Every new class gets its look in css/ui-kit.css (mapped to RAISED / WELL / ACTIVE), never in style.css.
+11. Before saying done, AI must check: (a) is every number a dial? (b) any hardcoded color? (c) text readable on its background? (d) does it match the Move panel side by side? If not, fix it first.
+12. At the end of the reply add: bash bug.sh open "Verify on phone: <feature> UI matches Move panel"
+=== CLAY VARS ===
+:root{--bg:#E9E8E3;--bg-elev:#F4F3EF;--card:#F4F3EF;--pill:#F4F3EF;--border:rgba(60,60,50,.1);--border-strong:rgba(60,60,50,.16);--text:#2B2B29;--muted:#6F6F6A;--green:#7EE8C4;--blue:#7EE8C4;--gold:#F3DF8E;--danger:#F0A3A3;--mint-ink:#0E4A39;--glow:rgba(120,235,195,.7);--raise:6px 6px 14px rgba(122,104,88,.38),-6px -6px 14px rgba(255,255,255,.95),inset 1px 1px 2px rgba(255,255,255,.9);--press:inset 4px 4px 9px rgba(122,104,88,.38),inset -4px -4px 9px rgba(255,255,255,.95)}
+:root{--navy:#2B2B29;--navy-stage:#1D1E1C;--blush:#F4F3EF;--peach:#CFCFCA;--sage:#7EE8C4;--cream:#E9E8E3;--peach-head:#E9E8E3;--shadow-sm:0 4px 14px rgba(122,104,88,.3);--shadow-md:0 10px 28px rgba(122,104,88,.35)}
+html,body,:not(#_) #homeScreen,:not(#_) #addMediaScreen,:not(#_) #editorScreen,:not(#_) #exportScreen{background:var(--bg)!important}
+:not(#_) #homeScreen .wb-top{background:var(--bg)!important;box-shadow:0 10px 22px rgba(122,104,88,.28)!important}
+:not(#_) #homeScreen .wb-brand,:not(#_) #homeScreen .wb-hero{color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+:not(#_) #homeScreen .wb-filter-lbl,:not(#_) #homeScreen .wb-sub{color:var(--muted)!important}
+:not(#_) #homeScreen .wb-sheet{background:var(--bg)!important;box-shadow:none!important}
+:not(#_) #homeScreen .free-pill,:not(#_) #homeScreen .circle-icon-btn{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) #homeScreen #wbFilters{background:var(--bg)!important;border:0!important;border-radius:999px!important;box-shadow:var(--press)!important}
+:not(#_) #homeScreen .wb-chip{background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+:not(#_) #homeScreen .wb-chip.active{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_) #homeScreen .proj-row.proj-card{box-shadow:var(--raise)!important}
+:not(#_) #homeScreen .wb-footer{background:var(--bg)!important;border:0!important;box-shadow:0 -10px 22px rgba(122,104,88,.28)!important}
+:not(#_) #homeScreen .wb-footer .file-btn-wrap{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) #homeScreen .wb-footer #openNewProjBtn{background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) #homeScreen .wb-footer #openNewProjBtn:hover{box-shadow:var(--raise),0 0 20px var(--glow)!important}
+:not(#_) #homeScreen .wb-footer #openNewProjBtn:active,:not(#_) #homeScreen .wb-footer .file-btn-wrap:active{box-shadow:var(--press)!important}
+:not(#_) .modal-title{color:var(--text)!important}
+:not(#_) .ed-header,:not(#_) .mid-bar,:not(#_) .timeline-area,:not(#_) .bottom-dock-wrap{background:var(--bg)!important;border:0!important}
+:not(#_) .ed-header{box-shadow:0 8px 18px rgba(122,104,88,.25)!important}
+:not(#_) .ed-name,:not(#_) .ed-time{color:var(--text)!important}
+:not(#_) .btn-create,:not(#_) .am-btn-primary{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise)!important}
+:not(#_) .btn-cancel{background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_) .kf-green-btn,:not(#_) .export-pill,:not(#_) .xp-btn.primary{background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;border-radius:999px!important;box-shadow:var(--raise)!important}
+:not(#_) .circle-icon-btn,:not(#_) .ed-icon-btn,:not(#_) .mid-btn,:not(#_) .am-btn-secondary,:not(#_) .xp-chip,:not(#_) .ratio-tile,:not(#_) .ps-btn,:not(#_) .drawer-mini-btn,:not(#_) .dock-item,:not(#_) .cm-pill-btn,:not(#_) .lt-type-btn,:not(#_) .sc3d-add-btn,:not(#_) .tx-case-btn,:not(#_) .tx-fl-pill{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) .seg-bar{background:var(--bg)!important;border:0!important;box-shadow:var(--press)!important}
+:not(#_) .seg-btn{background:transparent!important;color:var(--muted)!important;border:0!important;box-shadow:none!important}
+:not(#_) .seg-btn.active,:not(#_) .ratio-tile.active,:not(#_) .ps-btn.active,:not(#_) .dock-item.active,:not(#_) .mv-tab.active,:not(#_) .ge-tab.active,:not(#_) .sc3d-tab.active,:not(#_) .xp-chip.active{background:var(--green)!important;color:var(--mint-ink)!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_) .btn-create:active,:not(#_) .btn-cancel:active,:not(#_) .kf-green-btn:active,:not(#_) .circle-icon-btn:active,:not(#_) .ed-icon-btn:active,:not(#_) .mid-btn:active,:not(#_) .dock-item:active,:not(#_) .ratio-tile:active,:not(#_) .ps-btn:active{transform:scale(.95)!important;box-shadow:var(--press)!important}
+:not(#_) .modal-card,:not(#_) .wb-sheet{background:var(--bg)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_) .modal-card{border-radius:28px!important}
+:not(#_) .inspector-drawer,:not(#_) .bottom-dock,:not(#_) .mv-panel,:not(#_) .ge-panel,:not(#_) .tx-panel,:not(#_) .sl-panel,:not(#_) .vc-panel,:not(#_) .cm-panel,:not(#_) .lt-panel,:not(#_) .sc3d-panel{background:var(--bg)!important;border:0!important;box-shadow:0 -8px 24px rgba(122,104,88,.3),inset 0 1px 0 rgba(255,255,255,.9)!important}
+:not(#_) .kf-input,:not(#_) .kf-textarea,:not(#_) .kf-select,:not(#_) .mini-num,:not(#_) .tx-input-box,:not(#_) .tx-num-box,:not(#_) .sl-hex-inp,:not(#_) .tx-fp-search,:not(#_) .fps-ruler-box,:not(#_) .res-summary,:not(#_) .ps-info,:not(#_) input[type=text],:not(#_) input[type=number],:not(#_) input[type=search]{background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+:not(#_) .kf-input:focus,:not(#_) .mini-num:focus,:not(#_) input[type=text]:focus,:not(#_) input[type=number]:focus,:not(#_) input[type=search]:focus{box-shadow:var(--press),0 0 0 3px var(--green),0 0 20px var(--glow)!important}
+:not(#_) .track-clip.selected{border:0!important;box-shadow:0 0 0 2px var(--green),0 0 14px var(--glow)!important}
+:not(#_) .toast{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:root{--raise:6px 6px 14px rgba(122,104,88,.38),-6px -6px 14px rgba(255,255,255,.95),inset 2px 2px 4px rgba(255,255,255,.8),inset -3px -3px 6px rgba(0,0,0,.07)}
+:not(#_) #homeScreen::before,:not(#_) #homeScreen::after,:not(#_) #homeScreen .wb-top::before,:not(#_) #homeScreen .wb-top::after{display:none!important;background:none!important}
+@keyframes clayIn{from{opacity:0;transform:translateY(20px) scale(.95)}}
+@keyframes clayPop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes clayBreathe{50%{box-shadow:var(--raise),0 0 28px var(--glow)}}
+:not(#_) #homeScreen .wb-list{animation:clayIn .6s cubic-bezier(.34,1.4,.64,1) backwards}
+:not(#_) #homeScreen .wb-chip.active,:not(#_) .dock-item.active,:not(#_) .seg-btn.active,:not(#_) .ratio-tile.active{animation:clayPop .45s cubic-bezier(.34,1.56,.64,1)}
+:not(#_) #homeScreen .wb-footer #openNewProjBtn{animation:clayBreathe 3s ease-in-out infinite}
+:not(#_) .modal-card{animation:clayIn .5s cubic-bezier(.34,1.4,.64,1) backwards}
+:not(#_) .kf-green-btn,:not(#_) .btn-create,:not(#_) .btn-cancel,:not(#_) .circle-icon-btn,:not(#_) .ed-icon-btn,:not(#_) .mid-btn,:not(#_) .dock-item,:not(#_) .wb-chip,:not(#_) .seg-btn,:not(#_) .ratio-tile,:not(#_) .ps-btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .25s,color .25s!important}
+@media (prefers-reduced-motion:reduce){:not(#_) *{animation:none!important}}
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,.06,.22,.45,.7,.9,1.04,1.1,1.11,1.09,1.05,1.02,.995,.99,.995,1.003,1)}}
+@keyframes kRip{to{transform:scale(1);opacity:0}}
+@keyframes kFade{from{opacity:0}}
+@keyframes kBlurIn{from{opacity:0;filter:blur(8px)}}
+.k-rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.2;transform:scale(0);animation:kRip .65s cubic-bezier(.2,.7,.2,1) forwards}
+:not(#_) .kf-green-btn,:not(#_) .btn-create,:not(#_) .btn-cancel,:not(#_) .am-btn-primary,:not(#_) .am-btn-secondary,:not(#_) .circle-icon-btn,:not(#_) .ed-icon-btn,:not(#_) .mid-btn,:not(#_) .dock-item,:not(#_) .wb-chip,:not(#_) .seg-btn,:not(#_) .ratio-tile,:not(#_) .ps-btn,:not(#_) .xp-btn,:not(#_) .xp-chip,:not(#_) .drawer-mini-btn{transition:transform .5s var(--spring),border-radius .45s var(--spring),box-shadow .3s,background .25s,color .25s!important}
+:not(#_) .kf-green-btn:active,:not(#_) .btn-create:active,:not(#_) .btn-cancel:active,:not(#_) .am-btn-primary:active,:not(#_) .circle-icon-btn:active,:not(#_) .ed-icon-btn:active,:not(#_) .mid-btn:active,:not(#_) .xp-btn:active,:not(#_) .drawer-mini-btn:active{border-radius:16px!important}
+:not(#_) .wb-list:has(.proj-card:active) .proj-card:not(:active){transform:scale(.97)!important}
+:not(#_) .modal-backdrop{background:rgba(233,232,227,.55)!important;-webkit-backdrop-filter:blur(16px) saturate(120%)!important;backdrop-filter:blur(16px) saturate(120%)!important;animation:kFade .3s ease-out backwards}
+:not(#_) .toast{animation:kBlurIn .45s ease-out backwards}
+:root{--shadow-sm:0 4px 14px rgba(35,43,62,.06);--shadow-md:0 10px 28px rgba(35,43,62,.09)}
+:not(#_) .ed-back{background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:50%!important;box-shadow:var(--raise)!important}
+:not(#_) .bottom-dock{gap:4px!important;padding:6px 6px 10px!important}
+:not(#_) .dock-item.create-mode{flex:1 1 0!important;min-width:0!important;padding:0 1px!important}
+:not(#_) .dock-item:not(.create-mode){flex:0 0 64px!important;min-width:64px!important}
+:not(#_) .dock-item svg{width:22px!important;height:22px!important;flex:none!important}
+:not(#_) .dock-item span{text-align:center}
+:not(#_) .dock-item:not(.active) span{color:var(--muted)!important}
+
+/* export screen contrast fixes */
+:not(#_) #xpSettings .xp-chip:not(.on):not(.active){color:var(--text)!important}
+:not(#_) #xpDiscard,:not(#_) #xpAbort{color:#FFF3EA!important}
+:not(#_) .xp-stage,:not(#_) .xp-left,:not(#_) .xp-prev p,:not(#_) .xp-meta,:not(#_) .xp-done-s{color:#5A5A55!important}
+
+/* export: selected option = mint */
+:not(#_) #xpSettings .xp-chip.on{background:var(--green)!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+=== UI-KIT S3D RULES ===
+29-:not(#_) .txp-prev{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--press)!important}
+30-:not(#_) .txp-cell:active .txp-prev{outline:2px solid var(--green)!important}
+31::not(#_) input[type="range"].tx-slider,:not(#_) input[type="range"].s3d-range{background:linear-gradient(to right,var(--green) 0 var(--p),var(--bg) var(--p) 100%)!important;box-shadow:var(--press)!important}
+32::not(#_) input[type="range"].tx-slider::-webkit-slider-thumb,:not(#_) input[type="range"].s3d-range::-webkit-slider-thumb{background:var(--mint-ink)!important;box-shadow:0 0 0 4px var(--bg-elev)!important}
+33-:not(#_) textarea{color:var(--text)!important}
+34-:not(#_) ::placeholder{color:var(--muted)!important;opacity:.8}
+--
+265-
+266-/* 3D studio: look swatches (material previews) */
+267:.s3d-ball{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+268:.s3d-ball.glass{background:radial-gradient(circle at 32% 28%,#fff,rgba(190,225,255,.6) 45%,rgba(110,165,220,.35) 85%)}
+269:.s3d-ball.plastic{background:radial-gradient(circle at 32% 28%,#fff,#ff7a8a 35%,#c2263f 85%)}
+270:.s3d-ball.clay{background:radial-gradient(circle at 38% 34%,#f0d9c4,#c79a78 80%)}
+271:.s3d-ball.chrome{background:linear-gradient(180deg,#fff 0 30%,#8a94a3 48%,#2b313b 52%,#c9d1dc 100%)}
+272:.s3d-ball.gold{background:radial-gradient(circle at 32% 28%,#fff6c9,#f3c14b 40%,#8a5a12 85%)}
+273:.s3d-ball.neon{background:radial-gradient(circle at 50% 50%,#eafff6,#7EE8C4 45%,#2fa584 100%);box-shadow:0 0 8px #7EE8C4,inset 0 0 0 1px rgba(0,0,0,.1)}
+274:.s3d-ball.rubber{background:radial-gradient(circle at 40% 36%,#5a5d63,#1f2125 80%)}
+275:.s3d-ball.holographic{background:conic-gradient(from 200deg,#ff9ad5,#9ad7ff,#b8ffcf,#fff0a8,#ff9ad5)}
+276-
+277-/* 3D studio panel: let a vertical swipe on a dial scroll the panel */
+278:.s3d-body .mv-dial,.ps-tab-body .mv-dial{touch-action:pan-y}
+279-
+280-/* Axis buttons (X/Y/Z position, rotation): make the live number readable on the light theme */
+--
+524-
+525-/* ===== LUMA CLAY UNIFICATION (RAISED / WELL / ACTIVE, 16px controls, 22px menus) ===== */
+526::not(#_) :is(.pr-panel,.fx-panel,.bl-panel,.mk-panel,.cv-panel,.s3d-sheet){background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+527-
+528-/* RAISED controls (16px) */
+--
+596-
+597-/* 2. Replace all black buttons in Mask, Speed, Volume/EQ, Move & Effects with Clay k-btn chips */
+598::not(#_):not(#_):not(#_) :is(.mv-preset-btn,.mv-align-btn,.mk-add-btn,.mk-pill,.mk-sq-btn,.mk-mode-btn,.mk-step-btn,.vc-mode-btn,.sc3d-enter-btn,.ge-mode-btn,.ge-preset,.s3d-chip,.fx-card){background:var(--bg-elev)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--raise)!important;font-weight:600!important}
+599-:not(#_):not(#_):not(#_) .mk-pill{border-radius:999px!important}
+600-:not(#_):not(#_):not(#_) :is(.mk-seg,.mk-stepper,.mk-switch){background:var(--bg)!important;color:var(--text)!important;border:0!important;border-radius:16px!important;box-shadow:var(--press)!important}
+--
+602-:not(#_):not(#_):not(#_) .mk-switch::after{background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+603-:not(#_):not(#_):not(#_) .mk-seg-btn{background:transparent!important;color:var(--muted)!important;border:0!important;border-radius:12px!important;font-weight:600!important}
+604::not(#_):not(#_):not(#_) :is(.mv-preset-btn.active,.mv-preset-btn.is-active,.mk-pill.active,.mk-seg-btn.active,.mk-mode-btn.active,.mk-switch.on,.vc-mode-btn.active,.ge-preset.active,.s3d-chip.active){background:var(--green)!important;color:var(--mint-ink)!important;border:0!important;font-weight:700!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+605-:not(#_):not(#_):not(#_) .mk-switch.on{box-shadow:var(--press),0 0 12px var(--glow)!important}
+606-:not(#_):not(#_):not(#_) :is(.mk-sq-btn.danger,.mv-preset-btn.au-rec-on){background:var(--danger)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+--
+713-/* 1. Prevent horizontal overflow/left-clip across all shared panel mains & bodies */
+714-:not(#_):not(#_):not(#_):not(#_) :is(.tx-main,.tx-fp-main,.tx-ap-main,.mv-main,.sl-main,.vc-main,.cm-main,.lt-main,.sc3d-main,.pr-main,.fx-main,.bl-main,.mk-draw-main){flex:1 1 0!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important}
+715::not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.tx-fp-main,.tx-ap-main,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-pad-wrap,.mk-feather-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body){box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important;padding:12px 14px!important}
+716-:not(#_):not(#_):not(#_):not(#_) .mk-body{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;overflow-y:auto!important}
+717::not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-pad-wrap,.mk-feather-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body) > *{box-sizing:border-box!important;min-width:0!important;max-width:100%!important}
+718-
+719-/* 2. Text input & Font row: clean ellipsis on font name, arrow always visible */
+--
+764-:not(#_):not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode :is(.tx-panel,.mv-panel,.sl-panel,.vc-panel,.cm-panel,.lt-panel,.sc3d-panel,.pr-panel,.fx-panel,.bl-panel,.mk-panel).open{overflow:hidden!important;align-items:stretch!important}
+765-:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-main,.tx-fp-main,.tx-ap-main,.mv-main,.sl-main,.vc-main,.cm-main,.lt-main,.sc3d-main,.pr-main,.fx-main,.bl-main,.mk-draw-main){display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+766::not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-body,.ps-tab-body,.s3d-body,.cv-body,.p3d-body){display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important;gap:12px!important;padding:12px 14px 44px!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y!important}
+767-:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-fp-main,.tx-ap-main){overflow-y:auto!important;padding:12px 14px 44px!important;gap:12px!important;touch-action:pan-y!important}
+768-:not(#_):not(#_):not(#_):not(#_):not(#_) .mk-body{padding:0 0 44px!important}
+--
+770-
+771-/* 3. Normal-flow non-shrinking rows (prevents wrapped chips, Case, and Size from ever overlapping) */
+772::not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-body,.tx-fl-body,.tx-fp-main,.tx-ap-main,.mv-body,.sl-body,.vc-body,.cm-body,.lt-body,.sc3d-body,.pr-body,.fx-body,.bl-body,.mk-pad-wrap,.ps-tab-body,.s3d-body,.cv-body,.p3d-body) > *{flex:0 0 auto!important;position:relative!important;height:auto!important;max-height:none!important;min-width:0!important}
+773-:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.tx-weights,.tx-inline-row:not(.kd-hide),.tx-case-bar,.tx-color-row,.tx-swatches,.tx-align-grp,.tx-fl-units){height:auto!important;max-height:none!important;flex-shrink:0!important}
+774-:not(#_):not(#_):not(#_):not(#_):not(#_) .tx-presets{flex:0 0 auto!important;overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x pan-y!important}
+--
+1047-}
+1048-
+1049:/* 3D Text Studio (#studio3dScreen): full Clay restyle (surfaces, overlays, color row, light dome, subtabs) */
+1050::not(#_):not(#_):not(#_):not(#_) #studio3dScreen{background:var(--bg)!important;color:var(--text)!important}
+1051::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-top{background:var(--bg)!important;border-bottom:1px solid var(--border)!important}
+1052::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-cancel{height:34px!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+1053::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-modes{gap:4px!important;padding:3px!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important}
+1054::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode{padding:6px 11px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+1055::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+1056::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode.active::after{display:none!important}
+1057::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done{border:0!important;border-radius:12px!important;background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+1058::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vp{background:color-mix(in srgb,var(--bg) 85%,var(--text))!important}
+1059::not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-badge,.s3d-pill,.s3d-cir){border:0!important;border-radius:999px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+1060::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-pill.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+1061::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+1062::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu button{background:transparent!important;color:var(--text)!important;border-radius:10px!important}
+1063::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu button.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important}
+1064::not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dLhLines line:not(.st){stroke:color-mix(in srgb,var(--text) 35%,transparent)!important}
+1065::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh span{border:0!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important;text-shadow:none!important}
+1066::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh.stretch span{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 10px var(--glow)!important}
+1067::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-scrub{background:var(--bg)!important;border-top:1px solid var(--border)!important;border-bottom:1px solid var(--border)!important;color:var(--text)!important}
+1068::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-play{border:0!important;border-radius:10px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+1069::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-scrub span{color:var(--muted)!important}
+1070::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sheet{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+1071::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-grip::before{background:color-mix(in srgb,var(--muted) 45%,transparent)!important}
+1072::not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-sec,.s3d-swrow,.s3d-slbl,.s3d-sval,.s3d-arow strong){color:var(--text)!important}
+1073::not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-empty,.s3d-arow){color:var(--muted)!important}
+1074::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-about{border-top:1px solid var(--border)!important}
+1075::not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-inp,.s3d-srow){border:0!important;border-radius:16px!important;background:var(--bg)!important;color:var(--text)!important;box-shadow:var(--press)!important}
+1076::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+1077::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+1078::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-rowbox{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+1079::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-colpick{border:2px solid var(--bg-elev)!important;border-radius:9px!important;box-shadow:var(--raise)!important}
+1080::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dome{border:0!important;background:radial-gradient(circle at 32% 28%,var(--bg-elev) 0%,var(--bg) 58%,color-mix(in srgb,var(--bg) 82%,var(--text)) 100%)!important;box-shadow:var(--press),var(--raise)!important}
+1081::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="main"]{background:var(--mint,var(--green))!important;border:2px solid var(--bg-elev)!important;box-shadow:var(--e1),0 0 8px var(--glow)!important}
+1082::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="back"]{background:var(--bg-elev)!important;border:2px solid var(--border-strong)!important;box-shadow:var(--e1)!important}
+1083::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="fill"]{background:var(--muted)!important;border:2px solid var(--bg-elev)!important;box-shadow:var(--e1)!important}
+1084::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot.active{border-color:var(--mint,var(--green))!important;box-shadow:0 0 0 2px var(--mint,var(--green)),0 0 12px var(--glow)!important}
+1085::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot span{color:var(--text)!important}
+1086::not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dResetViewBtn{color:var(--mint-ink)!important}
+1087::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-subtabs{padding:6px 10px!important;gap:8px!important;box-sizing:border-box!important;background:var(--bg)!important;border-top:1px solid var(--border)!important}
+1088::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sub{height:42px!important;border:0!important;border-radius:14px!important;background:var(--bg-elev)!important;color:var(--muted)!important;box-shadow:var(--raise)!important}
+1089::not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sub.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+1090::not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-cancel,.s3d-done,.s3d-pill,.s3d-cir,.s3d-play,.s3d-look,.s3d-sub):active{transform:scale(.96)!important;box-shadow:var(--press)!important}
+=== UI-KIT TAIL ===
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .lym-item{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;padding:7px 10px 7px 7px!important;border:0!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important;text-align:left!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .fly-tile{width:40px!important;height:40px!important;flex:none!important;border-radius:13px!important;display:grid!important;place-items:center!important;background:var(--bg-elev)!important;box-shadow:var(--e1)!important;color:var(--text)!important;transition:background .12s,box-shadow .12s,color .12s}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .fly-tile svg{color:inherit!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .fly-txt{display:flex!important;flex-direction:column!important;min-width:0!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .fly-txt b{font-size:14.5px!important;font-weight:700!important;line-height:1.2!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .fly-txt small{font-size:11px!important;font-weight:500!important;line-height:1.25!important;color:var(--muted)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu :is(.lym-act,.lym-item){opacity:0;transform:translateX(-12px);transition:transform 140ms ease,opacity 120ms ease,box-shadow .12s;transition-delay:0ms}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-act,.lym-item){opacity:1;transform:none;transition:transform 240ms cubic-bezier(.34,1.56,.64,1),opacity 180ms ease,box-shadow .12s;transition-delay:calc(70ms + var(--i,0)*30ms)}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-act.disabled,.lym-item.disabled){opacity:.58!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu.open .lym-item:active{transform:scale(.96);transition-delay:0ms;background:var(--bg)!important;box-shadow:var(--press),0 0 16px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu.open .lym-act:active{transform:scale(.96);transition-delay:0ms;background:transparent!important;box-shadow:none!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu :is(.lym-act,.lym-item):active .fly-tile,:not(#_):not(#_):not(#_):not(#_) .layers-menu .lym-item.active .fly-tile{background:var(--mint)!important;color:var(--mint-ink)!important;box-shadow:0 0 14px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) .layers-menu .lym-item.active .fly-txt b{color:var(--mint-ink)!important}
+@media (prefers-reduced-motion:reduce){
+  :not(#_):not(#_):not(#_):not(#_) .layers-menu,:not(#_):not(#_):not(#_):not(#_) .layers-menu.open{transform:none!important;transition:opacity 120ms linear,visibility 0s!important}
+  :not(#_):not(#_):not(#_):not(#_) .layers-menu :is(.lym-act,.lym-item),:not(#_):not(#_):not(#_):not(#_) .layers-menu.open :is(.lym-act,.lym-item){transform:none!important;transition:none!important;transition-delay:0ms!important}
+}
+
+/* 3D Text Studio (#studio3dScreen): full Clay restyle (surfaces, overlays, color row, light dome, subtabs) */
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen{background:var(--bg)!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-top{background:var(--bg)!important;border-bottom:1px solid var(--border)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-cancel{height:34px!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-modes{gap:4px!important;padding:3px!important;border-radius:999px!important;background:var(--bg)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode{padding:6px 11px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-mode.active::after{display:none!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-done{border:0!important;border-radius:12px!important;background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-vp{background:color-mix(in srgb,var(--bg) 85%,var(--text))!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-badge,.s3d-pill,.s3d-cir){border:0!important;border-radius:999px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-pill.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu button{background:transparent!important;color:var(--text)!important;border-radius:10px!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-menu button.on{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dLhLines line:not(.st){stroke:color-mix(in srgb,var(--text) 35%,transparent)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh span{border:0!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important;text-shadow:none!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-lh.stretch span{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 10px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-scrub{background:var(--bg)!important;border-top:1px solid var(--border)!important;border-bottom:1px solid var(--border)!important;color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-play{border:0!important;border-radius:10px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-scrub span{color:var(--muted)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sheet{background:var(--bg)!important;color:var(--text)!important;border:0!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-grip::before{background:color-mix(in srgb,var(--muted) 45%,transparent)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-sec,.s3d-swrow,.s3d-slbl,.s3d-sval,.s3d-arow strong){color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-empty,.s3d-arow){color:var(--muted)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-about{border-top:1px solid var(--border)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-inp,.s3d-srow){border:0!important;border-radius:16px!important;background:var(--bg)!important;color:var(--text)!important;box-shadow:var(--press)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-look.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 14px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-rowbox{border:0!important;border-radius:16px!important;background:var(--bg-elev)!important;color:var(--text)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-colpick{border:2px solid var(--bg-elev)!important;border-radius:9px!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dome{border:0!important;background:radial-gradient(circle at 32% 28%,var(--bg-elev) 0%,var(--bg) 58%,color-mix(in srgb,var(--bg) 82%,var(--text)) 100%)!important;box-shadow:var(--press),var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="main"]{background:var(--mint,var(--green))!important;border:2px solid var(--bg-elev)!important;box-shadow:var(--e1),0 0 8px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="back"]{background:var(--bg-elev)!important;border:2px solid var(--border-strong)!important;box-shadow:var(--e1)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot[data-ldot="fill"]{background:var(--muted)!important;border:2px solid var(--bg-elev)!important;box-shadow:var(--e1)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot.active{border-color:var(--mint,var(--green))!important;box-shadow:0 0 0 2px var(--mint,var(--green)),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-dot span{color:var(--text)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen #s3dResetViewBtn{color:var(--mint-ink)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-subtabs{padding:6px 10px!important;gap:8px!important;box-sizing:border-box!important;background:var(--bg)!important;border-top:1px solid var(--border)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sub{height:42px!important;border:0!important;border-radius:14px!important;background:var(--bg-elev)!important;color:var(--muted)!important;box-shadow:var(--raise)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen .s3d-sub.active{background:var(--mint,var(--green))!important;color:var(--mint-ink)!important;box-shadow:var(--raise),0 0 12px var(--glow)!important}
+:not(#_):not(#_):not(#_):not(#_) #studio3dScreen :is(.s3d-cancel,.s3d-done,.s3d-pill,.s3d-cir,.s3d-play,.s3d-look,.s3d-sub):active{transform:scale(.96)!important;box-shadow:var(--press)!important}
+=== INDEX STUDIO3D ===
+424:  <section id="studio3dScreen"></section>
+425-
+426-  <div class="modal-backdrop" id="projectSettingsModal">
+427-    <div class="modal-card">
+428-      <div>
+429-        <h2 class="modal-title" style="color:var(--text)">Project Settings</h2>
+430-        <div class="ps-sub" id="psProjName"></div>
+431-      </div>
+432-      <div class="ps-info">
+433-        <div class="ps-info-row"><span>Size</span><strong id="psSize"></strong></div>
+434-        <div class="ps-info-row"><span>Aspect</span><strong id="psAspect"></strong></div>
+435-      </div>
+436-      <div>
+437-        <div class="ps-head">ASPECT RATIO</div>
+438-        <div class="ps-grid4">
+439-          <button class="ps-btn" data-ps-ratio="16:9">16:9</button>
+440-          <button class="ps-btn" data-ps-ratio="9:16">9:16</button>
+441-          <button class="ps-btn" data-ps-ratio="1:1">1:1</button>
+442-          <button class="ps-btn" data-ps-ratio="4:5">4:5</button>
+443-          <button class="ps-btn" data-ps-ratio="4:3">4:3</button>
+444-          <button class="ps-btn" data-ps-ratio="3:4">3:4</button>
+445-          <button class="ps-btn" data-ps-ratio="3:2">3:2</button>
+446-          <button class="ps-btn" data-ps-ratio="21:9">21:9</button>
+447-        </div>
+448-      </div>
+449-      <div>
+450-        <div class="ps-head">RESOLUTION</div>
+451-        <div class="ps-grid3">
+452-          <button class="ps-btn" data-ps-res="720p">720p</button>
+453-          <button class="ps-btn" data-ps-res="1080p">1080p</button>
+454-          <button class="ps-btn" data-ps-res="4K">4K</button>
+455-        </div>
+456-      </div>
+457-      <div>
+458-        <div class="ps-head">FRAME RATE</div>
+459-        <div class="fps-ruler-box" id="psFpsRuler">
+460-          <div class="fps-badge" id="psFpsBadge">30 FPS</div>
+461-          <div class="fps-ticks" id="psFpsTicks"></div>
+462-          <div class="fps-indicator" id="psFpsIndicator"></div>
+463-        </div>
+464-        <div class="ps-grid3">
+465-          <button class="ps-btn" data-ps-fps="24">24 fps</button>
+466-          <button class="ps-btn" data-ps-fps="30">30 fps</button>
+467-          <button class="ps-btn" data-ps-fps="60">60 fps</button>
+468-        </div>
+469-      </div>
+470-      <div>
+471-        <div class="ps-head">DURATION</div>
+472-        <div class="ps-grid3">
+473-          <button class="ps-btn" data-ps-dur="5">5 s</button>
+474-          <button class="ps-btn" data-ps-dur="10">10 s</button>
+475-          <button class="ps-btn" data-ps-dur="15">15 s</button>
+476-        </div>
+477-      </div>
+478-      <div class="ps-sep ps-row">
+479-        <span class="ps-label">Background</span>
+480-        <label class="ps-bg"><input type="color" id="psBgInput" value="#141619"></label>
+481-      </div>
+482-      <div class="ps-sep">
+483-        <div class="ps-row">
+484-          <div class="ps-head" style="margin:0">SHUTTER ANGLE</div>
+485-          <div class="ps-shutval" id="psShutValue">180°</div>
+486-        </div>
+487-        <div class="ps-note">Motion blur length</div>
+488-        <div class="fps-ruler-box" id="psShutRuler">
+489-          <div class="fps-badge" id="psShutBadge">180°</div>
+490-          <div class="fps-ticks" id="psShutTicks"></div>
+491-          <div class="fps-indicator" id="psShutIndicator"></div>
+492-        </div>
+493-        <div class="ps-grid4">
+494-          <button class="ps-btn" data-ps-shut="90">90°</button>
+495-          <button class="ps-btn" data-ps-shut="180">180°</button>
+496-          <button class="ps-btn" data-ps-shut="270">270°</button>
+497-          <button class="ps-btn" data-ps-shut="360">360°</button>
+498-        </div>
+499-      </div>
+500-      <button class="btn-create" id="psCloseBtn" style="width:100%;height:52px;font-size:16px">Close</button>
+501-    </div>
+502-  </div>
+503-  <div class="modal-backdrop" id="sheetModal">
+504-    <div class="modal-card">
+505-      <h2 class="modal-title" id="sheetModalTitle">Select</h2>
+506-      <div class="sheet-list" id="sheetModalBody"></div>
+507-      <button class="btn-cancel" id="closeSheetModalBtn">Close</button>
+508-    </div>
+509-  </div>
+510-
+511-    <script src="js/01-constants-defaults-safe-stor.js"></script>
+512-  <script src="js/02-app-state-runtime-media-cach.js"></script>
+513-  <script src="js/03-custom-glsl-media-shader-mas.js"></script>
+514-  <script src="js/04-three-js-scene-engine.js"></script>
+515-  <script src="js/05-green-dashed-bounding-box.js"></script>
+516-  <script src="js/06-keyframe-engine.js"></script>
+517-  <script src="js/07-home-screen-your-workbench.js"></script>
+518-  <script src="js/08-fixed-add-media-screen-robus.js"></script>
+519-  <script src="js/09-new-project-modal.js"></script>
+520-  <script src="js/10-editor-ui-ruler-filmstrip-ti.js"></script>
+521-  <script src="js/11-bottom-dock.js"></script>
+522-  <script src="js/12-create-layer-handlers.js"></script>
+523-  <script src="js/13-inspector-drawer.js"></script>
+524-  <script src="js/14-direct-viewport-bounding-box.js"></script>
+525-  <script src="js/15-transport-settings-export.js"></script>
+526-  <script src="js/16-sheet-modal-resize-loop.js"></script>
+527-  <script src="js/17-view-menu.js"></script>
+528-  <script src="js/18-move-panel.js"></script>
+529-  <script src="js/19-graph-editor.js"></script>
+530-  <script src="js/20-layer-more-menu.js"></script>
+531-  <script src="js/21-prop-more-menu.js"></script>
+532-  <script src="js/22-parent-menu.js"></script>
+533-  <script src="js/23-guides-menu.js"></script>
+534-  <script src="js/24-layers-menu.js"></script>
+535-  <script src="js/25-timeline-markers.js"></script>
+536-  <script src="js/26-text-panel.js"></script>
+537-  <script src="js/27-solid-panel.js"></script>
+538-  <script src="js/28-vector-panel.js"></script>
+539-  <script src="js/29-shape-bar.js"></script>
+540-  <script src="js/30-camera-panel.js"></script>
+541-  <script src="js/31-3d-studio.js"></script>
+542-  <script src="js/32-3d-light-scene.js"></script>
+543-  <script src="js/33-adj-params-fx-blend.js"></script>
+544-  <script src="js/34-mask-panel.js"></script>
+545-  <script src="js/35-export-screen.js"></script>
+546-  <script src="js/36-light-handles.js"></script>
+547-  <script src="js/37-text-flow-animator.js"></script>
+548-  <script src="js/38-text-range-animator.js"></script>
+549-  <script src="js/39-text-presets.js"></script>
+550-  <script src="js/40-pre-render.js"></script>
+551-  <script src="js/41-pre-range.js"></script>
+552-  <script src="js/42-android-motion.js"></script>
+553-  <script src="js/43-lifecycle.js"></script>
+554-  <script src="js/44-audio-react.js"></script>
+555-<script src="js/45-audio-mix.js"></script>
+556-<script src="js/46-kit-dials.js"></script>
+557-<script src="js/47-smooth-slowmo.js"></script>
+558-<script src="js/48-smooth-motion.js"></script>
+559-<script src="js/49-color-wheel.js"></script>
+560-<script src="js/50-photo-studio.js"></script>
+561-<script src="js/51-photo-studio-p4.js"></script>
+562-<script src="js/52-landscape.js"></script>
+563-<script src="js/53-flyout.js"></script>
+564-<script src="js/54-active-ring.js"></script>
+565-<script src="js/55-preview-resize.js"></script>
+566-<script src="js/56-text-shell.js"></script>
+567-<script src="js/57-3d-panel.js"></script>
+568-<script src="js/58-smooth-layout.js"></script>
+569-<script src="js/59-dock-resize.js"></script>
+570-<script src="js/60-hologram-camera.js"></script>
+571-<script src="js/61-liquid-glass.js"></script>
+572-<script src="js/61-view-switcher.js"></script>
+573-  <script src="js/62-theme-switcher.js"></script>
+574-<script src="js/64-back-button.js"></script>
+575-<script src="js/63-elastic-switch.js"></script>
+576-  <script src="js/63-glass-apply.js"></script>
+577-  <script src="js/64-popover-fit.js"></script>
+578-  <script src="js/65-press-feedback.js"></script>
+579-  <script src="js/66-tab-spring.js"></script>
+580-</body>
+581-</html>
+=== JS31 MATERIAL & TABS ===
+441-  const op = wireframe ? 0.3 : m.opacity;
+442-  const isTrans = wireframe || op < 0.99 || m.transmission > 0.01;
+443-  const dWrite = !wireframe && op >= 0.99 && m.transmission < 0.05;
+444-
+445-  if (m.look === 'flat') {
+446-    return new THREE.MeshBasicMaterial({ color, map, transparent: isTrans, opacity: op, depthWrite: dWrite, toneMapped: false });
+447-  }
+448-  if (m.look === 'toon') {
+449-    return new THREE.MeshToonMaterial({
+450-      color, map, transparent: isTrans, opacity: op, depthWrite: dWrite,
+451:      emissive: glowCol, emissiveIntensity: m.glow * 1.2
+452-    });
+453-  }
+454-
+455-  const usePhys = m.clearcoat > 0.01 || m.transmission > 0.01 || m.sheen > 0.01 ||
+456-    m.iridescence > 0.01 || m.thickness > 0.01 || Math.abs(m.ior - 1.5) > 0.02;
+457-
+458-  const opts = {
+459-    color, map, transparent: isTrans, opacity: op, depthWrite: dWrite,
+460-    metalness: m.metalness, roughness: m.roughness,
+461-    envMap: envMap || null, envMapIntensity: m.reflectionStrength,
+462:    emissive: glowCol, emissiveIntensity: m.glow * (m.look === 'neon' ? 1.85 : 1.4)
+463-  };
+464-
+465:  if (!usePhys) return new THREE.MeshStandardMaterial(opts);
+466-
+467-  opts.clearcoat = m.clearcoat;
+468-  opts.clearcoatRoughness = m.clearcoatRoughness;
+469-  opts.transmission = m.transmission;
+470-  opts.reflectivity = clamp(2.5 * (m.ior - 1) / (m.ior + 1), 0, 1); // r128 has no ior; reflectivity is its equivalent
+471-  // Three.js r128 uses THREE.Color for sheen rather than scalar
+472-  if (m.sheen > 0.01) {
+473-    opts.sheen = color.clone().lerp(new THREE.Color('#ffffff'), 0.45).multiplyScalar(m.sheen);
+474-  }
+475:  const mat = new THREE.MeshPhysicalMaterial(opts);
+476-
+477-  // Polyfill iridescence & thickness (not native in Three.js r128) only when active
+478-  const needHook = m.iridescence > 0.01 || (m.transmission > 0.01 && m.thickness > 0.01);
+479-  if (needHook) {
+480-    const iridVal = m.iridescence;
+481-    const thickVal = m.transmission > 0.01 ? m.thickness : 0;
+482-    mat.customProgramCacheKey = () => 's3d-phys-fx';
+483-    mat.onBeforeCompile = shader => {
+484-      shader.uniforms.uKfIrid = { value: iridVal };
+485-      shader.uniforms.uKfThick = { value: thickVal };
+--
+517-    mesh.castShadow = true;
+518-    mesh.receiveShadow = true;
+519-    group.add(mesh);
+520-    return;
+521-  }
+522-  if (layer.modelKind === 'imported') {
+523-    const entry = runtimeMedia.get(layer.id);
+524-    if (!entry || !entry.model) {
+525-      const ph = new THREE.Mesh(
+526-        new THREE.BoxGeometry(1.2, 1.2, 1.2),
+527:        new THREE.MeshStandardMaterial({ color: '#6b7280', wireframe: true })
+528-      );
+529-      group.add(ph);
+530-      return;
+531-    }
+532-    const clone = entry.model.clone(true);
+533-    const override = Boolean(layer.overrideImportMat);
+534-    const customMat = override ? makeStudioMaterial(layer.matFront, wireframe, envMap) : null;
+535-    clone.traverse(ch => {
+536-      if (ch.isMesh) {
+537-        ch.userData.sharedAsset = true;
+--
+576-          const v = verts[k];
+577-          if (v) pos.push(v[0], v[1], v[2]);
+578-        });
+579-      }
+580-    }
+581-  });
+582-  const geo = new THREE.BufferGeometry();
+583-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+584-  geo.computeVertexNormals();
+585-  const root = new THREE.Group();
+586:  root.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#d1d5db', roughness: 0.45, metalness: 0.15 })));
+587-  return { scene: root, animations: [] };
+588-}
+589-
+590-function normalizeImportedModel(root) {
+591-  const box = new THREE.Box3().setFromObject(root);
+592-  const sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+593-  box.getSize(sz); box.getCenter(ctr);
+594-  const maxD = Math.max(sz.x, sz.y, sz.z, 0.001);
+595-  const sc = 2.4 / maxD;
+596-  root.scale.multiplyScalar(sc);
+--
+1013-}
+1014-
+1015-function renderStudio3DShell() {
+1016-  const dur = (app.project && app.project.duration) || 5;
+1017-  const tc = formatTimecode(app.time, (app.project && app.project.fps) || 30);
+1018-  const isText = s3d.draft.modelKind === 'text3d';
+1019-
+1020-  studio3dScreen.innerHTML = `
+1021-    <header class="s3d-top">
+1022-      <button class="s3d-cancel" id="s3dCancel">✕ Cancel</button>
+1023:      <div class="s3d-modes">
+1024:        <button class="s3d-mode ${s3d.topMode === 'model' ? 'active' : ''}" data-s3d-mode="model">Model</button>
+1025:        <button class="s3d-mode ${s3d.topMode === 'rig' ? 'active' : ''}" data-s3d-mode="rig">Rig</button>
+1026:        <button class="s3d-mode ${s3d.topMode === 'anim' ? 'active' : ''}" data-s3d-mode="anim">Animation</button>
+1027-      </div>
+1028-      <button class="s3d-done" id="s3dDone">✓ Done</button>
+1029-    </header>
+1030-
+1031-    <div class="s3d-vp" id="s3dViewport">
+1032-      <div class="s3d-canvas-host" id="s3dCanvasHost"></div>
+1033-      <div class="s3d-badge">Editing at ${tc} · ${s3d.playing ? 'playing' : 'playhead paused'}</div>
+1034-      <div class="s3d-vp-right">
+1035-        <canvas id="s3dGizmo" width="64" height="64"></canvas>
+1036-        <button class="s3d-pill" id="s3dProjBtn">${s3d.ortho ? 'Orthographic' : 'Perspective'} ▾</button>
+--
+1044-        <button class="s3d-cir" id="s3dRedo" title="Redo">↷</button>
+1045-      </div>
+1046-    </div>
+1047-
+1048-    <div class="s3d-scrub">
+1049-      <button class="s3d-play" id="s3dPlay">${s3d.playing ? '❚❚' : '▶'}</button>
+1050-      <input type="range" id="s3dScrub" min="0" max="${dur}" step="0.02" value="${app.time}">
+1051-      <span id="s3dTimeTxt">${tc}</span>
+1052-    </div>
+1053-
+1054:    <div class="s3d-sheet ${s3d.panelHidden ? 'hidden' : ''}" id="s3dSheet" style="${s3d.sheetH ? 'height:' + s3d.sheetH + 'px' : ''}">
+1055-      <div class="s3d-grip" id="s3dGrip"></div>
+1056-      <div class="s3d-body" id="s3dBody"></div>
+1057-      ${s3d.topMode === 'model' ? `
+1058-        <nav class="s3d-subtabs">
+1059-          ${isText ? `<button class="s3d-sub ${s3d.subTab === 'text' ? 'active' : ''}" data-s3d-sub="text"><span>Tt</span><small>Text</small></button>` : ''}
+1060-          <button class="s3d-sub ${s3d.subTab === 'material' ? 'active' : ''}" data-s3d-sub="material"><span>◐</span><small>Material</small></button>
+1061-          <button class="s3d-sub ${s3d.subTab === 'lights' ? 'active' : ''}" data-s3d-sub="lights"><span>☀</span><small>Lights</small></button>
+1062-          <button class="s3d-sub ${s3d.subTab === 'view' ? 'active' : ''}" data-s3d-sub="view"><span>◉</span><small>View</small></button>
+1063-        </nav>
+1064-      ` : ''}
+--
+1098-      buildLayerVisual(s3d.targetLayer);
+1099-    }
+1100-    app.activeTool = null;
+1101-    closeStudio3D();
+1102-    syncHierarchyAndTransforms();
+1103-    saveProjects();
+1104-    renderEditor();
+1105-    showToast(s3d.isNew ? `Added ${s3d.draft.name}` : '3D model updated');
+1106-  };
+1107-
+1108:  studio3dScreen.querySelectorAll('[data-s3d-mode]').forEach(b => b.onclick = () => {
+1109-    s3d.topMode = b.dataset.s3dMode;
+1110-    renderStudio3DShell();
+1111-    requestAnimationFrame(s3dResize);
+1112-  });
+1113-
+1114-  studio3dScreen.querySelectorAll('[data-s3d-sub]').forEach(b => b.onclick = () => {
+1115-    s3d.subTab = b.dataset.s3dSub;
+1116-    renderStudio3DShell();
+1117-    requestAnimationFrame(s3dResize);
+1118-  });
+=== JS66 TAB SPRING ===
+/* Luma spring tab pill: Liquid Glass dock feel for the sliding mint pill of the js/56 tab bars.
+   js/56 writes the target into --x/--y/--w/--h and calls kfTabSpring.move(); this file moves the pill with a spring
+   (stiffness 340, damping 26) and squashes/stretches it with speed. Reduced motion keeps the plain CSS slide. */
+(function () {
+  var K = 340, C = 26, S = new WeakMap(), live = new Set(), raf = 0, last = 0;
+  var rm = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var VARS = ['--px', '--py', '--pw', '--ph', '--sx', '--sy'];
+
+  function paint(bar, s, sx, sy) {
+    var st = bar.style;
+    st.setProperty('--px', s.p.x.toFixed(2) + 'px');
+    st.setProperty('--py', s.p.y.toFixed(2) + 'px');
+    st.setProperty('--pw', Math.max(8, s.p.w).toFixed(2) + 'px');
+    st.setProperty('--ph', Math.max(8, s.p.h).toFixed(2) + 'px');
+    st.setProperty('--sx', (sx || 1).toFixed(3));
+    st.setProperty('--sy', (sy || 1).toFixed(3));
+  }
+  function done(bar) {
+    S.delete(bar); live.delete(bar);
+    bar.classList.add('kf-pill-snap');
+    bar.classList.remove('kf-spring');
+    VARS.forEach(function (k) { bar.style.removeProperty(k); });
+    void bar.offsetWidth;
+    bar.classList.remove('kf-pill-snap');
+  }
+  function step(t) {
+    var dt = Math.min(0.032, (t - (last || t)) / 1000); last = t;
+    live.forEach(function (bar) {
+      var s = S.get(bar);
+      if (!s || !bar.isConnected) { S.delete(bar); live.delete(bar); return; }
+      var rest = true;
+      ['x', 'y', 'w', 'h'].forEach(function (k) {
+        var v = s.v[k] + ((s.t[k] - s.p[k]) * K - s.v[k] * C) * dt;
+        s.v[k] = v; s.p[k] += v * dt;
+        if (Math.abs(s.t[k] - s.p[k]) > 0.08 || Math.abs(v) > 0.35) rest = false;
+      });
+      if (rest) { done(bar); return; }
+      var gx = Math.min(Math.abs(s.v.x) * 0.00038, 0.28), gy = Math.min(Math.abs(s.v.y) * 0.00038, 0.28);
+      paint(bar, s, (1 + gx) / Math.sqrt(1 + gy), (1 + gy) / Math.sqrt(1 + gx));
+    });
+    if (live.size) raf = requestAnimationFrame(step); else { raf = 0; last = 0; }
+  }
+  function move(bar, cur, prev) {
+    if (rm && rm.matches) return;
+    var s = S.get(bar);
+    if (!prev) { if (s) done(bar); return; }
+    if (!s) {
+      s = { p: { x: prev.x, y: prev.y, w: prev.w, h: prev.h }, v: { x: 0, y: 0, w: 0, h: 0 }, t: null };
+      S.set(bar, s);
+    }
+    s.t = { x: cur.x, y: cur.y, w: cur.w, h: cur.h };
+    paint(bar, s, 1, 1);
+    bar.classList.add('kf-spring');
+    live.add(bar);
+    if (!raf) { last = 0; raf = requestAnimationFrame(step); }
+  }
+  window.kfTabSpring = { move: move };
+})();

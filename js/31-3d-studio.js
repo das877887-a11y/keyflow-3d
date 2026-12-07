@@ -137,9 +137,9 @@ function defaultText3DLayer() {
     depth3d: 33.75,
     bevel3d: 0,
     bevelStyle3d: 'flat',
-    matFront: defaultMatCfg('#e5e7eb'),
-    matSide: defaultMatCfg('#9ca3af'),
-    matBack: defaultMatCfg('#d1d5db'),
+    matFront: Object.assign(defaultMatCfg('#3a332c'), { glowColor: '#7ee8c4', glow: 0.107 }),
+    matSide: Object.assign(defaultMatCfg('#3a332c'), { glowColor: '#7ee8c4', glow: 0.107 }),
+    matBack: Object.assign(defaultMatCfg('#3a332c'), { glowColor: '#7ee8c4', glow: 0.107 }),
     studioLights: defaultStudioLights()
   });
 }
@@ -1021,6 +1021,7 @@ function renderStudio3DShell() {
     <header class="s3d-top">
       <button class="s3d-cancel" id="s3dCancel">✕ Cancel</button>
       <div class="s3d-modes">
+        <span class="s3d-cap" aria-hidden="true"></span>
         <button class="s3d-mode ${s3d.topMode === 'model' ? 'active' : ''}" data-s3d-mode="model">Model</button>
         <button class="s3d-mode ${s3d.topMode === 'rig' ? 'active' : ''}" data-s3d-mode="rig">Rig</button>
         <button class="s3d-mode ${s3d.topMode === 'anim' ? 'active' : ''}" data-s3d-mode="anim">Animation</button>
@@ -1051,11 +1052,11 @@ function renderStudio3DShell() {
       <span id="s3dTimeTxt">${tc}</span>
     </div>
 
-    <div class="s3d-sheet ${s3d.panelHidden ? 'hidden' : ''}" id="s3dSheet" style="${s3d.sheetH ? 'height:' + s3d.sheetH + 'px' : ''}">
+    <div class="s3d-sheet s3d-float ${s3d.panelHidden ? 'hidden' : ''}" id="s3dSheet" style="${s3d.sheetH ? 'height:' + s3d.sheetH + 'px' : ''}">
       <div class="s3d-grip" id="s3dGrip"></div>
       <div class="s3d-body" id="s3dBody"></div>
       ${s3d.topMode === 'model' ? `
-        <nav class="s3d-subtabs">
+        <nav class="s3d-subtabs s3d-dock"><span class="s3d-cap" aria-hidden="true"></span>
           ${isText ? `<button class="s3d-sub ${s3d.subTab === 'text' ? 'active' : ''}" data-s3d-sub="text"><span>Tt</span><small>Text</small></button>` : ''}
           <button class="s3d-sub ${s3d.subTab === 'material' ? 'active' : ''}" data-s3d-sub="material"><span>◐</span><small>Material</small></button>
           <button class="s3d-sub ${s3d.subTab === 'lights' ? 'active' : ''}" data-s3d-sub="lights"><span>☀</span><small>Lights</small></button>
@@ -1105,15 +1106,51 @@ function renderStudio3DShell() {
     showToast(s3d.isNew ? `Added ${s3d.draft.name}` : '3D model updated');
   };
 
+  const s3dSyncCap = (barSel, btnSel, instant) => {
+    const bar = studio3dScreen.querySelector(barSel);
+    if (!bar) return;
+    const cap = bar.querySelector('.s3d-cap');
+    const act = bar.querySelector(btnSel + '.active');
+    if (!cap || !act) return;
+    if (instant) cap.classList.add('no-anim');
+    cap.style.width = act.offsetWidth + 'px';
+    cap.style.transform = 'translateX(' + act.offsetLeft + 'px)';
+    if (instant) { void cap.offsetWidth; cap.classList.remove('no-anim'); }
+  };
+  const s3dAnimBody = () => {
+    const body = studio3dScreen.querySelector('#s3dBody');
+    if (!body) return;
+    body.classList.remove('s3d-swap');
+    void body.offsetWidth;
+    body.classList.add('s3d-swap');
+  };
+  requestAnimationFrame(() => {
+    s3dSyncCap('.s3d-modes', '.s3d-mode', true);
+    s3dSyncCap('.s3d-dock', '.s3d-sub', true);
+  });
+
   studio3dScreen.querySelectorAll('[data-s3d-mode]').forEach(b => b.onclick = () => {
-    s3d.topMode = b.dataset.s3dMode;
-    renderStudio3DShell();
+    const next = b.dataset.s3dMode;
+    if (next === s3d.topMode) return;
+    s3d.topMode = next;
+    studio3dScreen.querySelectorAll('[data-s3d-mode]').forEach(x => x.classList.toggle('active', x === b));
+    s3dSyncCap('.s3d-modes', '.s3d-mode', false);
+    const dock = studio3dScreen.querySelector('.s3d-dock');
+    if (dock) dock.style.display = s3d.topMode === 'model' ? '' : 'none';
+    renderStudio3DBody();
+    s3dAnimBody();
+    if (s3d.topMode === 'model') requestAnimationFrame(() => s3dSyncCap('.s3d-dock', '.s3d-sub', true));
     requestAnimationFrame(s3dResize);
   });
 
   studio3dScreen.querySelectorAll('[data-s3d-sub]').forEach(b => b.onclick = () => {
-    s3d.subTab = b.dataset.s3dSub;
-    renderStudio3DShell();
+    const next = b.dataset.s3dSub;
+    if (next === s3d.subTab) return;
+    s3d.subTab = next;
+    studio3dScreen.querySelectorAll('[data-s3d-sub]').forEach(x => x.classList.toggle('active', x === b));
+    requestAnimationFrame(() => s3dSyncCap('.s3d-dock', '.s3d-sub', false));
+    renderStudio3DBody();
+    s3dAnimBody();
     requestAnimationFrame(s3dResize);
   });
 

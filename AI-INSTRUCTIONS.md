@@ -37,7 +37,7 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 Updated: 2026-12-07
 Working on: 3D studio redesign stage 1
 Next: Verify on phone
-Notes: css/ui-kit.css tail
+Notes: css/ui-kit.css tail, js/31 material
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
