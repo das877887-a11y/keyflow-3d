@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: 3D Scene layer (js/76-world3d.js)
-Next: Verify 3D Scene + Effects on phone
-Notes: js/76-world3d.js, js/04, js/06, js/10, js/11, js/13, js/14, js/31, index.html, ui-kit.css
+Working on: 3D Scene polish (js/76, js/10, ui-kit.css)
+Next: Verify 3D Scene polish on phone
+Notes: ClayTabs segs, horizon haze + sky fog, visible sun disc/light link, varied grass base, sticky clip label
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -87,6 +87,7 @@ Notes: js/76-world3d.js, js/04, js/06, js/10, js/11, js/13, js/14, js/31, index.
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: 3D Scene polish (ClayTabs Low/Med/High & Orbit/Dolly/Pan, horizon haze + Sky fog dial, visible sun disc + light link, varied dark-base grass, sticky timeline clip label) UI matches Move panel
 - [ ] Verify on phone: 3D Scene layer (RTT, GLSL sky, lighting/fog, instanced grass, GLB car, 3D camera + orbit/dolly gizmo) UI matches Move panel
 - [ ] Verify on phone: Effects stack (8 effects, add grid, on/off, reorder, delete, keyframes, export) UI matches Move panel
 - [ ] Verify on phone: layer action bar (split/delete) stays visible above open panels, portrait + landscape

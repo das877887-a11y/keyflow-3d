@@ -207,9 +207,20 @@
 
       const shiftX = -app.time * PX_PER_SEC;
       rulerCanvas.style.transform = `translate3d(${shiftX}px, 0, 0)`;
+      const _halfW = (tracksScroll ? tracksScroll.clientWidth : 0) * 0.5;
+      const _stickyX = 44;
       tracksScroll.querySelectorAll('.track-clip').forEach(el => {
         const startPx = parseFloat(el.dataset.startPx || '0');
-        el.style.transform = `translate3d(${shiftX + startPx}px, 0, 0)`;
+        const tx = shiftX + startPx;
+        el.style.transform = `translate3d(${tx}px, 0, 0)`;
+        const lbl = el.querySelector('.clip-label');
+        if (lbl) {
+          const clipLeft = _halfW + tx;
+          const clipW = el.offsetWidth || parseFloat(el.style.width) || 0;
+          const lblW = lbl.offsetWidth || 0;
+          const off = clipLeft < _stickyX ? Math.min(Math.max(0, clipW - lblW - 8), _stickyX - clipLeft) : 0;
+          lbl.style.transform = off > 0.5 ? `translate3d(${off.toFixed(1)}px, 0, 0)` : '';
+        }
       });
 
       syncQuickTrimBar();

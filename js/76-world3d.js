@@ -8,7 +8,7 @@
   };
   const states = new Map(); // layerId -> runtime state
   const ui = { tab: 'sky', camTab: 'cam', gizmo: 'orbit', inputs: [] };
-  let glbInput = null, gizmoEl = null, activeGizmoDrag = null, pinchDist = 0;
+  let glbInput = null, gizmoEl = null, gizmoCt = null, camGizmoCt = null, activeGizmoDrag = null, pinchDist = 0;
 
   /* ---- Seeded RNG + Procedural Ground Texture ---- */
   function mulberry(a) {
@@ -31,14 +31,14 @@
 
   /* ---- Sky Palette + Sun Direction from Time-of-Day ---- */
   function computeSkyState(l) {
-    const tod = clamp(l.w3d_tod ?? 15.5, 0, 24);
-    const az = (l.w3d_sunAz ?? 35) * DEG;
-    const todEl = Math.sin(((tod - 6) / 24) * Math.PI * 2) * 58;
-    const el = clamp(todEl + ((l.w3d_sunEl ?? 28) - 28), -18, 85) * DEG;
+    const tod = clamp(l.w3d_tod ?? 17.2, 0, 24);
+    const az = (l.w3d_sunAz ?? -14) * DEG + ((tod - 12) / 12) * 0.9;
+    const todEl = Math.sin(((tod - 6) / 24) * Math.PI * 2) * 56;
+    const el = clamp(todEl + ((l.w3d_sunEl ?? 22) - 22), -16, 85) * DEG;
     const sunDir = new THREE.Vector3(
       Math.cos(el) * Math.sin(az),
       Math.sin(el),
-      Math.cos(el) * Math.cos(az)
+      -Math.cos(el) * Math.cos(az)
     ).normalize();
 
     const day = clamp((sunDir.y + 0.08) / 0.45, 0, 1);
@@ -59,7 +59,7 @@
     }
   `;
   const SKY_FRAG = `
-    uniform float uTime, uCloudAmt;
+    uniform float uTime, uCloudAmt, uFogDensity;
     uniform vec3 uSunDir, uZenithCol, uHorizonCol, uSunCol, uGroundCol;
     varying vec3 vDir;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -76,22 +76,25 @@
     void main() {
       vec3 dir = normalize(vDir);
       float h = clamp(dir.y, 0.0, 1.0);
-      vec3 sky = mix(uHorizonCol, uZenithCol, pow(h, 0.55));
+      vec3 sky = mix(uHorizonCol, uZenithCol, pow(h, 0.52));
       if (dir.y < 0.0) sky = mix(uHorizonCol, uGroundCol, clamp(-dir.y * 4.5, 0.0, 1.0));
       vec3 sDir = normalize(uSunDir);
       float sDot = dot(dir, sDir);
       float up = smoothstep(-0.14, 0.14, sDir.y);
-      float glow = pow(max(sDot, 0.0), 6.0) * 0.42 + pow(max(sDot, 0.0), 48.0) * 0.65;
-      float disc = smoothstep(0.9982, 0.9993, sDot) * smoothstep(-0.06, 0.04, sDir.y);
-      sky += uSunCol * (glow * up + disc * 2.2);
+      float glow = pow(max(sDot, 0.0), 5.0) * 0.48 + pow(max(sDot, 0.0), 36.0) * 0.78;
+      float disc = smoothstep(0.9968, 0.9988, sDot) * smoothstep(-0.08, 0.04, sDir.y);
+      sky += uSunCol * (glow * up + disc * 2.4);
       if (dir.y > 0.01 && uCloudAmt > 0.005) {
         vec2 cuv = dir.xz / (dir.y + 0.22) * 1.35 + vec2(uTime * 0.025, uTime * 0.011);
         float n = fbm(cuv);
-        float thr = mix(0.76, 0.32, uCloudAmt);
-        float c = smoothstep(thr, thr + 0.26, n) * smoothstep(0.01, 0.18, dir.y);
-        vec3 cCol = mix(uHorizonCol * 0.8 + vec3(0.16), uSunCol * 1.15, 0.4 + 0.45 * max(sDot, 0.0));
-        sky = mix(sky, cCol, c * 0.88);
+        float thr = mix(0.75, 0.30, uCloudAmt);
+        float c = smoothstep(thr, thr + 0.24, n) * smoothstep(0.02, 0.20, dir.y);
+        vec3 cCol = mix(uHorizonCol * 0.82 + vec3(0.16), uSunCol * 1.15, 0.38 + 0.48 * max(sDot, 0.0));
+        sky = mix(sky, cCol, c * 0.86);
       }
+      float hazeBand = exp(-abs(dir.y) * 9.5) * clamp(0.42 + uFogDensity * 10.0, 0.42, 0.92);
+      vec3 hazeCol = mix(uHorizonCol, uSunCol, pow(max(sDot, 0.0), 4.0) * 0.35 * up);
+      sky = mix(sky, hazeCol, hazeBand * 0.72);
       float night = smoothstep(0.05, -0.18, sDir.y);
       if (night > 0.01 && dir.y > 0.06) {
         float st = step(0.995, hash(floor(dir.xz / (dir.y + 0.35) * 140.0)));
@@ -122,8 +125,9 @@
         .replace('#include <fog_fragment>', `
           vec3 _wDir = normalize(vW3dPos - cameraPosition);
           float _fDist = length(vW3dPos - cameraPosition);
-          float _fFac = clamp(1.0 - exp(-pow(_fDist * uFogDensity, 1.45)), 0.0, 1.0);
-          float _fSun = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 5.0) * 0.45 * smoothstep(-0.1, 0.15, uSunDir.y);
+          float _hHaze = exp(-max(_wDir.y, 0.0) * 6.5);
+          float _fFac = clamp(1.0 - exp(-pow(_fDist * uFogDensity * (0.85 + 0.45 * _hHaze), 1.38)), 0.0, 1.0);
+          float _fSun = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 5.0) * 0.42 * smoothstep(-0.1, 0.15, uSunDir.y);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uFogColor, uSunColor, _fSun), _fFac);
         `);
     };
@@ -202,14 +206,15 @@
         `);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform float uFogDensity;\nuniform vec3 uFogColor, uSunColor, uSunDir;\nvarying float vGrassH;\nvarying vec3 vW3dPos;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(0.42, 1.14, vGrassH);')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.14, 0.20, 0.11), vec3(1.18, 1.22, 1.04), smoothstep(0.0, 0.9, pow(vGrassH, 0.72)));')
         .replace('#include <fog_fragment>', `
           vec3 _wDir = normalize(vW3dPos - cameraPosition);
           float _bl = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 4.0) * vGrassH * 0.28 * smoothstep(-0.1, 0.2, uSunDir.y);
           gl_FragColor.rgb += uSunColor * _bl;
           float _fDist = length(vW3dPos - cameraPosition);
-          float _fFac = clamp(1.0 - exp(-pow(_fDist * uFogDensity, 1.45)), 0.0, 1.0);
-          float _fSun = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 5.0) * 0.45 * smoothstep(-0.1, 0.15, uSunDir.y);
+          float _hHaze = exp(-max(_wDir.y, 0.0) * 6.5);
+          float _fFac = clamp(1.0 - exp(-pow(_fDist * uFogDensity * (0.85 + 0.45 * _hHaze), 1.38)), 0.0, 1.0);
+          float _fSun = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 5.0) * 0.42 * smoothstep(-0.1, 0.15, uSunDir.y);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uFogColor, uSunColor, _fSun), _fFac);
         `);
     };
@@ -224,11 +229,12 @@
       const a = rng() * Math.PI * 2;
       dummy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
       dummy.rotation.set((rng() - 0.5) * 0.22, rng() * Math.PI * 2, (rng() - 0.5) * 0.18);
-      const sy = 0.65 + rng() * 0.95;
-      dummy.scale.set(0.8 + rng() * 0.6, sy, 0.8 + rng() * 0.6);
+      const sx = 0.55 + rng() * 1.1;
+      const sy = 0.45 + Math.pow(rng(), 0.85) * 1.35;
+      dummy.scale.set(sx, sy, 0.75 + rng() * 0.65);
       dummy.updateMatrix();
       inst.setMatrixAt(i, dummy.matrix);
-      col.setHSL(0.24 + rng() * 0.09, 0.48 + rng() * 0.22, 0.24 + rng() * 0.18);
+      col.setHSL(0.20 + rng() * 0.14, 0.38 + rng() * 0.34, 0.18 + rng() * 0.26);
       inst.setColorAt(i, col);
     }
     inst.instanceMatrix.needsUpdate = true;
@@ -291,7 +297,7 @@
 
     const skyMat = new THREE.ShaderMaterial({
       uniforms: {
-        uTime: u.uTime, uCloudAmt: u.uCloudAmt, uSunDir: u.uSunDir,
+        uTime: u.uTime, uCloudAmt: u.uCloudAmt, uFogDensity: u.uFogDensity, uSunDir: u.uSunDir,
         uZenithCol: u.uZenithCol, uHorizonCol: u.uHorizonCol,
         uSunCol: u.uSunColor, uGroundCol: u.uGroundCol
       },
@@ -539,7 +545,7 @@
     const scLayer = defaultLayerProps({
       id: scId, type: 'world3d', name: `3D Scene ${n}`, is3D: false,
       start: 0, end: dur,
-      w3d_tod: 15.5, w3d_sunAz: 35, w3d_sunEl: 28, w3d_cloud: 0.45,
+      w3d_tod: 17.2, w3d_sunAz: -14, w3d_sunEl: 22, w3d_cloud: 0.45,
       w3d_sunInt: 1.4, w3d_ambInt: 0.75, w3d_fog: 0.014,
       w3d_grassDen: 0.7, w3d_wind: 0.85, w3d_quality: 'med'
     });
@@ -665,21 +671,23 @@
     gizmoEl = document.createElement('div');
     gizmoEl.className = 'w3d-gizmo';
     gizmoEl.innerHTML = `
-      <div class="seg-bar w3d-gseg">
-        <button class="seg-btn active" data-gm="orbit">Orbit</button>
-        <button class="seg-btn" data-gm="dolly">Dolly</button>
-        <button class="seg-btn" data-gm="pan">Pan</button>
-      </div>
+      <div class="w3d-ct w3d-gct" data-claytabs="w3d-gizmo"></div>
       <button class="k-btn w3d-gres" title="Reset Camera" aria-label="Reset Camera">
         <svg width="16" height="16" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
       </button>
     `;
     gizmoEl.addEventListener('pointerdown', e => e.stopPropagation());
-    gizmoEl.querySelectorAll('[data-gm]').forEach(b => b.onclick = e => {
-      e.stopPropagation();
-      ui.gizmo = b.dataset.gm;
-      gizmoEl.querySelectorAll('[data-gm]').forEach(x => x.classList.toggle('active', x.dataset.gm === ui.gizmo));
-    });
+    if (typeof ClayTabs === 'function') {
+      gizmoCt = ClayTabs(gizmoEl.querySelector('.w3d-gct'), [
+        { id: 'orbit', label: 'Orbit' },
+        { id: 'dolly', label: 'Dolly' },
+        { id: 'pan', label: 'Pan' }
+      ], id => {
+        ui.gizmo = id;
+        if (camGizmoCt) camGizmoCt.select(id);
+      });
+      gizmoCt.select(ui.gizmo);
+    }
     gizmoEl.querySelector('.w3d-gres').onclick = e => {
       e.stopPropagation();
       const cam = activeCamForSelection();
@@ -721,8 +729,9 @@
     if (!cam && !gizmoEl) return;
     ensureGizmo();
     if (!gizmoEl) return;
-    gizmoEl.classList.toggle('open', Boolean(cam && !app.free3DMode));
-    gizmoEl.querySelectorAll('[data-gm]').forEach(x => x.classList.toggle('active', x.dataset.gm === ui.gizmo));
+    const open = Boolean(cam && !app.free3DMode);
+    gizmoEl.classList.toggle('open', open);
+    if (open && gizmoCt) requestAnimationFrame(() => gizmoCt.select(ui.gizmo));
   }
 
   function handleViewportDown(e) {
@@ -882,30 +891,32 @@
     const body = el.querySelector('#w3dBody');
     if (sel.type === 'world3d') {
       if (ui.tab === 'sky') {
-        addDial(body, sel, 'w3d_tod', 'Time of Day (h)', 0, 24, 0.1, 15.5);
-        addDial(body, sel, 'w3d_sunAz', 'Sun Direction (°)', -180, 180, 1, 35);
-        addDial(body, sel, 'w3d_sunEl', 'Sun Elevation (°)', -10, 85, 1, 28);
+        addDial(body, sel, 'w3d_tod', 'Time of Day (h)', 0, 24, 0.1, 17.2);
+        addDial(body, sel, 'w3d_sunAz', 'Sun Angle (°)', -180, 180, 1, -14);
+        addDial(body, sel, 'w3d_sunEl', 'Sun Elevation (°)', -10, 85, 1, 22);
         addDial(body, sel, 'w3d_cloud', 'Clouds', 0, 1, 0.01, 0.45);
+        addDial(body, sel, 'w3d_fog', 'Fog Density', 0, 0.08, 0.001, 0.014);
       } else if (ui.tab === 'light') {
         addDial(body, sel, 'w3d_sunInt', 'Sun Light', 0, 3, 0.05, 1.4);
         addDial(body, sel, 'w3d_ambInt', 'Ambient / Hemi', 0, 2, 0.05, 0.75);
-        addDial(body, sel, 'w3d_fog', 'Aerial Fog', 0, 0.08, 0.001, 0.014);
       } else if (ui.tab === 'grass') {
         const qBox = document.createElement('div');
         qBox.className = 'w3d-sec';
-        const curQ = sel.w3d_quality || 'med';
-        qBox.innerHTML = `
-          <div class="k-label">Phone Quality</div>
-          <div class="seg-bar">
-            ${[['low','Low'],['med','Med'],['high','High']].map(([k,l]) => `<button class="seg-btn ${curQ === k ? 'active' : ''}" data-q="${k}">${l}</button>`).join('')}
-          </div>
-        `;
-        qBox.querySelectorAll('[data-q]').forEach(b => b.onclick = () => {
-          pushHistory();
-          sel.w3d_quality = b.dataset.q;
-          syncHierarchyAndTransforms(); saveProjects(); openPanel();
-        });
+        qBox.innerHTML = '<div class="k-label">Phone Quality</div><div class="w3d-ct" data-claytabs="w3d-qual"></div>';
         body.appendChild(qBox);
+        if (typeof ClayTabs === 'function') {
+          const qCt = ClayTabs(qBox.querySelector('.w3d-ct'), [
+            { id: 'low', label: 'Low' },
+            { id: 'med', label: 'Med' },
+            { id: 'high', label: 'High' }
+          ], id => {
+            if (sel.w3d_quality === id) return;
+            pushHistory();
+            sel.w3d_quality = id;
+            syncHierarchyAndTransforms(); saveProjects();
+          });
+          qCt.select(sel.w3d_quality || 'med');
+        }
         addDial(body, sel, 'w3d_grassDen', 'Grass Density', 0, 1, 0.01, 0.7);
         addDial(body, sel, 'w3d_wind', 'Wind Sway', 0, 2.5, 0.05, 0.85);
       } else {
@@ -965,16 +976,19 @@
       if (ui.camTab === 'cam') {
         const gSec = document.createElement('div');
         gSec.className = 'w3d-sec';
-        gSec.innerHTML = `
-          <div class="k-label">Viewport Gizmo</div>
-          <div class="seg-bar">
-            ${[['orbit','Orbit'],['dolly','Dolly'],['pan','Pan']].map(([k,l]) => `<button class="seg-btn ${ui.gizmo === k ? 'active' : ''}" data-gm="${k}">${l}</button>`).join('')}
-          </div>
-        `;
-        gSec.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => {
-          ui.gizmo = b.dataset.gm; syncGizmo(); openPanel();
-        });
+        gSec.innerHTML = '<div class="k-label">Viewport Gizmo</div><div class="w3d-ct" data-claytabs="w3d-cam-gm"></div>';
         body.appendChild(gSec);
+        if (typeof ClayTabs === 'function') {
+          camGizmoCt = ClayTabs(gSec.querySelector('.w3d-ct'), [
+            { id: 'orbit', label: 'Orbit' },
+            { id: 'dolly', label: 'Dolly' },
+            { id: 'pan', label: 'Pan' }
+          ], id => {
+            ui.gizmo = id;
+            syncGizmo();
+          });
+          camGizmoCt.select(ui.gizmo);
+        }
         addDial(body, sel, 'px', 'Cam Pos X', -40, 40, 0.05, 0);
         addDial(body, sel, 'py', 'Cam Pos Y', 0.2, 30, 0.05, 2.2);
         addDial(body, sel, 'pz', 'Cam Pos Z', -40, 40, 0.05, 7.5);
