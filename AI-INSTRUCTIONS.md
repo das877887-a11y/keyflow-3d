@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: 3D Scene polish (js/76, js/10, ui-kit.css)
-Next: Verify 3D Scene polish on phone
-Notes: ClayTabs segs, horizon haze + sky fog, visible sun disc/light link, varied grass base, sticky clip label
+Working on: 3D Scene look polish (js/76-world3d.js)
+Next: Verify 3D Scene look on phone
+Notes: Night moon-blue fill/tint, exp2 horizon fog (0.045), grass patches, drifting clouds, car contact shadow + lighting
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -87,6 +87,7 @@ Notes: ClayTabs segs, horizon haze + sky fog, visible sun disc/light link, varie
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: 3D Scene look polish (moon-blue night light/tint, exp2 horizon aerial fog, grass patches + hue variation, wind-drifting clouds, car contact shadow + lighting/fog)
 - [ ] Verify on phone: 3D Scene polish (ClayTabs Low/Med/High & Orbit/Dolly/Pan, horizon haze + Sky fog dial, visible sun disc + light link, varied dark-base grass, sticky timeline clip label) UI matches Move panel
 - [ ] Verify on phone: 3D Scene layer (RTT, GLSL sky, lighting/fog, instanced grass, GLB car, 3D camera + orbit/dolly gizmo) UI matches Move panel
 - [ ] Verify on phone: Effects stack (8 effects, add grid, on/off, reorder, delete, keyframes, export) UI matches Move panel

@@ -8,7 +8,7 @@
   };
   const states = new Map(); // layerId -> runtime state
   const ui = { tab: 'sky', camTab: 'cam', gizmo: 'orbit', inputs: [] };
-  let glbInput = null, gizmoEl = null, gizmoCt = null, camGizmoCt = null, activeGizmoDrag = null, pinchDist = 0;
+  let glbInput = null, gizmoEl = null, gizmoCt = null, camGizmoCt = null, activeGizmoDrag = null, pinchDist = 0, contactShadowTex = null;
 
   /* ---- Seeded RNG + Procedural Ground Texture ---- */
   function mulberry(a) {
@@ -17,16 +17,32 @@
   function makeGroundTex() {
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#384c28'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#2c3b20'; g.fillRect(0, 0, 256, 256);
     const rng = mulberry(1337);
     for (let i = 0; i < 3200; i++) {
-      const v = Math.floor(rng() * 34);
-      g.fillStyle = `rgb(${42 + v},${62 + v},${28 + (v >> 1)})`;
-      g.fillRect(rng() * 256, rng() * 256, 2 + rng() * 5, 2 + rng() * 5);
+      const v = Math.floor(rng() * 30);
+      const dry = rng() > 0.78 ? 14 : 0;
+      g.fillStyle = `rgb(${34 + v + dry},${48 + v + (dry >> 1)},${22 + (v >> 1)})`;
+      g.fillRect(rng() * 256, rng() * 256, 2 + rng() * 6, 2 + rng() * 6);
     }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16);
     return t;
+  }
+  function getContactShadowTex() {
+    if (contactShadowTex) return contactShadowTex;
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(64, 64, 8, 64, 64, 62);
+    gr.addColorStop(0.0, 'rgba(6,10,16,0.92)');
+    gr.addColorStop(0.42, 'rgba(6,10,16,0.68)');
+    gr.addColorStop(0.75, 'rgba(6,10,16,0.22)');
+    gr.addColorStop(1.0, 'rgba(6,10,16,0.0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    contactShadowTex = new THREE.CanvasTexture(c);
+    contactShadowTex.generateMipmaps = false;
+    contactShadowTex.minFilter = THREE.LinearFilter;
+    return contactShadowTex;
   }
 
   /* ---- Sky Palette + Sun Direction from Time-of-Day ---- */
@@ -42,12 +58,13 @@
     ).normalize();
 
     const day = clamp((sunDir.y + 0.08) / 0.45, 0, 1);
+    const night = clamp((-sunDir.y + 0.08) / 0.30, 0, 1);
     const sunset = clamp(1 - Math.abs(sunDir.y - 0.06) / 0.28, 0, 1);
-    const zenith = new THREE.Color('#060b18').lerp(new THREE.Color('#2d6fd6'), day).lerp(new THREE.Color('#2a3560'), sunset * 0.45);
-    const horizon = new THREE.Color('#10192b').lerp(new THREE.Color('#b6d6f2'), day).lerp(new THREE.Color('#f49354'), sunset * 0.85);
-    const sunCol = new THREE.Color('#8fb2e8').lerp(new THREE.Color('#fff4d8'), day).lerp(new THREE.Color('#ff8844'), sunset * 0.78);
-    const groundCol = new THREE.Color('#131a12').lerp(new THREE.Color('#3b4e2b'), day);
-    return { sunDir, day, sunset, zenith, horizon, sunCol, groundCol };
+    const zenith = new THREE.Color('#071024').lerp(new THREE.Color('#2d6fd6'), day).lerp(new THREE.Color('#2a3560'), sunset * 0.45);
+    const horizon = new THREE.Color('#1a2d4c').lerp(new THREE.Color('#b6d6f2'), day).lerp(new THREE.Color('#f49354'), sunset * 0.85);
+    const sunCol = new THREE.Color('#8ab6f8').lerp(new THREE.Color('#fff3d6'), day).lerp(new THREE.Color('#ff8844'), sunset * 0.78);
+    const groundCol = new THREE.Color('#162332').lerp(new THREE.Color('#3b4e2b'), day);
+    return { sunDir, day, night, sunset, zenith, horizon, sunCol, groundCol };
   }
 
   /* ---- Custom GLSL Sky Dome ---- */
@@ -59,7 +76,8 @@
     }
   `;
   const SKY_FRAG = `
-    uniform float uTime, uCloudAmt, uFogDensity;
+    uniform float uTime, uCloudAmt, uFogDensity, uWind, uNight;
+    uniform vec2 uWindDir;
     uniform vec3 uSunDir, uZenithCol, uHorizonCol, uSunCol, uGroundCol;
     varying vec3 vDir;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -85,16 +103,21 @@
       float disc = smoothstep(0.9968, 0.9988, sDot) * smoothstep(-0.08, 0.04, sDir.y);
       sky += uSunCol * (glow * up + disc * 2.4);
       if (dir.y > 0.01 && uCloudAmt > 0.005) {
-        vec2 cuv = dir.xz / (dir.y + 0.22) * 1.35 + vec2(uTime * 0.025, uTime * 0.011);
-        float n = fbm(cuv);
+        vec2 drift = uWindDir * uTime * (0.012 + uWind * 0.018);
+        vec2 cuv = dir.xz / (dir.y + 0.24) * 1.25 - drift;
+        float n = fbm(cuv) * 0.72 + fbm(cuv * 1.85 - drift * 0.45) * 0.28;
         float thr = mix(0.75, 0.30, uCloudAmt);
         float c = smoothstep(thr, thr + 0.24, n) * smoothstep(0.02, 0.20, dir.y);
-        vec3 cCol = mix(uHorizonCol * 0.82 + vec3(0.16), uSunCol * 1.15, 0.38 + 0.48 * max(sDot, 0.0));
-        sky = mix(sky, cCol, c * 0.86);
+        vec3 cDay = mix(uHorizonCol * 0.82 + vec3(0.16), uSunCol * 1.15, 0.38 + 0.48 * max(sDot, 0.0));
+        vec3 cNight = uHorizonCol * vec3(0.85, 1.0, 1.32) + vec3(0.04, 0.07, 0.14);
+        sky = mix(sky, mix(cDay, cNight, uNight * 0.85), c * 0.84);
       }
-      float hazeBand = exp(-abs(dir.y) * 9.5) * clamp(0.42 + uFogDensity * 10.0, 0.42, 0.92);
-      vec3 hazeCol = mix(uHorizonCol, uSunCol, pow(max(sDot, 0.0), 4.0) * 0.35 * up);
-      sky = mix(sky, hazeCol, hazeBand * 0.72);
+      vec3 hDir = normalize(vec3(dir.x, 0.0, dir.z) + vec3(1e-5, 0.0, 0.0));
+      float hSun = dot(hDir, sDir);
+      vec3 hazeCol = uHorizonCol + uSunCol * (pow(max(hSun, 0.0), 5.0) * 0.42 * up);
+      hazeCol = mix(hazeCol, hazeCol * vec3(0.82, 0.94, 1.24) + vec3(0.015, 0.036, 0.078), uNight * 0.55);
+      float hazeBand = exp(-abs(dir.y) * 9.0) * clamp(0.45 + uFogDensity * 7.5, 0.45, 0.95);
+      sky = mix(sky, hazeCol, hazeBand * 0.82);
       float night = smoothstep(0.05, -0.18, sDir.y);
       if (night > 0.01 && dir.y > 0.06) {
         float st = step(0.995, hash(floor(dir.xz / (dir.y + 0.35) * 140.0)));
@@ -117,18 +140,21 @@
       shader.uniforms.uFogColor = shared.uFogColor;
       shader.uniforms.uSunColor = shared.uSunColor;
       shader.uniforms.uSunDir = shared.uSunDir;
+      shader.uniforms.uNight = shared.uNight;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vW3dPos;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW3dPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uFogDensity;\nuniform vec3 uFogColor, uSunColor, uSunDir;\nvarying vec3 vW3dPos;')
+        .replace('#include <common>', '#include <common>\nuniform float uFogDensity, uNight;\nuniform vec3 uFogColor, uSunColor, uSunDir;\nvarying vec3 vW3dPos;')
         .replace('#include <fog_fragment>', `
           vec3 _wDir = normalize(vW3dPos - cameraPosition);
-          float _fDist = length(vW3dPos - cameraPosition);
-          float _hHaze = exp(-max(_wDir.y, 0.0) * 6.5);
-          float _fFac = clamp(1.0 - exp(-pow(_fDist * uFogDensity * (0.85 + 0.45 * _hHaze), 1.38)), 0.0, 1.0);
-          float _fSun = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 5.0) * 0.42 * smoothstep(-0.1, 0.15, uSunDir.y);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uFogColor, uSunColor, _fSun), _fFac);
+          vec3 _hDir = normalize(vec3(_wDir.x, 0.0, _wDir.z) + vec3(1e-5, 0.0, 0.0));
+          float _sUp = smoothstep(-0.14, 0.14, uSunDir.y);
+          vec3 _skyHoriz = uFogColor + uSunColor * (pow(max(dot(_hDir, normalize(uSunDir)), 0.0), 5.0) * 0.42 * _sUp);
+          _skyHoriz = mix(_skyHoriz, _skyHoriz * vec3(0.82, 0.94, 1.24) + vec3(0.015, 0.036, 0.078), uNight * 0.55);
+          float _fd = length(vW3dPos - cameraPosition) * uFogDensity;
+          float _fFac = clamp(1.0 - exp(-(_fd * _fd)), 0.0, 1.0);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, _skyHoriz, _fFac);
         `);
     };
     mat.needsUpdate = true;
@@ -142,10 +168,10 @@
       const t = i / segs, y = t * h, z = t * t * 0.12;
       const hw = w0 * 0.5 * (1 - t * 0.92);
       if (i === segs) {
-        pos.push(0, y, z); nrm.push(0, 0.35, 0.94);
+        pos.push(0, y, z); nrm.push(0, 0.72, 0.69);
       } else {
         pos.push(-hw, y, z, hw, y, z);
-        nrm.push(-0.32, 0.25, 0.91, 0.32, 0.25, 0.91);
+        nrm.push(-0.22, 0.82, 0.52, 0.22, 0.82, 0.52);
       }
     }
     for (let i = 0; i < segs - 1; i++) {
@@ -175,12 +201,14 @@
     mat.onBeforeCompile = shader => {
       shader.uniforms.uTime = st.u.uTime;
       shader.uniforms.uWind = st.u.uWind;
+      shader.uniforms.uWindDir = st.u.uWindDir;
+      shader.uniforms.uNight = st.u.uNight;
       shader.uniforms.uFogDensity = st.u.uFogDensity;
       shader.uniforms.uFogColor = st.u.uFogColor;
       shader.uniforms.uSunColor = st.u.uSunColor;
       shader.uniforms.uSunDir = st.u.uSunDir;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uTime, uWind;\nvarying float vGrassH;\nvarying vec3 vW3dPos;')
+        .replace('#include <common>', '#include <common>\nuniform float uTime, uWind;\nuniform vec2 uWindDir;\nvarying float vGrassH;\nvarying vec3 vW3dPos;')
         .replace('#include <begin_vertex>', `
           #include <begin_vertex>
           vGrassH = clamp(position.y / 0.58, 0.0, 1.0);
@@ -189,11 +217,12 @@
             _ip = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
           #endif
           float _sw = vGrassH * vGrassH;
-          float _w1 = sin(uTime * (1.8 + uWind * 1.4) + _ip.x * 0.45 + _ip.z * 0.35);
-          float _w2 = cos(uTime * (3.1 + uWind * 2.0) + _ip.x * 0.9 - _ip.z * 0.7) * 0.35;
-          float _g = (_w1 + _w2) * uWind * 0.28 * _sw;
-          transformed.x += _g;
-          transformed.z += _g * 0.55;
+          float _ph = dot(_ip.xz, uWindDir) * 0.42;
+          float _w1 = sin(uTime * (1.8 + uWind * 1.4) - _ph + _ip.z * 0.18);
+          float _w2 = cos(uTime * (3.1 + uWind * 2.0) + _ip.x * 0.85 - _ip.z * 0.65) * 0.35;
+          float _g = (_w1 + _w2) * uWind * 0.30 * _sw;
+          transformed.x += _g * uWindDir.x;
+          transformed.z += _g * uWindDir.y;
           transformed.y -= abs(_g) * 0.22 * _sw;
         `)
         .replace('#include <worldpos_vertex>', `
@@ -205,17 +234,40 @@
           #endif
         `);
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uFogDensity;\nuniform vec3 uFogColor, uSunColor, uSunDir;\nvarying float vGrassH;\nvarying vec3 vW3dPos;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(0.14, 0.20, 0.11), vec3(1.18, 1.22, 1.04), smoothstep(0.0, 0.9, pow(vGrassH, 0.72)));')
+        .replace('#include <common>', `#include <common>
+          uniform float uFogDensity, uNight;
+          uniform vec3 uFogColor, uSunColor, uSunDir;
+          varying float vGrassH;
+          varying vec3 vW3dPos;
+          float _ghash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float _gnoise(vec2 p){
+            vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(_ghash(i), _ghash(i + vec2(1.0, 0.0)), f.x),
+                       mix(_ghash(i + vec2(0.0, 1.0)), _ghash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }
+        `)
+        .replace('#include <color_fragment>', `
+          #include <color_fragment>
+          float _np = _gnoise(vW3dPos.xz * 0.11) * 0.65 + _gnoise(vW3dPos.xz * 0.27 + vec2(5.2, 1.3)) * 0.35;
+          float _nd = _gnoise(vW3dPos.xz * 0.075 + vec2(17.3, 9.1));
+          vec3 _pTint = mix(vec3(0.68, 0.78, 0.70), vec3(1.18, 1.22, 1.02), smoothstep(0.24, 0.78, _np));
+          diffuseColor.rgb *= _pTint;
+          float _dry = smoothstep(0.56, 0.86, _nd);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.42, 0.19), _dry * 0.52);
+          diffuseColor.rgb *= mix(vec3(0.14, 0.20, 0.11), vec3(1.18, 1.20, 0.96), smoothstep(0.0, 0.9, pow(vGrassH, 0.72)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.68, 0.86, 1.26) + vec3(0.014, 0.034, 0.068), uNight * 0.72);
+        `)
         .replace('#include <fog_fragment>', `
           vec3 _wDir = normalize(vW3dPos - cameraPosition);
-          float _bl = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 4.0) * vGrassH * 0.28 * smoothstep(-0.1, 0.2, uSunDir.y);
+          float _sUp = smoothstep(-0.14, 0.14, uSunDir.y);
+          float _bl = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 4.0) * vGrassH * 0.28 * _sUp;
           gl_FragColor.rgb += uSunColor * _bl;
-          float _fDist = length(vW3dPos - cameraPosition);
-          float _hHaze = exp(-max(_wDir.y, 0.0) * 6.5);
-          float _fFac = clamp(1.0 - exp(-pow(_fDist * uFogDensity * (0.85 + 0.45 * _hHaze), 1.38)), 0.0, 1.0);
-          float _fSun = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 5.0) * 0.42 * smoothstep(-0.1, 0.15, uSunDir.y);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uFogColor, uSunColor, _fSun), _fFac);
+          vec3 _hDir = normalize(vec3(_wDir.x, 0.0, _wDir.z) + vec3(1e-5, 0.0, 0.0));
+          vec3 _skyHoriz = uFogColor + uSunColor * (pow(max(dot(_hDir, normalize(uSunDir)), 0.0), 5.0) * 0.42 * _sUp);
+          _skyHoriz = mix(_skyHoriz, _skyHoriz * vec3(0.82, 0.94, 1.24) + vec3(0.015, 0.036, 0.078), uNight * 0.55);
+          float _fd = length(vW3dPos - cameraPosition) * uFogDensity;
+          float _fFac = clamp(1.0 - exp(-(_fd * _fd)), 0.0, 1.0);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, _skyHoriz, _fFac);
         `);
     };
     const inst = new THREE.InstancedMesh(geo, mat, maxN);
@@ -234,7 +286,7 @@
       dummy.scale.set(sx, sy, 0.75 + rng() * 0.65);
       dummy.updateMatrix();
       inst.setMatrixAt(i, dummy.matrix);
-      col.setHSL(0.20 + rng() * 0.14, 0.38 + rng() * 0.34, 0.18 + rng() * 0.26);
+      col.setHSL(0.225 + (rng() - 0.5) * 0.08, 0.34 + rng() * 0.22, 0.21 + rng() * 0.20);
       inst.setColorAt(i, col);
     }
     inst.instanceMatrix.needsUpdate = true;
@@ -278,6 +330,7 @@
     rt.texture.generateMipmaps = false;
 
     const wScene = new THREE.Scene();
+    if (typeof getStudioEnvMap === 'function') wScene.environment = getStudioEnvMap(renderer);
     const wCam = new THREE.PerspectiveCamera(50, d.w / d.h, 0.1, 400);
     wCam.position.set(0, 2.2, 7.5);
     wCam.lookAt(0, 0.8, 0);
@@ -285,8 +338,10 @@
     const u = {
       uTime: { value: 0 },
       uWind: { value: 0.85 },
+      uWindDir: { value: new THREE.Vector2(0.876, 0.482) },
+      uNight: { value: 0 },
       uCloudAmt: { value: 0.45 },
-      uFogDensity: { value: 0.014 },
+      uFogDensity: { value: 0.045 },
       uFogColor: { value: new THREE.Color('#b6d6f2') },
       uSunColor: { value: new THREE.Color('#fff4d8') },
       uSunDir: { value: new THREE.Vector3(0.4, 0.5, 0.7).normalize() },
@@ -297,7 +352,8 @@
 
     const skyMat = new THREE.ShaderMaterial({
       uniforms: {
-        uTime: u.uTime, uCloudAmt: u.uCloudAmt, uFogDensity: u.uFogDensity, uSunDir: u.uSunDir,
+        uTime: u.uTime, uCloudAmt: u.uCloudAmt, uFogDensity: u.uFogDensity,
+        uWind: u.uWind, uWindDir: u.uWindDir, uNight: u.uNight, uSunDir: u.uSunDir,
         uZenithCol: u.uZenithCol, uHorizonCol: u.uHorizonCol,
         uSunCol: u.uSunColor, uGroundCol: u.uGroundCol
       },
@@ -353,7 +409,7 @@
     obj.traverse(c => {
       if (c.geometry) c.geometry.dispose();
       const ms = Array.isArray(c.material) ? c.material : (c.material ? [c.material] : []);
-      ms.forEach(m => { ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k => { if (m[k]) m[k].dispose(); }); m.dispose(); });
+      ms.forEach(m => { ['map','normalMap','roughnessMap','metalnessMap','emissiveMap'].forEach(k => { if (m[k] && m[k] !== contactShadowTex) m[k].dispose(); }); m.dispose(); });
     });
   }
 
@@ -381,7 +437,7 @@
     const key = (layer.mediaKey || '') + '|' + (layer.mediaSrc || '');
     const cur = st.models.get(layer.id);
     if (cur && cur.key === key) return cur;
-    if (cur && cur.root) { st.scene.remove(cur.root); disposeObj(cur.root); }
+    if (cur && cur.holder) { st.scene.remove(cur.holder); disposeObj(cur.holder); }
     const holder = new THREE.Group();
     holder.rotation.order = 'YXZ';
     st.scene.add(holder);
@@ -404,9 +460,37 @@
         root.traverse(c => {
           if (!c.isMesh) return;
           c.castShadow = true; c.receiveShadow = true;
-          const ms = Array.isArray(c.material) ? c.material : [c.material];
-          ms.forEach(m => patchAerialFog(m, st.u));
+          const conv = m => {
+            if (!m) return m;
+            let out = m;
+            if (m.isMeshBasicMaterial) {
+              out = new THREE.MeshStandardMaterial({
+                color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+                map: m.map || null, transparent: m.transparent, opacity: m.opacity,
+                side: m.side, roughness: 0.55, metalness: 0.15
+              });
+              m.dispose();
+            }
+            out.userData._w3dCarMat = true;
+            if (st.scene.environment && !out.envMap && 'envMap' in out) out.envMap = st.scene.environment;
+            patchAerialFog(out, st.u);
+            return out;
+          };
+          c.material = Array.isArray(c.material) ? c.material.map(conv) : conv(c.material);
         });
+        const shW = Math.max(0.9, sz.x * norm * 1.28);
+        const shD = Math.max(0.9, sz.z * norm * 1.22);
+        const shMat = new THREE.MeshBasicMaterial({
+          map: getContactShadowTex(), transparent: true, opacity: 0.68,
+          depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+        });
+        patchAerialFog(shMat, st.u);
+        const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(shW, shD), shMat);
+        shMesh.rotation.x = -Math.PI / 2;
+        shMesh.position.y = 0.018;
+        shMesh.renderOrder = 2;
+        entry.shadow = shMesh;
+        holder.add(shMesh);
         holder.add(root);
         entry.root = root; entry.loading = false;
         if (typeof evaluateAll === 'function') evaluateAll();
@@ -452,7 +536,8 @@
       st.u.uTime.value = app.time;
       st.u.uWind.value = clamp(sc.w3d_wind ?? 0.85, 0, 3);
       st.u.uCloudAmt.value = clamp(sc.w3d_cloud ?? 0.45, 0, 1);
-      st.u.uFogDensity.value = clamp(sc.w3d_fog ?? 0.014, 0, 0.12);
+      st.u.uFogDensity.value = clamp(sc.w3d_fog ?? 0.045, 0, 0.15);
+      st.u.uNight.value = sky.night;
       st.u.uFogColor.value.copy(sky.horizon);
       st.u.uSunColor.value.copy(sky.sunCol);
       st.u.uSunDir.value.copy(sky.sunDir);
@@ -460,18 +545,20 @@
       st.u.uHorizonCol.value.copy(sky.horizon);
       st.u.uGroundCol.value.copy(sky.groundCol);
 
-      const sunInt = clamp(sc.w3d_sunInt ?? 1.4, 0, 4) * (0.15 + 0.85 * sky.day);
+      const baseSun = clamp(sc.w3d_sunInt ?? 1.4, 0, 4);
       const ambInt = clamp(sc.w3d_ambInt ?? 0.75, 0, 3);
-      st.sun.color.copy(sky.sunCol);
-      st.sun.intensity = sunInt;
-      st.sun.position.copy(sky.sunDir).multiplyScalar(32);
+      st.sun.color.copy(sky.sunCol).lerp(new THREE.Color('#7aa8f5'), sky.night * 0.85);
+      st.sun.intensity = baseSun * (0.28 + 0.72 * sky.day);
+      const lDir = sky.sunDir.clone();
+      if (lDir.y < 0.24) { lDir.y = 0.24; lDir.normalize(); }
+      st.sun.position.copy(lDir).multiplyScalar(32);
       st.sun.target.position.set(0, 0, 0);
       st.sun.target.updateMatrixWorld();
-      st.hemi.color.copy(sky.horizon);
-      st.hemi.groundColor.copy(sky.groundCol);
-      st.hemi.intensity = ambInt * (0.35 + 0.65 * sky.day);
-      st.amb.color.copy(sky.zenith);
-      st.amb.intensity = ambInt * 0.28;
+      st.hemi.color.copy(sky.horizon).lerp(new THREE.Color('#5f8ee0'), sky.night * 0.78);
+      st.hemi.groundColor.copy(sky.groundCol).lerp(new THREE.Color('#1b2c3f'), sky.night * 0.65);
+      st.hemi.intensity = ambInt * (0.62 + 0.38 * sky.day);
+      st.amb.color.copy(sky.zenith).lerp(new THREE.Color('#4b76c8'), sky.night * 0.88);
+      st.amb.intensity = ambInt * (0.28 + 0.36 * sky.night);
 
       if (st.grass) {
         const den = clamp(sc.w3d_grassDen ?? 0.7, 0, 1);
@@ -494,6 +581,12 @@
         ent.holder.rotation.set((ml.rx ?? 0) * DEG, (ml.ry ?? 0) * DEG, (ml.rz ?? 0) * DEG);
         const s = Math.max(0.02, ml.scale ?? 1);
         ent.holder.scale.set(s, s, s);
+        if (ent.shadow) ent.shadow.material.opacity = 0.42 + 0.30 * sky.day;
+        if (ent.root) ent.root.traverse(c => {
+          if (!c.isMesh) return;
+          const ms = Array.isArray(c.material) ? c.material : [c.material];
+          ms.forEach(m => { if (m && m.userData._w3dCarMat && 'envMapIntensity' in m) m.envMapIntensity = 0.24 + 0.56 * sky.day; });
+        });
       });
 
       // Sync linked 3D camera layer
@@ -546,7 +639,7 @@
       id: scId, type: 'world3d', name: `3D Scene ${n}`, is3D: false,
       start: 0, end: dur,
       w3d_tod: 17.2, w3d_sunAz: -14, w3d_sunEl: 22, w3d_cloud: 0.45,
-      w3d_sunInt: 1.4, w3d_ambInt: 0.75, w3d_fog: 0.014,
+      w3d_sunInt: 1.4, w3d_ambInt: 0.75, w3d_fog: 0.045,
       w3d_grassDen: 0.7, w3d_wind: 0.85, w3d_quality: 'med'
     });
     const camId = 'w3dc-' + app.project.nextLayerId++;
@@ -895,7 +988,7 @@
         addDial(body, sel, 'w3d_sunAz', 'Sun Angle (°)', -180, 180, 1, -14);
         addDial(body, sel, 'w3d_sunEl', 'Sun Elevation (°)', -10, 85, 1, 22);
         addDial(body, sel, 'w3d_cloud', 'Clouds', 0, 1, 0.01, 0.45);
-        addDial(body, sel, 'w3d_fog', 'Fog Density', 0, 0.08, 0.001, 0.014);
+        addDial(body, sel, 'w3d_fog', 'Fog Density', 0, 0.12, 0.001, 0.045);
       } else if (ui.tab === 'light') {
         addDial(body, sel, 'w3d_sunInt', 'Sun Light', 0, 3, 0.05, 1.4);
         addDial(body, sel, 'w3d_ambInt', 'Ambient / Hemi', 0, 2, 0.05, 0.75);
