@@ -422,7 +422,7 @@ function openTextPanel() {
       </button>
     </div>
     <div class="tx-main">
-      <div class="tx-tabs">
+      <div class="tx-tabs" data-claytabs="text" data-claytabs-panel="#txBody">
         <button class="tx-tab ${txState.tab === 'text' ? 'active' : ''}" data-tx-tab="text">Text</button>
         <button class="tx-tab ${txState.tab === 'style' ? 'active' : ''}" data-tx-tab="style">Style</button>
         <button class="tx-tab ${txState.tab === 'layout' ? 'active' : ''}" data-tx-tab="layout">Layout</button>

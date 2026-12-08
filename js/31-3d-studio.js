@@ -1066,7 +1066,7 @@ function renderStudio3DShell() {
   studio3dScreen.innerHTML = `
     <header class="s3d-top">
       <button class="s3d-cancel" id="s3dCancel">✕ Cancel</button>
-      <div class="s3d-modes">
+      <div class="s3d-modes" data-claytabs="s3d" data-claytabs-panel="#s3dBody">
         <span class="s3d-cap" aria-hidden="true"></span>
         <button class="s3d-mode ${s3d.topMode === 'model' ? 'active' : ''}" data-s3d-mode="model">Shape</button>
         <button class="s3d-mode ${s3d.topMode === 'rig' ? 'active' : ''}" data-s3d-mode="rig">Pose</button>

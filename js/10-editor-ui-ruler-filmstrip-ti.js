@@ -128,7 +128,9 @@
       editorScreen.classList.toggle('multi-mode', multiList.length > 1);
       edHeaderProject.style.display = activeLayer ? 'none' : 'flex';
       edHeaderLayer.style.display = activeLayer ? 'flex' : 'none';
+      { const fb = document.getElementById('fullToggleBtn'), host = (activeLayer ? edHeaderLayer : edHeaderProject).querySelector('.ed-head-right'); if (fb && host && fb.parentElement !== host) host.insertBefore(fb, host.firstChild); }
       quickTrimBar.classList.toggle('visible', Boolean(activeLayer && !app.activeTool));
+      { const md = document.getElementById('midDeleteBtn'); if (md) md.disabled = !activeLayer; }
 
       if (activeLayer) {
         edSelectedLayerName.textContent = multiList.length > 1 ? `${multiList.length} layers selected` : activeLayer.name;
@@ -676,4 +678,4 @@
       showToast(newRightIds.length > 1 ? `Split ${newRightIds.length} clips` : 'Clip split');
     };
 
-    document.getElementById('qtDelete').onclick = () => deleteSelectedLayer();
+    ['qtDelete', 'midDeleteBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.onclick = () => deleteSelectedLayer(); });
