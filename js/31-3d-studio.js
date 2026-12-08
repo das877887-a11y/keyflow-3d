@@ -673,6 +673,10 @@ function toggle3DMenu() {
       <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
       <span>Light</span>
     </button>
+    <button class="d3m-item" data-d3="world3d">
+      <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><path d="M12 2v2M4.5 9H2M22 9h-2.5M4 18c3-2.5 13-2.5 16 0M3 21h18"/></svg>
+      <span>3D Scene</span>
+    </button>
     <button class="d3m-item" data-d3="scene">
       <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12 3 21 8 12 13 3 8"/><polyline points="3 12 12 17 21 12"/><polyline points="3 16 12 21 21 16"/></svg>
       <span>Stage</span>
@@ -704,6 +708,8 @@ function toggle3DMenu() {
           start: 0, end: app.project.duration || 5
         }), 'edit');
         showToast('Lights only affect 3D models, 3D text and 3D shapes.');
+      } else if (act === 'world3d' && window.kfW3D) {
+        kfW3D.createScene();
       } else if (act === 'scene') {
         const count = app.project.layers.filter(l => l.type === 'scene3d').length + 1;
         addLayerToProject(defaultLayerProps({

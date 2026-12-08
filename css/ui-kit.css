@@ -1329,3 +1329,21 @@ body:has(#studio3dScreen.open)::after{display:none}
 :not(#_) .fxg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:4px 2px 10px}
 :not(#_) .fxg-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:0;border-radius:16px;background:var(--bg-elev);box-shadow:var(--raise);color:var(--text);font:600 13px 'Plus Jakarta Sans',sans-serif}
 :not(#_) .fxg-card:active{box-shadow:var(--press);transform:scale(.95)}
+
+/* ===== 76 world3d panel + orbit/dolly gizmo (Clay tokens only) ===== */
+:not(#_) .w3d-body{display:flex;flex-direction:column;gap:12px;padding:10px 12px 24px}
+:not(#_) .w3d-drow{display:flex;align-items:center;gap:8px}
+:not(#_) .w3d-dfield{flex:1;min-width:0}
+:not(#_) .w3d-sec{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:16px;background:var(--bg);box-shadow:var(--press)}
+:not(#_) .w3d-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+:not(#_) .w3d-actions .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+:not(#_) .w3d-actions svg,:not(#_) .w3d-gizmo svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:not(#_) .w3d-list{display:flex;flex-direction:column;gap:8px}
+:not(#_) .w3d-item{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:10px 12px}
+:not(#_) .w3d-tag{padding:3px 9px;border-radius:999px;background:var(--green);color:var(--mint-ink);font:700 11px 'Plus Jakarta Sans',sans-serif;box-shadow:var(--raise)}
+:not(#_) .w3d-iname{font:600 13px 'Plus Jakarta Sans',sans-serif;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:not(#_) .w3d-gizmo{position:absolute;left:10px;bottom:10px;z-index:24;display:none;align-items:center;gap:6px;padding:5px;border-radius:22px;background:var(--bg-elev);box-shadow:var(--raise)}
+:not(#_) .w3d-gizmo.open{display:flex}
+:not(#_) .w3d-gseg{margin:0;padding:3px;border-radius:999px;background:var(--bg);box-shadow:var(--press)}
+:not(#_) .w3d-gseg .seg-btn{padding:6px 11px;font:600 12px 'Plus Jakarta Sans',sans-serif;border-radius:999px}
+:not(#_) .w3d-gres{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:999px}

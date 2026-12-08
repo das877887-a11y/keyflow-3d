@@ -66,7 +66,20 @@
         { id: 'animate', label: 'Animate', svg: '<path d="M5 19c4 0 5-14 14-14"/><circle cx="5" cy="19" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="2" fill="currentColor" stroke="none"/>' },
         ...LAYER_TOOLS.slice(1)
       ];
-      const tools = sel.type === 'cameraNull'
+      const W3D_TOOLS = [
+        { id: 'w3d', label: '3D Scene', svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4 18c2-2 14-2 16 0"/>' },
+        LAYER_TOOLS.find(t => t.id === 'move'),
+        ...LAYER_TOOLS.filter(t => ['mask', 'parameters', 'effects', 'blending'].includes(t.id))
+      ];
+      const W3DM_TOOLS = [
+        { id: 'w3d', label: 'Model', svg: '<path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 22V12M20.5 7L12 12 3.5 7"/>' },
+        LAYER_TOOLS.find(t => t.id === 'move')
+      ];
+      const W3DC_TOOLS = [
+        { id: 'w3d', label: '3D Cam', svg: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>' },
+        LAYER_TOOLS.find(t => t.id === 'move')
+      ];
+      const tools = sel.type === 'world3d' ? W3D_TOOLS : sel.type === 'world3dModel' ? W3DM_TOOLS : sel.type === 'world3dCam' ? W3DC_TOOLS : sel.type === 'cameraNull'
         ? CAM_TOOLS
         : (sel.type === 'light3d'
           ? LIGHT_TOOLS

@@ -115,7 +115,7 @@
       kfs.sort((a, b) => a.time - b.time);
 
       const propSet = new Set(ANIM_PROPS);
-      Object.keys(layer).forEach(k => { if (k.indexOf('fx_') === 0) propSet.add(k); });
+      Object.keys(layer).forEach(k => { if (k.indexOf('fx_') === 0 || (k.indexOf('w3d_') === 0 && typeof layer[k] === 'number')) propSet.add(k); });
       ['camDist', 'fov', 'intensity', 'fogDensity', 'bloomStrength', 'flareIntensity'].forEach(p => propSet.add(p));
       propSet.forEach(p => {
         const pkfs = kfs.filter(k => (!Array.isArray(k.keys) || k.keys.includes(p)) && k[p] !== undefined);
@@ -186,13 +186,14 @@
         ease: layer.ease || 'easeInOut'
       };
       if (layer.type === 'cameraNull') { snap.camDist = layer.camDist; snap.fov = layer.fov; }
+      if (layer.type === 'world3d' || layer.type === 'world3dCam') { if (layer.fov !== undefined) snap.fov = layer.fov; Object.keys(layer).forEach(k => { if (k.indexOf('w3d_') === 0 && typeof layer[k] === 'number') snap[k] = layer[k]; }); }
       if (layer.type === 'light3d') { snap.intensity = layer.intensity; }
       if (layer.type === 'scene3d') { snap.fogDensity = layer.fogDensity; snap.bloomStrength = layer.bloomStrength; snap.flareIntensity = layer.flareIntensity; }
       if (layer.type === 'vector' && Array.isArray(layer.points)) { snap.points = JSON.parse(JSON.stringify(layer.points)); }
       if (pList && pList.includes('speed')) snap.speed = layer.speed ?? 1;
       if (pList && pList.includes('timeRemap')) snap.timeRemap = layer.timeRemap ?? 0;
       if (pList && pList.includes('volume')) snap.volume = layer.volume ?? 1;
-      if (pList) pList.forEach(p => { if (p.indexOf('fx_') === 0) snap[p] = layer[p]; });
+      if (pList) pList.forEach(p => { if (p.indexOf('fx_') === 0 || p.indexOf('w3d_') === 0) snap[p] = layer[p]; });
       const idx = findKfIndex(layer, t, pList);
       if (idx >= 0) {
         const prev = layer.keyframes[idx];

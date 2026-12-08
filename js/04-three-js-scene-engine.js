@@ -388,7 +388,7 @@
 
 
     function buildLayerVisual(layer) {
-      if (layer.type === 'cameraNull' || layer.type === 'adjustment' || layer.type === 'audio') {
+      if (layer.type === 'cameraNull' || layer.type === 'adjustment' || layer.type === 'audio' || layer.type === 'world3dModel' || layer.type === 'world3dCam') {
         if (layer.type === 'audio') ensureMediaElement(layer);
         return;
       }
@@ -472,6 +472,9 @@
 
       } else if (layer.type === 'light3d' && typeof buildLight3DVisual === 'function') {
         buildLight3DVisual(group, layer);
+
+      } else if (layer.type === 'world3d' && window.kfW3D) {
+        kfW3D.buildSceneLayer(group, layer);
 
       } else if (layer.type === 'scene3d' && typeof buildScene3DVisual === 'function') {
         buildScene3DVisual(group, layer);
@@ -870,6 +873,7 @@
       orbitCamera.lookAt(0, 0, 0);
 
       syncScene3DEnvironments();
+      if (window.kfW3D) kfW3D.syncAndRender();
       syncAdjustmentCanvasFilter();
       updateBoundingBoxOverlay();
       window._kfDirty = true;

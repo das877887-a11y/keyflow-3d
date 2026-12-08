@@ -13,6 +13,7 @@
       if (sel && app.activeTool === 'mask' && !app.free3DMode && typeof mkHandleViewportDown === 'function') {
         if (mkHandleViewportDown(e)) return;
       }
+      if (sel && (sel.type === 'world3dCam' || sel.type === 'world3d') && !app.free3DMode && window.kfW3D && kfW3D.handleViewportDown(e)) return;
 
       if (typeof vpPointers !== 'undefined' && vpPointers.size >= 2) { activeDrag = null; return; }
       if (handle && sel) {

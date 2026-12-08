@@ -7,6 +7,7 @@
         if (typeof window[fn] === 'function') window[fn]();
       });
       if (app.activeTool !== 'captions' && typeof closeCaptionsPanel === 'function') closeCaptionsPanel();
+      if (window.kfW3D) kfW3D.closePanel();
       if (!sel || !app.activeTool) {
         inspectorDrawer.classList.remove('open');
         inspectorDrawer.innerHTML = '';
@@ -109,6 +110,12 @@
         inspectorDrawer.innerHTML = '';
         closeMovePanel();
         openLightPanel();
+        return;
+      }
+      if ((app.activeTool === 'w3d' || app.activeTool === 'edit') && ['world3d','world3dModel','world3dCam'].includes(sel.type) && window.kfW3D) {
+        inspectorDrawer.classList.remove('open');
+        inspectorDrawer.innerHTML = '';
+        kfW3D.openPanel();
         return;
       }
       if ((app.activeTool === 'scene' || app.activeTool === 'edit') && sel.type === 'scene3d' && typeof openScene3DPanel === 'function') {
@@ -696,6 +703,7 @@
       refreshScene3DPanel();
       refreshBlendingPanel();
       if (window.kfFX) kfFX.refresh();
+      if (window.kfW3D) kfW3D.refresh();
       const sel = getSelectedLayer();
       if (!sel || !app.activeTool) return;
       const spIn = inspectorDrawer.querySelector('input[data-speed-live]');
