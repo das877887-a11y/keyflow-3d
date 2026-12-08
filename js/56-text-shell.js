@@ -2,7 +2,7 @@
 (function () {
   const host = document.getElementById('editorScreen') || document.body;
   if (!host) return;
-  const BAR_SEL = '.mv-tabs,.mk-tabs,.vc-tabs,.sc3d-tabs,.ge-tabs';
+  const BAR_SEL = '.kf-none';
   const TAB_ALL = '.tx-tab,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab';
   const TAB_ON = '.tx-tab.active,.mv-tab.active,.mk-tab.active,.vc-tab.active,.sc3d-tab.active,.ge-tab.active';
   const PANEL_SEL = '.tx-panel,.mv-panel,.mk-panel,.vc-panel,.sc3d-panel,.ge-panel,.sl-panel,.cm-panel,.lt-panel,.pr-panel,.fx-panel,.bl-panel,.cv-panel,.inspector-drawer';

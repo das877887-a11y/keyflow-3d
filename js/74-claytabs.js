@@ -3,15 +3,21 @@
   const mem = {}, made = new WeakMap(), rm = matchMedia('(prefers-reduced-motion: reduce)');
   const ro = new ResizeObserver(() => queue());
   let raf = 0;
-  const btns = el => [...el.children].filter(c => c.tagName === 'BUTTON');
-  const on = b => b.matches('.active,.is-active');
+  const ITEMS = '.tx-tab,.mv-tab,.mk-tab,.vc-tab,.sc3d-tab,.ge-tab,.s3d-mode,.s3d-sub,.dock-item,.mk-seg-btn,.mk-mode-btn,.vc-mode-btn,.vc-pt-btn,.tx-align-btn,.tx-case-btn,.tx-w-btn,.tx-fp-pill,.tx-fl-unit,.mv-axis-btn,.mv-preset-btn,.cm-pre-btn,.chip-opt,.s3d-chip,.seg-btn,.am-pill,.wb-chip,.ps-el-tab,.ps-tab-btn,.ps-tool-btn,.g-chip,.xp-chip,.cap-tabs>.k-btn';
+  const btns = el => [...el.children].filter(c => c.matches(ITEMS) || c.tagName === 'BUTTON');
+  const on = b => b.matches('.active,.is-active,.selected,.on');
   function sync(el) {
     const api = made.get(el);
     let t = el.querySelector(':scope>.ct-thumb');
-    if (!t) { t = document.createElement('span'); t.className = 'ct-thumb'; t.setAttribute('aria-hidden', 'true'); el.prepend(t); }
-    const list = btns(el), a = list.find(on);
+    if (!t) { t = document.createElement('span'); t.className = 'ct-thumb'; t.setAttribute('aria-hidden', 'true'); el.append(t); }
+    const list = btns(el), hits = list.filter(on), a = hits.length === 1 ? hits[0] : null;
+    list.forEach(b => b.dataset.ctItem = 1);
+    if (el.classList.contains('ct-live') !== !!a) el.classList.toggle('ct-live');
+    const cs = getComputedStyle(el);
+    el.dataset.ctMode = !cs.display.includes('flex') ? 'grid' : cs.flexDirection.startsWith('column') ? 'col' : 'row';
     list.forEach(b => b.setAttribute('aria-pressed', on(b)));
-    const key = el.dataset.claytabs || api.id, sig = list.map(b => b.textContent.trim()).join('|');
+    const sig = list.map(b => b.textContent.trim()).join('|');
+    const key = el.dataset.claytabs || el.className.replace(/ ?ct-live/, '') + sig;
     if (!a) { t.style.opacity = 0; delete mem[key]; return; }
     if (!a.offsetWidth) return;
     const now = { sig, i: list.indexOf(a), x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
@@ -39,7 +45,7 @@
     } };
     made.set(el, api);
     el.addEventListener('click', e => {
-      const b = e.target.closest('button');
+      const b = e.target.closest('button,[data-ct-item]');
       if (!b || b.parentElement !== el) return;
       if (tabs) api.select(b.dataset.ctId);
       if (onChange) onChange(b.dataset.ctId || b.textContent.trim());
@@ -50,10 +56,17 @@
   }
   function scan() {
     raf = 0;
+    document.querySelectorAll(ITEMS).forEach(i => {
+      const g = i.parentElement;
+      if (!made.has(g) && on(i) && btns(g).length > 1) ClayTabs(g);
+    });
     document.querySelectorAll('[data-claytabs]').forEach(el => made.has(el) ? sync(el) : ClayTabs(el));
   }
   function queue() { if (!raf) raf = requestAnimationFrame(scan); }
   new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  ['resize', 'orientationchange'].forEach(n => addEventListener(n, () => { queue(); setTimeout(queue, 350); }));
+  ['transitionend', 'animationend'].forEach(n => document.addEventListener(n, e => { if (!e.target.classList.contains('ct-thumb')) queue(); }, true));
+  document.fonts.ready.then(queue);
   window.ClayTabs = ClayTabs;
   scan();
 })();
