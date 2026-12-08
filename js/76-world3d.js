@@ -8,6 +8,36 @@
     high: { maxRt: 1280, perChunk: 1050, shadow: 1024 }
   };
   const states = new Map(); // layerId -> runtime state
+  const scenePacks = new Map(); // packId -> loaded pack record
+  const FALLBACK_SKY_FRAG = `
+    uniform vec3 uSunDir, uZenithCol, uHorizonCol, uSunCol, uGroundCol;
+    varying vec3 vDir;
+    void main() {
+      vec3 dir = normalize(vDir);
+      vec3 sky = dir.y >= 0.0
+        ? mix(uHorizonCol, uZenithCol, pow(clamp(dir.y, 0.0, 1.0), 0.55))
+        : mix(uHorizonCol, uGroundCol, clamp(-dir.y * 4.0, 0.0, 1.0));
+      float d = max(dot(dir, normalize(uSunDir)), 0.0);
+      sky += uSunCol * (pow(d, 16.0) * 0.45 + smoothstep(0.997, 0.999, d) * 1.5);
+      gl_FragColor = vec4(sky, 1.0);
+    }
+  `;
+  const FALLBACK_GRASS_COLOR = `
+    diffuseColor.rgb *= mix(vec3(0.22, 0.28, 0.16), vec3(1.12, 1.15, 0.98), smoothstep(0.0, 0.9, vGrassH));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.88, 1.24), uNight * 0.65);
+  `;
+  const FALLBACK_FOG_FRAG = `
+    float _fd = max(0.0, length(vW3dPos - cameraPosition) - 10.0) * uFogDensity;
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogColor, clamp(1.0 - exp(-(_fd * _fd)), 0.0, 1.0));
+  `;
+  function activePack(layer) {
+    const pid = (layer && layer.w3d_packId) || 'aerial-field';
+    return scenePacks.get(pid) || null;
+  }
+  function defaultQual(layer) {
+    const pk = activePack(layer);
+    return (layer && layer.w3d_quality) || (pk && pk.quality) || (window.kfPacks ? kfPacks.getAutoQuality() : 'med');
+  }
   const ui = { tab: 'sky', camTab: 'cam', gizmo: 'orbit', inputs: [] };
   let glbInput = null, gizmoEl = null, gizmoCt = null, camGizmoCt = null, activeGizmoDrag = null, pinchDist = 0, contactShadowTex = null;
 
@@ -48,6 +78,8 @@
 
   /* ---- Sky Palette + Sun Direction from Time-of-Day ---- */
   function computeSkyState(l) {
+    const pk = activePack(l);
+    const sp = (pk && pk.compiled && pk.compiled.params && pk.compiled.params.sky) || {};
     const tod = clamp(l.w3d_tod ?? 17.2, 0, 24);
     const az = (l.w3d_sunAz ?? -14) * DEG + ((tod - 12) / 12) * 0.9;
     const todEl = Math.sin(((tod - 6) / 24) * Math.PI * 2) * 56;
@@ -61,10 +93,10 @@
     const day = clamp((sunDir.y + 0.08) / 0.45, 0, 1);
     const night = clamp((-sunDir.y + 0.08) / 0.30, 0, 1);
     const sunset = clamp(1 - Math.abs(sunDir.y - 0.06) / 0.28, 0, 1);
-    const zenith = new THREE.Color('#071024').lerp(new THREE.Color('#2d6fd6'), day).lerp(new THREE.Color('#2a3560'), sunset * 0.45);
-    const horizon = new THREE.Color('#1a2d4c').lerp(new THREE.Color('#cfdbe0'), day).lerp(new THREE.Color('#f49354'), sunset * 0.85);
-    const sunCol = new THREE.Color('#8ab6f8').lerp(new THREE.Color('#fff3d6'), day).lerp(new THREE.Color('#ff8844'), sunset * 0.78);
-    const groundCol = new THREE.Color('#162332').lerp(new THREE.Color('#3b4e2b'), day);
+    const zenith = new THREE.Color(sp.zenithNight || '#071024').lerp(new THREE.Color(sp.zenithDay || '#2d6fd6'), day).lerp(new THREE.Color(sp.zenithSunset || '#2a3560'), sunset * 0.45);
+    const horizon = new THREE.Color(sp.horizonNight || '#1a2d4c').lerp(new THREE.Color(sp.horizonDay || '#cfdbe0'), day).lerp(new THREE.Color(sp.horizonSunset || '#f49354'), sunset * 0.85);
+    const sunCol = new THREE.Color(sp.sunNight || '#8ab6f8').lerp(new THREE.Color(sp.sunDay || '#fff3d6'), day).lerp(new THREE.Color(sp.sunSunset || '#ff8844'), sunset * 0.78);
+    const groundCol = new THREE.Color(sp.groundNight || '#162332').lerp(new THREE.Color(sp.groundDay || '#3b4e2b'), day);
     return { sunDir, day, night, sunset, zenith, horizon, sunCol, groundCol };
   }
 
@@ -252,7 +284,7 @@
     if (st.grassMat) { st.grassMat.dispose(); st.grassMat = null; }
   }
 
-  function buildGrass(st, qualKey) {
+  function buildGrass(st, qualKey, packRec) {
     disposeGrass(st);
     const perChunk = (QUAL[qualKey] || QUAL.med).perChunk;
     const geo = makeBladeGeo();
@@ -263,7 +295,10 @@
 
     const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
     mat.fog = false;
-    mat.customProgramCacheKey = () => 'w3d-grass-chunk';
+    const _pkSig = (packRec && packRec.compiled && packRec.compiled.sig) || 'fallback';
+    const _gColGlsl = (packRec && packRec.compiled && packRec.compiled.shaders && packRec.compiled.shaders.grassColor) || FALLBACK_GRASS_COLOR;
+    const _fogGlsl = (packRec && packRec.compiled && packRec.compiled.shaders && packRec.compiled.shaders.fogFrag) || FALLBACK_FOG_FRAG;
+    mat.customProgramCacheKey = () => 'w3d-grass-chunk-' + _pkSig;
     mat.onBeforeCompile = shader => {
       shader.uniforms.uTime = st.u.uTime;
       shader.uniforms.uWind = st.u.uWind;
@@ -317,30 +352,12 @@
                        mix(_ghash(i + vec2(0.0, 1.0)), _ghash(i + vec2(1.0, 1.0)), f.x), f.y);
           }
         `)
-        .replace('#include <color_fragment>', `
-          #include <color_fragment>
-          float _np = _gnoise(vW3dPos.xz * 0.11) * 0.65 + _gnoise(vW3dPos.xz * 0.27 + vec2(5.2, 1.3)) * 0.35;
-          float _nd = _gnoise(vW3dPos.xz * 0.075 + vec2(17.3, 9.1));
-          vec3 _pTint = mix(vec3(0.68, 0.78, 0.70), vec3(1.18, 1.22, 1.02), smoothstep(0.24, 0.78, _np));
-          diffuseColor.rgb *= _pTint;
-          float _dry = smoothstep(0.56, 0.86, _nd);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.46, 0.42, 0.19), _dry * 0.52);
-          diffuseColor.rgb *= mix(vec3(0.14, 0.20, 0.11), vec3(1.18, 1.20, 0.96), smoothstep(0.0, 0.9, pow(vGrassH, 0.72)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.68, 0.86, 1.26) + vec3(0.014, 0.034, 0.068), uNight * 0.72);
-        `)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n' + _gColGlsl)
         .replace('#include <fog_fragment>', `
-          vec3 _wDir = normalize(vW3dPos - cameraPosition);
-          float _sUp = smoothstep(-0.14, 0.14, uSunDir.y);
-          float _bl = pow(max(dot(_wDir, normalize(uSunDir)), 0.0), 4.0) * vGrassH * 0.28 * _sUp;
+          vec3 _blDir = normalize(vW3dPos - cameraPosition);
+          float _bl = pow(max(dot(_blDir, normalize(uSunDir)), 0.0), 4.0) * vGrassH * 0.28 * smoothstep(-0.14, 0.14, uSunDir.y);
           gl_FragColor.rgb += uSunColor * _bl;
-          vec3 _hDir = normalize(vec3(_wDir.x, 0.0, _wDir.z) + vec3(1e-5, 0.0, 0.0));
-          vec3 _skyHoriz = uFogColor + uSunColor * (pow(max(dot(_hDir, normalize(uSunDir)), 0.0), 5.0) * 0.36 * _sUp);
-          _skyHoriz = mix(_skyHoriz, _skyHoriz * vec3(0.82, 0.94, 1.24) + vec3(0.015, 0.036, 0.078), uNight * 0.55);
-          float _dist = length(vW3dPos - cameraPosition);
-          float _fd = max(0.0, _dist - 8.0) * uFogDensity;
-          float _fFac = clamp(1.0 - exp(-(_fd * _fd)), 0.0, 1.0);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, _skyHoriz, _fFac);
-        `);
+        ` + _fogGlsl);
     };
 
     const group = new THREE.Group();
@@ -429,12 +446,20 @@
 
   function ensureState(layer) {
     let st = states.get(layer.id);
-    const q = layer.w3d_quality || 'med';
+    const pk = activePack(layer);
+    const pkSig = (pk && pk.compiled && pk.compiled.sig) || 'fallback';
+    const q = defaultQual(layer);
     const d = calcRtDims(q);
     if (st) {
       if (st.rt.width !== d.w || st.rt.height !== d.h) st.rt.setSize(d.w, d.h);
-      if (st.qual !== q) {
-        buildGrass(st, q);
+      if (st.packSig !== pkSig) {
+        st.packSig = pkSig;
+        const sf = (pk && pk.compiled && pk.compiled.shaders && pk.compiled.shaders.skyFrag) || FALLBACK_SKY_FRAG;
+        st.sky.material.fragmentShader = sf;
+        st.sky.material.needsUpdate = true;
+        buildGrass(st, q, pk);
+      } else if (st.qual !== q) {
+        buildGrass(st, q, pk);
         const sm = (QUAL[q] || QUAL.med).shadow;
         if (st.sun.shadow.mapSize.x !== sm) {
           st.sun.shadow.mapSize.set(sm, sm);
@@ -477,7 +502,7 @@
         uZenithCol: u.uZenithCol, uHorizonCol: u.uHorizonCol,
         uSunCol: u.uSunColor, uGroundCol: u.uGroundCol
       },
-      vertexShader: SKY_VERT, fragmentShader: SKY_FRAG,
+      vertexShader: SKY_VERT, fragmentShader: (pk && pk.compiled && pk.compiled.shaders && pk.compiled.shaders.skyFrag) || FALLBACK_SKY_FRAG,
       side: THREE.BackSide, depthWrite: false, fog: false
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 20), skyMat);
@@ -507,7 +532,8 @@
     wScene.add(ground);
 
     st = { rt, scene: wScene, camera: wCam, sky, sun, hemi, amb, ground, gTex, u, grassGroup: null, grassChunks: null, grassGeo: null, grassMat: null, grassChunkCap: 0, qual: q, models: new Map(), planeMat: null, planeGeo: null };
-    buildGrass(st, q);
+    st.packSig = pkSig;
+    buildGrass(st, q, pk);
     states.set(layer.id, st);
     return st;
   }
@@ -764,7 +790,7 @@
       start: 0, end: dur,
       w3d_tod: 17.2, w3d_sunAz: -14, w3d_sunEl: 22, w3d_cloud: 0.45,
       w3d_sunInt: 1.4, w3d_ambInt: 0.75, w3d_fog: 0.022,
-      w3d_grassDen: 0.7, w3d_wind: 0.85, w3d_quality: 'med'
+      w3d_grassDen: 0.7, w3d_wind: 0.85, w3d_quality: defaultQual(null), w3d_packId: 'aerial-field'
     });
     const camId = 'w3dc-' + app.project.nextLayerId++;
     const camLayer = defaultLayerProps({
@@ -1132,7 +1158,7 @@
             sel.w3d_quality = id;
             syncHierarchyAndTransforms(); saveProjects();
           });
-          qCt.select(sel.w3d_quality || 'med');
+          qCt.select(defaultQual(sel));
         }
         addDial(body, sel, 'w3d_grassDen', 'Grass Density', 0, 1, 0.01, 0.7);
         addDial(body, sel, 'w3d_wind', 'Wind Sway', 0, 2.5, 0.05, 0.85);
@@ -1241,10 +1267,28 @@
     syncGizmo();
   }
 
+  function registerPack(packId, rec) {
+    scenePacks.set(packId, rec);
+    if (typeof evaluateAll === 'function') evaluateAll();
+  }
+  function unregisterPack(packId) {
+    scenePacks.delete(packId);
+    if (typeof evaluateAll === 'function') evaluateAll();
+  }
+  function onPackQuality(packId, q) {
+    if (app && app.project && app.project.layers) {
+      app.project.layers.forEach(l => {
+        if (l.type === 'world3d' && (l.w3d_packId || 'aerial-field') === packId) l.w3d_quality = q;
+      });
+    }
+    if (typeof evaluateAll === 'function') evaluateAll();
+  }
+
   window.kfW3D = {
     createScene, addCameraFor, pickGlb,
     buildSceneLayer, syncAndRender,
     openPanel, closePanel, refresh,
-    handleViewportDown, syncGizmo
+    handleViewportDown, syncGizmo,
+    registerPack, unregisterPack, onPackQuality
   };
 })();

@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: 3D Scene edge fixes (js/76, ui-kit.css)
-Next: Verify 3D Scene edges on phone
-Notes: Endless ground disc, 5x5 recycled grass chunks + LOD fade, horizon band, clamped target Y + Aim at Car hint, green daylight fog
+Working on: Downloadable Packs system (js/77-packs.js + Aerial Field)
+Next: Verify Packs + 3D Scene on phone
+Notes: js/77-packs.js, packs/index.json, packs/aerial-field.zip, js/75, js/76, js/64, index.html, ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -87,6 +87,7 @@ Notes: Endless ground disc, 5x5 recycled grass chunks + LOD fade, horizon band, 
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Packs system (Packs screen, Aerial Field zip download/offline/delete, auto GPU benchmark + quality override, Aerial Haze effect + 3D Scene pack shader loader + fallback) UI matches Move panel
 - [ ] Verify on phone: 3D Scene edges (endless camera-following ground disc, 5x5 recycled grass chunks with distance falloff, soft horizon gradient, target Y >= 0.2 + disabled Aim at Car hint, greener daylight fog)
 - [ ] Verify on phone: 3D Scene look polish (moon-blue night light/tint, exp2 horizon aerial fog, grass patches + hue variation, wind-drifting clouds, car contact shadow + lighting/fog)
 - [ ] Verify on phone: 3D Scene polish (ClayTabs Low/Med/High & Orbit/Dolly/Pan, horizon haze + Sky fog dial, visible sun disc + light link, varied dark-base grass, sticky timeline clip label) UI matches Move panel

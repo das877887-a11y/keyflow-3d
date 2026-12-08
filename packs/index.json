@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "id": "aerial-field",
+      "name": "Aerial Field",
+      "version": "1.0.0",
+      "sizeMB": 0.01,
+      "type": "scene",
+      "quality": [
+        "low",
+        "med",
+        "high"
+      ],
+      "summary": "GLSL sky with sun disc & drifting clouds, patched instanced grass, aerial exp2 fog, and Aerial Haze effect.",
+      "url": "packs/aerial-field.zip"
+    }
+  ]
+}

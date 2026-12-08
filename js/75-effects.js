@@ -169,5 +169,35 @@
     render();
   }
   window.openEffectsPanel = render;
-  window.kfFX = { EFFECTS, eval: evalFx, setU, refresh };
+  function registerPack(packId, list) {
+    unregisterPack(packId);
+    (list || []).forEach(def => {
+      if (!def || !def.id || EFFECTS.some(e => e.id === def.id)) return;
+      const ch = def.channels || {};
+      EFFECTS.push({
+        id: def.id, name: def.name || def.id, icon: def.icon || '<circle cx="12" cy="12" r="6"/>',
+        _packId: packId, params: Array.isArray(def.params) ? def.params : [],
+        apply: (l, v) => {
+          const out = {};
+          Object.entries(ch).forEach(([k, spec]) => {
+            if (Array.isArray(spec)) out[k] = spec.slice();
+            else if (typeof spec === 'number') out[k] = spec;
+            else if (spec && typeof spec === 'object') {
+              const pv = spec.param ? Number(v[spec.param] || 0) : 0;
+              out[k] = (spec.base || 0) + pv * (spec.mul ?? 1);
+            }
+          });
+          return out;
+        }
+      });
+    });
+    if (effectsPanel && effectsPanel.classList.contains('open')) render();
+  }
+  function unregisterPack(packId) {
+    for (let i = EFFECTS.length - 1; i >= 0; i--) {
+      if (EFFECTS[i]._packId === packId) EFFECTS.splice(i, 1);
+    }
+    if (effectsPanel && effectsPanel.classList.contains('open')) render();
+  }
+  window.kfFX = { EFFECTS, eval: evalFx, setU, refresh, registerPack, unregisterPack };
 })();
