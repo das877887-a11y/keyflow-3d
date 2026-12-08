@@ -115,6 +115,7 @@
       kfs.sort((a, b) => a.time - b.time);
 
       const propSet = new Set(ANIM_PROPS);
+      Object.keys(layer).forEach(k => { if (k.indexOf('fx_') === 0) propSet.add(k); });
       ['camDist', 'fov', 'intensity', 'fogDensity', 'bloomStrength', 'flareIntensity'].forEach(p => propSet.add(p));
       propSet.forEach(p => {
         const pkfs = kfs.filter(k => (!Array.isArray(k.keys) || k.keys.includes(p)) && k[p] !== undefined);
@@ -191,6 +192,7 @@
       if (pList && pList.includes('speed')) snap.speed = layer.speed ?? 1;
       if (pList && pList.includes('timeRemap')) snap.timeRemap = layer.timeRemap ?? 0;
       if (pList && pList.includes('volume')) snap.volume = layer.volume ?? 1;
+      if (pList) pList.forEach(p => { if (p.indexOf('fx_') === 0) snap[p] = layer[p]; });
       const idx = findKfIndex(layer, t, pList);
       if (idx >= 0) {
         const prev = layer.keyframes[idx];

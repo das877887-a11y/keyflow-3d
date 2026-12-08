@@ -695,6 +695,7 @@
       refreshLightPanel();
       refreshScene3DPanel();
       refreshBlendingPanel();
+      if (window.kfFX) kfFX.refresh();
       const sel = getSelectedLayer();
       if (!sel || !app.activeTool) return;
       const spIn = inspectorDrawer.querySelector('input[data-speed-live]');

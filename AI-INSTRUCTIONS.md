@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: Layer action bar stays visible above open panels
-Next: Verify bar with all panels, portrait + landscape; then Captions Phase 2 styles
-Notes: js/10, css/ui-kit.css
+Working on: Effects registry + stack (js/75)
+Next: Verify effects on phone; then layer action bar check
+Notes: js/75-effects.js, js/03, js/04, js/06, ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -87,6 +87,7 @@ Notes: js/10, css/ui-kit.css
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: Effects stack (8 effects, add grid, on/off, reorder, delete, keyframes, export) UI matches Move panel
 - [ ] Verify on phone: layer action bar (split/delete) stays visible above open panels, portrait + landscape
 - [ ] Verify on phone: Captions lyrics file import (LRC/SRT/VTT) UI matches Move panel
 - [ ] Verify on phone: Captions panel layout (portrait height, landscape open, rotate) UI matches Move panel

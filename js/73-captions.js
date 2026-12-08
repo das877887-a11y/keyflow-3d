@@ -580,7 +580,7 @@
       <div class="mv-main cap-main">
         <div class="cap-tabs">
           <button class="k-btn active cap-tab" type="button">Generate</button>
-          <span class="cap-badge">Whisper Small · Offline</span>
+          <span class="cap-badge">Auto captions: coming soon</span>
         </div>
         <div class="mv-body cap-body">
           <div class="k-well cap-clip-row">
@@ -594,23 +594,12 @@
             <input type="file" id="capFileInp" hidden>
           </div>
 
-          <div class="cap-group">
-            <div class="k-label">Language</div>
-            <div class="seg-bar cap-seg">
-              <button class="seg-btn active" type="button" data-cap-lang="en">English (Small)</button>
-            </div>
-          </div>
-
           <div class="cap-dial-wrap">
             <label for="capMaxChars">Max chars / line</label>
             <input id="capMaxChars" type="range" min="16" max="48" step="2" value="${state.maxChars}" ${state.running ? 'disabled' : ''}>
           </div>
 
-          <div class="cap-dial-wrap">
-            <label for="capPauseBreak">Pause break (s)</label>
-            <input id="capPauseBreak" type="range" min="0.2" max="1.0" step="0.1" value="${state.pauseBreak}" ${state.running ? 'disabled' : ''}>
           </div>
-        </div>
         <div class="cap-footer">
           ${state.running ? `
             <div class="k-well cap-prog">
@@ -626,7 +615,7 @@
           <div class="cap-actions">
             ${state.running
               ? `<button class="k-btn danger cap-act-btn" id="capCancelBtn" type="button">Cancel</button>`
-              : `<button class="k-btn primary cap-act-btn" id="capGoBtn" type="button">${existing ? 'Regenerate Captions' : 'Generate Captions'}</button>`
+              : `<button class="k-btn cap-act-btn" type="button" disabled>Auto Captions · Coming Soon</button>`
             }
           </div>
         </div>

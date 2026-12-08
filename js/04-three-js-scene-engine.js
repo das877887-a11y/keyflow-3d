@@ -563,6 +563,12 @@
       const adjMods = typeof getStackedAdjMods === 'function'
         ? getStackedAdjMods(layer)
         : { brightness: 1, contrast: 1, saturation: 1, rgbSplit: 0, vignette: 0, pixelate: 0 };
+      if (window.kfFX && layer.fxStack && layer.fxStack.length) {
+        const fxo = kfFX.eval(layer);
+        adjMods.brightness *= fxo.brightness; adjMods.contrast *= fxo.contrast;
+        adjMods.rgbSplit += fxo.rgbSplit; adjMods.vignette += fxo.vignette; adjMods.pixelate += fxo.pixelate;
+        adjMods.fx = fxo;
+      }
       group.traverse(child => {
         if (!child.material) return;
         const mats = Array.isArray(child.material) ? child.material : [child.material];
@@ -588,6 +594,7 @@
           m.uniforms.uRgbSplit.value = (layer.fxRgbSplit || 0) + adjMods.rgbSplit;
           m.uniforms.uVignette.value = Math.min(1, (layer.fxVignette || 0) + adjMods.vignette);
           m.uniforms.uPixelate.value = Math.min(1, (layer.fxPixelate || 0) + adjMods.pixelate);
+          if (adjMods.fx) kfFX.setU(m, adjMods.fx);
           if (layer.type === 'solid') m.uniforms.uColor.value.set(layer.color || '#18221d');
         } else if (m.opacity !== undefined) {
           m.opacity = effOpacity;

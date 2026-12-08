@@ -66,6 +66,8 @@
       uniform float uRgbSplit;
       uniform float uVignette;
       uniform float uPixelate;
+      uniform float uFxBlur; uniform float uFxGlow; uniform float uFxShOp; uniform vec2 uFxShOff; uniform float uFxShBlur;
+      uniform vec3 uFxTint; uniform float uFxTintAmt; uniform float uFxGlitch; uniform float uFxT;
       varying vec2 vUv;
 
       vec2 kfDec(vec4 q) { return (vec2(q.r + q.g / 255.0, q.b + q.a / 255.0) - 0.5) * 24.0; }
@@ -80,7 +82,7 @@
         return mix(mix(a, b, f.x), mix(c, d, f.x), f.y) / uFlowSize;
       }
 
-      vec4 sampleTex(vec2 uv) {
+      vec4 sampleTex0(vec2 uv) {
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec4(0.0);
         if (uHasMap == 1) { vec4 c = texture2D(uMap, uv); if (uSmoothOn == 1) c = mix(texture2D(uMap2, uv), c, uBlend);
           if (uSmoothOn == 2) {
@@ -112,6 +114,18 @@
         return vec4(uColor, 1.0);
       }
 
+      vec4 sampleTex(vec2 uv) {
+        if (uFxBlur < 0.0001) return sampleTex0(uv);
+        vec4 a = sampleTex0(clamp(uv, 0.001, 0.999)) * 0.2;
+        for (int i = 0; i < 8; i++) {
+          float t = float(i) * 0.785398;
+          vec2 o = vec2(cos(t), sin(t)) * uFxBlur;
+          a += sampleTex0(clamp(uv + o, 0.001, 0.999)) * 0.05;
+          a += sampleTex0(clamp(uv + o * 0.5, 0.001, 0.999)) * 0.05;
+        }
+        return a;
+      }
+
       void main() {
         vec2 uv = vUv;
 
@@ -120,6 +134,12 @@
           float r = length(d);
           float factor = pow(max(r * 2.0, 0.0001), uBulge);
           uv = 0.5 + d * mix(1.0, factor, smoothstep(0.55, 0.0, r));
+        }
+
+        if (uFxGlitch > 0.001) {
+          float row = floor(uv.y * 28.0);
+          float n = fract(sin(row * 12.9898 + floor(uFxT * 14.0) * 78.233) * 43758.5453);
+          if (n > 1.0 - uFxGlitch * 0.45) uv.x += (fract(n * 91.7) - 0.5) * 0.18 * uFxGlitch;
         }
 
         if (uPixelate > 0.001) {
@@ -146,6 +166,35 @@
         if (uVignette > 0.001) {
           float dist = length(vUv - 0.5) * 1.414;
           col.rgb *= 1.0 - smoothstep(0.4, 1.05, dist) * uVignette;
+        }
+
+        if (uFxTintAmt > 0.001) {
+          float tl = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+          col.rgb = mix(col.rgb, uFxTint * (tl * 1.6 + 0.05), uFxTintAmt);
+        }
+        if (uFxGlow > 0.001) {
+          vec3 gc = vec3(0.0); float ga = 0.0;
+          for (int i = 0; i < 8; i++) {
+            float t = float(i) * 0.785398;
+            vec2 o = vec2(cos(t), sin(t)) * 0.025;
+            vec4 s1 = sampleTex0(clamp(uv + o, 0.0, 1.0));
+            vec4 s2 = sampleTex0(clamp(uv + o * 2.0, 0.0, 1.0));
+            gc += s1.rgb * s1.a + s2.rgb * s2.a * 0.6; ga += s1.a + s2.a * 0.6;
+          }
+          gc /= 12.8; ga /= 12.8;
+          col.rgb += max(gc - 0.4, 0.0) * uFxGlow * 2.0;
+          col.a = max(col.a, ga * min(uFxGlow, 1.0) * 0.6);
+        }
+        if (uFxShOp > 0.001) {
+          float sa = 0.0;
+          for (int i = 0; i < 8; i++) {
+            float t = float(i) * 0.785398;
+            sa += sampleTex0(clamp(vUv - uFxShOff + vec2(cos(t), sin(t)) * uFxShBlur, 0.0, 1.0)).a;
+          }
+          sa = sa / 8.0 * uFxShOp;
+          float oa = col.a + sa * (1.0 - col.a);
+          col.rgb = col.rgb * col.a / max(oa, 0.001);
+          col.a = oa;
         }
 
         float mask = 1.0;
@@ -209,7 +258,9 @@
           uBulge: { value: 0 },
           uRgbSplit: { value: 0 },
           uVignette: { value: 0 },
-          uPixelate: { value: 0 }
+          uPixelate: { value: 0 },
+          uFxBlur: { value: 0 }, uFxGlow: { value: 0 }, uFxShOp: { value: 0 }, uFxShOff: { value: new THREE.Vector2() }, uFxShBlur: { value: 0 },
+          uFxTint: { value: new THREE.Vector3(1, 1, 1) }, uFxTintAmt: { value: 0 }, uFxGlitch: { value: 0 }, uFxT: { value: 0 }
         },
         vertexShader: LAYER_VERT,
         fragmentShader: LAYER_FRAG,

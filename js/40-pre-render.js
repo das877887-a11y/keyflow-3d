@@ -36,6 +36,7 @@
       const c = Object.assign({}, l);
       if (typeof ANIM_PROPS !== 'undefined') ANIM_PROPS.forEach(k => { delete c[k]; });
       delete c.ease;
+      l.keyframes.forEach(kf => (kf.keys || []).forEach(k => { if (k.indexOf('fx_') === 0) delete c[k]; }));
       if (l.type === 'vector') delete c.points;
       return c;
     });
