@@ -1294,3 +1294,12 @@ body:has(#studio3dScreen.open)::after{display:none}
 
 #captionsPanel .cap-imp-btn { width: 100%; min-height: 42px; border-radius: 16px; font-size: 14px; font-weight: 700; }
 #captionsPanel .cap-imp-btn .k-rip { display: none !important; }
+
+/* Layer action bar (split/delete) stays visible above open panels. --qt-bar-h = bar height + gap */
+:root { --qt-bar-h: 52px; }
+@media (max-height: 640px) { :root { --qt-bar-h: 44px; } }
+:not(#_):not(#_) #editorScreen.kf-ph.panel-open:not(.ls-mode):has(.quick-trim-bar.visible)>.viewport-stage { flex: 0 0 calc(var(--preview-h) - var(--qt-bar-h)) !important; height: calc(var(--preview-h) - var(--qt-bar-h)) !important; }
+:not(#_) #editorScreen.panel-open:not(.kf-ph):not(.ls-mode) .timeline-area:has(.quick-trim-bar.visible) { flex: 0 0 calc(156px + var(--qt-bar-h)); }
+:not(#_) #editorScreen.panel-open:not(.ls-mode) .timeline-area:has(.quick-trim-bar.visible) .tracks-scroll { padding-bottom: calc(var(--qt-bar-h) + 6px); }
+@media (max-height: 640px) { :not(#_):not(#_):not(#_) #editorScreen.panel-open:not(.ls-mode) .quick-trim-bar { height: 34px !important; bottom: 6px !important; } }
+:not(#_):not(#_):not(#_):not(#_) #editorScreen.ls-mode.panel-open .quick-trim-bar { height: 34px !important; width: min(280px, calc(100% - 96px)) !important; }

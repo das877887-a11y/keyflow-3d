@@ -113,6 +113,7 @@
       const ids = ['movePanel','graphPanel','textPanel','solidPanel','vectorPanel','cameraPanel','lightPanel','scene3dPanel','paramsPanel','effectsPanel','blendingPanel','maskPanel','captionsPanel'];
       const open = ids.some(id => { const el = document.getElementById(id); return el && el.classList.contains('open'); });
       editorScreen.classList.toggle('panel-open', open);
+      if (open && (getSelectedLayer() || (typeof lmGetSelectedLayers === 'function' && lmGetSelectedLayers().length))) quickTrimBar.classList.add('visible');
       if (open) {
         const selClip = tracksScroll && tracksScroll.querySelector('.track-clip.selected');
         if (selClip && selClip.parentElement) selClip.parentElement.scrollIntoView({ block: 'nearest' });

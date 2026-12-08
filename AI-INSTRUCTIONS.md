@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: Captions: Whisper Small + lyrics import; model kept out of git
-Next: Verify Small accuracy on a speech clip + lyrics import, then Phase 2 styles
-Notes: js/72, js/73, css/ui-kit.css, AI-INSTRUCTIONS.md, .gitignore
+Working on: Layer action bar stays visible above open panels
+Next: Verify bar with all panels, portrait + landscape; then Captions Phase 2 styles
+Notes: js/10, css/ui-kit.css
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -87,6 +87,7 @@ Notes: js/72, js/73, css/ui-kit.css, AI-INSTRUCTIONS.md, .gitignore
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: layer action bar (split/delete) stays visible above open panels, portrait + landscape
 - [ ] Verify on phone: Captions lyrics file import (LRC/SRT/VTT) UI matches Move panel
 - [ ] Verify on phone: Captions panel layout (portrait height, landscape open, rotate) UI matches Move panel
 - [ ] Verify on phone: Auto Captions Phase 1 (generate, sync, undo, offline)
