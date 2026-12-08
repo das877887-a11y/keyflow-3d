@@ -376,7 +376,7 @@ html, body {
 }
 
 .wb-filter-lbl {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.9px;
   color: #8C776B;
@@ -453,7 +453,7 @@ html, body {
   justify-content: space-between;
 }
 .pc-latest {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.6px;
   padding: 3px 8px;
@@ -482,7 +482,7 @@ html, body {
   line-height: 1.1;
 }
 .pc-sub {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.82;
   margin-top: 3px;
@@ -552,7 +552,7 @@ html, body, button, input, textarea, select {
   padding: 3px 18px 10px !important;
 }
 .wb-filter-lbl {
-  font-size: 10px !important;
+  font-size: 12px !important;
   letter-spacing: 1.1px !important;
   padding: 0 18px 6px !important;
 }
@@ -580,7 +580,7 @@ html, body, button, input, textarea, select {
 
 
 .pc-latest {
-  font-size: 9px !important;
+  font-size: 12px !important;
   letter-spacing: 0.8px !important;
   padding: 3px 9px !important;
 }
@@ -590,7 +590,7 @@ html, body, button, input, textarea, select {
   letter-spacing: -0.8px !important;
 }
 .pc-sub {
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   margin-top: 4px !important;
 }
@@ -652,7 +652,7 @@ html, body, button, input, textarea, select {
   padding: 16px 18px 0 !important;
 }
 .wb-sub {
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   padding: 1px 18px 8px !important;
 }
 .wb-filter-lbl {
@@ -716,7 +716,7 @@ html, body, button, input, textarea, select {
   display: none !important;
 }
 .wb-filter-lbl {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.9px !important;
   color: #6B5548 !important;
@@ -819,7 +819,7 @@ html, body, button, input, textarea, select {
   color: #4D2A1B !important;
 }
 #homeScreen .free-pill {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.4px !important;
   color: #4D2A1B !important;
@@ -1355,7 +1355,7 @@ html, body, button, input, textarea, select {
   border-radius: 999px;
   background: rgba(58, 35, 20, 0.78);
   color: #FFF8F2;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.1px;
