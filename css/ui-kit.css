@@ -1337,6 +1337,7 @@ body:has(#studio3dScreen.open)::after{display:none}
 :not(#_) .w3d-sec{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:16px;background:var(--bg);box-shadow:var(--press)}
 :not(#_) .w3d-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 :not(#_) .w3d-actions .k-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px}
+:not(#_) .w3d-actions .k-btn:disabled{opacity:.45;pointer-events:none;background:var(--bg);color:var(--muted);box-shadow:var(--press)}
 :not(#_) .w3d-actions svg,:not(#_) .w3d-gizmo svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :not(#_) .w3d-list{display:flex;flex-direction:column;gap:8px}
 :not(#_) .w3d-item{display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:10px 12px}
