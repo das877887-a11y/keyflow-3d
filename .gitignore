@@ -1,1 +1,4 @@
 vendor/models/Xenova/whisper-small.en/
+
+vendor/models/
+vendor/transformers/
