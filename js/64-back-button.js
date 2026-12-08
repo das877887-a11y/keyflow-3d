@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id), open = el => !!el && el.classList.contains('open');
   const guard = () => { try { history.pushState({ kf: 1 }, ''); } catch (e) {} };
   function back() {
+    if (open($('w3dEnvSheet'))) { if (window.kfW3DEnv) kfW3DEnv.closeImportSheet(); return true; }
     if (open($('packsScreen'))) { if (window.kfPacks) kfPacks.close(); return true; }
     if (open($('exportScreen'))) { const b = $('xpBack'); if (b) b.click(); return true; }
     if (open($('studio3dScreen'))) { closeStudio3D(); return true; }

@@ -1377,3 +1377,38 @@ body:has(#studio3dScreen.open)::after{display:none}
 :not(#_) .pk-acts{display:flex;gap:10px}
 :not(#_) .pk-acts .k-btn{flex:1;min-height:42px}
 :not(#_) .pk-empty{padding:20px;text-align:center;color:var(--muted);font:600 13px 'Plus Jakarta Sans',sans-serif}
+
+/* ===== 78 Environment picker + Import sheet (Clay tokens only) ===== */
+:not(#_) .w3e-sec{display:flex;flex-direction:column;gap:10px}
+:not(#_) .w3e-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+:not(#_) .w3e-imp-btn{padding:7px 12px;font-size:12px;min-height:34px;border-radius:999px}
+:not(#_) .w3e-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:not(#_) .w3e-card{display:flex;flex-direction:column;gap:6px;padding:6px;border:0;border-radius:16px;text-align:left;cursor:pointer;overflow:hidden}
+:not(#_) .w3e-card.active{background:var(--green);color:var(--mint-ink);box-shadow:var(--raise),0 0 14px var(--glow)}
+:not(#_) .w3e-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:11px;display:block;background:var(--bg)}
+:not(#_) .w3e-lbl{padding:0 4px 2px;font:600 12px 'Plus Jakarta Sans',sans-serif;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:not(#_) .w3e-crow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+:not(#_) .w3e-cacts{display:flex;gap:4px;flex:none}
+:not(#_) .w3e-ico{width:26px;height:26px;padding:0;border:0;border-radius:999px;display:grid;place-items:center;background:var(--bg-elev);color:var(--text);box-shadow:var(--raise)}
+:not(#_) .w3e-ico.danger{color:var(--danger)}
+:not(#_) .w3e-ico svg,:not(#_) .w3e-x svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:not(#_) .w3e-sheet{position:fixed;inset:0;z-index:98;display:none;align-items:flex-end;justify-content:center;padding:14px;background:rgba(0,0,0,.42)}
+:not(#_) .w3e-sheet.open{display:flex}
+:not(#_) .w3e-dialog{width:min(440px,100%);max-height:86vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:22px}
+:not(#_) .w3e-head{display:flex;align-items:center;justify-content:space-between}
+:not(#_) .w3e-title{font:700 16px 'Plus Jakarta Sans',sans-serif;color:var(--text)}
+:not(#_) .w3e-x{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:999px}
+:not(#_) .w3e-rules{padding:10px 12px;border-radius:16px}
+:not(#_) .w3e-rlist{margin:6px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:4px;font:500 12px/1.4 'Plus Jakarta Sans',sans-serif;color:var(--muted)}
+:not(#_) .w3e-rlist b{color:var(--text)}
+:not(#_) .w3e-prev{display:flex;gap:10px;align-items:center}
+:not(#_) .w3e-thumb{width:96px;height:54px;border-radius:12px;object-fit:cover;flex:none;box-shadow:var(--raise)}
+:not(#_) .w3e-name-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+:not(#_) .w3e-inp{width:100%;padding:8px 10px;border:0;border-radius:12px;color:var(--text);font:600 13px 'Plus Jakarta Sans',sans-serif}
+:not(#_) .w3e-checks{display:flex;flex-direction:column;gap:6px}
+:not(#_) .w3e-chk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--bg);box-shadow:var(--press);font:600 12px 'Plus Jakarta Sans',sans-serif;color:var(--text)}
+:not(#_) .w3e-chk small{font-weight:500;color:var(--muted);text-align:right}
+:not(#_) .w3e-chk.pass small{color:var(--green)}
+:not(#_) .w3e-chk.fail small{color:var(--danger)}
+:not(#_) .w3e-foot{display:flex;gap:10px}
+:not(#_) .w3e-foot .k-btn{flex:1;min-height:42px}

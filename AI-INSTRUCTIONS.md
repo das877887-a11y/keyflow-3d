@@ -35,9 +35,9 @@ Launch KEYFLOW 3D on Google Play. Plan: keep Three.js web app, wrap with Capacit
 ## STATUS (read this first, update after every change)
 <!-- STATUS:START -->
 Updated: 2026-12-08
-Working on: Downloadable Packs system (js/77-packs.js + Aerial Field)
-Next: Verify Packs + 3D Scene on phone
-Notes: js/77-packs.js, packs/index.json, packs/aerial-field.zip, js/75, js/76, js/64, index.html, ui-kit.css
+Working on: 3D Scene Environment presets + Import (js/78-world3d-env.js)
+Next: Verify Environments + Import on phone
+Notes: 7 data presets, GLB/ZIP validator + 2048px auto-downscale, local pack save/rename/delete
 <!-- STATUS:END -->
 
 ## How to resume (for any AI)
@@ -87,6 +87,7 @@ Notes: js/77-packs.js, packs/index.json, packs/aerial-field.zip, js/75, js/76, j
 
 ### Open
 <!-- OPEN -->
+- [ ] Verify on phone: 3D Scene Environments (7 preset cards with thumbs, + Import Environment GLB/ZIP rules + validator + auto-downscale 2048px, local pack save/rename/delete, sky/fog/light/cam/car controls on imported env) UI matches Move panel
 - [ ] Verify on phone: Packs system (Packs screen, Aerial Field zip download/offline/delete, auto GPU benchmark + quality override, Aerial Haze effect + 3D Scene pack shader loader + fallback) UI matches Move panel
 - [ ] Verify on phone: 3D Scene edges (endless camera-following ground disc, 5x5 recycled grass chunks with distance falloff, soft horizon gradient, target Y >= 0.2 + disabled Aim at Car hint, greener daylight fog)
 - [ ] Verify on phone: 3D Scene look polish (moon-blue night light/tint, exp2 horizon aerial fog, grass patches + hue variation, wind-drifting clouds, car contact shadow + lighting/fog)

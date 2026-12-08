@@ -500,6 +500,40 @@
   const openBtn = document.getElementById('homePacksBtn');
   if (openBtn) openBtn.onclick = openScreen;
 
+  async function saveLocalPack(meta, filesMap) {
+    const fileNames = Object.keys(filesMap);
+    let bytes = 0;
+    for (const k of fileNames) {
+      bytes += filesMap[k].byteLength;
+      await storePackFile(meta.id, k, filesMap[k]);
+    }
+    const manifest = {
+      id: meta.id, name: meta.name, version: '1.0.0',
+      sizeMB: Number(Math.max(0.01, bytes / (1024 * 1024)).toFixed(2)),
+      type: meta.type || 'scene', quality: ['low', 'med', 'high'],
+      files: ['manifest.json', ...fileNames],
+      summary: meta.summary || '', local: true, envPack: Boolean(meta.envPack)
+    };
+    const mBytes = new TextEncoder().encode(JSON.stringify(manifest));
+    await storePackFile(meta.id, 'manifest.json', mBytes);
+    state.installed[meta.id] = {
+      manifest, quality: state.autoQuality || 'med', bytes: bytes + mBytes.byteLength,
+      thumb: meta.thumb || '', envCfg: meta.envCfg || {}, installedAt: Date.now()
+    };
+    saveMeta();
+    renderScreen();
+    return manifest;
+  }
+  function renameLocalPack(id, newName) {
+    if (!state.installed[id] || !state.installed[id].manifest) return;
+    state.installed[id].manifest.name = newName;
+    saveMeta();
+    renderScreen();
+  }
+  function listLocalScenePacks() {
+    return Object.values(state.installed).filter(x => x && x.manifest && x.manifest.envPack);
+  }
+
   window.kfPacks = {
     PACKS_URL,
     open: openScreen,
@@ -509,6 +543,13 @@
     getInstalled: () => state.installed,
     installPack,
     removePack,
-    fetchIndex
+    fetchIndex,
+    unzipBytes,
+    storePackFile,
+    readPackFile,
+    deletePackFiles,
+    saveLocalPack,
+    renameLocalPack,
+    listLocalScenePacks
   };
 })();

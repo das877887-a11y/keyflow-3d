@@ -79,7 +79,7 @@
   /* ---- Sky Palette + Sun Direction from Time-of-Day ---- */
   function computeSkyState(l) {
     const pk = activePack(l);
-    const sp = (pk && pk.compiled && pk.compiled.params && pk.compiled.params.sky) || {};
+    const sp = (window.kfW3DEnv ? kfW3DEnv.getSkyPalette(l) : null) || (pk && pk.compiled && pk.compiled.params && pk.compiled.params.sky) || {};
     const tod = clamp(l.w3d_tod ?? 17.2, 0, 24);
     const az = (l.w3d_sunAz ?? -14) * DEG + ((tod - 12) / 12) * 0.9;
     const todEl = Math.sin(((tod - 6) / 24) * Math.PI * 2) * 56;
@@ -207,13 +207,17 @@
       shader.uniforms.uSunColor = shared.uSunColor;
       shader.uniforms.uSunDir = shared.uSunDir;
       shader.uniforms.uNight = shared.uNight;
+      shader.uniforms.uTime = shared.uTime;
+      shader.uniforms.uGroundMode = shared.uGroundMode;
+      shader.uniforms.uGroundColA = shared.uGroundColA;
+      shader.uniforms.uGroundColB = shared.uGroundColB;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vW3dPos;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW3dPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform float uFogDensity, uNight;
-          uniform vec3 uFogColor, uSunColor, uSunDir;
+          uniform float uFogDensity, uNight, uTime, uGroundMode;
+          uniform vec3 uFogColor, uSunColor, uSunDir, uGroundColA, uGroundColB;
           varying vec3 vW3dPos;
           float _gndH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
           float _gndN(vec2 p){
@@ -228,10 +232,37 @@
           float _n1 = _gndN(vW3dPos.xz * 0.11) * 0.65 + _gndN(vW3dPos.xz * 0.27 + vec2(5.2, 1.3)) * 0.35;
           float _n2 = _gndN(vW3dPos.xz * 0.075 + vec2(17.3, 9.1));
           float _micro = _gndN(vW3dPos.xz * 1.4) * 0.16;
-          vec3 _soil = vec3(0.16, 0.22, 0.11) + vec3(_micro * 0.35, _micro * 0.45, _micro * 0.2);
-          vec3 _meadow = vec3(0.25, 0.35, 0.15) * mix(vec3(0.72, 0.80, 0.72), vec3(1.16, 1.20, 1.0), smoothstep(0.24, 0.78, _n1));
-          _meadow = mix(_meadow, vec3(0.42, 0.39, 0.18), smoothstep(0.56, 0.86, _n2) * 0.48);
-          diffuseColor.rgb = mix(_soil, _meadow, smoothstep(10.0, 32.0, _gDist));
+          if (uGroundMode < 0.5) {
+            vec3 _soil = uGroundColA + vec3(_micro * 0.3, _micro * 0.4, _micro * 0.2);
+            vec3 _meadow = uGroundColB * mix(vec3(0.72, 0.80, 0.72), vec3(1.16, 1.20, 1.0), smoothstep(0.24, 0.78, _n1));
+            _meadow = mix(_meadow, vec3(0.42, 0.39, 0.18), smoothstep(0.56, 0.86, _n2) * 0.48);
+            diffuseColor.rgb = mix(_soil, _meadow, smoothstep(10.0, 32.0, _gDist));
+          } else if (uGroundMode < 1.5) {
+            float _rip = sin(vW3dPos.x * 1.4 + _n1 * 3.2) * 0.5 + 0.5;
+            diffuseColor.rgb = mix(uGroundColA, uGroundColB, clamp(_n1 * 0.7 + _rip * 0.22 + _micro * 0.25, 0.0, 1.0));
+          } else if (uGroundMode < 2.5) {
+            float _sp = step(0.96, _gndH(floor(vW3dPos.xz * 6.0))) * 0.18;
+            diffuseColor.rgb = mix(uGroundColA, uGroundColB, clamp(_n1 * 0.85 + 0.15, 0.0, 1.0)) + vec3(_sp);
+          } else if (uGroundMode < 3.5) {
+            float _sh = vW3dPos.z + sin(vW3dPos.x * 0.12) * 2.2;
+            float _wMask = smoothstep(-5.5, -9.5, _sh);
+            float _foam = smoothstep(0.9, 0.0, abs(_sh + 7.2 + sin(uTime * 1.5 + vW3dPos.x * 0.4) * 0.6)) * 0.55;
+            vec3 _sand = mix(uGroundColA * 0.86, uGroundColA * 1.08, _n1);
+            vec3 _sea = mix(uGroundColB * 0.75, uGroundColB * 1.25, _gndN(vW3dPos.xz * 0.45 + vec2(uTime * 0.3, 0.0)));
+            diffuseColor.rgb = mix(_sand, _sea, _wMask) + vec3(_foam);
+          } else if (uGroundMode < 4.5) {
+            float _ax = abs(vW3dPos.x);
+            float _road = 1.0 - smoothstep(4.6, 5.1, _ax);
+            float _curb = smoothstep(4.6, 4.9, _ax) * (1.0 - smoothstep(5.3, 5.6, _ax));
+            float _dash = step(0.42, fract(vW3dPos.z * 0.14)) * (1.0 - smoothstep(0.08, 0.13, _ax));
+            vec3 _asph = uGroundColA * (0.85 + _micro * 0.9);
+            vec3 _walk = uGroundColB * (0.92 + _n1 * 0.16);
+            diffuseColor.rgb = mix(_walk, _asph, _road);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75, 0.77, 0.80), _curb * 0.6);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.82, 0.38), _dash * _road);
+          } else {
+            diffuseColor.rgb = mix(uGroundColB, uGroundColA, smoothstep(4.0, 26.0, _gDist));
+          }
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.68, 0.86, 1.26) + vec3(0.012, 0.030, 0.062), uNight * 0.72);
         `)
         .replace('#include <fog_fragment>', `
@@ -487,6 +518,9 @@
       uNight: { value: 0 },
       uCloudAmt: { value: 0.45 },
       uFogDensity: { value: 0.022 },
+      uGroundMode: { value: 0 },
+      uGroundColA: { value: new THREE.Color('#29381c') },
+      uGroundColB: { value: new THREE.Color('#405926') },
       uFogColor: { value: new THREE.Color('#b6d6f2') },
       uSunColor: { value: new THREE.Color('#fff4d8') },
       uSunDir: { value: new THREE.Vector3(0.4, 0.5, 0.7).normalize() },
@@ -754,7 +788,8 @@
       st.sun.position.set(tgtX + lDir.x * 32, lDir.y * 32, tgtZ + lDir.z * 32);
       st.sun.target.position.set(tgtX, 0, tgtZ);
       st.sun.target.updateMatrixWorld();
-      updateGrassChunks(st, grassDen);
+      const _envRes = window.kfW3DEnv ? kfW3DEnv.syncSceneEnv(st, sc) : { useGrass: true };
+      updateGrassChunks(st, _envRes.useGrass ? grassDen : 0);
 
       // Ensure composite plane material still points to live RT texture
       const grp = objectMap.get(sc.id);
@@ -1163,6 +1198,7 @@
         addDial(body, sel, 'w3d_grassDen', 'Grass Density', 0, 1, 0.01, 0.7);
         addDial(body, sel, 'w3d_wind', 'Wind Sway', 0, 2.5, 0.05, 0.85);
       } else {
+        if (window.kfW3DEnv) kfW3DEnv.renderEnvPicker(body, sel);
         const act = document.createElement('div');
         act.className = 'w3d-actions';
         act.innerHTML = `
@@ -1289,6 +1325,7 @@
     buildSceneLayer, syncAndRender,
     openPanel, closePanel, refresh,
     handleViewportDown, syncGizmo,
-    registerPack, unregisterPack, onPackQuality
+    registerPack, unregisterPack, onPackQuality,
+    patchAerialFog, getRenderer: () => renderer
   };
 })();
